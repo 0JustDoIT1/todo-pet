@@ -10,8 +10,8 @@
 
 1. **한 대화창에서 순서대로** 만든다. 첫 그림은 고양이 계열 1단계(`cat_stage1`)로 한다. 같은 대화에서 만들어야 그림체가 맞는다.
 2. 아래 프롬프트의 ``` 안쪽만 **그대로** 붙여넣는다. 프롬프트 하나에 그림 하나.
-3. **펫은 항상 참고 이미지를 함께 올린다.** 1단계는 지금 앱의 같은 계열 그림(그림체 기준), 2단계는 새로 만든 1단계, 3단계는 2단계. 같은 그림체·같은 캐릭터로 나오게 하기 위해서다.
-4. 그림체가 흔들리면 `cat_stage1` 그림을 참고 이미지로 올리고 프롬프트 맨 앞에 `Match the pixel art style of the reference image exactly.`를 붙인다.
+3. **펫 1단계는 참고 이미지 없이** 프롬프트만으로 새 캐릭터를 만든다. **2단계는 새로 만든 1단계를, 3단계는 2단계를 참고 이미지로 함께 올린다.** 같은 캐릭터가 자란 모습으로 나오게 하기 위해서다.
+4. 계열끼리 그림체가 흔들리면(예: 강아지 1단계가 고양이 1단계와 화풍이 다름) 새로 만든 `cat_stage1`을 참고 이미지로 올리고 프롬프트 맨 앞에 `Match only the art style of the reference image, not the character. Draw a completely different character.`를 붙인다.
 5. 크기: 배경은 **세로 1024×1536**, 나머지는 **정사각형 1024×1024**. 받은 PNG를 줄이거나 자르지 않고 저장한다.
 6. 배경이 흰색·체크무늬로 나오면 "make the background transparent"로 다시 요청한다(배경 그림 4장은 채움이라 제외).
 7. 파일 이름은 각 항목의 `원본 파일 이름`으로 하고, 한 폴더에 모아 경로를 알려 준다. 마음에 안 드는 그림은 다시 생성해도 되고, `The creature:`·`Item:`·`Room:` 뒤 생김새 문장은 바꿔도 된다.
@@ -44,9 +44,9 @@ Claude가 하는 일: 투명 배경 정리 → 칸 나누기·재배치(펫 3×2
 
 ## 2. 펫 9장 (계열 3 × 단계 3)
 
-**그림체 기준**: 지금 앱에 들어 있는 정면 펫 그림(동글동글한 몸, 큰 눈, 분홍 볼, 굵은 외곽선)이 최종 참고 디자인이다. 넓은 방을 아장아장 돌아다니는 작은 펫이라 팔다리는 짧은 뭉툭발 정도로만 그리고, **줄무늬·점박이 같은 무늬는 넣지 않는다**(단색 + 얼굴·배 색 정도). 1단계 동글이도 계열마다 무늬 대신 모양으로 특색을 준다.
+**그림체 기준**: 지금 앱에 들어 있는 정면 펫 그림처럼 동글동글한 몸, 큰 눈, 분홍 볼, 굵은 외곽선의 귀여운 느낌. 느낌만 참고하고 그 캐릭터를 따라 그리지 않는다(프롬프트에 말로만 설명한다). 넓은 방을 아장아장 돌아다니는 작은 펫이라 팔다리는 짧은 뭉툭발 정도로만 그리고, **줄무늬·점박이 같은 무늬는 넣지 않는다**(단색 + 얼굴·배 색 정도). 1단계 동글이도 계열마다 무늬 대신 모양으로 특색을 준다.
 
-**모든 펫 그림에 참고 이미지를 함께 올린다**: 1단계는 지금 앱의 같은 계열 그림(정면 4칸 시트 원본)을 그림체 참고로, 2단계는 새로 만든 같은 계열 1단계를, 3단계는 2단계를 올린다.
+**참고 이미지**: 1단계는 올리지 않는다. 2단계는 새로 만든 같은 계열 1단계를, 3단계는 2단계를 올린다.
 
 | 계열 (id) | 색 | 1단계 특색 | 2단계 | 3단계 |
 | --- | --- | --- | --- | --- |
@@ -54,9 +54,9 @@ Claude가 하는 일: 투명 배경 정리 → 칸 나누기·재배치(펫 3×2
 | 강아지 (dog) | 크림 단색 + 연갈색 귀 | 살짝 넓적한 콩 모양, 동그란 갈색 코 | 짧게 처진 연갈색 귀 | 강아지 같은 생물, 빨간 스카프 |
 | 토끼 (rabbit) | 흰 단색 + 분홍 볼·귀 안쪽 | 살짝 길쭉한 찹쌀떡 모양, 등에 작은 솜뭉치 | 짧고 둥근 귀 | 긴 귀 토끼 같은 생물, 귀에 꽃 |
 
-### [ ] 고양이 계열 1단계 — 원본 파일 이름 `cat_stage1.png` (가장 먼저, 지금 고양이 그림을 참고 이미지로)
+### [ ] 고양이 계열 1단계 — 원본 파일 이름 `cat_stage1.png` (가장 먼저, 참고 이미지 없이)
 ```
-Original virtual pet creature in the same cute chibi pixel art style as the reference image: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
+Original virtual pet creature, a brand-new character design in a cute chibi pixel art style: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
 Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
 16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
 Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
@@ -66,7 +66,7 @@ The creature: a small round blob, soft apricot-orange with a cream face, one tin
 
 ### [ ] 고양이 계열 2단계 — 원본 파일 이름 `cat_stage2.png` (고양이 1단계 그림을 참고 이미지로)
 ```
-Original virtual pet creature in the same cute chibi pixel art style as the reference image: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
+Original virtual pet creature, a brand-new character design in a cute chibi pixel art style: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
 Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
 16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
 Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
@@ -76,7 +76,7 @@ The creature: the same creature as the reference image, a little bigger. Two sma
 
 ### [ ] 고양이 계열 3단계 — 원본 파일 이름 `cat_stage3.png` (고양이 2단계 그림을 참고 이미지로)
 ```
-Original virtual pet creature in the same cute chibi pixel art style as the reference image: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
+Original virtual pet creature, a brand-new character design in a cute chibi pixel art style: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
 Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
 16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
 Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
@@ -84,9 +84,9 @@ Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved
 The creature: the same creature as the reference image, now grown into a chibi cat-like creature: pointed ears, a short fluffy tail, a small golden bell on its neck. Same solid apricot-orange body with cream face and belly, same face.
 ```
 
-### [ ] 강아지 계열 1단계 — 원본 파일 이름 `dog_stage1.png` (지금 강아지 그림을 참고 이미지로)
+### [ ] 강아지 계열 1단계 — 원본 파일 이름 `dog_stage1.png` (참고 이미지 없이)
 ```
-Original virtual pet creature in the same cute chibi pixel art style as the reference image: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
+Original virtual pet creature, a brand-new character design in a cute chibi pixel art style: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
 Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
 16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
 Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
@@ -96,7 +96,7 @@ The creature: a small blob shaped like a slightly wide bean, soft cream color, w
 
 ### [ ] 강아지 계열 2단계 — 원본 파일 이름 `dog_stage2.png` (강아지 1단계 그림을 참고 이미지로)
 ```
-Original virtual pet creature in the same cute chibi pixel art style as the reference image: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
+Original virtual pet creature, a brand-new character design in a cute chibi pixel art style: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
 Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
 16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
 Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
@@ -106,7 +106,7 @@ The creature: the same creature as the reference image, a little bigger. Short f
 
 ### [ ] 강아지 계열 3단계 — 원본 파일 이름 `dog_stage3.png` (강아지 2단계 그림을 참고 이미지로)
 ```
-Original virtual pet creature in the same cute chibi pixel art style as the reference image: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
+Original virtual pet creature, a brand-new character design in a cute chibi pixel art style: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
 Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
 16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
 Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
@@ -114,9 +114,9 @@ Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved
 The creature: the same creature as the reference image, now grown into a chibi puppy-like creature: longer floppy light-brown ears, a wagging tail, a small red scarf. Same solid cream body and brown nose, same face.
 ```
 
-### [ ] 토끼 계열 1단계 — 원본 파일 이름 `rabbit_stage1.png` (지금 토끼 그림을 참고 이미지로)
+### [ ] 토끼 계열 1단계 — 원본 파일 이름 `rabbit_stage1.png` (참고 이미지 없이)
 ```
-Original virtual pet creature in the same cute chibi pixel art style as the reference image: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
+Original virtual pet creature, a brand-new character design in a cute chibi pixel art style: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
 Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
 16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
 Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
@@ -126,7 +126,7 @@ The creature: a small fluffy blob shaped like a slightly tall rice cake (mochi),
 
 ### [ ] 토끼 계열 2단계 — 원본 파일 이름 `rabbit_stage2.png` (토끼 1단계 그림을 참고 이미지로)
 ```
-Original virtual pet creature in the same cute chibi pixel art style as the reference image: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
+Original virtual pet creature, a brand-new character design in a cute chibi pixel art style: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
 Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
 16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
 Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
@@ -136,7 +136,7 @@ The creature: the same creature as the reference image, a little bigger. Two sho
 
 ### [ ] 토끼 계열 3단계 — 원본 파일 이름 `rabbit_stage3.png` (토끼 2단계 그림을 참고 이미지로)
 ```
-Original virtual pet creature in the same cute chibi pixel art style as the reference image: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
+Original virtual pet creature, a brand-new character design in a cute chibi pixel art style: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
 Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
 16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
 Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
