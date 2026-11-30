@@ -43,7 +43,8 @@ void main() {
     await tester.tap(find.widgetWithText(NavigationDestination, '상점'));
     await tester.pump(const Duration(milliseconds: 500));
     // 상점 화면에만 있는 먹이 이름으로 전환을 확인한다.
-    expect(find.text('기본 사료'), findsOneWidget);
+    // 펫이 없으면 1단계 메뉴를 보여준다 (PRD 3.3 단계별 먹이 메뉴).
+    expect(find.text('젖병'), findsOneWidget);
 
     // 위젯 트리를 내려 자정 타이머를 정리한다.
     await tester.pumpWidget(const SizedBox());

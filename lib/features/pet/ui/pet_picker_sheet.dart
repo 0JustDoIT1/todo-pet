@@ -31,7 +31,8 @@ Future<PetChoice?> showPetPicker(
   ),
 );
 
-/// 시작 펫 종 선택 + 이름짓기 (PRD F4·F6). 시트와 온보딩이 같이 쓴다.
+/// 시작 계열 선택 + 이름짓기 (PRD F4·F6, 3.3). 시트와 온보딩이 같이 쓴다.
+/// 1단계 모습과 3단계 실루엣만 보여주고, 고르면 기본 이름을 이름 칸에 채운다.
 class PetPickerForm extends StatefulWidget {
   const PetPickerForm({
     super.key,
@@ -57,6 +58,18 @@ class _PetPickerFormState extends State<PetPickerForm> {
   void dispose() {
     _name.dispose();
     super.dispose();
+  }
+
+  /// 계열을 고르면 기본 이름을 채운다. 사용자가 직접 쓴 이름은 덮어쓰지 않는다.
+  void _select(PetSpecies s) {
+    final current = _name.text.trim();
+    final isDefault =
+        current.isEmpty || starterSpecies.any((x) => x.defaultName == current);
+    setState(() {
+      _speciesId = s.id;
+      _error = null;
+      if (isDefault) _name.text = s.defaultName;
+    });
   }
 
   void _done() {
@@ -89,9 +102,24 @@ class _PetPickerFormState extends State<PetPickerForm> {
                 label: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Column(
+                    spacing: 4,
                     children: [
                       PetSprite(speciesId: s.id, stage: 1, size: 56),
-                      Text(s.name),
+                      // 다 자란 모습은 실루엣으로만 (PRD 3.3)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 2,
+                        children: [
+                          PetSprite(
+                            speciesId: s.id,
+                            stage: 3,
+                            size: 28,
+                            silhouette: true,
+                          ),
+                          Text('?', style: theme.textTheme.titleSmall),
+                        ],
+                      ),
+                      Text(s.defaultName),
                     ],
                   ),
                 ),
@@ -99,9 +127,14 @@ class _PetPickerFormState extends State<PetPickerForm> {
                 selected: _speciesId == s.id,
                 onSelected: widget.exclude.contains(s.id)
                     ? null
-                    : (_) => setState(() => _speciesId = s.id),
+                    : (_) => _select(s),
               ),
           ],
+        ),
+        Text(
+          '아래 그림자는 다 자란 모습이에요. 무엇이 될지는 키우면서 알게 돼요.',
+          style: theme.textTheme.bodySmall,
+          textAlign: TextAlign.center,
         ),
         TextField(
           controller: _name,

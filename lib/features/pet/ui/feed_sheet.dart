@@ -8,6 +8,7 @@ Future<FoodItem?> showFeedSheet(
   BuildContext context, {
   required int balance,
   required bool full,
+  required int stage,
 }) => showModalBottomSheet<FoodItem>(
   context: context,
   useSafeArea: true,
@@ -20,8 +21,8 @@ Future<FoodItem?> showFeedSheet(
         ),
         for (final f in foods)
           ListTile(
-            leading: FoodIcon(f),
-            title: Text(f.name),
+            leading: FoodIcon(f, stage: stage),
+            title: Text(f.nameFor(stage)),
             subtitle: Text('배고픔 +${f.hunger} · 기분 +${f.mood}'),
             trailing: Text('${f.price}P'),
             enabled: !full && balance >= f.price,

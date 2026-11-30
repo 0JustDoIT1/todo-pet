@@ -19,9 +19,13 @@ Future<FeedResult?> feedPet(
   String message;
   try {
     result = await ref.read(petServiceProvider).feed(food.id);
+    // 먹기 전 단계의 메뉴 이름으로 알린다(자라면 다음부터 새 메뉴).
+    final name = food.nameFor(
+      result.grewUp ? result.view.pet.stage - 1 : result.view.pet.stage,
+    );
     message = result.grewUp
-        ? '${food.name} -${food.price}P · 쑥 자랐어요!'
-        : '${food.name} -${food.price}P';
+        ? '$name -${food.price}P · 쑥 자랐어요!'
+        : '$name -${food.price}P';
   } on AppException catch (e) {
     message = e.message;
   }

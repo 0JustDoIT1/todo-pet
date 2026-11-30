@@ -58,6 +58,8 @@ class _FoodTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final pet = ref.watch(activePetProvider).value;
     final full = pet != null && !PetRules.canFeed(pet.stats);
+    // 메뉴는 함께하는 펫의 단계를 따른다 (PRD 3.3). 펫이 없으면 1단계 메뉴.
+    final stage = pet?.pet.stage ?? 1;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
@@ -72,8 +74,8 @@ class _FoodTab extends ConsumerWidget {
           children: [
             for (final f in foods)
               _ItemCard(
-                image: FoodIcon(f, size: 64),
-                name: f.name,
+                image: FoodIcon(f, stage: stage, size: 64),
+                name: f.nameFor(stage),
                 detail: '배고픔 +${f.hunger}\n기분 +${f.mood}',
                 price: f.price,
                 onBuy: pet == null || full || balance < f.price
@@ -116,7 +118,7 @@ class _PetTab extends ConsumerWidget {
               for (final s in adoptable)
                 _ItemCard(
                   image: PetSprite(speciesId: s.id, stage: 1, size: 72),
-                  name: s.name,
+                  name: s.defaultName,
                   detail: '입양\n1단계부터',
                   price: PetRules.adoptionPrice,
                   onBuy: balance < PetRules.adoptionPrice

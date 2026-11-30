@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/date/now_provider.dart';
 import '../../../core/error/app_exception.dart';
 import '../../../core/ui/app_theme.dart';
 import '../../../core/ui/main_tab.dart';
@@ -10,17 +12,19 @@ import '../../../core/ui/point_pill.dart';
 import '../../pet/data/pet_service.dart';
 import '../../pet/domain/pet_rules.dart';
 import '../../pet/domain/foods.dart';
+import '../../pet/domain/pet_expression_rules.dart';
 import '../../pet/domain/species.dart';
 import '../../pet/ui/feed_sheet.dart';
 import '../../pet/ui/pet_actions.dart';
-import '../../pet/ui/pet_avatar.dart';
 import '../../pet/ui/pet_picker_sheet.dart';
 import '../../pet/ui/pet_providers.dart';
+import '../../pet/ui/pet_roamer.dart';
 import '../../pet/ui/pet_sprite.dart';
 import '../../todo/ui/todo_providers.dart';
 import 'room_background.dart';
 
-/// 홈 (PRD 7장): 화면을 채우는 방(맵) 위에 활성 펫, 상태 카드, 돌보기·꾸미기, 오늘 할일 요약.
+/// 홈 (PRD 7장): 화면을 채우는 넓은 방 위에 돌아다니는 활성 펫(감정 아이콘), 상태 카드,
+/// 돌보기·꾸미기, 오늘 할일 요약.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -30,9 +34,11 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   Timer? _ticker;
+  Timer? _idleTimer;
+  final _random = math.Random();
   int _jump = 0;
-  String? _bubble;
-  Timer? _bubbleTimer;
+  Emote? _emote;
+  int _emoteSignal = 0;
 
   @override
   void initState() {
@@ -42,20 +48,40 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       const Duration(minutes: 1),
       (_) => ref.invalidate(activePetProvider),
     );
+    // 가만히 있을 때도 가끔 감정 아이콘을 띄운다(배고프면 밥그릇, 밤이면 Zzz).
+    _idleTimer = Timer.periodic(const Duration(seconds: 20), (_) {
+      final view = ref.read(activePetProvider).value;
+      if (view == null || _random.nextDouble() < 0.4) return;
+      _showEmote(
+        EmoteTrigger.idle,
+        stage: view.pet.stage,
+        hungry: view.expression == PetExpression.hungry,
+      );
+    });
   }
 
   @override
   void dispose() {
     _ticker?.cancel();
-    _bubbleTimer?.cancel();
+    _idleTimer?.cancel();
     super.dispose();
   }
 
-  void _say(String text) {
-    _bubbleTimer?.cancel();
-    setState(() => _bubble = text);
-    _bubbleTimer = Timer(const Duration(seconds: 2), () {
-      if (mounted) setState(() => _bubble = null);
+  void _showEmote(
+    EmoteTrigger trigger, {
+    required int stage,
+    bool hungry = false,
+  }) {
+    if (!mounted) return;
+    setState(() {
+      _emote = PetExpressionRules.emoteFor(
+        trigger,
+        stage: stage,
+        hungry: hungry,
+        night: PetExpressionRules.isNight(ref.read(nowProvider)().hour),
+        roll: _random.nextInt(100),
+      );
+      _emoteSignal++;
     });
   }
 
@@ -63,11 +89,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(text)));
 
-  Future<void> _tap() async {
+  Future<void> _tap(PetView view) async {
     setState(() => _jump++);
     try {
       final gained = await ref.read(petServiceProvider).tap();
-      _say(gained ? '좋아요!' : '오늘은 충분히 놀았어요');
+      _showEmote(
+        gained ? EmoteTrigger.tapGain : EmoteTrigger.tapNoGain,
+        stage: view.pet.stage,
+      );
     } on AppException catch (e) {
       _toast(e.message);
     }
@@ -80,12 +109,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       context,
       balance: balance,
       full: !PetRules.canFeed(pet.stats),
+      stage: pet.pet.stage,
     );
     if (food == null || !mounted) return;
     final result = await feedPet(context, ref, food);
     if (result == null || !mounted) return;
     setState(() => _jump++);
-    _say(result.grewUp ? '쑥 자랐어요!' : '맛있어요!');
+    _showEmote(
+      result.grewUp ? EmoteTrigger.grewUp : EmoteTrigger.fed,
+      stage: result.view.pet.stage,
+    );
   }
 
   Future<void> _pickPet() async {
@@ -138,7 +171,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           child: _BigButton(
                             label: '돌보기',
                             color: AppColors.butter,
-                            icon: FoodIcon(foods.first, size: 36),
+                            icon: FoodIcon(
+                              foods.first,
+                              stage: pet.value!.pet.stage,
+                              size: 36,
+                            ),
                             onTap: () => _feed(pet.value!),
                           ),
                         ),
@@ -169,54 +206,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  /// 방 위의 상태 카드와 펫. 펫은 바닥 쪽에 선다.
-  Widget _petStage(PetView view) => Stack(
-    children: [
-      Positioned(left: 16, top: 12, child: _StatusCard(view: view)),
-      Align(
-        alignment: const Alignment(0, 0.55),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              height: 44,
-              child: _bubble == null ? null : _SpeechBubble(_bubble!),
-            ),
-            GestureDetector(
-              onTap: _tap,
-              behavior: HitTestBehavior.opaque,
-              child: SizedBox(
-                width: 200,
-                height: 180,
-                child: Stack(
-                  alignment: Alignment.bottomCenter,
-                  children: [
-                    // 바닥 그림자
-                    Container(
-                      width: 110,
-                      height: 16,
-                      decoration: BoxDecoration(
-                        color: AppColors.ink.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                    ),
-                    Positioned(
-                      bottom: 6,
-                      child: PetAvatar(
-                        speciesId: view.pet.speciesId,
-                        stage: view.pet.stage,
-                        expression: view.expression,
-                        jumpSignal: _jump,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+  /// 방 위의 상태 카드와 펫. 펫은 바닥(영역 아래쪽 약 60%)을 돌아다닌다.
+  Widget _petStage(PetView view) => LayoutBuilder(
+    builder: (context, constraints) => Stack(
+      children: [
+        Positioned(left: 16, top: 12, child: _StatusCard(view: view)),
+        Positioned(
+          left: 8,
+          right: 8,
+          top: constraints.maxHeight * 0.38,
+          bottom: 0,
+          child: PetRoamer(
+            speciesId: view.pet.speciesId,
+            stage: view.pet.stage,
+            expression: view.expression,
+            jumpSignal: _jump,
+            emote: _emote,
+            emoteSignal: _emoteSignal,
+            onTap: () => _tap(view),
+          ),
         ),
-      ),
-    ],
+      ],
+    ),
   );
 }
 
@@ -390,23 +401,6 @@ class _StatBar extends StatelessWidget {
       ],
     );
   }
-}
-
-class _SpeechBubble extends StatelessWidget {
-  const _SpeechBubble(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-    decoration: BoxDecoration(
-      color: AppColors.paper,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: AppColors.ink, width: 1.5),
-    ),
-    child: Text(text, style: Theme.of(context).textTheme.titleSmall),
-  );
 }
 
 /// 돌보기·꾸미기 같은 큰 알약 버튼.
