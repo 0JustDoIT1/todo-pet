@@ -26,7 +26,7 @@ Claude가 하는 일: 투명 배경 정리 → 칸 나누기·재배치(펫 3×2
   | --- | --- | --- | --- |
   | 펫 시트 | `assets/pets/<species>/stage<N>.png` | 384×64 (1행 × 6칸, 칸 64×64) | 투명 |
   | 감정 아이콘 | `assets/emotes/emotes.png` | 256×32 (1행 × 8칸, 칸 32×32) | 투명 |
-  | 먹이 | `assets/food/<id>.png` | 32×32 | 투명 |
+  | 먹이 | `assets/food/<등급>.png`(2단계), `<등급>_s1.png`·`<등급>_s3.png` | 32×32 | 투명 |
   | 배경 | `assets/backgrounds/<id>.png` | 256×384 (세로 2:3) | 채움 |
   | 소품 | `assets/props/<id>.png` | 64×64 | 투명 |
   | 프리즈 | `assets/items/freeze.png` | 32×32 | 투명 |
@@ -156,7 +156,40 @@ Top row: 1) a red heart, 2) a music note, 3) a small food bowl, 4) "Zzz" sleep s
 Bottom row: 5) an exclamation mark, 6) a question mark, 7) a sparkle star, 8) two overlapping big pink hearts.
 ```
 
-## 4. 먹이 3장
+## 4. 먹이 9장 (3등급 × 단계 3)
+
+등급별 가격·효과는 같고 메뉴만 단계마다 다르다(PRD 3.3). 2단계 메뉴는 지금 앱에 있는 그림을 그대로 쓴다. 저장 위치: 2단계는 `assets/food/<등급>.png`, 1·3단계는 `assets/food/<등급>_s1.png`·`<등급>_s3.png`.
+
+| 등급 | 1단계 | 2단계 | 3단계 |
+| --- | --- | --- | --- |
+| 기본 (basic) | 젖병 | 기본 사료 | 고급 사료 |
+| 간식 (snack) | 과일 퓨레 | 하트 쿠키 | 마카롱 |
+| 특별 (special) | 말랑 푸딩 | 딸기 케이크 | 특별 정식 |
+
+### 1단계 메뉴 (아기 음식)
+
+### [ ] 젖병 — 원본 파일 이름 `food_basic_s1.png`
+```
+Pixel art food item icon, 16-bit style, clean dark outline, limited palette, single item centered, square image,
+readable at 32x32 pixels, fully transparent background, no text, no logos, no watermark.
+Item: a small baby milk bottle with a pink nipple cap and white milk inside, cute and round.
+```
+
+### [ ] 과일 퓨레 — 원본 파일 이름 `food_snack_s1.png`
+```
+Pixel art food item icon, 16-bit style, clean dark outline, limited palette, single item centered, square image,
+readable at 32x32 pixels, fully transparent background, no text, no logos, no watermark.
+Item: a small round baby bowl of smooth peach-colored fruit puree with a tiny spoon.
+```
+
+### [ ] 말랑 푸딩 — 원본 파일 이름 `food_special_s1.png`
+```
+Pixel art food item icon, 16-bit style, clean dark outline, limited palette, single item centered, square image,
+readable at 32x32 pixels, fully transparent background, no text, no logos, no watermark.
+Item: a wobbly custard pudding with caramel on top and a little cherry, on a small plate with a sparkle.
+```
+
+### 2단계 메뉴 (지금 그림)
 
 ### [x] 기본 사료 — 원본 파일 이름 `food_basic.png`
 ```
@@ -177,6 +210,29 @@ Item: a heart-shaped cookie with pink icing, a generic treat that suits any smal
 Pixel art food item icon, 16-bit style, clean dark outline, limited palette, single item centered, square image,
 readable at 32x32 pixels, fully transparent background, no text, no logos, no watermark.
 Item: a festive plate with a small strawberry cake and a little star sparkle.
+```
+
+### 3단계 메뉴 (고급)
+
+### [ ] 고급 사료 — 원본 파일 이름 `food_basic_s3.png`
+```
+Pixel art food item icon, 16-bit style, clean dark outline, limited palette, single item centered, square image,
+readable at 32x32 pixels, fully transparent background, no text, no logos, no watermark.
+Item: a shiny golden pet bowl filled with colorful premium food pellets and a small green leaf garnish, a generic pet food that suits any small animal.
+```
+
+### [ ] 마카롱 — 원본 파일 이름 `food_snack_s3.png`
+```
+Pixel art food item icon, 16-bit style, clean dark outline, limited palette, single item centered, square image,
+readable at 32x32 pixels, fully transparent background, no text, no logos, no watermark.
+Item: two pastel macarons stacked (pink and mint), a generic treat that suits any small animal.
+```
+
+### [ ] 특별 정식 — 원본 파일 이름 `food_special_s3.png`
+```
+Pixel art food item icon, 16-bit style, clean dark outline, limited palette, single item centered, square image,
+readable at 32x32 pixels, fully transparent background, no text, no logos, no watermark.
+Item: a fancy round tray with a small rice ball, a cute omelet with a ketchup heart, and a few colorful vegetables, no seasonal decorations.
 ```
 
 ## 5. 배경 4장 (기본 방 + 상점 배경 3종)
