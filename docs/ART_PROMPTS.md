@@ -10,7 +10,7 @@
 
 1. **한 대화창에서 순서대로** 만든다. 첫 그림은 고양이 계열 1단계(`cat_stage1`)로 한다. 같은 대화에서 만들어야 그림체가 맞는다.
 2. 아래 프롬프트의 ``` 안쪽만 **그대로** 붙여넣는다. 프롬프트 하나에 그림 하나.
-3. **2단계는 같은 계열 1단계 그림을, 3단계는 2단계 그림을 참고 이미지로 함께 올린다.** 같은 캐릭터가 자란 모습으로 나오게 하기 위해서다.
+3. **펫은 항상 참고 이미지를 함께 올린다.** 1단계는 지금 앱의 같은 계열 그림(그림체 기준), 2단계는 새로 만든 1단계, 3단계는 2단계. 같은 그림체·같은 캐릭터로 나오게 하기 위해서다.
 4. 그림체가 흔들리면 `cat_stage1` 그림을 참고 이미지로 올리고 프롬프트 맨 앞에 `Match the pixel art style of the reference image exactly.`를 붙인다.
 5. 크기: 배경은 **세로 1024×1536**, 나머지는 **정사각형 1024×1024**. 받은 PNG를 줄이거나 자르지 않고 저장한다.
 6. 배경이 흰색·체크무늬로 나오면 "make the background transparent"로 다시 요청한다(배경 그림 4장은 채움이라 제외).
@@ -33,7 +33,7 @@ Claude가 하는 일: 투명 배경 정리 → 칸 나누기·재배치(펫 3×2
   | 앱 아이콘 | `assets/icon/app_icon.png` | 1024×1024 | 채움 |
 
 - **펫 칸 순서**: 생성은 3×2(윗줄 기본·눈 감음·기쁨, 아랫줄 배고픔·걷기1·걷기2), 앱 시트는 `기본 | 눈 감음 | 기쁨 | 배고픔 | 걷기1 | 걷기2`.
-- **펫 자세**: 모든 칸이 몸을 살짝 오른쪽으로 돌린 3/4 측면. 왼쪽으로 갈 때는 앱이 좌우 반전한다.
+- **펫 자세**: 모든 칸이 몸을 아주 살짝 오른쪽으로 돌린 자세. 왼쪽으로 갈 때는 앱이 좌우 반전한다. 팔다리는 짧은 뭉툭발 정도, 무늬(줄무늬·점박이) 없음.
 - **표정 칸 선택 (앱)**: 배고픔 30 이하 → 배고픔 칸, 기분 70 이상 → 기쁨 칸, 그 외 → 기본 칸(눈 감음과 교대). 걸을 때는 걷기 두 칸을 번갈아. 탭하면 기쁨 칸 + 점프.
 - **감정 아이콘 칸 순서**: `하트 | 음표 | 밥그릇 | Zzz | ! | ? | 반짝임 | 큰 하트` (생성은 4×2).
 - **그림자 없음**: 바닥 그림자는 앱에서 그린다.
@@ -44,96 +44,107 @@ Claude가 하는 일: 투명 배경 정리 → 칸 나누기·재배치(펫 3×2
 
 ## 2. 펫 9장 (계열 3 × 단계 3)
 
-계열마다 1단계에서도 구분되게 색을 정했다. 이름은 사용자가 짓는다(기본 이름은 decisions.md).
+**그림체 기준**: 지금 앱에 들어 있는 정면 펫 그림(동글동글한 몸, 큰 눈, 분홍 볼, 굵은 외곽선)이 최종 참고 디자인이다. 넓은 방을 아장아장 돌아다니는 작은 펫이라 팔다리는 짧은 뭉툭발 정도로만 그리고, **줄무늬·점박이 같은 무늬는 넣지 않는다**(단색 + 얼굴·배 색 정도). 1단계 동글이도 계열마다 무늬 대신 모양으로 특색을 준다.
 
-| 계열 (id) | 색 | 1단계 | 2단계 | 3단계 |
+**모든 펫 그림에 참고 이미지를 함께 올린다**: 1단계는 지금 앱의 같은 계열 그림(정면 4칸 시트 원본)을 그림체 참고로, 2단계는 새로 만든 같은 계열 1단계를, 3단계는 2단계를 올린다.
+
+| 계열 (id) | 색 | 1단계 특색 | 2단계 | 3단계 |
 | --- | --- | --- | --- | --- |
-| 고양이 (cat) | 살구·주황 + 크림 배 | 동글이 | 세모 귀·짧은 꼬리 | 줄무늬 고양이 같은 생물, 금색 방울 |
-| 강아지 (dog) | 크림 + 갈색 점박이 | 동글이 | 처진 귀 | 점박이 강아지 같은 생물, 빨간 스카프 |
-| 토끼 (rabbit) | 흰색 + 분홍 | 동글이 | 짧은 귀 | 긴 귀 토끼 같은 생물, 꽃 |
+| 고양이 (cat) | 살구 단색 + 크림 얼굴 | 정수리에 뾰족한 털 한 가닥 | 작고 둥근 세모 귀·짧은 꼬리 | 고양이 같은 생물, 금색 방울 |
+| 강아지 (dog) | 크림 단색 + 연갈색 귀 | 살짝 넓적한 콩 모양, 동그란 갈색 코 | 짧게 처진 연갈색 귀 | 강아지 같은 생물, 빨간 스카프 |
+| 토끼 (rabbit) | 흰 단색 + 분홍 볼·귀 안쪽 | 살짝 길쭉한 찹쌀떡 모양, 등에 작은 솜뭉치 | 짧고 둥근 귀 | 긴 귀 토끼 같은 생물, 귀에 꽃 |
 
-### [ ] 고양이 계열 1단계 — 원본 파일 이름 `cat_stage1.png` (가장 먼저)
+### [ ] 고양이 계열 1단계 — 원본 파일 이름 `cat_stage1.png` (가장 먼저, 지금 고양이 그림을 참고 이미지로)
 ```
-Original virtual pet creature, cute pixel art game sprite sheet, 16-bit style, clean dark outline, limited palette (about 16 colors), soft shading, readable at 64x64 pixels.
-Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no text, no logos, no watermark.
-Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, three-quarter view with the body turned slightly to the right and the face toward the viewer, same position and same size in every cell.
-Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy, small sweat drop), 5) walking: squashed low mid-hop, 6) walking: stretched tall mid-hop.
-The creature: a tiny round soft apricot-orange blob with a cream belly, two shiny dot eyes, rosy cheeks and tiny stubby feet. No ears and no tail yet, so you cannot tell what animal it will become.
+Original virtual pet creature in the same cute chibi pixel art style as the reference image: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
+Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
+16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
+Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
+Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy, small sweat drop), 5) hopping: squashed low, 6) hopping: stretched tall in the air.
+The creature: a small round blob, soft apricot-orange with a cream face, one tiny pointed tuft of fur on top of its head. No ears and no tail yet, so you cannot tell what animal it will become.
 ```
 
 ### [ ] 고양이 계열 2단계 — 원본 파일 이름 `cat_stage2.png` (고양이 1단계 그림을 참고 이미지로)
 ```
-Original virtual pet creature, cute pixel art game sprite sheet, 16-bit style, clean dark outline, limited palette (about 16 colors), soft shading, readable at 64x64 pixels.
-Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no text, no logos, no watermark.
-Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, three-quarter view with the body turned slightly to the right and the face toward the viewer, same position and same size in every cell.
-Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy ears, small sweat drop), 5) walking step A (one foot forward), 6) walking step B (other foot forward).
-The creature: the same creature as the reference image, grown a little bigger. Two small triangle cat-like ears and a short tail are starting to show, faint darker orange stripes on the back, still mostly round. Keep the same colors and face.
+Original virtual pet creature in the same cute chibi pixel art style as the reference image: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
+Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
+16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
+Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
+Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy ears, small sweat drop), 5) waddling: body tilted left, one tiny foot lifted, 6) waddling: body tilted right, other tiny foot lifted.
+The creature: the same creature as the reference image, a little bigger. Two small rounded triangle ears and a short tail have appeared, still mostly round. Same apricot-orange and cream colors, same face.
 ```
 
 ### [ ] 고양이 계열 3단계 — 원본 파일 이름 `cat_stage3.png` (고양이 2단계 그림을 참고 이미지로)
 ```
-Original virtual pet creature, cute pixel art game sprite sheet, 16-bit style, clean dark outline, limited palette (about 16 colors), soft shading, readable at 64x64 pixels.
-Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no text, no logos, no watermark.
-Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, standing on four legs, three-quarter view with the body turned slightly to the right and the face toward the viewer, same position and same size in every cell.
-Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy ears, small sweat drop), 5) walking step A (front left and back right legs forward), 6) walking step B (front right and back left legs forward).
-The creature: the same creature as the reference image, now fully grown into an original cat-like creature: apricot-orange fur with darker orange tabby stripes, cream belly, pointed ears, long fluffy tail held up, small golden bell collar. Keep the same colors and face.
+Original virtual pet creature in the same cute chibi pixel art style as the reference image: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
+Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
+16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
+Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
+Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy ears, small sweat drop), 5) waddling: body tilted left, one tiny foot lifted, 6) waddling: body tilted right, other tiny foot lifted.
+The creature: the same creature as the reference image, now grown into a chibi cat-like creature: pointed ears, a short fluffy tail, a small golden bell on its neck. Same solid apricot-orange body with cream face and belly, same face.
 ```
 
-### [ ] 강아지 계열 1단계 — 원본 파일 이름 `dog_stage1.png`
+### [ ] 강아지 계열 1단계 — 원본 파일 이름 `dog_stage1.png` (지금 강아지 그림을 참고 이미지로)
 ```
-Original virtual pet creature, cute pixel art game sprite sheet, 16-bit style, clean dark outline, limited palette (about 16 colors), soft shading, readable at 64x64 pixels.
-Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no text, no logos, no watermark.
-Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, three-quarter view with the body turned slightly to the right and the face toward the viewer, same position and same size in every cell.
-Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy, small sweat drop), 5) walking: squashed low mid-hop, 6) walking: stretched tall mid-hop.
-The creature: a tiny round cream-colored blob with a few round brown spots, two shiny dot eyes, a tiny dark nose, rosy cheeks and tiny stubby feet. No ears and no tail yet, so you cannot tell what animal it will become.
+Original virtual pet creature in the same cute chibi pixel art style as the reference image: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
+Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
+16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
+Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
+Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy, small sweat drop), 5) hopping: squashed low, 6) hopping: stretched tall in the air.
+The creature: a small blob shaped like a slightly wide bean, soft cream color, with a round brown nose. No ears and no tail yet, so you cannot tell what animal it will become.
 ```
 
 ### [ ] 강아지 계열 2단계 — 원본 파일 이름 `dog_stage2.png` (강아지 1단계 그림을 참고 이미지로)
 ```
-Original virtual pet creature, cute pixel art game sprite sheet, 16-bit style, clean dark outline, limited palette (about 16 colors), soft shading, readable at 64x64 pixels.
-Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no text, no logos, no watermark.
-Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, three-quarter view with the body turned slightly to the right and the face toward the viewer, same position and same size in every cell.
-Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy ears, small sweat drop), 5) walking step A (one foot forward), 6) walking step B (other foot forward).
-The creature: the same creature as the reference image, grown a little bigger. Small brown floppy ear nubs and a tiny tail are starting to show, brown spots on the cream body, still mostly round. Keep the same colors and face.
+Original virtual pet creature in the same cute chibi pixel art style as the reference image: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
+Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
+16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
+Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
+Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy ears, small sweat drop), 5) waddling: body tilted left, one tiny foot lifted, 6) waddling: body tilted right, other tiny foot lifted.
+The creature: the same creature as the reference image, a little bigger. Short floppy light-brown ears and a tiny tail have appeared, still mostly round. Same cream body and brown nose, same face.
 ```
 
 ### [ ] 강아지 계열 3단계 — 원본 파일 이름 `dog_stage3.png` (강아지 2단계 그림을 참고 이미지로)
 ```
-Original virtual pet creature, cute pixel art game sprite sheet, 16-bit style, clean dark outline, limited palette (about 16 colors), soft shading, readable at 64x64 pixels.
-Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no text, no logos, no watermark.
-Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, standing on four legs, three-quarter view with the body turned slightly to the right and the face toward the viewer, same position and same size in every cell.
-Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy ears, small sweat drop), 5) walking step A (front left and back right legs forward), 6) walking step B (front right and back left legs forward).
-The creature: the same creature as the reference image, now fully grown into an original puppy-like creature: cream fur with round brown spots, brown floppy ears, wagging tail, small red scarf. Keep the same colors and face.
+Original virtual pet creature in the same cute chibi pixel art style as the reference image: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
+Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
+16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
+Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
+Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy ears, small sweat drop), 5) waddling: body tilted left, one tiny foot lifted, 6) waddling: body tilted right, other tiny foot lifted.
+The creature: the same creature as the reference image, now grown into a chibi puppy-like creature: longer floppy light-brown ears, a wagging tail, a small red scarf. Same solid cream body and brown nose, same face.
 ```
 
-### [ ] 토끼 계열 1단계 — 원본 파일 이름 `rabbit_stage1.png`
+### [ ] 토끼 계열 1단계 — 원본 파일 이름 `rabbit_stage1.png` (지금 토끼 그림을 참고 이미지로)
 ```
-Original virtual pet creature, cute pixel art game sprite sheet, 16-bit style, clean dark outline, limited palette (about 16 colors), soft shading, readable at 64x64 pixels.
-Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no text, no logos, no watermark.
-Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, three-quarter view with the body turned slightly to the right and the face toward the viewer, same position and same size in every cell.
-Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy, small sweat drop), 5) walking: squashed low mid-hop, 6) walking: stretched tall mid-hop.
-The creature: a tiny round white fluffy blob with pink cheeks, two shiny dot eyes, a tiny pink nose and tiny stubby feet. No ears and no tail yet, so you cannot tell what animal it will become.
+Original virtual pet creature in the same cute chibi pixel art style as the reference image: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
+Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
+16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
+Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
+Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy, small sweat drop), 5) hopping: squashed low, 6) hopping: stretched tall in the air.
+The creature: a small fluffy blob shaped like a slightly tall rice cake (mochi), soft white, with a tiny fluffy puff on its back. No ears yet, so you cannot tell what animal it will become.
 ```
 
 ### [ ] 토끼 계열 2단계 — 원본 파일 이름 `rabbit_stage2.png` (토끼 1단계 그림을 참고 이미지로)
 ```
-Original virtual pet creature, cute pixel art game sprite sheet, 16-bit style, clean dark outline, limited palette (about 16 colors), soft shading, readable at 64x64 pixels.
-Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no text, no logos, no watermark.
-Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, three-quarter view with the body turned slightly to the right and the face toward the viewer, same position and same size in every cell.
-Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy ears, small sweat drop), 5) walking step A (one foot forward), 6) walking step B (other foot forward).
-The creature: the same creature as the reference image, grown a little bigger. Two short rounded ear nubs with pink insides and a fluffy round tail are starting to show, still mostly round. Keep the same colors and face.
+Original virtual pet creature in the same cute chibi pixel art style as the reference image: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
+Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
+16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
+Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
+Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy ears, small sweat drop), 5) waddling: body tilted left, one tiny foot lifted, 6) waddling: body tilted right, other tiny foot lifted.
+The creature: the same creature as the reference image, a little bigger. Two short rounded ears with pink insides have appeared, the fluffy puff became a round tail, still mostly round. Same white body, same face.
 ```
 
 ### [ ] 토끼 계열 3단계 — 원본 파일 이름 `rabbit_stage3.png` (토끼 2단계 그림을 참고 이미지로)
 ```
-Original virtual pet creature, cute pixel art game sprite sheet, 16-bit style, clean dark outline, limited palette (about 16 colors), soft shading, readable at 64x64 pixels.
-Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no text, no logos, no watermark.
-Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, three-quarter view with the body turned slightly to the right and the face toward the viewer, same position and same size in every cell.
-Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy ears, small sweat drop), 5) walking: hopping, crouched, 6) walking: hopping, stretched in the air.
-The creature: the same creature as the reference image, now fully grown into an original bunny-like creature: white fluffy fur, long upright ears with pink insides, fluffy round tail, a small flower on one ear. Keep the same colors and face.
+Original virtual pet creature in the same cute chibi pixel art style as the reference image: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
+Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
+16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
+Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
+Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy ears, small sweat drop), 5) hopping: crouched low, 6) hopping: stretched in the air.
+The creature: the same creature as the reference image, now grown into a chibi bunny-like creature: long upright ears with pink insides, a round fluffy tail, a small flower on one ear. Same solid white body, same face.
 ```
 
-**격자가 잘 안 나올 때**: `The creature:` 줄은 그대로 두고, 6칸 대신 한 칸씩 6번 생성해도 된다. 그때는 칸을 설명하는 줄들을 `Single creature, centered, square image, pose: <neutral idle / eyes closed / happy / hungry / walking step A / walking step B>.`로 바꾸고, 원본 파일 이름 뒤에 `_1`~`_6`을 붙인다(예: `cat_stage1_1.png`).
+**격자가 잘 안 나올 때**: `The creature:` 줄은 그대로 두고, 6칸 대신 한 칸씩 6번 생성해도 된다. 그때는 칸을 설명하는 줄들을 `Single creature, centered, square image, pose: <neutral idle / eyes closed / happy / hungry / walking A / walking B>.`로 바꾸고, 원본 파일 이름 뒤에 `_1`~`_6`을 붙인다(예: `cat_stage1_1.png`).
 
 ## 3. 감정 아이콘 1장
 
