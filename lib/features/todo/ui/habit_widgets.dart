@@ -1,0 +1,136 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/ui/app_theme.dart';
+import '../domain/streak_rules.dart';
+
+/// 잔디·달력 한 칸. [label]은 칸 안 글자(달력의 날짜).
+class HabitCell extends StatelessWidget {
+  const HabitCell({
+    super.key,
+    required this.status,
+    this.label,
+    this.size = 34,
+  });
+
+  final HabitDayStatus status;
+  final String? label;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final (fill, border, fg) = switch (status) {
+      HabitDayStatus.completed => (
+        AppColors.pink,
+        AppColors.pink,
+        Colors.white,
+      ),
+      HabitDayStatus.absent => (
+        const Color(0xFFEADDD4),
+        const Color(0xFFEADDD4),
+        AppColors.inkSoft,
+      ),
+      HabitDayStatus.pending => (
+        AppColors.paper,
+        AppColors.pink,
+        AppColors.ink,
+      ),
+      HabitDayStatus.scheduled => (
+        AppColors.paper,
+        AppColors.line,
+        AppColors.ink,
+      ),
+      HabitDayStatus.none => (
+        Colors.transparent,
+        Colors.transparent,
+        AppColors.inkSoft,
+      ),
+    };
+    final icon = switch (status) {
+      HabitDayStatus.completed => Icons.check,
+      HabitDayStatus.absent => Icons.close,
+      _ => null,
+    };
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(size * 0.3),
+        border: Border.all(color: border, width: 1.5),
+      ),
+      child: label != null
+          ? Text(
+              label!,
+              style: TextStyle(
+                fontSize: 13,
+                color: fg,
+                fontWeight: status == HabitDayStatus.completed
+                    ? FontWeight.bold
+                    : null,
+              ),
+            )
+          : icon == null
+          ? null
+          : Icon(icon, size: size * 0.55, color: fg),
+    );
+  }
+}
+
+/// 불꽃 + "연속 N일" 칩.
+class StreakChip extends StatelessWidget {
+  const StreakChip(this.days, {super.key});
+
+  final int days;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    decoration: BoxDecoration(
+      color: AppColors.pinkSoft,
+      borderRadius: BorderRadius.circular(99),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 4,
+      children: [
+        const Icon(
+          Icons.local_fire_department,
+          size: 14,
+          color: Color(0xFFF07B3F),
+        ),
+        Text(
+          '연속 $days일',
+          style: const TextStyle(fontSize: 12, color: Color(0xFFD9534F)),
+        ),
+      ],
+    ),
+  );
+}
+
+/// 칸 색 설명.
+class HabitLegend extends StatelessWidget {
+  const HabitLegend({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget item(HabitDayStatus s, String text) => Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 4,
+      children: [
+        HabitCell(status: s, size: 16),
+        Text(text, style: const TextStyle(fontSize: 12)),
+      ],
+    );
+    return Wrap(
+      spacing: 12,
+      runSpacing: 6,
+      children: [
+        item(HabitDayStatus.completed, '완료'),
+        item(HabitDayStatus.absent, '결석'),
+        item(HabitDayStatus.pending, '오늘'),
+        item(HabitDayStatus.scheduled, '예정'),
+      ],
+    );
+  }
+}

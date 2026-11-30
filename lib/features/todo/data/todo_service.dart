@@ -7,6 +7,7 @@ import '../../../core/db/app_database.dart';
 import '../../../core/db/database_provider.dart';
 import '../../../core/error/app_exception.dart';
 import '../../points/data/point_service.dart';
+import '../domain/streak_rules.dart';
 import '../domain/todo_enums.dart';
 import '../domain/todo_rules.dart';
 
@@ -17,6 +18,7 @@ class TodayTodo {
     required this.status,
     required this.delayDays,
     required this.items,
+    this.streak = 0,
   });
 
   final Todo todo;
@@ -27,6 +29,9 @@ class TodayTodo {
 
   /// 체크리스트 하위항목 (다른 종류는 빈 목록).
   final List<ChecklistItem> items;
+
+  /// 반복 할일의 현재 습관 스트릭 (다른 종류는 0).
+  final int streak;
 
   bool get isCompleted => status == OccurrenceStatus.completed;
 }
@@ -192,6 +197,11 @@ class TodoService {
           items: todo.type == TodoType.checklist
               ? await _items(todo.id)
               : const [],
+          streak: todo.type == TodoType.repeat
+              ? StreakRules.habitStreak([
+                  for (final o in occurrences) (date: o.date, status: o.status),
+                ], today: today)
+              : 0,
         ),
       );
     }

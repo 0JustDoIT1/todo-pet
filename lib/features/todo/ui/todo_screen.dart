@@ -9,15 +9,18 @@ import '../../../core/ui/point_pill.dart';
 import '../../pet/ui/pet_providers.dart';
 import '../../pet/ui/pet_sprite.dart';
 import '../../points/domain/point_rules.dart';
+import '../data/habit_service.dart';
 import '../data/todo_service.dart';
 import '../domain/categories.dart';
 import '../domain/todo_enums.dart';
 import 'category_style.dart';
 import 'date_label.dart';
+import 'habit_detail_screen.dart';
+import 'habit_widgets.dart';
 import 'todo_form_sheet.dart';
 import 'todo_providers.dart';
 
-/// 할일 화면 (PRD F2): 오늘 / 캘린더 / 완료. 등록은 '새 할 일 추가하기' 줄에서.
+/// 할일 화면 (PRD F2): 오늘 / 캘린더 / 습관 / 완료. 등록은 '새 할 일 추가하기' 줄에서.
 class TodoScreen extends ConsumerWidget {
   const TodoScreen({super.key});
 
@@ -27,7 +30,7 @@ class TodoScreen extends ConsumerWidget {
     final today = dateKey(ref.watch(nowProvider)());
 
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('할일'),
@@ -38,12 +41,13 @@ class TodoScreen extends ConsumerWidget {
                 child: PointPill(balance),
               ),
           ],
-          bottom: const PillTabBar(labels: ['오늘', '캘린더', '완료']),
+          bottom: const PillTabBar(labels: ['오늘', '캘린더', '습관', '완료']),
         ),
         body: TabBarView(
           children: [
             _TodayTab(today: today),
             _CalendarTab(today: today),
+            const _HabitTab(),
             const _HistoryTab(),
           ],
         ),
@@ -293,6 +297,103 @@ class _ReadOnlyTile extends StatelessWidget {
   }
 }
 
+/// 습관 보기 (PRD F7): 반복 할일마다 최근 7일 잔디와 현재 스트릭. 누르면 습관 상세.
+class _HabitTab extends ConsumerWidget {
+  const _HabitTab();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return ref
+        .watch(habitsProvider)
+        .when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Center(child: Text('불러오지 못했어요: $e')),
+          data: (habits) => habits.isEmpty
+              ? const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(32),
+                    child: Text(
+                      '반복 할일을 만들면 여기서 습관으로 볼 수 있어요',
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                )
+              : ListView(
+                  padding: const EdgeInsets.only(top: 4, bottom: 24),
+                  children: [
+                    for (final h in habits) _HabitCard(habit: h),
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(20, 8, 20, 0),
+                      child: HabitLegend(),
+                    ),
+                  ],
+                ),
+        );
+  }
+}
+
+class _HabitCard extends StatelessWidget {
+  const _HabitCard({required this.habit});
+
+  final HabitSummary habit;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => HabitDetailScreen(todoId: habit.todo.id),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 12, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 10,
+            children: [
+              Row(
+                spacing: 8,
+                children: [
+                  Expanded(
+                    child: Text(
+                      habit.todo.title,
+                      style: textTheme.titleMedium,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (habit.streak > 0) StreakChip(habit.streak),
+                  const Icon(Icons.chevron_right, color: AppColors.inkSoft),
+                ],
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  for (final d in habit.recentDays)
+                    Column(
+                      spacing: 4,
+                      children: [
+                        Text(
+                          weekdayName(weekdayIndex(d.date)),
+                          style: textTheme.bodySmall?.copyWith(
+                            color: AppColors.inkSoft,
+                          ),
+                        ),
+                        HabitCell(status: d.status),
+                      ],
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// 완료 기록: 최근 완료한 순서, 날짜별로 묶는다.
 class _HistoryTab extends ConsumerWidget {
   const _HistoryTab();
@@ -385,6 +486,7 @@ class _TodoTile extends ConsumerWidget {
           ),
         if (todo.type == TodoType.repeat)
           _Chip(Icons.repeat, weekdaysLabel(todo.repeatWeekdays ?? 0)),
+        if (item.streak > 0) StreakChip(item.streak),
         if (todo.type == TodoType.checklist)
           _Chip(
             Icons.checklist,

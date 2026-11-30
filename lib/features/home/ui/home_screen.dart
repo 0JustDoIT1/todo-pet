@@ -239,10 +239,42 @@ class _TopBar extends StatelessWidget {
         const Icon(Icons.pets, color: AppColors.pink, size: 28),
         Text('투두펫', style: Theme.of(context).textTheme.headlineSmall),
         const Spacer(),
+        const _AttendancePill(),
         if (balance != null) PointPill(balance!),
       ],
     ),
   );
+}
+
+/// 출석 스트릭 "연속 N일" (PRD F8). 0일이면 숨긴다.
+class _AttendancePill extends ConsumerWidget {
+  const _AttendancePill();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final days = ref.watch(attendanceStreakProvider).value ?? 0;
+    if (days == 0) return const SizedBox.shrink();
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.pinkSoft,
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: AppColors.ink, width: 1.5),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 4,
+        children: [
+          const Icon(
+            Icons.local_fire_department,
+            size: 20,
+            color: Color(0xFFF07B3F),
+          ),
+          Text('연속 $days일', style: Theme.of(context).textTheme.titleSmall),
+        ],
+      ),
+    );
+  }
 }
 
 /// 이름·단계와 기분·배고픔·애정도 게이지.

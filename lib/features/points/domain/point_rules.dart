@@ -1,3 +1,4 @@
+import '../../todo/domain/streak_rules.dart';
 import '../../todo/domain/todo_enums.dart';
 
 /// 포인트 정산 규칙 (PRD 3.2). Flutter·DB에 의존하지 않는 순수 함수만 둔다.
@@ -16,14 +17,17 @@ abstract final class PointRules {
   /// 완료 시 지급할 포인트.
   ///
   /// [todayEarned]는 오늘 날짜의 완료 지급과 취소 차감을 합한 값이다(먹이·입양 지출은 빼고 계산).
+  /// [habitStreak]는 반복 할일일 때 이번 완료를 포함한 습관 스트릭이다. 보너스를 더한 값도
+  /// 일일 상한에 포함한다 (PRD 3.6).
   /// 상한을 넘는 부분은 지급하지 않고, 상한에 이미 닿았으면 0을 돌려준다(0P로 기록).
   static int completionGrant({
     required Difficulty difficulty,
     required int todayEarned,
+    int habitStreak = 0,
   }) {
     final remaining = dailyCap - todayEarned;
     if (remaining <= 0) return 0;
-    final base = basePoints(difficulty);
+    final base = StreakRules.withBonus(basePoints(difficulty), habitStreak);
     return base < remaining ? base : remaining;
   }
 

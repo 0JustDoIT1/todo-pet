@@ -6,6 +6,7 @@ import '../../../core/date/now_provider.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/db/database_provider.dart';
 import '../../../core/error/app_exception.dart';
+import '../../todo/domain/streak_rules.dart';
 import '../../todo/domain/todo_enums.dart';
 import '../domain/point_reason.dart';
 import '../domain/point_rules.dart';
@@ -75,6 +76,9 @@ class PointService {
     final grant = PointRules.completionGrant(
       difficulty: todo.difficulty,
       todayEarned: await todayEarned(),
+      habitStreak: todo.type == TodoType.repeat
+          ? await _habitStreakBefore(todoId, today) + 1
+          : 0,
     );
 
     final now = _now();
@@ -185,6 +189,18 @@ class PointService {
           ),
         );
   });
+
+  /// 오늘 이전까지의 습관 스트릭. 이번 완료를 더하면 보너스 기준이 된다.
+  Future<int> _habitStreakBefore(int todoId, String today) async {
+    final rows =
+        await (_db.select(_db.todoOccurrences)..where(
+              (o) => o.todoId.equals(todoId) & o.date.isSmallerThanValue(today),
+            ))
+            .get();
+    return StreakRules.habitStreak([
+      for (final o in rows) (date: o.date, status: o.status),
+    ], today: today);
+  }
 
   Future<TodoOccurrence?> _findOccurrence(int todoId, String date) =>
       (_db.select(_db.todoOccurrences)

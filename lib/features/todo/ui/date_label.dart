@@ -18,6 +18,12 @@ String weekdaysLabel(int mask) {
   ].join('·');
 }
 
+/// 'yyyy-MM-dd'의 요일 번호 (월=0 … 일=6).
+int weekdayIndex(String key) {
+  final p = key.split('-').map(int.parse).toList();
+  return DateTime.utc(p[0], p[1], p[2]).weekday - 1;
+}
+
 /// 요일 이름 (월=0 … 일=6).
 String weekdayName(int index) => _weekdays[index];
 

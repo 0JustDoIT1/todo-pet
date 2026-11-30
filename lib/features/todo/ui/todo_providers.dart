@@ -5,6 +5,7 @@ import '../../../core/error/app_exception.dart';
 import '../../../core/ui/day_change_watcher.dart';
 import '../../../core/ui/main_tab.dart';
 import '../../points/data/point_service.dart';
+import '../data/habit_service.dart';
 import '../data/todo_service.dart';
 
 /// 오늘 목록. 날짜 넘김 처리가 끝난 뒤에 불러온다.
@@ -39,6 +40,30 @@ final completedHistoryProvider = FutureProvider<List<CompletedTodo>>(
   (ref) => ref.watch(todoServiceProvider).completedHistory(),
 );
 
+/// 습관 보기 (PRD F7).
+final habitsProvider = FutureProvider<List<HabitSummary>>((ref) async {
+  await ref.watch(dayRolloverProvider.future);
+  return ref.watch(habitServiceProvider).habits();
+});
+
+/// 습관 상세의 한 달 (할일 id, 연, 월).
+final habitMonthProvider =
+    FutureProvider.family<HabitMonth, ({int todoId, int year, int month})>((
+      ref,
+      key,
+    ) async {
+      await ref.watch(dayRolloverProvider.future);
+      return ref
+          .watch(habitServiceProvider)
+          .month(key.todoId, key.year, key.month);
+    });
+
+/// 출석 스트릭 "연속 N일" (PRD F8).
+final attendanceStreakProvider = FutureProvider<int>((ref) async {
+  await ref.watch(dayRolloverProvider.future);
+  return ref.watch(habitServiceProvider).attendanceStreak();
+});
+
 /// 포인트 잔액.
 final balanceProvider = FutureProvider<int>(
   (ref) => ref.watch(pointServiceProvider).balance(),
@@ -60,6 +85,9 @@ Future<void> runTodoAction(
   ref.invalidate(todayTodosProvider);
   ref.invalidate(dateTodosProvider);
   ref.invalidate(completedHistoryProvider);
+  ref.invalidate(habitsProvider);
+  ref.invalidate(habitMonthProvider);
+  ref.invalidate(attendanceStreakProvider);
   ref.invalidate(balanceProvider);
   if (message != null) {
     messenger
