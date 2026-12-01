@@ -23,6 +23,7 @@ import '../../pet/ui/pet_sprite.dart';
 import '../../shop/domain/shop_items.dart';
 import '../../shop/ui/shop_providers.dart';
 import '../../todo/ui/todo_providers.dart';
+import '../../stats/ui/stats_screen.dart';
 import 'decor_layer.dart';
 import 'room_background.dart';
 
@@ -317,6 +318,15 @@ class _TopBar extends StatelessWidget {
         const Spacer(),
         const _AttendancePill(),
         if (balance != null) PointPill(balance!),
+        // 통계 (PRD 3.10: 홈에서 들어간다)
+        IconButton(
+          tooltip: '통계',
+          visualDensity: VisualDensity.compact,
+          icon: const Icon(Icons.bar_chart_rounded, color: AppColors.ink),
+          onPressed: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute<void>(builder: (_) => const StatsScreen())),
+        ),
       ],
     ),
   );
