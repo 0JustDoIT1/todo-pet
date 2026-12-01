@@ -38,24 +38,11 @@ class PetSprite extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = stage.clamp(1, petArtMaxStage);
-    final index = cell.index;
-    Widget image = SizedBox.square(
-      dimension: size,
-      child: ClipRect(
-        child: OverflowBox(
-          maxWidth: size * petSheetCells,
-          maxHeight: size,
-          // 칸 i → 정렬 x = -1 + i × 2 / (칸 수 - 1)
-          alignment: Alignment(-1 + index * 2 / (petSheetCells - 1), 0),
-          child: Image.asset(
-            'assets/pets/$speciesId/stage$s.png',
-            width: size * petSheetCells,
-            height: size,
-            fit: BoxFit.fill,
-            filterQuality: FilterQuality.none,
-          ),
-        ),
-      ),
+    Widget image = SheetCell(
+      'assets/pets/$speciesId/stage$s.png',
+      cells: petSheetCells,
+      index: cell.index,
+      size: size,
     );
     if (silhouette) {
       image = ColorFiltered(
@@ -67,8 +54,8 @@ class PetSprite extends StatelessWidget {
   }
 }
 
-/// 그림이 있는 먹이 메뉴 단계. 1·3단계 그림(`<등급>_s1.png`·`<등급>_s3.png`)을 넣으면 추가한다.
-const foodArtStages = {2};
+/// 그림이 있는 먹이 메뉴 단계. 2단계는 `<등급>.png`, 1·3단계는 `<등급>_s1.png`·`<등급>_s3.png`.
+const foodArtStages = {1, 2, 3};
 
 /// 먹이 아이콘 (32×32 원본을 확대). [stage] 단계 메뉴 그림, 없으면 2단계 그림.
 class FoodIcon extends StatelessWidget {
@@ -87,12 +74,13 @@ class FoodIcon extends StatelessWidget {
     },
     width: size,
     height: size,
+    fit: BoxFit.contain,
     filterQuality: FilterQuality.none,
   );
 }
 
-/// 감정 아이콘. 도트 시트(`assets/emotes/emotes.png`)가 들어오기 전까지
-/// Material 아이콘으로 임시 표시한다.
+/// 감정 아이콘. 도트 시트(`assets/emotes/emotes.png`, 1행 8칸)에서 한 칸을 보여준다.
+/// 칸 순서는 [Emote] 순서와 같다 (docs/ART_PROMPTS.md 1장).
 class EmoteIcon extends StatelessWidget {
   const EmoteIcon(this.emote, {super.key, this.size = 36});
 
@@ -100,30 +88,47 @@ class EmoteIcon extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) {
-    final (icon, color) = switch (emote) {
-      Emote.heart => (Icons.favorite, const Color(0xFFE85A6B)),
-      Emote.note => (Icons.music_note, const Color(0xFF7C6FD6)),
-      Emote.food => (Icons.rice_bowl, const Color(0xFFE39B3A)),
-      Emote.sleep => (Icons.bedtime, const Color(0xFF5B7FC7)),
-      Emote.exclaim => (Icons.priority_high, const Color(0xFFE0533D)),
-      Emote.question => (Icons.question_mark, const Color(0xFF4F9C8A)),
-      Emote.sparkle => (Icons.auto_awesome, const Color(0xFFF2B233)),
-      Emote.bigHeart => (Icons.favorite, const Color(0xFFFF4F8B)),
-    };
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: AppColors.paper,
-        shape: BoxShape.circle,
-        border: Border.all(color: AppColors.ink, width: 1.5),
+  Widget build(BuildContext context) => SheetCell(
+    'assets/emotes/emotes.png',
+    cells: Emote.values.length,
+    index: emote.index,
+    size: size,
+  );
+}
+
+/// 가로 1행 시트에서 [index]번째 정사각형 칸만 [size] 크기로 보여준다.
+/// 픽셀이 흐려지지 않게 FilterQuality.none.
+class SheetCell extends StatelessWidget {
+  const SheetCell(
+    this.asset, {
+    super.key,
+    required this.cells,
+    required this.index,
+    required this.size,
+  });
+
+  final String asset;
+  final int cells;
+  final int index;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: size,
+    child: ClipRect(
+      child: OverflowBox(
+        maxWidth: size * cells,
+        maxHeight: size,
+        // 칸 i → 정렬 x = -1 + i × 2 / (칸 수 - 1)
+        alignment: Alignment(-1 + index * 2 / (cells - 1), 0),
+        child: Image.asset(
+          asset,
+          width: size * cells,
+          height: size,
+          fit: BoxFit.fill,
+          filterQuality: FilterQuality.none,
+        ),
       ),
-      child: Icon(
-        icon,
-        color: color,
-        size: size * (emote == Emote.bigHeart ? 0.72 : 0.58),
-      ),
-    );
-  }
+    ),
+  );
 }

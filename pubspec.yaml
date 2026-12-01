@@ -60,13 +60,17 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  # 펫 표정 시트와 먹이 아이콘. 규격은 docs/ART_PROMPTS.md, 출처는 ASSETS.md.
+  # 펫 시트, 먹이·감정·소품·프리즈 아이콘, 배경. 규격은 docs/ART_PROMPTS.md, 출처는 ASSETS.md.
   # assets/fonts/OFL.txt는 글꼴 라이선스(앱 라이선스 화면에 표시).
   assets:
     - assets/pets/cat/
     - assets/pets/dog/
     - assets/pets/rabbit/
     - assets/food/
+    - assets/emotes/
+    - assets/props/
+    - assets/items/
+    - assets/backgrounds/
     - assets/fonts/OFL.txt
 
   # 제목·버튼·숫자용 둥근 글꼴 (OFL). 본문은 기본 글꼴.
