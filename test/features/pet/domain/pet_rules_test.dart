@@ -108,6 +108,12 @@ void main() {
       expect(exp(31, 70), PetExpression.happy);
       expect(exp(31, 69), PetExpression.neutral);
     });
+
+    test('배고프지 않고 기분 30 이하면 우울, 배고픔이 우선', () {
+      expect(exp(31, 30), PetExpression.sad);
+      expect(exp(31, 31), PetExpression.neutral);
+      expect(exp(30, 10), PetExpression.hungry);
+    });
   });
 
   group('이름', () {

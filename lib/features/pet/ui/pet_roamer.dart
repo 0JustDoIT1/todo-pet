@@ -68,7 +68,8 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
   Timer? _cheerTimer;
   Size _area = Size.zero;
 
-  PetMotion get _motion => PetExpressionRules.motion(widget.stage);
+  PetMotion get _motion =>
+      PetExpressionRules.motionFor(widget.stage, widget.expression);
 
   @override
   void initState() {
@@ -119,7 +120,10 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     if (_area.isEmpty) return;
     final m = _motion;
 
-    if (_walking) {
+    if (!m.roams) {
+      // 배고프면 그 자리에 멈춰서 기다린다(먹이를 주면 다시 돌아다닌다).
+      if (_walking) setState(() => _walking = false);
+    } else if (_walking) {
       // 영역 너비 기준 속도로 목표까지 걷는다(세로도 같은 실제 속도).
       final delta = _target - _pos;
       final px = Offset(delta.dx * _area.width, delta.dy * _area.height);
@@ -170,6 +174,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     }
     return switch (widget.expression) {
       PetExpression.hungry => SpriteCell.hungry,
+      PetExpression.sad => SpriteCell.sad,
       PetExpression.happy => SpriteCell.happy,
       PetExpression.neutral =>
         _blinking ? SpriteCell.blink : SpriteCell.neutral,

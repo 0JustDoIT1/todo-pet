@@ -4,14 +4,18 @@ import '../../../core/ui/app_theme.dart';
 import '../domain/foods.dart';
 import '../domain/pet_expression_rules.dart';
 
-/// 펫 시트의 칸 (PRD 3.5): 기본 | 눈 감음 | 기쁨 | 배고픔 | 걷기1 | 걷기2.
-enum SpriteCell { neutral, blink, happy, hungry, walk1, walk2 }
+/// 펫 시트의 칸 (PRD 3.5): 기본 | 눈 감음 | 기쁨 | 배고픔 | 걷기1 | 걷기2 | 우울.
+enum SpriteCell { neutral, blink, happy, hungry, walk1, walk2, sad }
 
 /// 그림이 있는 마지막 단계. 더 높은 단계는 이 단계 그림을 쓴다 (PRD 3.5).
 const petArtMaxStage = 3;
 
-/// 펫 시트의 칸 수 (표정 4 + 걷기 2).
-const petSheetCells = 6;
+/// 시트에 우울 칸(7번째)이 있는지. 우울 그림을 넣으면 true로 바꾼다.
+/// 없으면 우울 칸 대신 기본 칸을 보여준다.
+const petSheetHasSad = false;
+
+/// 펫 시트의 칸 수 (표정 4 + 걷기 2, 우울 그림이 있으면 + 우울 1).
+const petSheetCells = petSheetHasSad ? 7 : 6;
 
 /// 펫 그림이 바라보는 방향. 지금 그림은 몸이 보는 사람 기준 왼쪽으로 돌아 있다
 /// (docs/ART_PROMPTS.md 1장). 오른쪽으로 갈 때 좌우 반전한다.
@@ -41,7 +45,9 @@ class PetSprite extends StatelessWidget {
     Widget image = SheetCell(
       'assets/pets/$speciesId/stage$s.png',
       cells: petSheetCells,
-      index: cell.index,
+      index: cell == SpriteCell.sad && !petSheetHasSad
+          ? SpriteCell.neutral.index
+          : cell.index,
       size: size,
     );
     if (silhouette) {

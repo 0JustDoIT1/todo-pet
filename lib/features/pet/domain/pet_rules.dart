@@ -2,7 +2,8 @@ import '../../../core/error/app_exception.dart';
 import 'foods.dart';
 
 /// 펫 표정 (PRD 3.5). 눈 감음은 화면에서 기본 표정과 교대로 쓴다.
-enum PetExpression { neutral, happy, hungry }
+/// sad: 기분이 낮을 때(배고프지 않을 때만).
+enum PetExpression { neutral, happy, hungry, sad }
 
 /// 시간 경과를 반영한 현재 수치. 저장값은 정수지만 계산은 실수로 한다.
 class PetStats {
@@ -115,10 +116,18 @@ abstract final class PetRules {
     _ => null,
   };
 
-  /// 표정 선택: 배고픔 30 이하 → 배고픔, 기분 70 이상 → 기쁨, 그 외 기본.
+  /// 배고픔 이 값 이하면 배고픈 표정, 기분 이 값 이하면 우울한 표정. 초기값.
+  static const hungryAt = 30;
+  static const sadAt = 30;
+
+  /// 기분 이 값 이상이면 기쁜 표정.
+  static const happyAt = 70;
+
+  /// 표정 선택: 배고픔 30 이하 → 배고픔, 기분 30 이하 → 우울, 기분 70 이상 → 기쁨, 그 외 기본.
   static PetExpression expression(PetStats stats) {
-    if (stats.hungerValue <= 30) return PetExpression.hungry;
-    if (stats.moodValue >= 70) return PetExpression.happy;
+    if (stats.hungerValue <= hungryAt) return PetExpression.hungry;
+    if (stats.moodValue <= sadAt) return PetExpression.sad;
+    if (stats.moodValue >= happyAt) return PetExpression.happy;
     return PetExpression.neutral;
   }
 

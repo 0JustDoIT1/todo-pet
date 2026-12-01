@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:todo_pet/features/pet/domain/pet_expression_rules.dart';
+import 'package:todo_pet/features/pet/domain/pet_rules.dart';
 
 void main() {
   group('감정 아이콘 (PRD 3.5)', () {
@@ -85,5 +86,19 @@ void main() {
     expect([m1.size, m2.size, m3.size], [80, 96, 112]);
     expect(m1.speed < m2.speed && m2.speed < m3.speed, isTrue);
     expect([m1.tricks, m2.tricks, m3.tricks], [false, false, true]);
+  });
+
+  test('배고프면 멈추고, 우울하면 느리고 짧게 걷는다 (크기는 단계대로)', () {
+    final normal = PetExpressionRules.motionFor(3, PetExpression.neutral);
+    final hungry = PetExpressionRules.motionFor(3, PetExpression.hungry);
+    final sad = PetExpressionRules.motionFor(3, PetExpression.sad);
+    expect(normal.roams, isTrue);
+    expect(hungry.roams, isFalse);
+    expect(sad.roams, isTrue);
+    expect(sad.speed < normal.speed, isTrue);
+    expect(sad.maxStep < normal.maxStep, isTrue);
+    expect(sad.pauseMinMs > normal.pauseMinMs, isTrue);
+    expect([hungry.tricks, sad.tricks], [false, false]);
+    expect([hungry.size, sad.size], [normal.size, normal.size]);
   });
 }

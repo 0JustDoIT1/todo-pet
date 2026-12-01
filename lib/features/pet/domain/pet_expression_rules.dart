@@ -1,3 +1,5 @@
+import 'pet_rules.dart';
+
 /// 감정 아이콘 (PRD 3.5). 시트 칸 순서와 같다:
 /// 하트 | 음표 | 밥그릇 | Zzz | ! | ? | 반짝임 | 큰 하트.
 enum Emote { heart, note, food, sleep, exclaim, question, sparkle, bigHeart }
@@ -23,6 +25,7 @@ enum EmoteTrigger {
 /// 단계별 움직임 (PRD 3.5): 클수록 빠르고 멀리, 3단계는 가끔 점프·빙글.
 class PetMotion {
   const PetMotion({
+    this.roams = true,
     required this.size,
     required this.speed,
     required this.maxStep,
@@ -31,6 +34,9 @@ class PetMotion {
     required this.stepMs,
     required this.tricks,
   });
+
+  /// 돌아다니는지. 배고프면 멈춰서 기다린다.
+  final bool roams;
 
   /// 화면 크기(dp).
   final double size;
@@ -98,6 +104,34 @@ abstract final class PetExpressionRules {
 
   /// 밤(22시~7시)에는 Zzz를 띄운다.
   static bool isNight(int hour) => hour >= 22 || hour < 7;
+
+  /// 단계와 표정에 따른 움직임 (PRD 3.5).
+  /// 배고프면 제자리에서 멈추고, 우울하면 느리게 조금만 걷는다. 크기는 단계대로.
+  static PetMotion motionFor(int stage, PetExpression expression) {
+    final m = motion(stage);
+    return switch (expression) {
+      PetExpression.hungry => PetMotion(
+        roams: false,
+        size: m.size,
+        speed: m.speed,
+        maxStep: m.maxStep,
+        pauseMinMs: m.pauseMinMs,
+        pauseMaxMs: m.pauseMaxMs,
+        stepMs: m.stepMs,
+        tricks: false,
+      ),
+      PetExpression.sad => PetMotion(
+        size: m.size,
+        speed: m.speed * 0.5,
+        maxStep: m.maxStep * 0.4,
+        pauseMinMs: m.pauseMinMs * 2,
+        pauseMaxMs: m.pauseMaxMs * 2,
+        stepMs: (m.stepMs * 1.5).round(),
+        tricks: false,
+      ),
+      _ => m,
+    };
+  }
 
   /// 단계별 움직임.
   static PetMotion motion(int stage) => switch (stage) {

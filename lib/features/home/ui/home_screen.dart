@@ -53,9 +53,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       (_) => ref.invalidate(activePetProvider),
     );
     // 가만히 있을 때도 가끔 감정 아이콘을 띄운다(배고프면 밥그릇, 밤이면 Zzz).
+    // 우울할 때는 표정으로 보여주고 아이콘은 띄우지 않는다.
     _idleTimer = Timer.periodic(const Duration(seconds: 20), (_) {
       final view = ref.read(activePetProvider).value;
-      if (view == null || _random.nextDouble() < 0.4) return;
+      if (view == null || view.expression == PetExpression.sad) return;
+      if (_random.nextDouble() < 0.4) return;
       _showEmote(
         EmoteTrigger.idle,
         stage: view.pet.stage,

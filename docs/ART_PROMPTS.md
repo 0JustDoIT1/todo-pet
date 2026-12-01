@@ -25,7 +25,7 @@ Claude가 하는 일: 투명 배경 확인 → 효과선 등 잔여물 지우기
 
   | 종류 | 앱 안 위치 | 최종 크기 | 배경 |
   | --- | --- | --- | --- |
-  | 펫 시트 | `assets/pets/<species>/stage<N>.png` | 384×64 (1행 × 6칸, 칸 64×64) | 투명 |
+  | 펫 시트 | `assets/pets/<species>/stage<N>.png` | 384×64 (1행 × 6칸, 칸 64×64). 우울 칸을 넣으면 448×64(7칸) | 투명 |
   | 감정 아이콘 | `assets/emotes/emotes.png` | 256×32 (1행 × 8칸, 칸 32×32) | 투명 |
   | 먹이 | `assets/food/<등급>.png`(2단계), `<등급>_s1.png`·`<등급>_s3.png` | 32×32 | 투명 |
   | 배경 | `assets/backgrounds/<id>.png` | 256×512 (위 384는 원래 그림, 아래는 바닥 무늬를 이어 붙임) | 채움 |
@@ -33,10 +33,10 @@ Claude가 하는 일: 투명 배경 확인 → 효과선 등 잔여물 지우기
   | 프리즈 | `assets/items/freeze.png` | 32×32 | 투명 |
   | 앱 아이콘 | `assets/icon/app_icon.png` | 1024×1024 | 채움 |
 
-- **펫 칸 순서**: 생성은 3×2(윗줄 기본·눈 감음·기쁨, 아랫줄 배고픔·움직임1·움직임2), 앱 시트는 `기본 | 눈 감음 | 기쁨 | 배고픔 | 걷기1 | 걷기2`.
+- **펫 칸 순서**: 생성은 3×2(윗줄 기본·눈 감음·기쁨, 아랫줄 배고픔·움직임1·움직임2) + 우울 1장(2-1장), 앱 시트는 `기본 | 눈 감음 | 기쁨 | 배고픔 | 걷기1 | 걷기2 | 우울`.
 - **펫 자세**: 얼굴은 보는 사람을 향하고 몸은 **보는 사람 기준 왼쪽으로 살짝 돈** 3/4 자세(꼬리가 오른쪽에 보임). 토끼 2·3단계의 움직임 칸은 얼굴은 정면, 몸은 왼쪽으로 깡총. 앱은 오른쪽으로 갈 때 좌우 반전한다(`pet_sprite.dart`의 `petArtFacesLeft`).
 - **펫 특징**: 고양이 줄무늬와 강아지 짝짝이 귀(보는 사람 기준 왼쪽 황갈·오른쪽 진초콜릿)는 캐릭터 식별 요소라 모든 단계에 유지한다. 배고픔 칸은 모든 계열이 파란 땀방울. 방울·스카프·꽃·옷 같은 소품은 없다.
-- **표정 칸 선택 (앱)**: 배고픔 30 이하 → 배고픔 칸, 기분 70 이상 → 기쁨 칸, 그 외 → 기본 칸(눈 감음과 교대). 움직일 때는 움직임 두 칸을 번갈아. 탭하면 기쁨 칸 + 점프.
+- **표정 칸 선택 (앱)**: 배고픔 30 이하 → 배고픔 칸(멈춰서 기다림), 기분 30 이하 → 우울 칸(느리게 조금만 걸음), 기분 70 이상 → 기쁨 칸, 그 외 → 기본 칸(눈 감음과 교대). 움직일 때는 움직임 두 칸을 번갈아. 탭하면 기쁨 칸 + 점프.
 - **감정 아이콘 칸 순서**: `하트 | 음표 | 밥그릇 | Zzz | ! | ? | 반짝임 | 큰 하트` (생성은 4×2).
 - **그림자·효과선 없음**: 바닥 그림자와 움직임은 앱에서 그린다. 그림에 효과선(움직임 선)·빛 번짐을 넣지 않는다.
 - **오리지널 캐릭터**: 기존 게임·애니메이션(다마고치, 디지몬, 포켓몬 등) 캐릭터를 닮지 않게 한다. 프롬프트에 이미 들어 있다.
@@ -158,6 +158,104 @@ The character: a grown, fluffier chibi bunny sitting upright, still cute with a 
 ```
 
 **격자가 잘 안 나올 때**: `Style:`·`The character:` 줄은 그대로 두고, 6칸 대신 한 칸씩 6번 생성해도 된다. 그때는 `Landscape image ...` 줄과 칸을 설명하는 줄을 `Square image 1024x1024, a single character centered, pose: <칸 설명 하나>.`로 바꾸고, 원본 파일 이름 뒤에 `_1`~`_6`을 붙인다(예: `cat_stage1_1.png`).
+
+## 2-1. 펫 우울 칸 9장 (계열 3 × 단계 3)
+
+기분이 30 이하일 때(배고프지 않을 때) 멈춰 있는 동안 보여주는 표정이다. 시트의 7번째 칸으로 붙인다(앱 시트 448×64). 그림이 들어오기 전에는 기본 칸을 보여준다(`pet_sprite.dart`의 `petSheetHasSad`).
+
+- 한 장에 한 칸만 그린다. 배고픔 칸(걱정 눈썹·`o` 입·땀방울)과 헷갈리지 않게 **땀방울·눈물 없이** 처진 눈·내려간 입·처진 귀로 우울함을 보여준다.
+- 자세는 그 펫의 기본 칸과 같다(몸을 보는 사람 기준 왼쪽으로 살짝 돌림). Claude가 기본 칸과 같은 키·발 높이로 맞춘다.
+- 원본 파일 이름: `<species>_stage<N>_sad.png`, 원본 폴더에 넣는다.
+
+### [ ] 고양이 계열 1단계 우울 — 원본 파일 이름 `cat_stage1_sad.png`
+```
+Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Square image 1024x1024, one single full-body character centered, face toward the viewer, body turned very slightly to the viewer's left so the tail shows on the right.
+Pose: sad and gloomy, sitting still: eyes half-closed and looking down, eyebrows slanted sadly, a small downturned mouth, ears drooping, body slightly slumped. No sweat drop, no tears, no rain cloud, no symbols.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a baby kitten shaped like a soft round bun, wider than tall, head and body almost one shape, lying low with only tiny stub paws showing and just the tip of a tiny tail. Warm apricot-orange fur (#fdab58), cream face, muzzle and belly (#fde1c4), one short darker orange stripe on the forehead, two small rounded triangle ears with cream insides, short dark whisker lines on both cheeks. No separate chest, no large pointed ears, no long tail, no collar or bell.
+```
+
+### [ ] 고양이 계열 2단계 우울 — 원본 파일 이름 `cat_stage2_sad.png`
+```
+Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Square image 1024x1024, one single full-body character centered, face toward the viewer, body turned very slightly to the viewer's left so the tail shows on the right.
+Pose: sad and gloomy, sitting still: eyes half-closed and looking down, eyebrows slanted sadly, a small downturned mouth, ears drooping, body slightly slumped. No sweat drop, no tears, no rain cloud, no symbols.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a small chibi kitten sitting upright, a little taller than a round baby, big round head and small body. Warm apricot-orange fur (#fdab58), two or three short darker orange stripes on the forehead, triangle ears with cream insides, cream muzzle (#fde1c4), a fluffy cream chest tuft, cream paws, short dark whisker lines, a curled tail with a few darker orange bands. No pink inner ears, no stripes on the body or legs, no collar or bell.
+```
+
+### [ ] 고양이 계열 3단계 우울 — 원본 파일 이름 `cat_stage3_sad.png`
+```
+Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Square image 1024x1024, one single full-body character centered, face toward the viewer, body turned very slightly to the viewer's left so the tail shows on the right.
+Pose: sad and gloomy, sitting still: eyes half-closed and looking down, eyebrows slanted sadly, a small downturned mouth, ears drooping, body slightly slumped. No sweat drop, no tears, no rain cloud, no symbols.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a grown, fluffier chibi kitten sitting upright, still cute and round-faced. Large pointed ears with pink insides and cream ear tufts, fur tufts on the cheeks, warm apricot-orange fur (#fdab58) with clear darker orange tabby stripes on the head, back and legs, a big fluffy cream chest ruff (#fde1c4), cream muzzle and paws, short dark whisker lines, a long curved tail with darker orange rings. No collar or bell.
+```
+
+### [ ] 강아지 계열 1단계 우울 — 원본 파일 이름 `dog_stage1_sad.png`
+```
+Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Square image 1024x1024, one single full-body character centered, face toward the viewer, body turned very slightly to the viewer's left so the tail shows on the right.
+Pose: sad and gloomy, sitting still: eyes half-closed and looking down, eyebrows slanted sadly, a small downturned mouth, ears drooping, body slightly slumped. No sweat drop, no tears, no rain cloud, no symbols.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a baby puppy shaped like a soft round bun, wider than tall, head and body almost one shape, lying low with only tiny stub paws showing and just the tip of a tiny tail. Warm caramel-tan fur (#efaa79), cream face and muzzle (#fcd3b5), small dark nose, small eyebrow dots, a curly tuft of fur on top of the head, two short floppy ears: the ear on the viewer's left light tan, the ear on the viewer's right chocolate brown (#8d5744). No separate chest, no long ears, no scarf.
+```
+
+### [ ] 강아지 계열 2단계 우울 — 원본 파일 이름 `dog_stage2_sad.png`
+```
+Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Square image 1024x1024, one single full-body character centered, face toward the viewer, body turned very slightly to the viewer's left so the tail shows on the right.
+Pose: sad and gloomy, sitting still: eyes half-closed and looking down, eyebrows slanted sadly, a small downturned mouth, ears drooping, body slightly slumped. No sweat drop, no tears, no rain cloud, no symbols.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a small chibi puppy sitting upright, a little taller than a round baby, big round head and small body. Warm caramel-tan fur (#efaa79), cream muzzle (#fcd3b5), a small cream chest tuft, cream paws, small dark nose, a curly tuft of fur on the forehead, medium floppy ears reaching the cheeks: viewer's left light tan, viewer's right chocolate brown (#8d5744), a short curled tail. No scarf.
+```
+
+### [ ] 강아지 계열 3단계 우울 — 원본 파일 이름 `dog_stage3_sad.png`
+```
+Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Square image 1024x1024, one single full-body character centered, face toward the viewer, body turned very slightly to the viewer's left so the tail shows on the right.
+Pose: sad and gloomy, sitting still: eyes half-closed and looking down, eyebrows slanted sadly, a small downturned mouth, ears drooping, body slightly slumped. No sweat drop, no tears, no rain cloud, no symbols.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a grown chibi puppy with a clearly seated body, still cute and round-faced. Warm caramel-tan fur (#efaa79) with deeper brown shading on the body and haunches, cream muzzle (#fcd3b5), a fuller fluffy cream chest, cream paws, small dark nose, small eyebrow dots, a curly tuft of fur on the forehead, long floppy ears hanging down past the cheeks: viewer's left light tan, viewer's right chocolate brown (#8d5744), a curled tail. No scarf, no white coat.
+```
+
+### [ ] 토끼 계열 1단계 우울 — 원본 파일 이름 `rabbit_stage1_sad.png`
+```
+Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Square image 1024x1024, one single full-body character centered, face toward the viewer, body turned very slightly to the viewer's left so the tail shows on the right.
+Pose: sad and gloomy, sitting still: eyes half-closed and looking down, eyebrows slanted sadly, a small downturned mouth, ears drooping, body slightly slumped. No sweat drop, no tears, no rain cloud, no symbols.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a baby bunny shaped like a fluffy cotton ball, wider than tall, head and body almost one shape, lying low with only tiny stub paws showing and a round puff tail. Soft white fur (#fdf4f3) with lavender-gray lower shading (#dbc9d2) and a softly tufted outline, a small curly tuft on top of the head, two short rounded ears with pink insides. No long ears, no shaggy chest.
+```
+
+### [ ] 토끼 계열 2단계 우울 — 원본 파일 이름 `rabbit_stage2_sad.png`
+```
+Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Square image 1024x1024, one single full-body character centered, face toward the viewer, body turned very slightly to the viewer's left so the tail shows on the right.
+Pose: sad and gloomy, sitting still: eyes half-closed and looking down, eyebrows slanted sadly, a small downturned mouth, ears drooping, body slightly slumped. No sweat drop, no tears, no rain cloud, no symbols.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a small chibi bunny sitting upright, round head and plump oval body. Soft white fur (#fdf4f3) with lavender-gray lower shading (#dbc9d2) and only a few tiny tufts, a small curly tuft on top of the head, medium-length upright ears with pink insides, short visible front paws, a round puff tail. No shaggy collar or layered chest fur.
+```
+
+### [ ] 토끼 계열 3단계 우울 — 원본 파일 이름 `rabbit_stage3_sad.png`
+```
+Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Square image 1024x1024, one single full-body character centered, face toward the viewer, body turned very slightly to the viewer's left so the tail shows on the right.
+Pose: sad and gloomy, sitting still: eyes half-closed and looking down, eyebrows slanted sadly, a small downturned mouth, ears drooping, body slightly slumped. No sweat drop, no tears, no rain cloud, no symbols.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a grown, fluffier chibi bunny sitting upright, still cute with a round face, not sleek or realistic. Long tall upright ears with broad pink insides, a small curly tuft on top of the head, fluffy fur on the chest and cheeks, soft white fur (#fdf4f3) with lavender-gray lower shading (#dbc9d2), visible front paws, a round puff tail. No flower or clothing.
+```
 
 ## 3. 감정 아이콘 1장
 
