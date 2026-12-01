@@ -19,7 +19,7 @@
 | 구조 | 상태관리 | Riverpod, 코드 생성 없이 Provider 직접 작성 |
 | 구조 | API 방식 | 해당 없음 (Phase 1 로컬 전용, 서버 없음) |
 | 구조 | 디렉터리 규칙 | 기능별: `lib/features/<기능>/{domain,data,ui}`, 공통 `lib/core/`. domain은 Flutter 의존 없는 순수 Dart |
-| 데이터 | DB / ORM / 마이그레이션 도구 | 로컬 SQLite / Drift. 스키마 v1: todos·checklist_items·todo_occurrences·point_history·pets·user_profile |
+| 데이터 | DB / ORM / 마이그레이션 도구 | 로컬 SQLite / Drift. 스키마 v4: todos·checklist_items·todo_occurrences·point_history·pets·user_profile + v2 owned_items(배경·소품 보유·소품 위치)·user_profile.equipped_background_id, v3 streak_freezes(프리즈 쓴 날), v4 pets.last_tap_gain_at(탭 쿨타임). 프리즈 개수는 저장하지 않고 구매 이력 수 − 사용한 날 수 |
 | 데이터 | 시드·데이터 입력 방식 | 시드 없음. DB 생성 시 user_profile 1행만 넣음. 종·먹이·카테고리는 코드 상수(Phase 2에 카테고리 테이블을 만들면 같은 id로 시드) |
 | 데이터 | 스키마 버전 관리 | Drift schemaVersion + `drift_schemas/`(`dart run drift_dev make-migrations`). 생성 코드(`*.g.dart`)는 커밋 |
 | 데이터 | 저장 형식 | 날짜는 현지 'yyyy-MM-dd' 문자열. 취소한 회차는 행을 남기고 status만 바꾼다. pets.exp 컬럼은 애정도 |
@@ -95,3 +95,4 @@
 - 2026-11-30 | 단계별 먹이 메뉴: 3등급의 가격·효과는 그대로, 활성 펫 단계에 따라 이름·그림만 바뀜(1단계 아기 음식, 3단계 고급). 먹이 그림 6장 추가 | 사용자 결정 | docs/PRD.md, docs/ART_PROMPTS.md
 - 2026-12-01 | 펫 그림체를 사용자가 만든 9장으로 확정하고 그대로 사용: 몸을 왼쪽으로 살짝 돌린 3/4 자세, 계열 무늬 허용(고양이 줄무늬·강아지 짝짝이 귀), 1단계도 아기 동물 모습. 펫 프롬프트는 GPT 안(성장 단계 구분·털 절제·소품 금지)과 합쳐 원본 묘사로 재작성하되 참고 이미지 없이 쓰도록 공통 그림체 문장과 원본 색 코드를 넣음, 배고픔 칸은 모든 계열 땀방울, 나머지 그림 프롬프트도 같은 결로 재작성, 펫 시트 생성 크기 1536×1024. 9장을 앱에 넣고(6칸·3단계 사용, 그림이 왼쪽을 보는 기준으로 반전) 원본 파일 이름을 `<species>_stage<N>.png`로 바꿈 | 이전 프롬프트 결과가 마음에 들지 않음 (사용자 결정) | docs/ART_PROMPTS.md, docs/decisions.md, ASSETS.md, CLAUDE.md, assets/pets/, lib/features/pet/ui/ (PRD는 v0.10에서 반영)
 - 2026-12-01 | PRD v0.10: 3.5 펫 그래픽 문장을 확정 그림체로 수정(1단계 아기 동물, 왼쪽으로 살짝 돈 3/4 자세, 계열 무늬 유지·소품 없음, 배고픔 칸 땀방울). PRD 반영 대기 비움 | 사용자 승인 | docs/PRD.md, docs/decisions.md
+- 2026-12-01 | 스키마 v2~v4(추가만, 버전 하나에 목적 하나): owned_items·장착 배경 / streak_freezes / pets.last_tap_gain_at. PRD 6장의 PlacedItem은 owned_items 위치 컬럼으로, UserItem 장착 여부는 user_profile 장착 배경 id로 단순화. 아이템 가격 배경 200·250·300P, 소품 60~120P, 프리즈 50P(초기값) | 사용자 승인(이전 세션) | docs/decisions.md, docs/PRD.md, lib/core/db/, drift_schemas/
