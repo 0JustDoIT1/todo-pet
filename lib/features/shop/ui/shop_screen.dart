@@ -10,14 +10,19 @@ import '../../pet/data/pet_service.dart';
 import '../../pet/domain/foods.dart';
 import '../../pet/domain/pet_rules.dart';
 import '../../pet/domain/species.dart';
+import '../../pet/ui/owned_pets_list.dart';
 import '../../pet/ui/pet_actions.dart';
 import '../../pet/ui/pet_picker_sheet.dart';
 import '../../pet/ui/pet_providers.dart';
 import '../../pet/ui/pet_sprite.dart';
 import '../../todo/ui/todo_providers.dart';
+import '../data/item_service.dart';
+import '../domain/shop_items.dart';
+import 'item_images.dart';
+import 'shop_providers.dart';
 
-/// 상점 (PRD 3.8): 탭별 상품. 지금은 먹이(사면 바로 급여)·펫(시작 종 입양).
-/// 배경·소품·프리즈 탭은 해당 기능과 함께 붙인다.
+/// 상점 (PRD 3.8): 먹이(사면 바로 급여) / 배경 / 소품 / 프리즈 / 펫(입양·교체·이름 변경).
+/// 배경 장착과 소품 배치는 홈 '꾸미기'에서 한다.
 class ShopScreen extends ConsumerWidget {
   const ShopScreen({super.key});
 
@@ -26,7 +31,7 @@ class ShopScreen extends ConsumerWidget {
     final balance = ref.watch(balanceProvider).value ?? 0;
 
     return DefaultTabController(
-      length: 2,
+      length: 5,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('상점'),
@@ -36,11 +41,14 @@ class ShopScreen extends ConsumerWidget {
               child: PointPill(balance),
             ),
           ],
-          bottom: const PillTabBar(labels: ['먹이', '펫']),
+          bottom: const PillTabBar(labels: ['먹이', '배경', '소품', '프리즈', '펫']),
         ),
         body: TabBarView(
           children: [
             _FoodTab(balance: balance),
+            _ItemTab(kind: ItemKind.background, balance: balance),
+            _ItemTab(kind: ItemKind.prop, balance: balance),
+            _FreezeTab(balance: balance),
             _PetTab(balance: balance),
           ],
         ),
@@ -104,14 +112,17 @@ class _PetTab extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
-        // 시작 종을 모두 입양하면 안내만 보여준다 (PRD 3.3).
+        const OwnedPetsList(),
+        const SizedBox(height: 16),
+        Text('입양', style: Theme.of(context).textTheme.titleMedium),
+        // 시작 계열을 모두 입양하면 안내만 보여준다 (PRD 3.3).
         if (adoptable.isEmpty)
           const _Notice('모두 함께하고 있어요')
         else ...[
           _Notice(
             balance < PetRules.adoptionPrice
                 ? '입양까지 ${PetRules.adoptionPrice - balance}P 남았어요'
-                : '새 펫은 1단계부터 시작해요. 함께할 펫은 설정에서 바꿀 수 있어요.',
+                : '새 펫은 1단계부터 시작해요.',
           ),
           _Grid(
             children: [
@@ -154,6 +165,91 @@ class _PetTab extends ConsumerWidget {
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
+  }
+}
+
+/// 배경·소품 탭. 산 아이템은 '보유 중'. 장착·배치는 홈 '꾸미기'에서.
+class _ItemTab extends ConsumerWidget {
+  const _ItemTab({required this.kind, required this.balance});
+
+  final ItemKind kind;
+  final int balance;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final owned = {
+      for (final i in ref.watch(ownedItemsProvider).value ?? const []) i.itemId,
+    };
+    final list = shopItems.where((i) => i.kind == kind);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      children: [
+        _Notice(
+          kind == ItemKind.background
+              ? '산 배경은 홈 \'꾸미기\'에서 바꿔 끼워요.'
+              : '산 소품은 홈 \'꾸미기\'에서 방 안 원하는 곳에 놓아요.',
+        ),
+        _Grid(
+          children: [
+            for (final item in list)
+              _ItemCard(
+                image: kind == ItemKind.background
+                    ? BackgroundPreview(item.id)
+                    : PropImage(item.id),
+                name: item.name,
+                detail: kind == ItemKind.background ? '배경' : '소품',
+                price: item.price,
+                buttonLabel: owned.contains(item.id) ? '보유 중' : '구매',
+                onBuy: owned.contains(item.id) || balance < item.price
+                    ? null
+                    : () => runItemAction(context, ref, () async {
+                        await ref.read(itemServiceProvider).buy(item.id);
+                        return '${item.name} -${item.price}P';
+                      }),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// 프리즈 탭 (PRD 3.6): 최대 2개, 날짜 넘김 때 자동으로 쓴다.
+class _FreezeTab extends ConsumerWidget {
+  const _FreezeTab({required this.balance});
+
+  final int balance;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final count = ref.watch(freezeCountProvider).value ?? 0;
+    final full = !FreezeRules.canBuy(owned: count);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      children: [
+        _Notice(
+          '보유 $count/${FreezeRules.maxOwned}개. 습관을 하나도 못 한 날, '
+          '다음 날 앱을 열 때 1개를 자동으로 써서 출석 스트릭을 지켜 줘요.',
+        ),
+        _Grid(
+          children: [
+            _ItemCard(
+              image: const FreezeIcon(),
+              name: '프리즈',
+              detail: '출석 스트릭\n지키기',
+              price: FreezeRules.price,
+              buttonLabel: full ? '가득 참' : '구매',
+              onBuy: full || balance < FreezeRules.price
+                  ? null
+                  : () => runItemAction(context, ref, () async {
+                      await ref.read(itemServiceProvider).buyFreeze();
+                      return '프리즈 -${FreezeRules.price}P';
+                    }),
+            ),
+          ],
+        ),
+      ],
+    );
   }
 }
 
@@ -201,6 +297,7 @@ class _ItemCard extends StatelessWidget {
     required this.detail,
     required this.price,
     required this.onBuy,
+    this.buttonLabel = '구매',
   });
 
   final Widget image;
@@ -208,6 +305,7 @@ class _ItemCard extends StatelessWidget {
   final String detail;
   final int price;
   final VoidCallback? onBuy;
+  final String buttonLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -242,7 +340,7 @@ class _ItemCard extends StatelessWidget {
             child: FilledButton(
               onPressed: onBuy,
               style: FilledButton.styleFrom(padding: EdgeInsets.zero),
-              child: const Text('구매'),
+              child: Text(buttonLabel),
             ),
           ),
         ],

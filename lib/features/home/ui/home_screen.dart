@@ -20,7 +20,10 @@ import '../../pet/ui/pet_picker_sheet.dart';
 import '../../pet/ui/pet_providers.dart';
 import '../../pet/ui/pet_roamer.dart';
 import '../../pet/ui/pet_sprite.dart';
+import '../../shop/domain/shop_items.dart';
+import '../../shop/ui/shop_providers.dart';
 import '../../todo/ui/todo_providers.dart';
+import 'decor_layer.dart';
 import 'room_background.dart';
 
 /// 홈 (PRD 7장): 화면을 채우는 넓은 방 위에 돌아다니는 활성 펫(감정 아이콘), 상태 카드,
@@ -37,6 +40,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Timer? _idleTimer;
   final _random = math.Random();
   int _jump = 0;
+  bool _decorating = false;
   Emote? _emote;
   int _emoteSignal = 0;
 
@@ -135,17 +139,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ref.invalidate(ownedPetsProvider);
   }
 
-  void _decorateSoon() => _toast('꾸미기는 곧 열려요');
-
   @override
   Widget build(BuildContext context) {
     final pet = ref.watch(activePetProvider);
     final balance = ref.watch(balanceProvider).value;
+    final background =
+        ref.watch(equippedBackgroundProvider).value ?? defaultBackgroundId;
 
     return Scaffold(
       body: Stack(
         children: [
-          const Positioned.fill(child: RoomBackground()),
+          Positioned.fill(child: RoomBackground(backgroundId: background)),
+          // 꾸미기 패널은 방 위에 겹쳐 띄운다. 바닥 영역 크기가 그대로여야
+          // 끌어 놓은 소품 위치(바닥 크기 비율)가 완료 뒤에도 같은 자리에 보인다.
+          // 소품은 패널보다 위에 그려 패널에 가려져도 끌어 옮길 수 있다.
+          if (_decorating)
+            Positioned(
+              left: 12,
+              right: 12,
+              bottom: 12,
+              child: DecoratePanel(
+                onDone: () => setState(() => _decorating = false),
+              ),
+            ),
           SafeArea(
             bottom: false,
             child: Column(
@@ -161,42 +177,49 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         : _petStage(view),
                   ),
                 ),
+                // 꾸미는 동안에도 자리는 차지해서 바닥 영역 크기를 유지한다.
                 if (pet.value != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                    child: Row(
-                      spacing: 12,
-                      children: [
-                        Expanded(
-                          child: _BigButton(
-                            label: '돌보기',
-                            color: AppColors.butter,
-                            icon: FoodIcon(
-                              foods.first,
-                              stage: pet.value!.pet.stage,
-                              size: 36,
+                  _HiddenWhile(
+                    hidden: _decorating,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      child: Row(
+                        spacing: 12,
+                        children: [
+                          Expanded(
+                            child: _BigButton(
+                              label: '돌보기',
+                              color: AppColors.butter,
+                              icon: FoodIcon(
+                                foods.first,
+                                stage: pet.value!.pet.stage,
+                                size: 36,
+                              ),
+                              onTap: () => _feed(pet.value!),
                             ),
-                            onTap: () => _feed(pet.value!),
                           ),
-                        ),
-                        Expanded(
-                          child: _BigButton(
-                            label: '꾸미기',
-                            color: AppColors.pinkSoft,
-                            icon: const Icon(
-                              Icons.checkroom,
-                              size: 32,
-                              color: AppColors.ink,
+                          Expanded(
+                            child: _BigButton(
+                              label: '꾸미기',
+                              color: AppColors.pinkSoft,
+                              icon: const Icon(
+                                Icons.checkroom,
+                                size: 32,
+                                color: AppColors.ink,
+                              ),
+                              onTap: () => setState(() => _decorating = true),
                             ),
-                            onTap: _decorateSoon,
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
-                  child: _TodaySummary(),
+                _HiddenWhile(
+                  hidden: _decorating,
+                  child: const Padding(
+                    padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    child: _TodaySummary(),
+                  ),
                 ),
               ],
             ),
@@ -216,18 +239,46 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           right: 8,
           top: constraints.maxHeight * 0.38,
           bottom: 0,
-          child: PetRoamer(
-            speciesId: view.pet.speciesId,
-            stage: view.pet.stage,
-            expression: view.expression,
-            jumpSignal: _jump,
-            emote: _emote,
-            emoteSignal: _emoteSignal,
-            onTap: () => _tap(view),
+          child: PlacedPropsLayer(editing: _decorating),
+        ),
+        Positioned(
+          left: 8,
+          right: 8,
+          top: constraints.maxHeight * 0.38,
+          bottom: 0,
+          // 꾸미는 동안에는 펫이 패널 위를 걷지 않게 숨긴다(위치·상태는 유지).
+          child: _HiddenWhile(
+            hidden: _decorating,
+            child: PetRoamer(
+              speciesId: view.pet.speciesId,
+              stage: view.pet.stage,
+              expression: view.expression,
+              jumpSignal: _jump,
+              emote: _emote,
+              emoteSignal: _emoteSignal,
+              onTap: () => _tap(view),
+            ),
           ),
         ),
       ],
     ),
+  );
+}
+
+/// [hidden]이면 보이지 않고 눌리지도 않지만 자리와 상태는 그대로 둔다.
+class _HiddenWhile extends StatelessWidget {
+  const _HiddenWhile({required this.hidden, required this.child});
+
+  final bool hidden;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Visibility(
+    visible: !hidden,
+    maintainState: true,
+    maintainAnimation: true,
+    maintainSize: true,
+    child: child,
   );
 }
 

@@ -2,20 +2,56 @@ import 'package:flutter/material.dart';
 
 import '../../../core/ui/app_theme.dart';
 
-/// 홈 맵의 기본 방. 배경 그림(`bg_default`)이 들어오기 전까지 코드로 그린다.
-/// 위쪽 [wallRatio]는 벽, 나머지는 바닥 (docs/ART_PROMPTS.md 4장과 같은 비율).
+/// 배경별 방 색 (그림이 들어오기 전 임시).
+typedef RoomPalette = ({Color wall, Color floor, Color frame, Color window});
+
+RoomPalette roomPaletteFor(String backgroundId) => switch (backgroundId) {
+  'bg_mint' => (
+    wall: const Color(0xFFD7F0E3),
+    floor: const Color(0xFFE8D2B4),
+    frame: const Color(0xFFFFFFFF),
+    window: const Color(0xFFCDEBFA),
+  ),
+  'bg_night' => (
+    wall: const Color(0xFFB9C6E4),
+    floor: const Color(0xFFC9B8DF),
+    frame: const Color(0xFF8D9CC8),
+    window: const Color(0xFF3F4C7A),
+  ),
+  'bg_garden' => (
+    wall: const Color(0xFFCBE8F7),
+    floor: const Color(0xFFBFE3A8),
+    frame: const Color(0xFFFFFFFF),
+    window: const Color(0xFFCBE8F7),
+  ),
+  _ => (
+    wall: AppColors.wall,
+    floor: AppColors.floor,
+    frame: const Color(0xFFE9A58C),
+    window: const Color(0xFFBFE3F7),
+  ),
+};
+
+/// 홈 맵의 방. 배경 그림(docs/ART_PROMPTS.md 5장)이 들어오기 전까지 배경마다 색만 바꿔
+/// 코드로 그린다. 위쪽 [wallRatio]는 벽, 나머지는 바닥.
 class RoomBackground extends StatelessWidget {
-  const RoomBackground({super.key});
+  const RoomBackground({super.key, this.backgroundId = 'bg_default'});
 
   static const wallRatio = 0.4;
 
+  final String backgroundId;
+
   @override
-  Widget build(BuildContext context) =>
-      const CustomPaint(painter: _RoomPainter(), size: Size.infinite);
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _RoomPainter(roomPaletteFor(backgroundId)),
+    size: Size.infinite,
+  );
 }
 
 class _RoomPainter extends CustomPainter {
-  const _RoomPainter();
+  const _RoomPainter(this.palette);
+
+  final RoomPalette palette;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -25,11 +61,11 @@ class _RoomPainter extends CustomPainter {
 
     canvas.drawRect(
       Rect.fromLTWH(0, 0, w, floorTop),
-      Paint()..color = AppColors.wall,
+      Paint()..color = palette.wall,
     );
     canvas.drawRect(
       Rect.fromLTWH(0, floorTop, w, h - floorTop),
-      Paint()..color = AppColors.floor,
+      Paint()..color = palette.floor,
     );
 
     // 바닥 타일: 가운데로 모이는 세로줄과 아래로 갈수록 넓어지는 가로줄.
@@ -67,13 +103,10 @@ class _RoomPainter extends CustomPainter {
       topLeft: Radius.circular(winW / 2),
       topRight: Radius.circular(winW / 2),
     );
-    canvas.drawRRect(
-      window.inflate(8),
-      Paint()..color = const Color(0xFFE9A58C),
-    );
-    canvas.drawRRect(window, Paint()..color = const Color(0xFFBFE3F7));
+    canvas.drawRRect(window.inflate(8), Paint()..color = palette.frame);
+    canvas.drawRRect(window, Paint()..color = palette.window);
     final frame = Paint()
-      ..color = const Color(0xFFE9A58C)
+      ..color = palette.frame
       ..strokeWidth = 6;
     canvas.drawLine(
       Offset(left + winW / 2, top),
@@ -88,5 +121,6 @@ class _RoomPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _RoomPainter oldDelegate) =>
+      oldDelegate.palette != palette;
 }
