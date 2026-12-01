@@ -360,7 +360,8 @@ class _StatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final species = speciesById(view.pet.speciesId);
-    final done = view.pet.stage >= PetRules.maxStagePhase1;
+    // 다음 단계까지의 애정도. 마지막 단계면 숫자만 (PRD 3.7).
+    final next = PetRules.nextStageAffection(view.pet.stage);
     return Container(
       width: 210,
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
@@ -401,11 +402,12 @@ class _StatusCard extends StatelessWidget {
             icon: Icons.favorite,
             label: '애정도',
             value: view.affection,
-            max: PetRules.stage2Affection,
+            // 마지막 단계는 게이지를 가득 채운다.
+            max: next ?? math.max(view.affection, 1),
             color: AppColors.affection,
-            caption: done
+            caption: next == null
                 ? '${view.affection}'
-                : '${view.affection}/${PetRules.stage2Affection}',
+                : '${view.affection}/$next',
           ),
         ],
       ),

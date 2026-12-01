@@ -82,11 +82,20 @@ void main() {
   });
 
   group('성장', () {
-    test('애정도 50 이상이면 2단계, 단계는 내려가지 않고 2단계가 끝', () {
+    test('애정도 50 이상이면 2단계, 150 이상이면 3단계, 단계는 내려가지 않는다 (PRD 3.7)', () {
       expect(PetRules.stageFor(stage: 1, affection: 49), 1);
       expect(PetRules.stageFor(stage: 1, affection: 50), 2);
       expect(PetRules.stageFor(stage: 2, affection: 10), 2);
-      expect(PetRules.stageFor(stage: 2, affection: 999), 2);
+      expect(PetRules.stageFor(stage: 2, affection: 149), 2);
+      expect(PetRules.stageFor(stage: 2, affection: 150), 3);
+      expect(PetRules.stageFor(stage: 1, affection: 200), 3);
+      expect(PetRules.stageFor(stage: 3, affection: 999), 3);
+    });
+
+    test('게이지 목표는 다음 단계 애정도, 마지막 단계면 없음', () {
+      expect(PetRules.nextStageAffection(1), 50);
+      expect(PetRules.nextStageAffection(2), 150);
+      expect(PetRules.nextStageAffection(3), isNull);
     });
   });
 

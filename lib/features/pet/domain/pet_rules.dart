@@ -34,9 +34,10 @@ abstract final class PetRules {
   static const tapMood = 2;
   static const tapAffection = 1;
 
-  /// 애정도 50 이상이면 2단계 (기획서 3.2). Phase 1은 2단계까지.
+  /// 애정도 50 이상이면 2단계, 150 이상이면 3단계 (기획서 3.2, PRD 3.7).
   static const stage2Affection = 50;
-  static const maxStagePhase1 = 2;
+  static const stage3Affection = 150;
+  static const maxStage = 3;
 
   static const nameMaxLength = 10;
 
@@ -98,10 +99,21 @@ abstract final class PetRules {
 
   /// 애정도에 따른 단계. 단계는 내려가지 않는다.
   static int stageFor({required int stage, required int affection}) {
-    final byAffection = affection >= stage2Affection ? 2 : 1;
+    final byAffection = affection >= stage3Affection
+        ? 3
+        : affection >= stage2Affection
+        ? 2
+        : 1;
     final next = byAffection > stage ? byAffection : stage;
-    return next > maxStagePhase1 ? maxStagePhase1 : next;
+    return next > maxStage ? maxStage : next;
   }
+
+  /// 다음 단계가 되는 애정도. 마지막 단계면 null (홈 게이지, PRD 3.7).
+  static int? nextStageAffection(int stage) => switch (stage) {
+    1 => stage2Affection,
+    2 => stage3Affection,
+    _ => null,
+  };
 
   /// 표정 선택: 배고픔 30 이하 → 배고픔, 기분 70 이상 → 기쁨, 그 외 기본.
   static PetExpression expression(PetStats stats) {

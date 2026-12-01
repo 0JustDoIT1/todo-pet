@@ -106,6 +106,32 @@ void main() {
     expect(result.view.pet.stage, 2);
   });
 
+  test('애정도 150에 닿는 먹이에서 3단계로 성장한다 (PRD 3.7)', () async {
+    await givePoints(1000);
+    final id = await pets.create(speciesId: 'cat', name: '나비');
+    await (db.update(db.pets)..where((p) => p.id.equals(id))).write(
+      const PetsCompanion(exp: Value(145), stage: Value(2), hunger: Value(10)),
+    );
+
+    final result = await pets.feed('basic');
+    expect(result.grewUp, isTrue);
+    expect(result.view.pet.stage, 3);
+  });
+
+  test('읽을 때도 애정도로 단계를 다시 계산해 저장한다 (PRD 3.7)', () async {
+    final id = await pets.create(speciesId: 'cat', name: '나비');
+    await (db.update(db.pets)..where((p) => p.id.equals(id))).write(
+      const PetsCompanion(exp: Value(160), stage: Value(2)),
+    );
+
+    expect((await pets.activePet())!.pet.stage, 3);
+    final saved = await (db.select(
+      db.pets,
+    )..where((p) => p.id.equals(id))).getSingle();
+    expect(saved.stage, 3);
+    expect((await pets.allPets()).single.stage, 3);
+  });
+
   test('탭은 1시간 쿨타임으로 하루 10회까지만 수치를 올리고, 다음 날 다시 오른다', () async {
     await pets.create(speciesId: 'cat', name: '나비');
     expect(await pets.tap(), isTrue); // 09:00

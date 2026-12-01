@@ -90,11 +90,13 @@ class PetService {
   Future<PetView?> activePet() async {
     final id = (await _profile()).activePetId;
     if (id == null) return null;
-    return _view(await _getPet(id));
+    return _view(await _withStage(await _getPet(id)));
   }
 
   /// 보유한 모든 펫 (활성 펫이 아닌 펫은 수치가 멈춰 있다).
-  Future<List<Pet>> allPets() => _db.select(_db.pets).get();
+  Future<List<Pet>> allPets() async => [
+    for (final p in await _db.select(_db.pets).get()) await _withStage(p),
+  ];
 
   /// 먹이를 사서 바로 활성 펫에게 준다. 포인트 지출과 펫 갱신은 한 트랜잭션.
   Future<FeedResult> feed(String foodId) => _db.transaction(() async {
@@ -193,6 +195,17 @@ class PetService {
   );
 
   PetView _view(Pet pet) => PetView(pet: pet, stats: _current(pet));
+
+  /// 읽을 때도 애정도로 단계를 다시 계산해 오른 단계를 저장한다 (PRD 3.7).
+  /// 수치·갱신 시각은 건드리지 않는다.
+  Future<Pet> _withStage(Pet pet) async {
+    final stage = PetRules.stageFor(stage: pet.stage, affection: pet.exp);
+    if (stage == pet.stage) return pet;
+    await (_db.update(_db.pets)..where((p) => p.id.equals(pet.id))).write(
+      PetsCompanion(stage: Value(stage)),
+    );
+    return pet.copyWith(stage: stage);
+  }
 
   Future<void> _save(
     int petId,
