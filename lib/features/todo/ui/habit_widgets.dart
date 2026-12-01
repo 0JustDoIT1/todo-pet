@@ -29,6 +29,11 @@ class HabitCell extends StatelessWidget {
         const Color(0xFFEADDD4),
         AppColors.inkSoft,
       ),
+      HabitDayStatus.frozen => (
+        const Color(0xFFD6ECF7),
+        const Color(0xFF9CCBE6),
+        const Color(0xFF3D86B8),
+      ),
       HabitDayStatus.pending => (
         AppColors.paper,
         AppColors.pink,
@@ -48,6 +53,7 @@ class HabitCell extends StatelessWidget {
     final icon = switch (status) {
       HabitDayStatus.completed => Icons.check,
       HabitDayStatus.absent => Icons.close,
+      HabitDayStatus.frozen => Icons.ac_unit,
       _ => null,
     };
     return Container(
@@ -128,6 +134,7 @@ class HabitLegend extends StatelessWidget {
       children: [
         item(HabitDayStatus.completed, '완료'),
         item(HabitDayStatus.absent, '결석'),
+        item(HabitDayStatus.frozen, '프리즈'),
         item(HabitDayStatus.pending, '오늘'),
         item(HabitDayStatus.scheduled, '예정'),
       ],

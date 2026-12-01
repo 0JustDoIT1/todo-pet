@@ -5,6 +5,8 @@ import '../../../core/date/date_key.dart';
 import '../../../core/date/now_provider.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/db/database_provider.dart';
+import '../../points/domain/point_reason.dart';
+import '../../shop/domain/shop_items.dart';
 import '../domain/rollover_rules.dart';
 import '../domain/todo_enums.dart';
 import '../domain/todo_rules.dart';
@@ -29,6 +31,7 @@ class DayRolloverService {
     if (days.isNotEmpty) {
       await _carryOver(today);
       await _recordAbsences(days);
+      await _useFreezes(days);
     }
 
     // 처음 실행이거나 날짜가 앞으로 갔을 때만 기록한다(기기 시계가 뒤로 가도 되돌리지 않음).
@@ -64,6 +67,48 @@ class DayRolloverService {
       await (_db.update(_db.todos)..where((t) => t.id.equals(todo.id))).write(
         TodosCompanion(date: Value(today)),
       );
+    }
+  }
+
+  /// 반복 할일이 있었는데 하나도 완료하지 않은 날을 프리즈로 채운다 (PRD 3.4·3.6).
+  /// 하루에 1개씩, 가진 만큼만 쓴다. 출석 스트릭만 보호하고 결석 기록은 그대로 둔다.
+  Future<void> _useFreezes(List<String> days) async {
+    final bought =
+        await (_db.select(_db.pointHistory)..where(
+              (p) =>
+                  p.reason.equalsValue(PointReason.item) &
+                  p.itemId.equals(FreezeRules.itemId),
+            ))
+            .get();
+    final used = await _db.select(_db.streakFreezes).get();
+    var owned = FreezeRules.owned(bought: bought.length, used: used.length);
+    final usedDates = {for (final f in used) f.date};
+
+    for (final day in days) {
+      if (owned <= 0) break;
+      if (usedDates.contains(day)) continue;
+      final rows =
+          await (_db.select(_db.todoOccurrences).join([
+                innerJoin(
+                  _db.todos,
+                  _db.todos.id.equalsExp(_db.todoOccurrences.todoId),
+                ),
+              ])..where(
+                _db.todoOccurrences.date.equals(day) &
+                    _db.todos.type.equalsValue(TodoType.repeat),
+              ))
+              .get();
+      if (rows.isEmpty) continue; // 해당하는 습관이 없던 날
+      final anyDone = rows.any(
+        (r) =>
+            r.readTable(_db.todoOccurrences).status ==
+            OccurrenceStatus.completed,
+      );
+      if (anyDone) continue;
+      await _db
+          .into(_db.streakFreezes)
+          .insert(StreakFreezesCompanion.insert(date: day, usedAt: _now()));
+      owned--;
     }
   }
 

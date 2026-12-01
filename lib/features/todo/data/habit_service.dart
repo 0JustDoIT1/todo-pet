@@ -61,6 +61,7 @@ class HabitService {
   /// 삭제하지 않은 반복 할일의 습관 요약.
   Future<List<HabitSummary>> habits() async {
     final today = _today;
+    final frozen = await _frozenDates();
     final todos =
         await (_db.select(_db.todos)..where(
               (t) => t.deletedAt.isNull() & t.type.equalsValue(TodoType.repeat),
@@ -76,7 +77,7 @@ class HabitService {
           streak: StreakRules.habitStreak(records, today: today),
           recentDays: [
             for (var i = -6; i <= 0; i++)
-              _cell(todo, addDays(today, i), today, byDate),
+              _cell(todo, addDays(today, i), today, byDate, frozen),
           ],
         ),
       );
@@ -96,6 +97,7 @@ class HabitService {
 
     final records = await _records(todoId);
     final byDate = {for (final r in records) r.date: r.status};
+    final frozen = await _frozenDates();
     final first = dateKey(DateTime(year, month));
     final dayCount = DateTime(year, month + 1, 0).day;
     final prefix = first.substring(0, 8);
@@ -106,7 +108,7 @@ class HabitService {
       month: month,
       days: [
         for (var d = 0; d < dayCount; d++)
-          _cell(todo, addDays(first, d), today, byDate),
+          _cell(todo, addDays(first, d), today, byDate, frozen),
       ],
       rate: StreakRules.achievementRate(
         records.where((r) => r.date.startsWith(prefix)),
@@ -121,14 +123,22 @@ class HabitService {
     final rows = await (_db.select(_db.todoOccurrences).join([
       innerJoin(_db.todos, _db.todos.id.equalsExp(_db.todoOccurrences.todoId)),
     ])..where(_db.todos.type.equalsValue(TodoType.repeat))).get();
-    return StreakRules.attendanceStreak([
-      for (final r in rows)
-        (
-          date: r.readTable(_db.todoOccurrences).date,
-          status: r.readTable(_db.todoOccurrences).status,
-        ),
-    ], today: _today);
+    return StreakRules.attendanceStreak(
+      [
+        for (final r in rows)
+          (
+            date: r.readTable(_db.todoOccurrences).date,
+            status: r.readTable(_db.todoOccurrences).status,
+          ),
+      ],
+      today: _today,
+      frozenDates: await _frozenDates(),
+    );
   }
+
+  Future<Set<String>> _frozenDates() async => {
+    for (final f in await _db.select(_db.streakFreezes).get()) f.date,
+  };
 
   Future<List<DayRecord>> _records(int todoId) async {
     final rows = await (_db.select(
@@ -142,6 +152,7 @@ class HabitService {
     String date,
     String today,
     Map<String, OccurrenceStatus> byDate,
+    Set<String> frozen,
   ) => (
     date: date,
     status: StreakRules.dayStatus(
@@ -150,6 +161,7 @@ class HabitService {
       record: byDate[date],
       repeatWeekdays: todo.repeatWeekdays ?? 0,
       startDate: todo.startDate,
+      frozen: frozen.contains(date),
     ),
   );
 }

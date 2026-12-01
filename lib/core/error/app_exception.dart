@@ -65,3 +65,19 @@ class FoodNotFound extends AppException {
 class TodoLocked extends AppException {
   const TodoLocked() : super('완료한 할일은 수정할 수 없어요. 완료를 취소한 뒤 수정해 주세요.');
 }
+
+class ItemNotFound extends AppException {
+  const ItemNotFound() : super('없는 아이템이에요.');
+}
+
+class ItemAlreadyOwned extends AppException {
+  const ItemAlreadyOwned() : super('이미 가지고 있는 아이템이에요.');
+}
+
+class ItemNotOwned extends AppException {
+  const ItemNotOwned() : super('가지고 있지 않은 아이템이에요.');
+}
+
+class FreezeFull extends AppException {
+  const FreezeFull() : super('프리즈는 2개까지만 가질 수 있어요.');
+}

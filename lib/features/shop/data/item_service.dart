@@ -1,0 +1,131 @@
+import 'package:drift/drift.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/date/now_provider.dart';
+import '../../../core/db/app_database.dart';
+import '../../../core/db/database_provider.dart';
+import '../../../core/error/app_exception.dart';
+import '../../points/data/point_service.dart';
+import '../../points/domain/point_reason.dart';
+import '../domain/shop_items.dart';
+
+/// 배경·소품·프리즈 구매와 장착·배치 (PRD 3.6·3.8).
+/// 구매는 포인트 지출과 보유 기록을 한 트랜잭션으로 묶는다.
+class ItemService {
+  ItemService(this._db, this._points, this._now);
+
+  final AppDatabase _db;
+  final PointService _points;
+  final DateTime Function() _now;
+
+  /// 보유한 배경·소품.
+  Future<List<OwnedItem>> owned() => _db.select(_db.ownedItems).get();
+
+  /// 장착한 배경 id. 장착하지 않았으면 기본 방.
+  Future<String> equippedBackground() async =>
+      (await _db.select(_db.userProfile).getSingle()).equippedBackgroundId ??
+      defaultBackgroundId;
+
+  /// 배경·소품 구매. 같은 아이템은 한 번만 산다.
+  Future<void> buy(String itemId) => _db.transaction(() async {
+    final item = shopItemById(itemId);
+    if (item == null) throw const ItemNotFound();
+    if (await _find(itemId) != null) throw const ItemAlreadyOwned();
+    await _points.spend(
+      price: item.price,
+      reason: PointReason.item,
+      itemId: item.id,
+    );
+    await _db
+        .into(_db.ownedItems)
+        .insert(
+          OwnedItemsCompanion.insert(
+            itemId: item.id,
+            kind: item.kind,
+            acquiredAt: _now(),
+          ),
+        );
+  });
+
+  /// 배경 장착. [itemId]가 null이거나 기본 방이면 기본 방으로 되돌린다.
+  Future<void> equipBackground(String? itemId) async {
+    if (itemId != null && itemId != defaultBackgroundId) {
+      final owned = await _find(itemId);
+      if (owned == null || owned.kind != ItemKind.background) {
+        throw const ItemNotOwned();
+      }
+    }
+    await _db
+        .update(_db.userProfile)
+        .write(
+          UserProfileCompanion(
+            equippedBackgroundId: Value(
+              itemId == defaultBackgroundId ? null : itemId,
+            ),
+          ),
+        );
+  }
+
+  /// 소품을 맵 위 ([x], [y]) 비율 위치에 놓거나 옮긴다.
+  Future<void> placeProp(String itemId, double x, double y) async {
+    final owned = await _find(itemId);
+    if (owned == null || owned.kind != ItemKind.prop) {
+      throw const ItemNotOwned();
+    }
+    await (_db.update(
+      _db.ownedItems,
+    )..where((i) => i.itemId.equals(itemId))).write(
+      OwnedItemsCompanion(
+        placedX: Value(x.clamp(0, 1).toDouble()),
+        placedY: Value(y.clamp(0, 1).toDouble()),
+      ),
+    );
+  }
+
+  /// 소품을 맵에서 치운다(보유는 그대로).
+  Future<void> removeProp(String itemId) async {
+    if (await _find(itemId) == null) throw const ItemNotOwned();
+    await (_db.update(
+      _db.ownedItems,
+    )..where((i) => i.itemId.equals(itemId))).write(
+      const OwnedItemsCompanion(placedX: Value(null), placedY: Value(null)),
+    );
+  }
+
+  /// 보유 프리즈 개수 = 구매 이력 수 − 사용한 날 수.
+  Future<int> freezeCount() async {
+    final bought =
+        await (_db.select(_db.pointHistory)..where(
+              (p) =>
+                  p.reason.equalsValue(PointReason.item) &
+                  p.itemId.equals(FreezeRules.itemId),
+            ))
+            .get();
+    final used = await _db.select(_db.streakFreezes).get();
+    return FreezeRules.owned(bought: bought.length, used: used.length);
+  }
+
+  /// 프리즈 구매. 최대 2개.
+  Future<void> buyFreeze() => _db.transaction(() async {
+    if (!FreezeRules.canBuy(owned: await freezeCount())) {
+      throw const FreezeFull();
+    }
+    await _points.spend(
+      price: FreezeRules.price,
+      reason: PointReason.item,
+      itemId: FreezeRules.itemId,
+    );
+  });
+
+  Future<OwnedItem?> _find(String itemId) => (_db.select(
+    _db.ownedItems,
+  )..where((i) => i.itemId.equals(itemId))).getSingleOrNull();
+}
+
+final itemServiceProvider = Provider<ItemService>(
+  (ref) => ItemService(
+    ref.watch(appDatabaseProvider),
+    ref.watch(pointServiceProvider),
+    ref.watch(nowProvider),
+  ),
+);

@@ -13,6 +13,9 @@ enum HabitDayStatus {
   /// 결석
   absent,
 
+  /// 결석했지만 프리즈로 출석 스트릭을 지킨 날
+  frozen,
+
   /// 오늘 해야 하는데 아직 안 함
   pending,
 
@@ -65,11 +68,15 @@ abstract final class StreakRules {
 
   /// 출석 스트릭: 반복 할일을 하루 1개 이상 완료한 날이 이어진 일수.
   /// [records]는 모든 반복 할일의 기록. 기록이 없는 날은 끊지도 늘리지도 않는다.
+  /// [frozenDates]는 프리즈를 쓴 날로, 완료한 날처럼 이어진 것으로 본다.
   static int attendanceStreak(
     Iterable<DayRecord> records, {
     required String today,
+    Set<String> frozenDates = const {},
   }) {
-    final completedByDate = <String, bool>{};
+    final completedByDate = <String, bool>{
+      for (final d in frozenDates) d: true,
+    };
     for (final r in records) {
       completedByDate[r.date] =
           (completedByDate[r.date] ?? false) ||
@@ -106,13 +113,13 @@ abstract final class StreakRules {
     required OccurrenceStatus? record,
     required int repeatWeekdays,
     required String startDate,
+    bool frozen = false,
   }) {
     if (record == OccurrenceStatus.completed) return HabitDayStatus.completed;
     final diff = daysBetween(today, date);
     if (diff < 0) {
-      return record == OccurrenceStatus.absent
-          ? HabitDayStatus.absent
-          : HabitDayStatus.none;
+      if (record != OccurrenceStatus.absent) return HabitDayStatus.none;
+      return frozen ? HabitDayStatus.frozen : HabitDayStatus.absent;
     }
     final due = TodoRules.isRepeatDueOn(
       repeatWeekdays: repeatWeekdays,
