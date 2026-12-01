@@ -12,8 +12,8 @@
 | `assets/props/prop_cushion·plant·ball·lamp.png` | 같음, 원본 같은 이름(1254×1254, 투명) | 먹이와 같은 방식으로 64×64 | 같음 |
 | `assets/items/freeze.png` | 같음, 원본 `item_freeze.png` | 먹이와 같은 방식으로 32×32 | 같음 |
 | `assets/backgrounds/bg_default·mint·night·garden.png` | 같음, 원본 같은 이름(1024×1536, 채움) | 바닥 무늬의 세로 주기를 찾아 아래쪽을 이어 붙여 1024×2048로 늘림 → 256×512로 축소(면적 평균) | 같음 |
-| `assets/icon/app_icon.png`, Android `mipmap-*/ic_launcher.png`, iOS `AppIcon.appiconset/*.png` | ChatGPT 이미지 생성(OpenAI), 2026-11 | 1024×1024로 축소, 플랫폼별 기존 크기로 다시 저장(투명도 없음) | 같음 |
-| Android `mipmap-*/ic_launcher_foreground.png` (적응형 아이콘 앞쪽 그림) | 위 앱 아이콘과 같음 | 108dp 캔버스의 안전 영역(72dp)에 아이콘 전체를 넣음. 배경색 `#FC5D01`은 `values/ic_launcher_background.xml` | 같음 |
+| `assets/icon/app_icon.png`, Android `mipmap-*/ic_launcher.png`, iOS `AppIcon.appiconset/*.png` | ChatGPT 이미지 생성(OpenAI), 2026-12, 원본 `app_icon.png`(1254×1254, 채움) | 1024×1024로 축소, 플랫폼별 기존 크기로 다시 저장(투명도 없음) | 같음 |
+| Android `mipmap-*/ic_launcher_foreground.png` (적응형 아이콘 앞쪽 그림) | 위 앱 아이콘과 같음 | 108dp 캔버스의 안전 영역(72dp)에 아이콘 전체를 넣음. 배경색 `#FDBD6D`(아이콘 테두리 평균색)은 `values/ic_launcher_background.xml` | 같음 |
 
 | `assets/fonts/Jua-Regular.ttf` | Jua, Copyright 2018 The Jua Project Authors (Woowahan Brothers). Google Fonts 저장소(github.com/google/fonts, ofl/jua)에서 받음, 2026-11-27 | 없음 | SIL Open Font License 1.1 (`assets/fonts/OFL.txt`, 앱 라이선스 화면에 표시) |
 

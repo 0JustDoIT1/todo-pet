@@ -340,7 +340,7 @@ Item: a light-blue ice crystal shaped like a small shield with a white snowflake
 
 ## 8. 앱 아이콘 1장
 
-지금 아이콘은 예전 그림체의 정면 아기 고양이다. 새 펫과 맞추려면 아래 프롬프트로 다시 만든다(선택, 고양이 계열 1단계 모습).
+2026-12-01 새 그림체(고양이 계열 1단계 모습)로 바꿨다. Android 적응형 아이콘 배경색은 그림 테두리 색(`values/ic_launcher_background.xml`)과 맞춘다.
 
 ### [x] 앱 아이콘 — 원본 파일 이름 `app_icon.png`
 ```
