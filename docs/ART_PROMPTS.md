@@ -40,7 +40,7 @@ Claude가 하는 일: 투명 배경 확인 → 효과선 등 잔여물 지우기
 - **감정 아이콘 칸 순서**: `하트 | 음표 | 밥그릇 | Zzz | ! | ? | 반짝임 | 큰 하트` (생성은 4×2).
 - **그림자·효과선 없음**: 바닥 그림자와 움직임은 앱에서 그린다. 그림에 효과선(움직임 선)·빛 번짐을 넣지 않는다.
 - **오리지널 캐릭터**: 기존 게임·애니메이션(다마고치, 디지몬, 포켓몬 등) 캐릭터를 닮지 않게 한다. 프롬프트에 이미 들어 있다.
-- **먹이 모양**: 모든 계열에게 주는 먹이라 특정 동물을 떠올리게 하는 모양(뼈다귀, 생선, 당근 등)은 쓰지 않는다.
+- **먹이 모양**: 모든 계열에게 주는 먹이라 특정 동물을 떠올리게 하는 모양(뼈다귀, 생선, 당근 등)은 쓰지 않는다. 먹이에 눈·입·표정을 그리지 않는다(캐릭터처럼 보이지 않게).
 - **배경**: 넓은 방을 약간 위에서 내려다본 모습. 위쪽 약 30%는 벽, 아래쪽 약 70%는 펫이 돌아다니고 소품을 놓는 바닥. 바닥에 가구·물건을 그리지 않는다.
 - **앱 표시**: Flutter에서 `FilterQuality.none`으로 그린다(픽셀이 흐려지지 않게).
 
@@ -161,7 +161,7 @@ The character: a grown, fluffier chibi bunny sitting upright, still cute with a 
 
 ## 3. 감정 아이콘 1장
 
-### [ ] 감정 아이콘 — 원본 파일 이름 `emotes.png`
+### [x] 감정 아이콘 — 원본 파일 이름 `emotes.png`
 ```
 Cute kawaii pixel art emote icon set for a virtual pet game: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Readable at 32x32 pixels each.
 Genuinely transparent alpha background. No glow, no vignette, no text, no letters, no logos, no watermark. Landscape image 1536x1024 with a 4x2 grid of 8 equal cells, no grid lines, each icon centered in its cell at the same size.
@@ -171,7 +171,7 @@ Bottom row: 5) an exclamation mark, 6) a question mark, 7) a sparkle star, 8) tw
 
 ## 4. 먹이 9장 (3등급 × 단계 3)
 
-등급별 가격·효과는 같고 메뉴만 단계마다 다르다(PRD 3.3). 저장 위치: 2단계는 `assets/food/<등급>.png`, 1·3단계는 `assets/food/<등급>_s1.png`·`<등급>_s3.png`. 2단계 3장은 예전 그림체(얇은 외곽선)로 앱에 있어서, 1·3단계를 새로 만들면 단계마다 결이 달라진다. **2단계 3장도 같은 대화에서 함께 다시 만드는 것을 권한다**(9장 한 세트).
+등급별 가격·효과는 같고 메뉴만 단계마다 다르다(PRD 3.3). 저장 위치: 2단계는 `assets/food/<등급>.png`, 1·3단계는 `assets/food/<등급>_s1.png`·`<등급>_s3.png`. 9장 모두 2026-12-01 새 그림체로 만들어 앱에 넣었다. 먹이는 사물이라 눈·입·볼 같은 얼굴을 그리지 않는다(프롬프트에 금지 문장이 있다).
 
 | 등급 | 1단계 | 2단계 | 3단계 |
 | --- | --- | --- | --- |
@@ -181,24 +181,27 @@ Bottom row: 5) an exclamation mark, 6) a question mark, 7) a sparkle star, 8) tw
 
 ### 1단계 메뉴 (아기 음식)
 
-### [ ] 젖병 — 원본 파일 이름 `food_basic_s1.png`
+### [x] 젖병 — 원본 파일 이름 `food_basic_s1.png`
 ```
 Cute kawaii pixel art food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single item centered, square image 1024x1024, readable at 32x32 pixels.
 Genuinely transparent alpha background. No glow, no vignette, no shadow, no text, no logos, no watermark.
-Item: a small baby milk bottle with a pink nipple cap and white milk inside, cute and round.
+An inanimate food object only: no face, no eyes, no mouth, no blush, no expression, not a character.
+Item: a small round baby milk bottle with a pink nipple cap and white milk inside.
 ```
 
-### [ ] 과일 퓨레 — 원본 파일 이름 `food_snack_s1.png`
+### [x] 과일 퓨레 — 원본 파일 이름 `food_snack_s1.png`
 ```
 Cute kawaii pixel art food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single item centered, square image 1024x1024, readable at 32x32 pixels.
 Genuinely transparent alpha background. No glow, no vignette, no shadow, no text, no logos, no watermark.
+An inanimate food object only: no face, no eyes, no mouth, no blush, no expression, not a character.
 Item: a small round baby bowl of smooth peach-colored fruit puree with a tiny spoon.
 ```
 
-### [ ] 말랑 푸딩 — 원본 파일 이름 `food_special_s1.png`
+### [x] 말랑 푸딩 — 원본 파일 이름 `food_special_s1.png`
 ```
 Cute kawaii pixel art food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single item centered, square image 1024x1024, readable at 32x32 pixels.
 Genuinely transparent alpha background. No glow, no vignette, no shadow, no text, no logos, no watermark.
+An inanimate food object only: no face, no eyes, no mouth, no blush, no expression, not a character.
 Item: a wobbly custard pudding with caramel on top and a little cherry, on a small plate with a sparkle.
 ```
 
@@ -208,6 +211,7 @@ Item: a wobbly custard pudding with caramel on top and a little cherry, on a sma
 ```
 Cute kawaii pixel art food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single item centered, square image 1024x1024, readable at 32x32 pixels.
 Genuinely transparent alpha background. No glow, no vignette, no shadow, no text, no logos, no watermark.
+An inanimate food object only: no face, no eyes, no mouth, no blush, no expression, not a character.
 Item: a small round pet bowl filled with colorful round food pellets (light brown, green and orange), a generic pet food that suits any small animal.
 ```
 
@@ -215,6 +219,7 @@ Item: a small round pet bowl filled with colorful round food pellets (light brow
 ```
 Cute kawaii pixel art food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single item centered, square image 1024x1024, readable at 32x32 pixels.
 Genuinely transparent alpha background. No glow, no vignette, no shadow, no text, no logos, no watermark.
+An inanimate food object only: no face, no eyes, no mouth, no blush, no expression, not a character.
 Item: a heart-shaped cookie with pink icing, a generic treat that suits any small animal (not a bone, not a fish).
 ```
 
@@ -222,37 +227,41 @@ Item: a heart-shaped cookie with pink icing, a generic treat that suits any smal
 ```
 Cute kawaii pixel art food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single item centered, square image 1024x1024, readable at 32x32 pixels.
 Genuinely transparent alpha background. No glow, no vignette, no shadow, no text, no logos, no watermark.
+An inanimate food object only: no face, no eyes, no mouth, no blush, no expression, not a character.
 Item: a festive plate with a small strawberry cake and a little star sparkle.
 ```
 
 ### 3단계 메뉴 (고급)
 
-### [ ] 고급 사료 — 원본 파일 이름 `food_basic_s3.png`
+### [x] 고급 사료 — 원본 파일 이름 `food_basic_s3.png`
 ```
 Cute kawaii pixel art food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single item centered, square image 1024x1024, readable at 32x32 pixels.
 Genuinely transparent alpha background. No glow, no vignette, no shadow, no text, no logos, no watermark.
+An inanimate food object only: no face, no eyes, no mouth, no blush, no expression, not a character.
 Item: a shiny golden pet bowl filled with colorful premium food pellets and a small green leaf garnish, a generic pet food that suits any small animal.
 ```
 
-### [ ] 마카롱 — 원본 파일 이름 `food_snack_s3.png`
+### [x] 마카롱 — 원본 파일 이름 `food_snack_s3.png`
 ```
 Cute kawaii pixel art food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single item centered, square image 1024x1024, readable at 32x32 pixels.
 Genuinely transparent alpha background. No glow, no vignette, no shadow, no text, no logos, no watermark.
+An inanimate food object only: no face, no eyes, no mouth, no blush, no expression, not a character.
 Item: two pastel macarons stacked (pink and mint), a generic treat that suits any small animal.
 ```
 
-### [ ] 특별 정식 — 원본 파일 이름 `food_special_s3.png`
+### [x] 특별 정식 — 원본 파일 이름 `food_special_s3.png`
 ```
 Cute kawaii pixel art food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single item centered, square image 1024x1024, readable at 32x32 pixels.
 Genuinely transparent alpha background. No glow, no vignette, no shadow, no text, no logos, no watermark.
-Item: a fancy round tray with a small rice ball, a cute omelet with a ketchup heart, and a few colorful vegetables, no seasonal decorations.
+An inanimate food object only: no face, no eyes, no mouth, no blush, no expression, not a character.
+Item: a fancy round tray with a small rice ball, an omelet with a ketchup heart, and a few colorful vegetables, no seasonal decorations.
 ```
 
 ## 5. 배경 4장 (기본 방 + 상점 배경 3종)
 
-홈 화면을 가득 채우는 넓은 방이다. 펫은 작게(약 80~112dp) 바닥을 돌아다닌다. 앱은 위아래 UI(포인트·상태 카드·버튼)를 그 위에 얹는다. 그림이 생기기 전에는 기본 방을 코드로 그린다(`lib/features/home/ui/room_background.dart`). 펫이 눈에 띄도록 배경은 펫보다 외곽선을 얇게, 색을 연하게 한다.
+홈 화면을 가득 채우는 넓은 방이다. 펫은 작게(약 80~112dp) 바닥을 돌아다닌다. 앱은 위아래 UI(포인트·상태 카드·버튼)를 그 위에 얹는다. 앱은 화면을 채우도록 늘리고 위쪽 기준으로 자른다(`lib/features/home/ui/room_background.dart`). 펫이 눈에 띄도록 배경은 펫보다 외곽선을 얇게, 색을 연하게 한다.
 
-### [ ] 기본 방 — 원본 파일 이름 `bg_default.png` (처음부터 장착, 판매 안 함)
+### [x] 기본 방 — 원본 파일 이름 `bg_default.png` (처음부터 장착, 판매 안 함)
 ```
 Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
 Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty room for a virtual pet home screen, seen from slightly above at a three-quarter angle.
@@ -261,7 +270,7 @@ Keep the floor completely empty and plain so small pets can walk around: no furn
 Room: soft peach wall with a large arched window showing a blue sky with fluffy clouds, warm light-pink wooden floor boards.
 ```
 
-### [ ] 민트 방 — 원본 파일 이름 `bg_mint.png`
+### [x] 민트 방 — 원본 파일 이름 `bg_mint.png`
 ```
 Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
 Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty room for a virtual pet home screen, seen from slightly above at a three-quarter angle.
@@ -270,7 +279,7 @@ Keep the floor completely empty and plain so small pets can walk around: no furn
 Room: pastel mint wallpaper with tiny white polka dots, a round window with white curtains, light natural wood floor.
 ```
 
-### [ ] 별밤 방 — 원본 파일 이름 `bg_night.png`
+### [x] 별밤 방 — 원본 파일 이름 `bg_night.png`
 ```
 Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
 Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty room for a virtual pet home screen, seen from slightly above at a three-quarter angle.
@@ -279,7 +288,7 @@ Keep the floor completely empty and plain so small pets can walk around: no furn
 Room: soft dusty-blue wall with a big window showing a starry night sky and a crescent moon, a string of small warm lights along the top, lavender wooden floor.
 ```
 
-### [ ] 정원 — 원본 파일 이름 `bg_garden.png`
+### [x] 정원 — 원본 파일 이름 `bg_garden.png`
 ```
 Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
 Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty garden for a virtual pet home screen, seen from slightly above at a three-quarter angle.
@@ -292,28 +301,28 @@ Garden: pastel blue sky with fluffy clouds, a white picket fence with small pink
 
 홈 방 바닥 위에 사용자가 놓는다. 펫과 같은 도트 크기(칸 64×64)·외곽선으로 그린다. 배경과 같은 각도(약간 위에서 내려다봄).
 
-### [ ] 방석 — 원본 파일 이름 `prop_cushion.png`
+### [x] 방석 — 원본 파일 이름 `prop_cushion.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a round fluffy pink pet bed cushion with a cream scalloped rim, big enough for a small pet to sit on.
 ```
 
-### [ ] 화분 — 원본 파일 이름 `prop_plant.png`
+### [x] 화분 — 원본 파일 이름 `prop_plant.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a leafy green houseplant in a cream pot with pink stripes.
 ```
 
-### [ ] 장난감 공 — 원본 파일 이름 `prop_ball.png`
+### [x] 장난감 공 — 원본 파일 이름 `prop_ball.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a soft round toy ball with pastel rainbow stripes and a small star pattern, about half the size of the image.
 ```
 
-### [ ] 스탠드 조명 — 원본 파일 이름 `prop_lamp.png`
+### [x] 스탠드 조명 — 원본 파일 이름 `prop_lamp.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
@@ -322,7 +331,7 @@ Item: a small floor lamp with a cream round lampshade and a light-wood stand, it
 
 ## 7. 프리즈 아이콘 1장
 
-### [ ] 프리즈 — 원본 파일 이름 `item_freeze.png`
+### [x] 프리즈 — 원본 파일 이름 `item_freeze.png`
 ```
 Cute kawaii pixel art item icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, rounded chunky shapes. Single item centered, square image 1024x1024, readable at 32x32 pixels.
 Genuinely transparent alpha background. No glow, no vignette, no shadow, no text, no logos, no watermark.
