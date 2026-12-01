@@ -10,9 +10,8 @@ enum SpriteCell { neutral, blink, happy, hungry, walk1, walk2, sad }
 /// 그림이 있는 마지막 단계. 더 높은 단계는 이 단계 그림을 쓴다 (PRD 3.5).
 const petArtMaxStage = 3;
 
-/// 시트에 우울 칸(7번째)이 있는지. 우울 그림을 넣으면 true로 바꾼다.
-/// 없으면 우울 칸 대신 기본 칸을 보여준다.
-const petSheetHasSad = false;
+/// 시트에 우울 칸(7번째)이 있는지. 없으면 우울 칸 대신 기본 칸을 보여준다.
+const petSheetHasSad = true;
 
 /// 펫 시트의 칸 수 (표정 4 + 걷기 2, 우울 그림이 있으면 + 우울 1).
 const petSheetCells = petSheetHasSad ? 7 : 6;
