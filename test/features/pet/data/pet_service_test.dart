@@ -106,14 +106,21 @@ void main() {
     expect(result.view.pet.stage, 2);
   });
 
-  test('탭은 하루 10회까지만 수치를 올리고, 다음 날 다시 오른다', () async {
+  test('탭은 1시간 쿨타임으로 하루 10회까지만 수치를 올리고, 다음 날 다시 오른다', () async {
     await pets.create(speciesId: 'cat', name: '나비');
-    for (var i = 0; i < 10; i++) {
+    expect(await pets.tap(), isTrue); // 09:00
+    expect(await pets.tap(), isFalse); // 바로 다시 누르면 쿨타임
+
+    // 1시간마다 눌러 10회(09:00~18:00)까지 오른다.
+    for (var i = 1; i < 10; i++) {
+      now = now.add(const Duration(hours: 1));
       expect(await pets.tap(), isTrue);
     }
+    now = now.add(const Duration(hours: 1)); // 19:00, 11번째
     expect(await pets.tap(), isFalse);
     final view = (await pets.activePet())!;
-    expect(view.mood, 100); // 80 + 2×10
+    // 10시간 동안 줄어든 기분(-2×10)과 탭으로 오른 기분(+2×10)이 상쇄된다.
+    expect(view.mood, 80);
     expect(view.affection, 10);
 
     now = DateTime(2026, 11, 26, 9);

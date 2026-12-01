@@ -120,7 +120,7 @@ class PetService {
     );
   });
 
-  /// 탭 반응. 반응은 항상 하고, 기분·애정도는 하루 10회까지만 오른다.
+  /// 탭 반응. 반응은 항상 하고, 기분·애정도는 1시간 쿨타임·하루 10회까지만 오른다.
   /// 이번 탭으로 수치가 올랐으면 true.
   Future<bool> tap() => _db.transaction(() async {
     final pet = await _activeOrThrow();
@@ -129,6 +129,8 @@ class PetService {
       tapCount: pet.tapCount,
       tapDate: pet.tapDate,
       today: today,
+      lastGainAt: pet.lastTapGainAt,
+      now: _now(),
     )) {
       return false;
     }
@@ -152,6 +154,7 @@ class PetService {
           ) +
           1,
       tapDate: today,
+      lastTapGainAt: _now(),
     );
     return true;
   });
@@ -198,6 +201,7 @@ class PetService {
     int? stage,
     int? tapCount,
     String? tapDate,
+    DateTime? lastTapGainAt,
   }) => (_db.update(_db.pets)..where((p) => p.id.equals(petId))).write(
     PetsCompanion(
       hunger: Value(stats.hungerValue),
@@ -207,6 +211,9 @@ class PetService {
       stage: stage == null ? const Value.absent() : Value(stage),
       tapCount: tapCount == null ? const Value.absent() : Value(tapCount),
       tapDate: tapDate == null ? const Value.absent() : Value(tapDate),
+      lastTapGainAt: lastTapGainAt == null
+          ? const Value.absent()
+          : Value(lastTapGainAt),
     ),
   );
 

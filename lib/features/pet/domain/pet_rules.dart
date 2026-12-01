@@ -27,8 +27,10 @@ abstract final class PetRules {
   /// 기분: 50시간에 100 → 0. 초기값.
   static const moodPerHour = 2.0;
 
-  /// 탭: 하루 10회까지 기분 +2, 애정도 +1. 기분 +2·애정도 +1은 초기값.
+  /// 탭: 마지막으로 오른 뒤 1시간이 지나야 다시 오르고, 하루 최대 10회 (PRD 3.3).
+  /// 기분 +2·애정도 +1·쿨타임은 초기값.
   static const dailyTapLimit = 10;
+  static const tapCooldown = Duration(hours: 1);
   static const tapMood = 2;
   static const tapAffection = 1;
 
@@ -70,12 +72,22 @@ abstract final class PetRules {
     mood: _clamp(stats.mood + food.mood),
   );
 
-  /// 오늘 탭으로 기분을 더 올릴 수 있는지. [tapDate]가 오늘이 아니면 횟수는 0부터.
+  /// 탭으로 기분·애정도를 올릴 수 있는지. [tapDate]가 오늘이 아니면 횟수는 0부터.
+  /// [lastGainAt]이 있으면 그 뒤 [tapCooldown]이 지나야 한다.
   static bool canGainFromTap({
     required int tapCount,
     required String? tapDate,
     required String today,
-  }) => tapDate != today || tapCount < dailyTapLimit;
+    DateTime? lastGainAt,
+    DateTime? now,
+  }) {
+    if (lastGainAt != null &&
+        now != null &&
+        now.difference(lastGainAt) < tapCooldown) {
+      return false;
+    }
+    return tapDate != today || tapCount < dailyTapLimit;
+  }
 
   /// 오늘 탭 횟수 (날짜가 바뀌었으면 0).
   static int tapsToday({
