@@ -8,15 +8,16 @@ import '../domain/pet_expression_rules.dart';
 enum SpriteCell { neutral, blink, happy, hungry, walk1, walk2 }
 
 /// 그림이 있는 마지막 단계. 더 높은 단계는 이 단계 그림을 쓴다 (PRD 3.5).
-/// 3단계 그림을 넣으면 3으로 바꾼다.
-const petArtMaxStage = 2;
+const petArtMaxStage = 3;
 
-/// 지금 들어 있는 펫 시트의 칸 수. 예전 그림은 4칸(걷기 없음),
-/// v0.9 그림(표정 4 + 걷기 2)을 넣으면 6으로 바꾼다.
-const petSheetCells = 4;
+/// 펫 시트의 칸 수 (표정 4 + 걷기 2).
+const petSheetCells = 6;
+
+/// 펫 그림이 바라보는 방향. 지금 그림은 몸이 보는 사람 기준 왼쪽으로 돌아 있다
+/// (docs/ART_PROMPTS.md 1장). 오른쪽으로 갈 때 좌우 반전한다.
+const petArtFacesLeft = true;
 
 /// 펫 시트(1행)에서 한 칸만 보여준다. 픽셀이 흐려지지 않게 FilterQuality.none.
-/// 시트에 없는 칸(4칸 시트의 걷기)은 기본 칸으로 보여준다.
 /// [silhouette]이면 검은 그림자로 보여준다(펫 고르기의 3단계 미리보기).
 class PetSprite extends StatelessWidget {
   const PetSprite({
@@ -37,7 +38,7 @@ class PetSprite extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = stage.clamp(1, petArtMaxStage);
-    final index = cell.index < petSheetCells ? cell.index : 0;
+    final index = cell.index;
     Widget image = SizedBox.square(
       dimension: size,
       child: ClipRect(

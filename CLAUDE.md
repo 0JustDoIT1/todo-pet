@@ -111,7 +111,7 @@ drift_schemas/: 버전별 스키마 기록 (build.yaml에서 설정)
 lib/features/<home|todo|points|pet|shop|onboarding|settings>/{domain,data,ui}: 기능별 코드. domain은 순수 Dart
 test/: lib 구조를 따라간다
 android/, ios/: 플랫폼 폴더 (패키지명 com.justdoit.todopet)
-assets/pets/<species>/stage<N>.png: 펫 시트 1×6 384×64 (표정 4 + 걷기 2, 교체 전 그림은 4칸 256×64. lib/features/pet/ui/pet_sprite.dart가 칸을 잘라 보여줌)
+assets/pets/<species>/stage<N>.png: 펫 시트 1×6 384×64 (표정 4 + 걷기 2, 그림은 왼쪽을 봄. lib/features/pet/ui/pet_sprite.dart가 칸을 잘라 보여줌)
 assets/food/<id>.png: 먹이 아이콘 32×32
 assets/fonts/: Jua 글꼴(제목·버튼·숫자용)과 라이선스 OFL.txt
 assets/icon/app_icon.png: 앱 아이콘 원본 1024×1024 (플랫폼 아이콘 파일은 android/·ios/에 크기별로 저장)

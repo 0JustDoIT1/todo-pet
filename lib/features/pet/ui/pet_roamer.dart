@@ -242,7 +242,8 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
             child: Transform.rotate(
               angle: _spin.value * 2 * math.pi,
               child: Transform.flip(
-                flipX: _facingLeft,
+                // 그림이 보는 방향과 가는 방향이 다를 때만 뒤집는다.
+                flipX: _facingLeft != petArtFacesLeft,
                 child: PetSprite(
                   speciesId: widget.speciesId,
                   stage: widget.stage,
