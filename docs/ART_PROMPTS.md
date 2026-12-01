@@ -4,19 +4,20 @@
 
 스타일은 **2D 픽셀아트(도트)**다. 화면 UI(카드·버튼·색)는 부드러운 파스텔 테마로 따로 만든다(`lib/core/ui/app_theme.dart`). `[x]`는 이미 앱에 들어간 그림, `[ ]`는 아직 만들 그림.
 
-펫은 **동물을 참고한 오리지널 가상 캐릭터**다(PRD v0.9). 1단계는 정체를 알기 어려운 동글이, 2단계는 귀·꼬리가 살짝, 3단계에서 동물 모습이 드러난다. 예전 정면 동물 펫 그림(v0.8까지)은 이 문서의 펫 9장으로 모두 교체한다. 예전 프롬프트는 git 기록에 있다.
+펫은 **동물을 참고한 오리지널 가상 캐릭터**다(PRD v0.9). 1단계부터 어린 동물의 특징이 보이고, 2단계에서 귀·몸·발·꼬리가 자라며, 3단계에서 완성된 동물 모습이 된다. 세 단계는 같은 캐릭터의 성장 과정으로 보여야 한다.
+
+**그림체 기준 (2026-12-01 확정)**: 사용자가 만든 펫 9장이 모든 그림의 기준이다. 원본은 저장소 밖 `D:\Project\01. 기획용\todopet_이미지\픽셀아트\`(`cat_stage1~3.png`·`dog_stage1~3.png`·`rabbit_stage1~3.png`, 1536×1024, 투명 배경). 굵은 진갈색 도트 외곽선, 부드러운 음영과 작은 흰 하이라이트, 따뜻하고 포근한 색, 큰 머리·작은 몸의 치비 비율, 윤기 나는 큰 갈색 눈, `w` 모양 입, 분홍 볼. 먹이·소품·배경·아이콘도 이 결에 맞춘다. 예전 프롬프트는 git 기록에 있다.
 
 ## 0. 만드는 방법 (사용자)
 
-1. **한 대화창에서 순서대로** 만든다. 첫 그림은 고양이 계열 1단계(`cat_stage1`)로 한다. 같은 대화에서 만들어야 그림체가 맞는다.
-2. 아래 프롬프트의 ``` 안쪽만 **그대로** 붙여넣는다. 프롬프트 하나에 그림 하나.
-3. **펫 1단계는 참고 이미지 없이** 프롬프트만으로 새 캐릭터를 만든다. **2단계는 새로 만든 1단계를, 3단계는 2단계를 참고 이미지로 함께 올린다.** 같은 캐릭터가 자란 모습으로 나오게 하기 위해서다.
-4. 계열끼리 그림체가 흔들리면(예: 강아지 1단계가 고양이 1단계와 화풍이 다름) 새로 만든 `cat_stage1`을 참고 이미지로 올리고 프롬프트 맨 앞에 `Match only the art style of the reference image, not the character. Draw a completely different character.`를 붙인다.
-5. 크기: 배경은 **세로 1024×1536**, 나머지는 **정사각형 1024×1024**. 받은 PNG를 줄이거나 자르지 않고 저장한다.
-6. 배경이 흰색·체크무늬로 나오면 "make the background transparent"로 다시 요청한다(배경 그림 4장은 채움이라 제외).
-7. 파일 이름은 각 항목의 `원본 파일 이름`으로 하고, 한 폴더에 모아 경로를 알려 준다. 마음에 안 드는 그림은 다시 생성해도 되고, `The creature:`·`Item:`·`Room:` 뒤 생김새 문장은 바꿔도 된다.
+1. **참고 이미지 없이** 프롬프트만으로 만든다. 처음 만들어도 같은 결로 나오도록 모든 프롬프트에 같은 그림체 문장(`Style:` 줄)과 색 코드를 넣었다. 그림체 문장은 고치지 않는다.
+2. 아래 프롬프트의 ``` 안쪽만 **그대로** 붙여넣는다. 프롬프트 하나에 그림 하나. 같은 대화창에서 이어서 만들면 그림체가 더 잘 맞는다.
+3. 크기: 펫 시트·감정 아이콘은 **가로 1536×1024**, 배경은 **세로 1024×1536**, 나머지는 **정사각형 1024×1024**. 받은 PNG를 줄이거나 자르지 않고 저장한다.
+4. 배경이 흰색·체크무늬로 나오면 "make the background genuinely transparent"로 다시 요청한다(배경 그림 4장은 채움이라 제외).
+5. 받은 그림을 펫 원본 9장과 나란히 놓고 외곽선 굵기·음영·색감이 다르면 다시 생성한다.
+6. 파일 이름은 각 항목의 `원본 파일 이름`으로 하고, 원본 폴더(`D:\Project\01. 기획용\todopet_이미지\픽셀아트\`)에 넣어 알려 준다. 마음에 안 드는 그림은 다시 생성해도 되고, `The character:`·`Item:`·`Room:` 뒤 생김새 문장은 바꿔도 된다.
 
-Claude가 하는 일: 투명 배경 정리 → 칸 나누기·재배치(펫 3×2 → 1×6, 감정 아이콘 4×2 → 1×8) → 같은 기준선·크기로 맞춤 → nearest-neighbor로 규격 크기 축소 → `assets/`에 넣기 → 앱에 연결 → `ASSETS.md` 기록.
+Claude가 하는 일: 투명 배경 확인 → 효과선 등 잔여물 지우기 → 칸 나누기·재배치(펫 3×2 → 1×6, 감정 아이콘 4×2 → 1×8) → 같은 기준선·크기로 맞춤 → 면적 평균으로 규격 크기 축소 → 투명도 이진화 → `assets/`에 넣기 → 앱에 연결 → `ASSETS.md` 기록.
 
 ## 1. 규칙
 
@@ -32,133 +33,145 @@ Claude가 하는 일: 투명 배경 정리 → 칸 나누기·재배치(펫 3×2
   | 프리즈 | `assets/items/freeze.png` | 32×32 | 투명 |
   | 앱 아이콘 | `assets/icon/app_icon.png` | 1024×1024 | 채움 |
 
-- **펫 칸 순서**: 생성은 3×2(윗줄 기본·눈 감음·기쁨, 아랫줄 배고픔·걷기1·걷기2), 앱 시트는 `기본 | 눈 감음 | 기쁨 | 배고픔 | 걷기1 | 걷기2`.
-- **펫 자세**: 모든 칸이 몸을 아주 살짝 오른쪽으로 돌린 자세. 왼쪽으로 갈 때는 앱이 좌우 반전한다. 팔다리는 짧은 뭉툭발 정도, 무늬(줄무늬·점박이) 없음.
-- **표정 칸 선택 (앱)**: 배고픔 30 이하 → 배고픔 칸, 기분 70 이상 → 기쁨 칸, 그 외 → 기본 칸(눈 감음과 교대). 걸을 때는 걷기 두 칸을 번갈아. 탭하면 기쁨 칸 + 점프.
+- **펫 칸 순서**: 생성은 3×2(윗줄 기본·눈 감음·기쁨, 아랫줄 배고픔·움직임1·움직임2), 앱 시트는 `기본 | 눈 감음 | 기쁨 | 배고픔 | 걷기1 | 걷기2`.
+- **펫 자세**: 얼굴은 보는 사람을 향하고 몸은 **보는 사람 기준 왼쪽으로 살짝 돈** 3/4 자세(꼬리가 오른쪽에 보임). 토끼 2·3단계의 움직임 칸은 얼굴은 정면, 몸은 왼쪽으로 깡총. 앱은 오른쪽으로 갈 때 좌우 반전한다(`pet_sprite.dart`의 `petArtFacesLeft`).
+- **펫 특징**: 고양이 줄무늬와 강아지 짝짝이 귀(보는 사람 기준 왼쪽 황갈·오른쪽 진초콜릿)는 캐릭터 식별 요소라 모든 단계에 유지한다. 배고픔 칸은 모든 계열이 파란 땀방울. 방울·스카프·꽃·옷 같은 소품은 없다.
+- **표정 칸 선택 (앱)**: 배고픔 30 이하 → 배고픔 칸, 기분 70 이상 → 기쁨 칸, 그 외 → 기본 칸(눈 감음과 교대). 움직일 때는 움직임 두 칸을 번갈아. 탭하면 기쁨 칸 + 점프.
 - **감정 아이콘 칸 순서**: `하트 | 음표 | 밥그릇 | Zzz | ! | ? | 반짝임 | 큰 하트` (생성은 4×2).
-- **그림자 없음**: 바닥 그림자는 앱에서 그린다.
+- **그림자·효과선 없음**: 바닥 그림자와 움직임은 앱에서 그린다. 그림에 효과선(움직임 선)·빛 번짐을 넣지 않는다.
 - **오리지널 캐릭터**: 기존 게임·애니메이션(다마고치, 디지몬, 포켓몬 등) 캐릭터를 닮지 않게 한다. 프롬프트에 이미 들어 있다.
 - **먹이 모양**: 모든 계열에게 주는 먹이라 특정 동물을 떠올리게 하는 모양(뼈다귀, 생선, 당근 등)은 쓰지 않는다.
 - **배경**: 넓은 방을 약간 위에서 내려다본 모습. 위쪽 약 30%는 벽, 아래쪽 약 70%는 펫이 돌아다니고 소품을 놓는 바닥. 바닥에 가구·물건을 그리지 않는다.
 - **앱 표시**: Flutter에서 `FilterQuality.none`으로 그린다(픽셀이 흐려지지 않게).
 
-## 2. 펫 9장 (계열 3 × 단계 3)
+## 2. 펫 9장 (계열 3 × 단계 3) — 모두 앱에 들어감
 
-**그림체 기준**: 지금 앱에 들어 있는 정면 펫 그림처럼 동글동글한 몸, 큰 눈, 분홍 볼, 굵은 외곽선의 귀여운 느낌. 느낌만 참고하고 그 캐릭터를 따라 그리지 않는다(프롬프트에 말로만 설명한다). 넓은 방을 아장아장 돌아다니는 작은 펫이라 팔다리는 짧은 뭉툭발 정도로만 그리고, **줄무늬·점박이 같은 무늬는 넣지 않는다**(단색 + 얼굴·배 색 정도). 1단계 동글이도 계열마다 무늬 대신 모양으로 특색을 준다.
+9장은 앱에 들어가 있다. 아래 프롬프트는 원본의 생김새와 색을 글로 옮긴 것으로, 참고 이미지 없이 다시 만들 때 쓴다. 색 코드는 원본에서 뽑은 값이다.
 
-**참고 이미지**: 1단계는 올리지 않는다. 2단계는 새로 만든 같은 계열 1단계를, 3단계는 2단계를 올린다.
+**성장 흐름**: 1단계는 엎드린 찐빵 모양의 아기 동물(머리와 몸이 거의 한 덩어리, 뭉툭발만 보임). 2단계는 단순 확대가 아니라 앉은 자세로 귀·몸통·앞발·꼬리가 자란 중간 모습. 3단계는 그 동물의 특징이 완성된 모습. 세 단계의 얼굴·눈·볼·털색·외곽선은 이어진다.
 
-| 계열 (id) | 색 | 1단계 특색 | 2단계 | 3단계 |
-| --- | --- | --- | --- | --- |
-| 고양이 (cat) | 살구 단색 + 크림 얼굴 | 정수리에 뾰족한 털 한 가닥 | 작고 둥근 세모 귀·짧은 꼬리 | 고양이 같은 생물, 금색 방울 |
-| 강아지 (dog) | 크림 단색 + 연갈색 귀 | 살짝 넓적한 콩 모양, 동그란 갈색 코 | 짧게 처진 연갈색 귀 | 강아지 같은 생물, 빨간 스카프 |
-| 토끼 (rabbit) | 흰 단색 + 분홍 볼·귀 안쪽 | 살짝 길쭉한 찹쌀떡 모양, 등에 작은 솜뭉치 | 짧고 둥근 귀 | 긴 귀 토끼 같은 생물, 귀에 꽃 |
+| 계열 (id) | 1단계 | 2단계 | 3단계 |
+| --- | --- | --- | --- |
+| 고양이 (cat) | 살구 주황 찐빵, 작은 둥근 세모 귀(크림 속), 이마 줄무늬 1개, 수염, 꼬리 끝만 | 앉은 아기 고양이, 세모 귀, 이마 줄무늬 2~3개, 크림 가슴털, 줄무늬 말린 꼬리 | 큰 뾰족 귀(분홍 속·크림 귀털), 머리·등·다리 줄무늬, 볼 털, 풍성한 크림 가슴털, 고리 무늬 긴 꼬리 |
+| 강아지 (dog) | 캐러멜 찐빵, 짧게 처진 짝짝이 귀, 정수리 곱슬 털, 꼬리 끝만 | 앉은 아기 강아지, 크림 가슴, 중간 길이 짝짝이 귀, 짧게 말린 꼬리 | 더 크고 진한 음영, 볼 아래까지 처진 짝짝이 귀, 풍성한 크림 가슴, 말린 꼬리 |
+| 토끼 (rabbit) | 흰 솜뭉치, 짧고 둥근 귀(분홍 속), 정수리 곱슬 털, 솜꼬리 | 앉은 아기 토끼, 중간 길이로 선 귀, 털은 절제(살짝 보송), 솜꼬리 | 길게 선 귀, 보송한 가슴털·볼 털, 자란 몸통·앞발, 솜꼬리 |
 
-### [ ] 고양이 계열 1단계 — 원본 파일 이름 `cat_stage1.png` (가장 먼저, 참고 이미지 없이)
+**원본 칸 내용** (다시 만들 때 이와 같게 나와야 한다)
+
+| 원본 | 배고픔 칸 | 움직임 두 칸 |
+| --- | --- | --- |
+| 고양이 1·2·3 | 귀 처짐 + 파란 땀방울 | 앞발을 번갈아 듦 |
+| 강아지 1 | 파란 땀방울 | 통통 튐(눈 웃음) |
+| 강아지 2 | 파란 땀방울 | 앞발을 번갈아 듦(눈 웃음) |
+| 강아지 3 | 파란 땀방울 | 앞발을 번갈아 듦(기본 얼굴) |
+| 토끼 1 | 귀 처짐 + 파란 땀방울 | 통통 튐(`> <` 웃음, 눈 웃음) |
+| 토끼 2·3 | 귀 처짐 + 파란 땀방울 | 왼쪽으로 깡총(얼굴은 정면): 웅크림 → 뛰어오름 |
+
+### [x] 고양이 계열 1단계 — 원본 파일 이름 `cat_stage1.png`
 ```
-Original virtual pet creature, a brand-new character design in a cute chibi pixel art style: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
-Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
-16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
-Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
-Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy, small sweat drop), 5) hopping: squashed low, 6) hopping: stretched tall in the air.
-The creature: a small round blob, soft apricot-orange with a cream face, one tiny pointed tuft of fur on top of its head. No ears and no tail yet, so you cannot tell what animal it will become.
-```
-
-### [ ] 고양이 계열 2단계 — 원본 파일 이름 `cat_stage2.png` (고양이 1단계 그림을 참고 이미지로)
-```
-Original virtual pet creature, a brand-new character design in a cute chibi pixel art style: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
-Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
-16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
-Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
-Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy ears, small sweat drop), 5) waddling: body tilted left, one tiny foot lifted, 6) waddling: body tilted right, other tiny foot lifted.
-The creature: the same creature as the reference image, a little bigger. Two small rounded triangle ears and a short tail have appeared, still mostly round. Same apricot-orange and cream colors, same face.
-```
-
-### [ ] 고양이 계열 3단계 — 원본 파일 이름 `cat_stage3.png` (고양이 2단계 그림을 참고 이미지로)
-```
-Original virtual pet creature, a brand-new character design in a cute chibi pixel art style: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
-Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
-16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
-Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
-Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy ears, small sweat drop), 5) waddling: body tilted left, one tiny foot lifted, 6) waddling: body tilted right, other tiny foot lifted.
-The creature: the same creature as the reference image, now grown into a chibi cat-like creature: pointed ears, a short fluffy tail, a small golden bell on its neck. Same solid apricot-orange body with cream face and belly, same face.
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 3 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned very slightly to the viewer's left so the tail shows on the right.
+Top row: 1) neutral, 2) eyes closed peacefully, 3) happy: eyes curved shut, mouth open smiling. Bottom row: 4) hungry: worried eyebrows, small "o" mouth, ears drooping, a small blue sweat drop on the head, 5) one front paw lifted a little, 6) the other front paw lifted a little.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a baby kitten shaped like a soft round bun, wider than tall, head and body almost one shape, lying low with only tiny stub paws showing and just the tip of a tiny tail. Warm apricot-orange fur (#fdab58), cream face, muzzle and belly (#fde1c4), one short darker orange stripe on the forehead, two small rounded triangle ears with cream insides, short dark whisker lines on both cheeks. No separate chest, no large pointed ears, no long tail, no collar or bell.
 ```
 
-### [ ] 강아지 계열 1단계 — 원본 파일 이름 `dog_stage1.png` (참고 이미지 없이)
+### [x] 고양이 계열 2단계 — 원본 파일 이름 `cat_stage2.png`
 ```
-Original virtual pet creature, a brand-new character design in a cute chibi pixel art style: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
-Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
-16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
-Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
-Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy, small sweat drop), 5) hopping: squashed low, 6) hopping: stretched tall in the air.
-The creature: a small blob shaped like a slightly wide bean, soft cream color, with a round brown nose. No ears and no tail yet, so you cannot tell what animal it will become.
-```
-
-### [ ] 강아지 계열 2단계 — 원본 파일 이름 `dog_stage2.png` (강아지 1단계 그림을 참고 이미지로)
-```
-Original virtual pet creature, a brand-new character design in a cute chibi pixel art style: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
-Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
-16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
-Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
-Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy ears, small sweat drop), 5) waddling: body tilted left, one tiny foot lifted, 6) waddling: body tilted right, other tiny foot lifted.
-The creature: the same creature as the reference image, a little bigger. Short floppy light-brown ears and a tiny tail have appeared, still mostly round. Same cream body and brown nose, same face.
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 3 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned very slightly to the viewer's left so the tail shows on the right.
+Top row: 1) neutral, 2) eyes closed peacefully, 3) happy: eyes curved shut, mouth open smiling. Bottom row: 4) hungry: worried eyebrows, small "o" mouth, ears flattened down to the sides, a small blue sweat drop on the head, 5) one front paw raised forward as if stepping, 6) the other front paw stepping forward.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a small chibi kitten sitting upright, a little taller than a round baby, big round head and small body. Warm apricot-orange fur (#fdab58), two or three short darker orange stripes on the forehead, triangle ears with cream insides, cream muzzle (#fde1c4), a fluffy cream chest tuft, cream paws, short dark whisker lines, a curled tail with a few darker orange bands. No pink inner ears, no stripes on the body or legs, no collar or bell.
 ```
 
-### [ ] 강아지 계열 3단계 — 원본 파일 이름 `dog_stage3.png` (강아지 2단계 그림을 참고 이미지로)
+### [x] 고양이 계열 3단계 — 원본 파일 이름 `cat_stage3.png`
 ```
-Original virtual pet creature, a brand-new character design in a cute chibi pixel art style: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
-Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
-16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
-Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
-Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy ears, small sweat drop), 5) waddling: body tilted left, one tiny foot lifted, 6) waddling: body tilted right, other tiny foot lifted.
-The creature: the same creature as the reference image, now grown into a chibi puppy-like creature: longer floppy light-brown ears, a wagging tail, a small red scarf. Same solid cream body and brown nose, same face.
-```
-
-### [ ] 토끼 계열 1단계 — 원본 파일 이름 `rabbit_stage1.png` (참고 이미지 없이)
-```
-Original virtual pet creature, a brand-new character design in a cute chibi pixel art style: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
-Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
-16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
-Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
-Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy, small sweat drop), 5) hopping: squashed low, 6) hopping: stretched tall in the air.
-The creature: a small fluffy blob shaped like a slightly tall rice cake (mochi), soft white, with a tiny fluffy puff on its back. No ears yet, so you cannot tell what animal it will become.
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 3 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Top row: 1) neutral, 2) eyes closed peacefully, 3) happy: eyes curved shut, mouth open smiling. Bottom row: 4) hungry: worried eyebrows, small "o" mouth, ears flattened down to the sides, a small blue sweat drop on the head, 5) one front paw raised forward as if stepping, 6) the other front paw stepping forward.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a grown, fluffier chibi kitten sitting upright, still cute and round-faced. Large pointed ears with pink insides and cream ear tufts, fur tufts on the cheeks, warm apricot-orange fur (#fdab58) with clear darker orange tabby stripes on the head, back and legs, a big fluffy cream chest ruff (#fde1c4), cream muzzle and paws, short dark whisker lines, a long curved tail with darker orange rings. No collar or bell.
 ```
 
-### [ ] 토끼 계열 2단계 — 원본 파일 이름 `rabbit_stage2.png` (토끼 1단계 그림을 참고 이미지로)
+### [x] 강아지 계열 1단계 — 원본 파일 이름 `dog_stage1.png`
 ```
-Original virtual pet creature, a brand-new character design in a cute chibi pixel art style: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
-Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
-16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
-Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
-Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy ears, small sweat drop), 5) waddling: body tilted left, one tiny foot lifted, 6) waddling: body tilted right, other tiny foot lifted.
-The creature: the same creature as the reference image, a little bigger. Two short rounded ears with pink insides have appeared, the fluffy puff became a round tail, still mostly round. Same white body, same face.
-```
-
-### [ ] 토끼 계열 3단계 — 원본 파일 이름 `rabbit_stage3.png` (토끼 2단계 그림을 참고 이미지로)
-```
-Original virtual pet creature, a brand-new character design in a cute chibi pixel art style: round soft body, big shiny eyes, rosy cheeks, thick dark outline, very simple shapes.
-Tiny nub feet that are barely visible, no detailed arms or legs. Solid colors only: no stripes, no spots, no patterns.
-16-bit style, limited palette, readable at 64x64 pixels. Not resembling any existing game, anime or franchise character. Fully transparent background, no ground shadow, no thought bubbles, no text, no logos, no watermark.
-Square image with a 3x2 grid of 6 equal cells, no grid lines. The same creature in every cell, full body, turned very slightly to the right, same position and same size in every cell.
-Top row: 1) neutral idle, 2) eyes closed (blink), 3) happy (smiling, eyes curved). Bottom row: 4) hungry (droopy ears, small sweat drop), 5) hopping: crouched low, 6) hopping: stretched in the air.
-The creature: the same creature as the reference image, now grown into a chibi bunny-like creature: long upright ears with pink insides, a round fluffy tail, a small flower on one ear. Same solid white body, same face.
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 3 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned very slightly to the viewer's left so the tail shows on the right.
+Top row: 1) neutral, 2) eyes closed peacefully, 3) happy: eyes curved shut, mouth open smiling. Bottom row: 4) hungry: worried eyebrows, small "o" mouth, a small blue sweat drop, 5) bouncing: squashed slightly lower, happy eyes curved shut, 6) bouncing: lifted slightly up, happy eyes curved shut.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a baby puppy shaped like a soft round bun, wider than tall, head and body almost one shape, lying low with only tiny stub paws showing and just the tip of a tiny tail. Warm caramel-tan fur (#efaa79), cream face and muzzle (#fcd3b5), small dark nose, small eyebrow dots, a curly tuft of fur on top of the head, two short floppy ears: the ear on the viewer's left light tan, the ear on the viewer's right chocolate brown (#8d5744). No separate chest, no long ears, no scarf.
 ```
 
-**격자가 잘 안 나올 때**: `The creature:` 줄은 그대로 두고, 6칸 대신 한 칸씩 6번 생성해도 된다. 그때는 칸을 설명하는 줄들을 `Single creature, centered, square image, pose: <neutral idle / eyes closed / happy / hungry / walking A / walking B>.`로 바꾸고, 원본 파일 이름 뒤에 `_1`~`_6`을 붙인다(예: `cat_stage1_1.png`).
+### [x] 강아지 계열 2단계 — 원본 파일 이름 `dog_stage2.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 3 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned very slightly to the viewer's left so the tail shows on the right.
+Top row: 1) neutral, 2) eyes closed peacefully, 3) happy: eyes curved shut, mouth open smiling. Bottom row: 4) hungry: worried eyebrows, small "o" mouth, a small blue sweat drop, 5) one front paw raised, happy eyes curved shut, mouth open, 6) the other front paw stepping forward, happy eyes curved shut, mouth open.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a small chibi puppy sitting upright, a little taller than a round baby, big round head and small body. Warm caramel-tan fur (#efaa79), cream muzzle (#fcd3b5), a small cream chest tuft, cream paws, small dark nose, a curly tuft of fur on the forehead, medium floppy ears reaching the cheeks: viewer's left light tan, viewer's right chocolate brown (#8d5744), a short curled tail. No scarf.
+```
+
+### [x] 강아지 계열 3단계 — 원본 파일 이름 `dog_stage3.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 3 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned very slightly to the viewer's left so the tail shows on the right.
+Top row: 1) neutral, 2) eyes closed peacefully, 3) happy: eyes curved shut, mouth open smiling. Bottom row: 4) hungry: worried eyebrows, small "o" mouth, a small blue sweat drop, 5) one front paw raised, 6) the other front paw stepping forward.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a grown chibi puppy with a clearly seated body, still cute and round-faced. Warm caramel-tan fur (#efaa79) with deeper brown shading on the body and haunches, cream muzzle (#fcd3b5), a fuller fluffy cream chest, cream paws, small dark nose, small eyebrow dots, a curly tuft of fur on the forehead, long floppy ears hanging down past the cheeks: viewer's left light tan, viewer's right chocolate brown (#8d5744), a curled tail. No scarf, no white coat.
+```
+
+### [x] 토끼 계열 1단계 — 원본 파일 이름 `rabbit_stage1.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 3 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned very slightly to the viewer's left so the tail shows on the right.
+Top row: 1) neutral, 2) eyes closed peacefully, 3) happy: eyes curved shut, mouth open smiling. Bottom row: 4) hungry: worried eyebrows, small "o" mouth, ears flopped down to the sides, a small blue sweat drop on the head, 5) bouncing: squashed low, eyes squeezed shut like > <, laughing, 6) bouncing: lifted up, happy eyes curved shut.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a baby bunny shaped like a fluffy cotton ball, wider than tall, head and body almost one shape, lying low with only tiny stub paws showing and a round puff tail. Soft white fur (#fdf4f3) with lavender-gray lower shading (#dbc9d2) and a softly tufted outline, a small curly tuft on top of the head, two short rounded ears with pink insides. No long ears, no shaggy chest.
+```
+
+### [x] 토끼 계열 2단계 — 원본 파일 이름 `rabbit_stage2.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 3 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Cells 1-4: face toward the viewer, body turned very slightly to the viewer's left so the tail shows on the right.
+Top row: 1) neutral, 2) eyes closed peacefully, 3) happy: eyes curved shut, mouth open smiling. Bottom row: 4) hungry: worried eyebrows, small "o" mouth, ears flopped down to the sides, a small blue sweat drop on the head, 5) hopping toward the viewer's left, face still toward the viewer: crouched low with front paws on the ground, 6) hopping toward the viewer's left, face still toward the viewer: stretched out mid-leap with front paws forward.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a small chibi bunny sitting upright, round head and plump oval body. Soft white fur (#fdf4f3) with lavender-gray lower shading (#dbc9d2) and only a few tiny tufts, a small curly tuft on top of the head, medium-length upright ears with pink insides, short visible front paws, a round puff tail. No shaggy collar or layered chest fur.
+```
+
+### [x] 토끼 계열 3단계 — 원본 파일 이름 `rabbit_stage3.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 3 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Cells 1-4: face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Top row: 1) neutral, 2) eyes closed peacefully, 3) happy: eyes curved shut, mouth open smiling. Bottom row: 4) hungry: worried eyebrows, small "o" mouth, long ears flopped down to the sides, a small blue sweat drop on the head, 5) hopping toward the viewer's left, face still toward the viewer: crouched low with front paws on the ground, 6) hopping toward the viewer's left, face still toward the viewer: stretched out mid-leap with front paws forward.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a grown, fluffier chibi bunny sitting upright, still cute with a round face, not sleek or realistic. Long tall upright ears with broad pink insides, a small curly tuft on top of the head, fluffy fur on the chest and cheeks, soft white fur (#fdf4f3) with lavender-gray lower shading (#dbc9d2), visible front paws, a round puff tail. No flower or clothing.
+```
+
+**격자가 잘 안 나올 때**: `Style:`·`The character:` 줄은 그대로 두고, 6칸 대신 한 칸씩 6번 생성해도 된다. 그때는 `Landscape image ...` 줄과 칸을 설명하는 줄을 `Square image 1024x1024, a single character centered, pose: <칸 설명 하나>.`로 바꾸고, 원본 파일 이름 뒤에 `_1`~`_6`을 붙인다(예: `cat_stage1_1.png`).
 
 ## 3. 감정 아이콘 1장
 
 ### [ ] 감정 아이콘 — 원본 파일 이름 `emotes.png`
 ```
-Pixel art emote icon set for a virtual pet game, 16-bit style, clean dark outline, limited bright palette, readable at 32x32 pixels each.
-Fully transparent background, no text, no letters, no logos, no watermark. Square image with a 4x2 grid of 8 equal cells, no grid lines, each icon centered in its cell at the same size.
+Cute kawaii pixel art emote icon set for a virtual pet game: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Readable at 32x32 pixels each.
+Genuinely transparent alpha background. No glow, no vignette, no text, no letters, no logos, no watermark. Landscape image 1536x1024 with a 4x2 grid of 8 equal cells, no grid lines, each icon centered in its cell at the same size.
 Top row: 1) a red heart, 2) a music note, 3) a small food bowl, 4) "Zzz" sleep symbol drawn as three small Z shapes.
 Bottom row: 5) an exclamation mark, 6) a question mark, 7) a sparkle star, 8) two overlapping big pink hearts.
 ```
 
 ## 4. 먹이 9장 (3등급 × 단계 3)
 
-등급별 가격·효과는 같고 메뉴만 단계마다 다르다(PRD 3.3). 2단계 메뉴는 지금 앱에 있는 그림을 그대로 쓴다. 저장 위치: 2단계는 `assets/food/<등급>.png`, 1·3단계는 `assets/food/<등급>_s1.png`·`<등급>_s3.png`.
+등급별 가격·효과는 같고 메뉴만 단계마다 다르다(PRD 3.3). 저장 위치: 2단계는 `assets/food/<등급>.png`, 1·3단계는 `assets/food/<등급>_s1.png`·`<등급>_s3.png`. 2단계 3장은 예전 그림체(얇은 외곽선)로 앱에 있어서, 1·3단계를 새로 만들면 단계마다 결이 달라진다. **2단계 3장도 같은 대화에서 함께 다시 만드는 것을 권한다**(9장 한 세트).
 
 | 등급 | 1단계 | 2단계 | 3단계 |
 | --- | --- | --- | --- |
@@ -170,45 +183,45 @@ Bottom row: 5) an exclamation mark, 6) a question mark, 7) a sparkle star, 8) tw
 
 ### [ ] 젖병 — 원본 파일 이름 `food_basic_s1.png`
 ```
-Pixel art food item icon, 16-bit style, clean dark outline, limited palette, single item centered, square image,
-readable at 32x32 pixels, fully transparent background, no text, no logos, no watermark.
+Cute kawaii pixel art food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single item centered, square image 1024x1024, readable at 32x32 pixels.
+Genuinely transparent alpha background. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Item: a small baby milk bottle with a pink nipple cap and white milk inside, cute and round.
 ```
 
 ### [ ] 과일 퓨레 — 원본 파일 이름 `food_snack_s1.png`
 ```
-Pixel art food item icon, 16-bit style, clean dark outline, limited palette, single item centered, square image,
-readable at 32x32 pixels, fully transparent background, no text, no logos, no watermark.
+Cute kawaii pixel art food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single item centered, square image 1024x1024, readable at 32x32 pixels.
+Genuinely transparent alpha background. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Item: a small round baby bowl of smooth peach-colored fruit puree with a tiny spoon.
 ```
 
 ### [ ] 말랑 푸딩 — 원본 파일 이름 `food_special_s1.png`
 ```
-Pixel art food item icon, 16-bit style, clean dark outline, limited palette, single item centered, square image,
-readable at 32x32 pixels, fully transparent background, no text, no logos, no watermark.
+Cute kawaii pixel art food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single item centered, square image 1024x1024, readable at 32x32 pixels.
+Genuinely transparent alpha background. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Item: a wobbly custard pudding with caramel on top and a little cherry, on a small plate with a sparkle.
 ```
 
-### 2단계 메뉴 (지금 그림)
+### 2단계 메뉴
 
 ### [x] 기본 사료 — 원본 파일 이름 `food_basic.png`
 ```
-Pixel art food item icon, 16-bit style, clean dark outline, limited palette, single item centered, square image,
-readable at 32x32 pixels, fully transparent background, no text, no logos, no watermark.
+Cute kawaii pixel art food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single item centered, square image 1024x1024, readable at 32x32 pixels.
+Genuinely transparent alpha background. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Item: a small round pet bowl filled with colorful round food pellets (light brown, green and orange), a generic pet food that suits any small animal.
 ```
 
-### [x] 간식 — 원본 파일 이름 `food_snack.png`
+### [x] 하트 쿠키 — 원본 파일 이름 `food_snack.png`
 ```
-Pixel art food item icon, 16-bit style, clean dark outline, limited palette, single item centered, square image,
-readable at 32x32 pixels, fully transparent background, no text, no logos, no watermark.
+Cute kawaii pixel art food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single item centered, square image 1024x1024, readable at 32x32 pixels.
+Genuinely transparent alpha background. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Item: a heart-shaped cookie with pink icing, a generic treat that suits any small animal (not a bone, not a fish).
 ```
 
-### [x] 특별식 — 원본 파일 이름 `food_special.png`
+### [x] 딸기 케이크 — 원본 파일 이름 `food_special.png`
 ```
-Pixel art food item icon, 16-bit style, clean dark outline, limited palette, single item centered, square image,
-readable at 32x32 pixels, fully transparent background, no text, no logos, no watermark.
+Cute kawaii pixel art food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single item centered, square image 1024x1024, readable at 32x32 pixels.
+Genuinely transparent alpha background. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Item: a festive plate with a small strawberry cake and a little star sparkle.
 ```
 
@@ -216,33 +229,33 @@ Item: a festive plate with a small strawberry cake and a little star sparkle.
 
 ### [ ] 고급 사료 — 원본 파일 이름 `food_basic_s3.png`
 ```
-Pixel art food item icon, 16-bit style, clean dark outline, limited palette, single item centered, square image,
-readable at 32x32 pixels, fully transparent background, no text, no logos, no watermark.
+Cute kawaii pixel art food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single item centered, square image 1024x1024, readable at 32x32 pixels.
+Genuinely transparent alpha background. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Item: a shiny golden pet bowl filled with colorful premium food pellets and a small green leaf garnish, a generic pet food that suits any small animal.
 ```
 
 ### [ ] 마카롱 — 원본 파일 이름 `food_snack_s3.png`
 ```
-Pixel art food item icon, 16-bit style, clean dark outline, limited palette, single item centered, square image,
-readable at 32x32 pixels, fully transparent background, no text, no logos, no watermark.
+Cute kawaii pixel art food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single item centered, square image 1024x1024, readable at 32x32 pixels.
+Genuinely transparent alpha background. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Item: two pastel macarons stacked (pink and mint), a generic treat that suits any small animal.
 ```
 
 ### [ ] 특별 정식 — 원본 파일 이름 `food_special_s3.png`
 ```
-Pixel art food item icon, 16-bit style, clean dark outline, limited palette, single item centered, square image,
-readable at 32x32 pixels, fully transparent background, no text, no logos, no watermark.
+Cute kawaii pixel art food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single item centered, square image 1024x1024, readable at 32x32 pixels.
+Genuinely transparent alpha background. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Item: a fancy round tray with a small rice ball, a cute omelet with a ketchup heart, and a few colorful vegetables, no seasonal decorations.
 ```
 
 ## 5. 배경 4장 (기본 방 + 상점 배경 3종)
 
-홈 화면을 가득 채우는 넓은 방이다. 펫은 작게(약 80~112dp) 바닥을 돌아다닌다. 앱은 위아래 UI(포인트·상태 카드·버튼)를 그 위에 얹는다. 그림이 생기기 전에는 기본 방을 코드로 그린다(`lib/features/home/ui/room_background.dart`).
+홈 화면을 가득 채우는 넓은 방이다. 펫은 작게(약 80~112dp) 바닥을 돌아다닌다. 앱은 위아래 UI(포인트·상태 카드·버튼)를 그 위에 얹는다. 그림이 생기기 전에는 기본 방을 코드로 그린다(`lib/features/home/ui/room_background.dart`). 펫이 눈에 띄도록 배경은 펫보다 외곽선을 얇게, 색을 연하게 한다.
 
 ### [ ] 기본 방 — 원본 파일 이름 `bg_default.png` (처음부터 장착, 판매 안 함)
 ```
-Pixel art game background, 16-bit style, soft pastel palette, clean outlines, cozy and friendly mood. No text, no letters, no logos, no watermark.
-Portrait image 1024x1536, filled edge to edge (not transparent), readable when shrunk to 256x384 pixels. A spacious empty room for a virtual pet home screen, seen from slightly above at a three-quarter angle.
+Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
+Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty room for a virtual pet home screen, seen from slightly above at a three-quarter angle.
 The back wall fills the upper 30%, the wide floor fills the lower 70%. A clear line where wall meets floor.
 Keep the floor completely empty and plain so small pets can walk around: no furniture, no rugs, no objects, no characters, no animals.
 Room: soft peach wall with a large arched window showing a blue sky with fluffy clouds, warm light-pink wooden floor boards.
@@ -250,8 +263,8 @@ Room: soft peach wall with a large arched window showing a blue sky with fluffy 
 
 ### [ ] 민트 방 — 원본 파일 이름 `bg_mint.png`
 ```
-Pixel art game background, 16-bit style, soft pastel palette, clean outlines, cozy and friendly mood. No text, no letters, no logos, no watermark.
-Portrait image 1024x1536, filled edge to edge (not transparent), readable when shrunk to 256x384 pixels. A spacious empty room for a virtual pet home screen, seen from slightly above at a three-quarter angle.
+Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
+Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty room for a virtual pet home screen, seen from slightly above at a three-quarter angle.
 The back wall fills the upper 30%, the wide floor fills the lower 70%. A clear line where wall meets floor.
 Keep the floor completely empty and plain so small pets can walk around: no furniture, no rugs, no objects, no characters, no animals.
 Room: pastel mint wallpaper with tiny white polka dots, a round window with white curtains, light natural wood floor.
@@ -259,8 +272,8 @@ Room: pastel mint wallpaper with tiny white polka dots, a round window with whit
 
 ### [ ] 별밤 방 — 원본 파일 이름 `bg_night.png`
 ```
-Pixel art game background, 16-bit style, soft pastel palette, clean outlines, cozy and friendly mood. No text, no letters, no logos, no watermark.
-Portrait image 1024x1536, filled edge to edge (not transparent), readable when shrunk to 256x384 pixels. A spacious empty room for a virtual pet home screen, seen from slightly above at a three-quarter angle.
+Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
+Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty room for a virtual pet home screen, seen from slightly above at a three-quarter angle.
 The back wall fills the upper 30%, the wide floor fills the lower 70%. A clear line where wall meets floor.
 Keep the floor completely empty and plain so small pets can walk around: no furniture, no rugs, no objects, no characters, no animals.
 Room: soft dusty-blue wall with a big window showing a starry night sky and a crescent moon, a string of small warm lights along the top, lavender wooden floor.
@@ -268,8 +281,8 @@ Room: soft dusty-blue wall with a big window showing a starry night sky and a cr
 
 ### [ ] 정원 — 원본 파일 이름 `bg_garden.png`
 ```
-Pixel art game background, 16-bit style, soft pastel palette, clean outlines, cozy and friendly mood. No text, no letters, no logos, no watermark.
-Portrait image 1024x1536, filled edge to edge (not transparent), readable when shrunk to 256x384 pixels. A spacious empty garden for a virtual pet home screen, seen from slightly above at a three-quarter angle.
+Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
+Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty garden for a virtual pet home screen, seen from slightly above at a three-quarter angle.
 The sky, a white picket fence and flower bushes fill the upper 30%, the wide lawn fills the lower 70%. A clear line where the fence meets the lawn.
 Keep the lawn completely empty and plain so small pets can walk around: no furniture, no objects, no characters, no animals.
 Garden: pastel blue sky with fluffy clouds, a white picket fence with small pink and yellow flowers, soft light-green lawn.
@@ -277,53 +290,53 @@ Garden: pastel blue sky with fluffy clouds, a white picket fence with small pink
 
 ## 6. 소품 4장
 
-홈 방 바닥 위에 사용자가 놓는다. 펫과 같은 도트 크기(칸 64×64)로 그린다. 배경과 같은 각도(약간 위에서 내려다봄).
+홈 방 바닥 위에 사용자가 놓는다. 펫과 같은 도트 크기(칸 64×64)·외곽선으로 그린다. 배경과 같은 각도(약간 위에서 내려다봄).
 
 ### [ ] 방석 — 원본 파일 이름 `prop_cushion.png`
 ```
-Pixel art game item, 16-bit style, clean dark outline, limited palette, soft shading, single object centered, square image,
-readable at 64x64 pixels, seen from slightly above at a three-quarter angle, fully transparent background, no ground shadow, no text, no logos, no watermark.
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a round fluffy pink pet bed cushion with a cream scalloped rim, big enough for a small pet to sit on.
 ```
 
 ### [ ] 화분 — 원본 파일 이름 `prop_plant.png`
 ```
-Pixel art game item, 16-bit style, clean dark outline, limited palette, soft shading, single object centered, square image,
-readable at 64x64 pixels, seen from slightly above at a three-quarter angle, fully transparent background, no ground shadow, no text, no logos, no watermark.
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a leafy green houseplant in a cream pot with pink stripes.
 ```
 
 ### [ ] 장난감 공 — 원본 파일 이름 `prop_ball.png`
 ```
-Pixel art game item, 16-bit style, clean dark outline, limited palette, soft shading, single object centered, square image,
-readable at 64x64 pixels, seen from slightly above at a three-quarter angle, fully transparent background, no ground shadow, no text, no logos, no watermark.
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a soft round toy ball with pastel rainbow stripes and a small star pattern, about half the size of the image.
 ```
 
 ### [ ] 스탠드 조명 — 원본 파일 이름 `prop_lamp.png`
 ```
-Pixel art game item, 16-bit style, clean dark outline, limited palette, soft shading, single object centered, square image,
-readable at 64x64 pixels, seen from slightly above at a three-quarter angle, fully transparent background, no ground shadow, no text, no logos, no watermark.
-Item: a small floor lamp with a cream round lampshade and a light-wood stand, glowing softly.
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
+Item: a small floor lamp with a cream round lampshade and a light-wood stand, its bulb drawn bright but with no glow effect around it.
 ```
 
 ## 7. 프리즈 아이콘 1장
 
 ### [ ] 프리즈 — 원본 파일 이름 `item_freeze.png`
 ```
-Pixel art item icon, 16-bit style, clean dark outline, limited palette, single item centered, square image,
-readable at 32x32 pixels, fully transparent background, no text, no logos, no watermark.
+Cute kawaii pixel art item icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, rounded chunky shapes. Single item centered, square image 1024x1024, readable at 32x32 pixels.
+Genuinely transparent alpha background. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Item: a light-blue ice crystal shaped like a small shield with a white snowflake in the middle and a tiny sparkle.
 ```
 
 ## 8. 앱 아이콘 1장
 
-지금 아이콘(정면 아기 고양이)을 그대로 쓴다. 새 캐릭터로 바꾸고 싶으면 고양이 계열 1단계 그림을 참고 이미지로 올려 아래 프롬프트로 만든다(선택).
+지금 아이콘은 예전 그림체의 정면 아기 고양이다. 새 펫과 맞추려면 아래 프롬프트로 다시 만든다(선택, 고양이 계열 1단계 모습).
 
 ### [x] 앱 아이콘 — 원본 파일 이름 `app_icon.png`
 ```
-App icon, 1024x1024, square, pixel art 16-bit style, clean dark outline, limited palette.
-The creature from the reference image, only its head and front paws, peeking up from behind a large white checkmark.
-Solid warm orange background filling the whole square (not transparent), the character centered and filling about 60% of the icon,
+App icon, square image 1024x1024, cute kawaii pixel art: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors.
+An original baby kitten character, only its head and front paws, peeking up happily from behind a large white checkmark: a round bun-shaped head, warm apricot-orange fur (#fdab58), cream face and muzzle (#fde1c4), one short darker orange stripe on the forehead, small rounded triangle ears with cream insides, big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, pink blush, short dark whisker lines.
+Solid warm cream-orange background filling the whole square (not transparent, no vignette), the character centered and filling about 60% of the icon,
 simple and readable at small sizes, no text, no letters, no logos, no watermark, no rounded corners.
 ```
