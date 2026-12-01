@@ -147,84 +147,96 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ref.watch(equippedBackgroundProvider).value ?? defaultBackgroundId;
 
     return Scaffold(
-      body: Stack(
-        children: [
-          Positioned.fill(child: RoomBackground(backgroundId: background)),
-          // 꾸미기 패널은 방 위에 겹쳐 띄운다. 바닥 영역 크기가 그대로여야
-          // 끌어 놓은 소품 위치(바닥 크기 비율)가 완료 뒤에도 같은 자리에 보인다.
-          // 소품은 패널보다 위에 그려 패널에 가려져도 끌어 옮길 수 있다.
-          if (_decorating)
-            Positioned(
-              left: 12,
-              right: 12,
-              bottom: 12,
-              child: DecoratePanel(
-                onDone: () => setState(() => _decorating = false),
-              ),
-            ),
-          SafeArea(
-            bottom: false,
-            child: Column(
-              children: [
-                _TopBar(balance: balance),
-                Expanded(
-                  child: pet.when(
-                    loading: () =>
-                        const Center(child: CircularProgressIndicator()),
-                    error: (e, _) => Center(child: Text('펫을 불러오지 못했어요: $e')),
-                    data: (view) => view == null
-                        ? _NoPet(onPick: _pickPet)
-                        : _petStage(view),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            _TopBar(balance: balance),
+            // 방은 맨 위 줄 아래부터 그린다. 화면 폭에 맞춰 그려서 좌우가 잘리지 않고,
+            // 창문이 맨 위 줄에 가리지 않는다 (room_background.dart).
+            Expanded(
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: RoomBackground(backgroundId: background),
                   ),
-                ),
-                // 꾸미는 동안에도 자리는 차지해서 바닥 영역 크기를 유지한다.
-                if (pet.value != null)
-                  _HiddenWhile(
-                    hidden: _decorating,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                      child: Row(
-                        spacing: 12,
-                        children: [
-                          Expanded(
-                            child: _BigButton(
-                              label: '돌보기',
-                              color: AppColors.butter,
-                              icon: FoodIcon(
-                                foods.first,
-                                stage: pet.value!.pet.stage,
-                                size: 36,
-                              ),
-                              onTap: () => _feed(pet.value!),
-                            ),
-                          ),
-                          Expanded(
-                            child: _BigButton(
-                              label: '꾸미기',
-                              color: AppColors.pinkSoft,
-                              icon: const Icon(
-                                Icons.checkroom,
-                                size: 32,
-                                color: AppColors.ink,
-                              ),
-                              onTap: () => setState(() => _decorating = true),
-                            ),
-                          ),
-                        ],
+                  // 꾸미기 패널은 방 위에 겹쳐 띄운다. 바닥 영역 크기가 그대로여야
+                  // 끌어 놓은 소품 위치(바닥 크기 비율)가 완료 뒤에도 같은 자리에 보인다.
+                  // 소품은 패널보다 위에 그려 패널에 가려져도 끌어 옮길 수 있다.
+                  if (_decorating)
+                    Positioned(
+                      left: 12,
+                      right: 12,
+                      bottom: 12,
+                      child: DecoratePanel(
+                        onDone: () => setState(() => _decorating = false),
                       ),
                     ),
+                  Column(
+                    children: [
+                      Expanded(
+                        child: pet.when(
+                          loading: () =>
+                              const Center(child: CircularProgressIndicator()),
+                          error: (e, _) =>
+                              Center(child: Text('펫을 불러오지 못했어요: $e')),
+                          data: (view) => view == null
+                              ? _NoPet(onPick: _pickPet)
+                              : _petStage(view),
+                        ),
+                      ),
+                      // 꾸미는 동안에도 자리는 차지해서 바닥 영역 크기를 유지한다.
+                      if (pet.value != null)
+                        _HiddenWhile(
+                          hidden: _decorating,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                            child: Row(
+                              spacing: 12,
+                              children: [
+                                Expanded(
+                                  child: _BigButton(
+                                    label: '돌보기',
+                                    color: AppColors.butter,
+                                    icon: FoodIcon(
+                                      foods.first,
+                                      stage: pet.value!.pet.stage,
+                                      size: 36,
+                                    ),
+                                    onTap: () => _feed(pet.value!),
+                                  ),
+                                ),
+                                Expanded(
+                                  child: _BigButton(
+                                    label: '꾸미기',
+                                    color: AppColors.pinkSoft,
+                                    icon: const Icon(
+                                      Icons.checkroom,
+                                      size: 32,
+                                      color: AppColors.ink,
+                                    ),
+                                    onTap: () =>
+                                        setState(() => _decorating = true),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      _HiddenWhile(
+                        hidden: _decorating,
+                        child: const Padding(
+                          padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
+                          child: _TodaySummary(),
+                        ),
+                      ),
+                    ],
                   ),
-                _HiddenWhile(
-                  hidden: _decorating,
-                  child: const Padding(
-                    padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
-                    child: _TodaySummary(),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

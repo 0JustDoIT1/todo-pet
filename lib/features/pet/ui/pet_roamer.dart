@@ -210,12 +210,16 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
   }
 
   Widget _buildPet(double size) {
-    // 걸을 때는 통통 튀고, 멈춰 있을 때는 숨쉬듯 살짝.
+    // 발이 바닥(그림자)에서 떨어지지 않게: 멈춰 있을 때는 아래를 기준으로 몸만 살짝
+    // 늘었다 줄고(숨쉬기), 걸을 때는 발걸음마다 아주 조금만 튄다. 점프할 때만 크게 뜬다.
     final t = _last.inMilliseconds / 1000;
     final hop = _walking
-        ? -(math.sin(_walkClockMs / _motion.stepMs * math.pi)).abs() * 5
-        : math.sin(t * math.pi * 1.25) * 2;
+        ? -(math.sin(_walkClockMs / _motion.stepMs * math.pi)).abs() * 2
+        : 0.0;
+    final breathe = _walking ? 1.0 : 1 + math.sin(t * math.pi * 1.25) * 0.025;
     final jump = math.sin(_jump.value * math.pi) * -size * 0.35;
+    // 몸이 뜰수록 그림자가 작아진다.
+    final lift = ((hop + jump).abs() / (size * 0.35)).clamp(0.0, 1.0);
     final emoteT = _emotePop.value;
     final showEmote = widget.emote != null && _emotePop.isAnimating;
 
@@ -227,28 +231,34 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
         Positioned(
           bottom: 0,
           child: Container(
-            width: size * 0.6,
-            height: size * 0.12,
+            width: size * 0.6 * (1 - lift * 0.4),
+            height: size * 0.12 * (1 - lift * 0.4),
             decoration: BoxDecoration(
               color: AppColors.ink.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(99),
             ),
           ),
         ),
+        // 시트의 발은 칸 바닥에 맞춰져 있다. 발이 그림자 가운데쯤 오도록 놓는다.
         Positioned(
-          bottom: size * 0.05,
+          bottom: size * 0.04,
           child: Transform.translate(
             offset: Offset(0, hop + jump),
-            child: Transform.rotate(
-              angle: _spin.value * 2 * math.pi,
-              child: Transform.flip(
-                // 그림이 보는 방향과 가는 방향이 다를 때만 뒤집는다.
-                flipX: _facingLeft != petArtFacesLeft,
-                child: PetSprite(
-                  speciesId: widget.speciesId,
-                  stage: widget.stage,
-                  cell: _cell,
-                  size: size,
+            child: Transform.scale(
+              scaleX: 2 - breathe,
+              scaleY: breathe,
+              alignment: Alignment.bottomCenter,
+              child: Transform.rotate(
+                angle: _spin.value * 2 * math.pi,
+                child: Transform.flip(
+                  // 그림이 보는 방향과 가는 방향이 다를 때만 뒤집는다.
+                  flipX: _facingLeft != petArtFacesLeft,
+                  child: PetSprite(
+                    speciesId: widget.speciesId,
+                    stage: widget.stage,
+                    cell: _cell,
+                    size: size,
+                  ),
                 ),
               ),
             ),

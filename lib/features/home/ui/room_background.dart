@@ -2,21 +2,34 @@ import 'package:flutter/material.dart';
 
 import '../../shop/domain/shop_items.dart';
 
-/// 배경 그림 경로 (docs/ART_PROMPTS.md 5장). 그림은 세로 2:3, 위쪽 약 30%가 벽.
+/// 배경 그림 경로 (docs/ART_PROMPTS.md 5장). 256×512: 위쪽 384px이 원래 그림(위 약 30%가 벽),
+/// 아래는 바닥 무늬를 이어 붙인 부분이라 길쭉한 화면에서도 바닥이 끊기지 않는다.
 String roomBackgroundAsset(String backgroundId) =>
     'assets/backgrounds/$backgroundId.png';
 
-/// 홈 맵의 방. 화면을 채우도록 늘리고(위쪽 기준으로 자름) 픽셀이 흐려지지 않게 그린다.
+/// 홈 맵의 방. 화면 폭에 맞춰 그려 좌우를 자르지 않고, 위쪽을 기준으로 놓는다.
+/// 화면이 그림보다 길면 남는 아래는 그림 맨 아래 색으로 채운다.
 class RoomBackground extends StatelessWidget {
   const RoomBackground({super.key, this.backgroundId = defaultBackgroundId});
 
   final String backgroundId;
 
   @override
-  Widget build(BuildContext context) => Image.asset(
-    roomBackgroundAsset(backgroundId),
-    fit: BoxFit.cover,
-    alignment: Alignment.topCenter,
-    filterQuality: FilterQuality.none,
+  Widget build(BuildContext context) => ColoredBox(
+    color: _bottomColor[backgroundId] ?? _bottomColor[defaultBackgroundId]!,
+    child: Image.asset(
+      roomBackgroundAsset(backgroundId),
+      fit: BoxFit.fitWidth,
+      alignment: Alignment.topCenter,
+      filterQuality: FilterQuality.none,
+    ),
   );
 }
+
+/// 배경 그림 맨 아래 줄의 평균 색 (그림보다 긴 화면의 남는 부분).
+const _bottomColor = {
+  'bg_default': Color(0xFFFDB0A6),
+  'bg_mint': Color(0xFFFABB87),
+  'bg_night': Color(0xFFB88BBD),
+  'bg_garden': Color(0xFFB9DF66),
+};

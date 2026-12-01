@@ -115,7 +115,7 @@ assets/pets/<species>/stage<N>.png: 펫 시트 1×6 384×64 (표정 4 + 걷기 2
 assets/food/<id>.png, <id>_s1.png, <id>_s3.png: 먹이 아이콘 32×32 (2단계·1단계·3단계 메뉴)
 assets/emotes/emotes.png: 감정 아이콘 시트 1×8 256×32
 assets/props/<id>.png: 소품 64×64, assets/items/freeze.png: 프리즈 32×32
-assets/backgrounds/<id>.png: 방 배경 256×384 (위쪽 약 30% 벽)
+assets/backgrounds/<id>.png: 방 배경 256×512 (위 384가 원래 그림·위쪽 약 30% 벽, 아래는 이어 붙인 바닥. 홈은 맨 위 줄 아래부터 화면 폭에 맞춰 그림)
 assets/fonts/: Jua 글꼴(제목·버튼·숫자용)과 라이선스 OFL.txt
 assets/icon/app_icon.png: 앱 아이콘 원본 1024×1024 (플랫폼 아이콘 파일은 android/·ios/에 크기별로 저장)
 docs/: 기획(PRD)·결정 기록·그림 프롬프트(ART_PROMPTS.md)·모듈 규칙
