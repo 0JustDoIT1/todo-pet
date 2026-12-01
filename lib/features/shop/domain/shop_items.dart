@@ -1,0 +1,49 @@
+/// 상점 아이템 종류 (PRD 3.8). DB `owned_items.kind`에 문자열로 저장한다.
+enum ItemKind { background, prop }
+
+/// 배경·소품 (PRD 3.8). id는 DB(보유 아이템·포인트 이력)에 저장되므로 바꾸지 않는다.
+/// 가격은 초기값(조정 가능).
+class ShopItem {
+  const ShopItem({
+    required this.id,
+    required this.kind,
+    required this.name,
+    required this.price,
+  });
+
+  final String id;
+  final ItemKind kind;
+  final String name;
+  final int price;
+}
+
+/// 처음부터 장착된 무료 배경. 보유 목록에 넣지 않는다.
+const defaultBackgroundId = 'bg_default';
+
+const shopItems = [
+  ShopItem(id: 'bg_mint', kind: ItemKind.background, name: '민트 방', price: 200),
+  ShopItem(id: 'bg_garden', kind: ItemKind.background, name: '정원', price: 250),
+  ShopItem(id: 'bg_night', kind: ItemKind.background, name: '별밤 방', price: 300),
+  ShopItem(id: 'prop_cushion', kind: ItemKind.prop, name: '방석', price: 60),
+  ShopItem(id: 'prop_plant', kind: ItemKind.prop, name: '화분', price: 80),
+  ShopItem(id: 'prop_ball', kind: ItemKind.prop, name: '장난감 공', price: 100),
+  ShopItem(id: 'prop_lamp', kind: ItemKind.prop, name: '스탠드 조명', price: 120),
+];
+
+ShopItem? shopItemById(String id) {
+  for (final i in shopItems) {
+    if (i.id == id) return i;
+  }
+  return null;
+}
+
+/// 프리즈 (PRD 3.6). 보유 개수는 저장하지 않고 구매 이력 수 − 사용한 날 수로 계산한다.
+abstract final class FreezeRules {
+  static const itemId = 'freeze';
+  static const price = 50;
+  static const maxOwned = 2;
+
+  static int owned({required int bought, required int used}) => bought - used;
+
+  static bool canBuy({required int owned}) => owned < maxOwned;
+}

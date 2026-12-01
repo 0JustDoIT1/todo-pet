@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../features/points/domain/point_reason.dart';
+import '../../features/shop/domain/shop_items.dart';
 import '../../features/todo/domain/todo_enums.dart';
 
 // 날짜 컬럼(*Date)은 현지 기준 'yyyy-MM-dd' 문자열이다 (PRD 5장: 일일 기준은 현지 자정).
@@ -80,6 +81,9 @@ class Pets extends Table {
   DateTimeColumn get lastUpdatedAt => dateTime()();
   IntColumn get tapCount => integer().withDefault(const Constant(0))();
   TextColumn get tapDate => text().nullable()();
+
+  /// 마지막으로 탭 보상(기분·애정도)을 받은 시각 (v4). 1시간 쿨타임 기준.
+  DateTimeColumn get lastTapGainAt => dateTime().nullable()();
 }
 
 /// 항상 1행(id = 1).
@@ -90,6 +94,32 @@ class UserProfile extends Table {
   BoolColumn get onboardingDone =>
       boolean().withDefault(const Constant(false))();
 
+  /// 장착한 배경 id (v2). 비어 있으면 기본 방.
+  TextColumn get equippedBackgroundId => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
+}
+
+/// 보유한 배경·소품 (v2, PRD 3.8). 같은 아이템은 한 번만 산다.
+class OwnedItems extends Table {
+  TextColumn get itemId => text()();
+  TextColumn get kind => textEnum<ItemKind>()();
+  DateTimeColumn get acquiredAt => dateTime()();
+
+  /// 소품을 놓은 위치(맵 크기에 대한 비율 0~1). 놓지 않았으면 비어 있다.
+  RealColumn get placedX => real().nullable()();
+  RealColumn get placedY => real().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {itemId};
+}
+
+/// 프리즈를 쓴 날 (v3, PRD 3.6). 그날은 출석 스트릭이 이어진 것으로 본다.
+class StreakFreezes extends Table {
+  TextColumn get date => text()();
+  DateTimeColumn get usedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {date};
 }
