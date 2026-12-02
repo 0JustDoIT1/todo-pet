@@ -29,9 +29,14 @@ class InsufficientPoints extends AppException {
   const InsufficientPoints() : super('포인트가 부족해요.');
 }
 
-/// 할일 입력값이 규칙에 맞지 않음. 문구는 원인별로 넘긴다.
+/// 할일 입력에서 문제가 된 칸. 화면이 그 칸에 빨간 테두리와 문구를 보여준다.
+enum TodoField { title, category, date, items, weekdays }
+
+/// 할일 입력값이 규칙에 맞지 않음. 문구는 원인별로 넘기고, 칸을 알면 [field]도 넘긴다.
 class InvalidTodo extends AppException {
-  const InvalidTodo(super.message);
+  const InvalidTodo(super.message, {this.field});
+
+  final TodoField? field;
 }
 
 class TodoNotDueToday extends AppException {

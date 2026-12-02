@@ -64,7 +64,21 @@ class _TodoFormSheetState extends State<_TodoFormSheet> {
   late String _date;
   late int _weekdays;
   late final List<TextEditingController> _items;
+
+  /// 입력 문제: 칸을 알면 그 칸에, 모르면 저장 버튼 위에 보여준다.
   String? _error;
+  TodoField? _errorField;
+
+  String? _errorFor(TodoField field) => _errorField == field ? _error : null;
+
+  void _clearError(TodoField field) {
+    if (_errorField == field) {
+      setState(() {
+        _error = null;
+        _errorField = null;
+      });
+    }
+  }
 
   bool get _isEdit => widget.initial != null;
 
@@ -108,7 +122,10 @@ class _TodoFormSheetState extends State<_TodoFormSheet> {
     try {
       TodoRules.validate(draft);
     } on AppException catch (e) {
-      setState(() => _error = e.message);
+      setState(() {
+        _error = e.message;
+        _errorField = e is InvalidTodo ? e.field : null;
+      });
       return;
     }
     Navigator.pop(context, TodoFormResult.save(draft));
@@ -171,7 +188,11 @@ class _TodoFormSheetState extends State<_TodoFormSheet> {
             TextField(
               controller: _title,
               autofocus: !_isEdit,
-              decoration: const InputDecoration(labelText: '제목'),
+              decoration: InputDecoration(
+                labelText: '제목',
+                errorText: _errorFor(TodoField.title),
+              ),
+              onChanged: (_) => _clearError(TodoField.title),
             ),
             // 종류는 등록할 때만 고를 수 있다. 수정할 때는 글자로만 보여준다
             // (비활성 버튼은 선택된 칸이 보이지 않음).
@@ -211,12 +232,23 @@ class _TodoFormSheetState extends State<_TodoFormSheet> {
                     FilterChip(
                       label: Text(weekdayName(i)),
                       selected: _weekdays & (1 << i) != 0,
-                      onSelected: (on) => setState(
-                        () => _weekdays = on
-                            ? _weekdays | (1 << i)
-                            : _weekdays & ~(1 << i),
-                      ),
+                      side: _errorFor(TodoField.weekdays) == null
+                          ? null
+                          : BorderSide(
+                              color: theme.colorScheme.error,
+                              width: 1.5,
+                            ),
+                      onSelected: (on) {
+                        _clearError(TodoField.weekdays);
+                        setState(
+                          () => _weekdays = on
+                              ? _weekdays | (1 << i)
+                              : _weekdays & ~(1 << i),
+                        );
+                      },
                     ),
+                  if (_errorFor(TodoField.weekdays) case final message?)
+                    _FieldError(message),
                 ],
               )
             else
@@ -242,7 +274,12 @@ class _TodoFormSheetState extends State<_TodoFormSheet> {
                     Expanded(
                       child: TextField(
                         controller: c,
-                        decoration: InputDecoration(labelText: '항목 ${i + 1}'),
+                        decoration: InputDecoration(
+                          labelText: '항목 ${i + 1}',
+                          // 하위항목이 하나도 없으면 첫 칸에 표시
+                          errorText: i == 0 ? _errorFor(TodoField.items) : null,
+                        ),
+                        onChanged: (_) => _clearError(TodoField.items),
                       ),
                     ),
                     IconButton(
@@ -261,7 +298,11 @@ class _TodoFormSheetState extends State<_TodoFormSheet> {
                 label: const Text('항목 추가'),
               ),
             ],
-            if (_error != null)
+            // 칸을 모르는 문제(예: 저장 중 오류)만 여기에
+            if (_error != null &&
+                (_errorField == null ||
+                    _errorField == TodoField.date ||
+                    _errorField == TodoField.category))
               Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
             Row(
               children: [
@@ -278,6 +319,27 @@ class _TodoFormSheetState extends State<_TodoFormSheet> {
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 칸 밑 오류 문구 (입력 칸의 errorText와 같은 모양).
+class _FieldError extends StatelessWidget {
+  const _FieldError(this.message);
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, left: 4),
+      child: Text(
+        message,
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: theme.colorScheme.error,
         ),
       ),
     );

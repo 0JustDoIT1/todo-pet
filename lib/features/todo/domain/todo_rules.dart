@@ -37,23 +37,30 @@ abstract final class TodoRules {
   /// 입력값 검증. 문제가 있으면 [InvalidTodo].
   static void validate(TodoDraft draft) {
     if (draft.title.trim().isEmpty) {
-      throw const InvalidTodo('제목을 입력해 주세요.');
+      throw const InvalidTodo('제목을 입력해 주세요.', field: TodoField.title);
     }
     if (draft.categoryId != null && categoryById(draft.categoryId) == null) {
-      throw const InvalidTodo('없는 카테고리예요.');
+      throw const InvalidTodo('없는 카테고리예요.', field: TodoField.category);
     }
     switch (draft.type) {
       case TodoType.oneTime:
-        if (draft.date == null) throw const InvalidTodo('날짜를 정해 주세요.');
+        if (draft.date == null) {
+          throw const InvalidTodo('날짜를 정해 주세요.', field: TodoField.date);
+        }
       case TodoType.checklist:
-        if (draft.date == null) throw const InvalidTodo('날짜를 정해 주세요.');
+        if (draft.date == null) {
+          throw const InvalidTodo('날짜를 정해 주세요.', field: TodoField.date);
+        }
         if (draft.items.where((i) => i.trim().isNotEmpty).isEmpty) {
-          throw const InvalidTodo('하위항목을 하나 이상 추가해 주세요.');
+          throw const InvalidTodo(
+            '하위항목을 하나 이상 추가해 주세요.',
+            field: TodoField.items,
+          );
         }
       case TodoType.repeat:
         final mask = draft.repeatWeekdays ?? 0;
         if (mask <= 0 || mask > everyDay) {
-          throw const InvalidTodo('반복할 요일을 골라 주세요.');
+          throw const InvalidTodo('반복할 요일을 골라 주세요.', field: TodoField.weekdays);
         }
     }
   }

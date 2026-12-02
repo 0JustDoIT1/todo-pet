@@ -25,6 +25,34 @@ void main() {
     void expectInvalid(TodoDraft draft) =>
         expect(() => TodoRules.validate(draft), throwsA(isA<InvalidTodo>()));
 
+    test('문제가 된 칸을 알려 준다 (화면이 그 칸에 표시)', () {
+      TodoField? fieldOf(TodoDraft draft) {
+        try {
+          TodoRules.validate(draft);
+        } on InvalidTodo catch (e) {
+          return e.field;
+        }
+        return null;
+      }
+
+      expect(
+        fieldOf(const TodoDraft(type: TodoType.oneTime, title: ' ', date: wed)),
+        TodoField.title,
+      );
+      expect(
+        fieldOf(
+          const TodoDraft(type: TodoType.checklist, title: '장보기', date: wed),
+        ),
+        TodoField.items,
+      );
+      expect(
+        fieldOf(
+          const TodoDraft(type: TodoType.repeat, title: '물', repeatWeekdays: 0),
+        ),
+        TodoField.weekdays,
+      );
+    });
+
     test('제목이 비면 거부', () {
       expectInvalid(
         const TodoDraft(type: TodoType.oneTime, title: '  ', date: wed),
