@@ -64,6 +64,22 @@ class OnboardingBackground extends StatelessWidget {
   );
 }
 
+/// 시작·펫 고르기·스플래시 화면 전체를 밝은 테마로 그린다. 밝은 종이 그림 위에 글자를
+/// 쓰므로 어두운 테마에서도 밝게 둔다. [builder]의 context는 밝은 테마 안쪽이다.
+class LightThemeScope extends StatelessWidget {
+  const LightThemeScope({super.key, required this.builder});
+
+  final WidgetBuilder builder;
+
+  static final _light = buildAppTheme();
+
+  @override
+  Widget build(BuildContext context) => Theme(
+    data: _light,
+    child: Builder(builder: builder),
+  );
+}
+
 /// '투두펫' 제목: 양옆 발바닥, 아래 분홍 밑줄.
 class AppTitle extends StatelessWidget {
   const AppTitle({super.key});
@@ -77,21 +93,21 @@ class AppTitle extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: 10,
         children: [
-          const Icon(Icons.pets, color: AppColors.pink, size: 26),
+          Icon(Icons.pets, color: context.palette.pink, size: 26),
           Text(
             '투두펫',
             style: Theme.of(
               context,
-            ).textTheme.displaySmall?.copyWith(color: AppColors.ink),
+            ).textTheme.displaySmall?.copyWith(color: context.palette.ink),
           ),
-          const Icon(Icons.pets, color: AppColors.pink, size: 26),
+          Icon(Icons.pets, color: context.palette.pink, size: 26),
         ],
       ),
       Container(
         width: 96,
         height: 4,
         decoration: BoxDecoration(
-          color: AppColors.pink,
+          color: context.palette.pink,
           borderRadius: BorderRadius.circular(2),
         ),
       ),
@@ -176,7 +192,7 @@ class PawDivider extends StatelessWidget {
       width: 44,
       height: 2,
       decoration: BoxDecoration(
-        color: AppColors.pink.withValues(alpha: 0.6),
+        color: context.palette.pink.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(1),
       ),
     );
@@ -185,7 +201,7 @@ class PawDivider extends StatelessWidget {
       spacing: 10,
       children: [
         line(),
-        const Icon(Icons.pets, color: AppColors.pink, size: 18),
+        Icon(Icons.pets, color: context.palette.pink, size: 18),
         line(),
       ],
     );
@@ -201,7 +217,9 @@ class SplashView extends StatelessWidget {
   final bool loading;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LightThemeScope(builder: _build);
+
+  Widget _build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Scaffold(
       body: OnboardingBackground(
@@ -223,17 +241,17 @@ class SplashView extends StatelessWidget {
                       Text(
                         '투두펫',
                         style: text.displayLarge?.copyWith(
-                          color: AppColors.ink,
+                          color: context.palette.ink,
                           fontSize: 64,
                           height: 1.1,
                         ),
                       ),
-                      const Positioned(
+                      Positioned(
                         right: -40,
                         bottom: 4,
                         child: Icon(
                           Icons.pets,
-                          color: AppColors.pink,
+                          color: context.palette.pink,
                           size: 32,
                         ),
                       ),
@@ -244,23 +262,25 @@ class SplashView extends StatelessWidget {
                     width: 180,
                     height: 5,
                     decoration: BoxDecoration(
-                      color: AppColors.pink,
+                      color: context.palette.pink,
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),
                   const SizedBox(height: 18),
                   Text(
                     '할 일도, 우리 펫도 함께 자라요',
-                    style: text.titleMedium?.copyWith(color: AppColors.ink),
+                    style: text.titleMedium?.copyWith(
+                      color: context.palette.ink,
+                    ),
                   ),
                   const SizedBox(height: 28),
                   SizedBox(
                     width: 24,
                     height: 24,
                     child: loading
-                        ? const CircularProgressIndicator(
+                        ? CircularProgressIndicator(
                             strokeWidth: 3,
-                            color: AppColors.pink,
+                            color: context.palette.pink,
                           )
                         : null,
                   ),

@@ -84,9 +84,9 @@ class _Card extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
     decoration: BoxDecoration(
-      color: AppColors.paper,
+      color: context.palette.paper,
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: AppColors.line, width: 1.5),
+      border: Border.all(color: context.palette.line, width: 1.5),
     ),
     child: child,
   );
@@ -151,13 +151,15 @@ class _HabitCard extends StatelessWidget {
             children: [
               Text(
                 rate == null ? '-' : '$rate%',
-                style: text.displaySmall?.copyWith(color: AppColors.ink),
+                style: text.displaySmall?.copyWith(color: context.palette.ink),
               ),
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
                   rate == null ? '아직 습관 기록이 없어요' : '완료 ÷ (완료 + 결석)',
-                  style: text.bodySmall?.copyWith(color: AppColors.inkSoft),
+                  style: text.bodySmall?.copyWith(
+                    color: context.palette.inkSoft,
+                  ),
                 ),
               ),
             ],
@@ -229,7 +231,7 @@ class _RateBarsState extends State<RateBars> {
                                       ? '기록 없음'
                                       : '${widget.rates[i]}%',
                                   style: text.labelMedium?.copyWith(
-                                    color: AppColors.ink,
+                                    color: context.palette.ink,
                                   ),
                                 )
                               : null,
@@ -243,7 +245,7 @@ class _RateBarsState extends State<RateBars> {
                                   plotHeight,
                                 ),
                           decoration: BoxDecoration(
-                            color: AppColors.pink.withValues(
+                            color: context.palette.pink.withValues(
                               alpha: i == _selected ? 1 : 0.55,
                             ),
                             borderRadius: const BorderRadius.vertical(
@@ -259,7 +261,7 @@ class _RateBarsState extends State<RateBars> {
           ),
         ),
         // 바닥선
-        Container(height: 1.5, color: AppColors.line),
+        Container(height: 1.5, color: context.palette.line),
         const SizedBox(height: 4),
         Row(
           children: [
@@ -269,7 +271,9 @@ class _RateBarsState extends State<RateBars> {
                   widget.labels[i],
                   textAlign: TextAlign.center,
                   style: text.labelSmall?.copyWith(
-                    color: i == _selected ? AppColors.ink : AppColors.inkSoft,
+                    color: i == _selected
+                        ? context.palette.ink
+                        : context.palette.inkSoft,
                   ),
                 ),
               ),
@@ -293,9 +297,9 @@ class _Tile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       decoration: BoxDecoration(
-        color: AppColors.paper,
+        color: context.palette.paper,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.line, width: 1.5),
+        border: Border.all(color: context.palette.line, width: 1.5),
       ),
       child: Column(
         children: [
@@ -303,7 +307,7 @@ class _Tile extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             label,
-            style: text.labelSmall?.copyWith(color: AppColors.inkSoft),
+            style: text.labelSmall?.copyWith(color: context.palette.inkSoft),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -332,7 +336,7 @@ class _CategoryCard extends StatelessWidget {
           if (list.isEmpty)
             Text(
               '아직 완료한 할일이 없어요',
-              style: text.bodySmall?.copyWith(color: AppColors.inkSoft),
+              style: text.bodySmall?.copyWith(color: context.palette.inkSoft),
             )
           else
             for (final c in list)
@@ -353,11 +357,14 @@ class _CategoryCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(4),
                       child: Stack(
                         children: [
-                          Container(height: 10, color: AppColors.cream),
+                          Container(height: 10, color: context.palette.cream),
                           FractionallySizedBox(
                             alignment: Alignment.centerLeft,
                             widthFactor: c.percent / 100,
-                            child: Container(height: 10, color: AppColors.pink),
+                            child: Container(
+                              height: 10,
+                              color: context.palette.pink,
+                            ),
                           ),
                         ],
                       ),
@@ -368,7 +375,9 @@ class _CategoryCard extends StatelessWidget {
                     child: Text(
                       '${c.count}개 · ${c.percent}%',
                       textAlign: TextAlign.right,
-                      style: text.labelSmall?.copyWith(color: AppColors.ink),
+                      style: text.labelSmall?.copyWith(
+                        color: context.palette.ink,
+                      ),
                     ),
                   ),
                 ],

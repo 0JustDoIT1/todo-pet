@@ -20,14 +20,14 @@ class HabitCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final (fill, border, fg) = switch (status) {
       HabitDayStatus.completed => (
-        AppColors.pink,
-        AppColors.pink,
+        context.palette.pink,
+        context.palette.pink,
         Colors.white,
       ),
       HabitDayStatus.absent => (
         const Color(0xFFEADDD4),
         const Color(0xFFEADDD4),
-        AppColors.inkSoft,
+        context.palette.inkSoft,
       ),
       HabitDayStatus.frozen => (
         const Color(0xFFD6ECF7),
@@ -35,19 +35,19 @@ class HabitCell extends StatelessWidget {
         const Color(0xFF3D86B8),
       ),
       HabitDayStatus.pending => (
-        AppColors.paper,
-        AppColors.pink,
-        AppColors.ink,
+        context.palette.paper,
+        context.palette.pink,
+        context.palette.ink,
       ),
       HabitDayStatus.scheduled => (
-        AppColors.paper,
-        AppColors.line,
-        AppColors.ink,
+        context.palette.paper,
+        context.palette.line,
+        context.palette.ink,
       ),
       HabitDayStatus.none => (
         Colors.transparent,
         Colors.transparent,
-        AppColors.inkSoft,
+        context.palette.inkSoft,
       ),
     };
     final icon = switch (status) {
@@ -93,7 +93,7 @@ class StreakChip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
     decoration: BoxDecoration(
-      color: AppColors.pinkSoft,
+      color: context.palette.pinkSoft,
       borderRadius: BorderRadius.circular(99),
     ),
     child: Row(

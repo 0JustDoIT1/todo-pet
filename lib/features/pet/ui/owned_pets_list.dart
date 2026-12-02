@@ -29,9 +29,11 @@ class OwnedPetsList extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
             decoration: BoxDecoration(
-              color: pet.id == activeId ? AppColors.pinkSoft : AppColors.paper,
+              color: pet.id == activeId
+                  ? context.palette.pinkSoft
+                  : context.palette.paper,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.line, width: 1.5),
+              border: Border.all(color: context.palette.line, width: 1.5),
             ),
             child: Row(
               spacing: 8,
@@ -46,7 +48,7 @@ class OwnedPetsList extends ConsumerWidget {
                         '${pet.stage}단계'
                         '${pet.id == activeId ? ' · 함께하는 중' : ''}',
                         style: textTheme.bodySmall?.copyWith(
-                          color: AppColors.inkSoft,
+                          color: context.palette.inkSoft,
                         ),
                       ),
                     ],

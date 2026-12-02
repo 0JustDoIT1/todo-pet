@@ -25,6 +25,7 @@ class TodoPetApp extends ConsumerWidget {
     return MaterialApp(
       title: '투두펫',
       theme: buildAppTheme(),
+      darkTheme: buildAppTheme(Brightness.dark),
       themeMode: switch (settings?.theme ?? ThemeSetting.system) {
         ThemeSetting.system => ThemeMode.system,
         ThemeSetting.light => ThemeMode.light,

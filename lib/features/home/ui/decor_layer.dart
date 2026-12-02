@@ -86,7 +86,7 @@ class _PlacedPropsLayerState extends ConsumerState<PlacedPropsLayer> {
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.35),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.pink, width: 2),
+                  border: Border.all(color: context.palette.pink, width: 2),
                 ),
                 child: image,
               ),
@@ -118,9 +118,9 @@ class DecoratePanel extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       decoration: BoxDecoration(
-        color: AppColors.paper,
+        color: context.palette.paper,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.ink, width: 2),
+        border: Border.all(color: context.palette.ink, width: 2),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -133,7 +133,9 @@ class DecoratePanel extends ConsumerWidget {
               const Spacer(),
               Text(
                 '소품은 끌어서 옮겨요',
-                style: textTheme.bodySmall?.copyWith(color: AppColors.inkSoft),
+                style: textTheme.bodySmall?.copyWith(
+                  color: context.palette.inkSoft,
+                ),
               ),
             ],
           ),

@@ -148,7 +148,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                 child: Text(
                   '반복 요일: ${weekdaysLabel(m.todo.repeatWeekdays ?? 0)}',
                   style: textTheme.bodySmall?.copyWith(
-                    color: AppColors.inkSoft,
+                    color: context.palette.inkSoft,
                   ),
                 ),
               ),
@@ -173,16 +173,18 @@ class _Stat extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: AppColors.paper,
+          color: context.palette.paper,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.line, width: 1.5),
+          border: Border.all(color: context.palette.line, width: 1.5),
         ),
         child: Column(
           spacing: 4,
           children: [
             Text(
               label,
-              style: textTheme.bodySmall?.copyWith(color: AppColors.inkSoft),
+              style: textTheme.bodySmall?.copyWith(
+                color: context.palette.inkSoft,
+              ),
             ),
             Text(value, style: textTheme.titleLarge),
           ],

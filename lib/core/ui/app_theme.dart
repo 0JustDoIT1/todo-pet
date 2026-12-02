@@ -1,42 +1,129 @@
 import 'package:flutter/material.dart';
 
-/// 투두펫 색. 크림·복숭아 바탕, 갈색 글자·테두리, 분홍 강조 (참고 디자인 2026-11-27).
-abstract final class AppColors {
+/// 투두펫 화면 색 한 벌 (PRD 3.11 화면 테마). 밝게: 크림·복숭아 바탕, 갈색 글자·테두리,
+/// 분홍 강조 (참고 디자인 2026-11-27). 어둡게: 같은 결의 짙은 갈색 바탕, 크림 글자.
+/// 그림(펫·아이템·배경)은 테마와 상관없이 그대로다.
+/// 화면 코드에서는 `context.palette.ink`처럼 지금 테마의 색을 쓴다.
+@immutable
+class AppPalette extends ThemeExtension<AppPalette> {
+  const AppPalette({
+    required this.cream,
+    required this.paper,
+    required this.ink,
+    required this.inkSoft,
+    required this.line,
+    required this.pink,
+    required this.pinkSoft,
+    required this.butter,
+    required this.coin,
+    required this.mood,
+    required this.hunger,
+    required this.affection,
+    required this.cardHigh,
+    required this.cardHighest,
+  });
+
   /// 화면 바탕
-  static const cream = Color(0xFFFFF8EF);
+  final Color cream;
 
   /// 카드·시트 바탕
-  static const paper = Color(0xFFFFFDF8);
+  final Color paper;
 
   /// 글자와 진한 테두리
-  static const ink = Color(0xFF5B4037);
+  final Color ink;
 
   /// 보조 글자
-  static const inkSoft = Color(0xFF8D6E63);
+  final Color inkSoft;
 
   /// 연한 테두리·구분선
-  static const line = Color(0xFFEBD5C7);
+  final Color line;
 
   /// 강조(선택된 탭, 주 버튼)
-  static const pink = Color(0xFFF08A8A);
+  final Color pink;
 
   /// 선택 배경
-  static const pinkSoft = Color(0xFFFDE3E1);
+  final Color pinkSoft;
 
   /// 노란 버튼·포인트 알약 바탕
-  static const butter = Color(0xFFFFEBAF);
+  final Color butter;
 
   /// 포인트 동전
-  static const coin = Color(0xFFF5B93E);
-
-  /// 기본 방(배경 그림이 생기기 전 코드로 그림)
-  static const wall = Color(0xFFFCE6DA);
-  static const floor = Color(0xFFF7CDB9);
+  final Color coin;
 
   /// 상태 게이지
-  static const mood = Color(0xFFF49CA8);
-  static const hunger = Color(0xFFF7C948);
-  static const affection = Color(0xFFE57373);
+  final Color mood;
+  final Color hunger;
+  final Color affection;
+
+  /// 한 단계·두 단계 짙은 카드 바탕 (ColorScheme surfaceContainerHigh/Highest)
+  final Color cardHigh;
+  final Color cardHighest;
+
+  static const light = AppPalette(
+    cream: Color(0xFFFFF8EF),
+    paper: Color(0xFFFFFDF8),
+    ink: Color(0xFF5B4037),
+    inkSoft: Color(0xFF8D6E63),
+    line: Color(0xFFEBD5C7),
+    pink: Color(0xFFF08A8A),
+    pinkSoft: Color(0xFFFDE3E1),
+    butter: Color(0xFFFFEBAF),
+    coin: Color(0xFFF5B93E),
+    mood: Color(0xFFF49CA8),
+    hunger: Color(0xFFF7C948),
+    affection: Color(0xFFE57373),
+    cardHigh: Color(0xFFFFF3E6),
+    cardHighest: Color(0xFFF8E8DA),
+  );
+
+  /// 어두운 테마 (초기값). 바탕은 짙은 갈색, 글자는 크림, 강조 분홍은 그대로.
+  static const dark = AppPalette(
+    cream: Color(0xFF241C18),
+    paper: Color(0xFF30251F),
+    ink: Color(0xFFF5E6DA),
+    inkSoft: Color(0xFFC2AA9C),
+    line: Color(0xFF4D3C33),
+    pink: Color(0xFFF08A8A),
+    pinkSoft: Color(0xFF55332F),
+    butter: Color(0xFF5E4C25),
+    coin: Color(0xFFF5B93E),
+    mood: Color(0xFFF49CA8),
+    hunger: Color(0xFFF7C948),
+    affection: Color(0xFFE57373),
+    cardHigh: Color(0xFF3A2D26),
+    cardHighest: Color(0xFF44352D),
+  );
+
+  @override
+  AppPalette copyWith() => this;
+
+  @override
+  AppPalette lerp(AppPalette? other, double t) {
+    if (other == null) return this;
+    Color l(Color a, Color b) => Color.lerp(a, b, t)!;
+    return AppPalette(
+      cream: l(cream, other.cream),
+      paper: l(paper, other.paper),
+      ink: l(ink, other.ink),
+      inkSoft: l(inkSoft, other.inkSoft),
+      line: l(line, other.line),
+      pink: l(pink, other.pink),
+      pinkSoft: l(pinkSoft, other.pinkSoft),
+      butter: l(butter, other.butter),
+      coin: l(coin, other.coin),
+      mood: l(mood, other.mood),
+      hunger: l(hunger, other.hunger),
+      affection: l(affection, other.affection),
+      cardHigh: l(cardHigh, other.cardHigh),
+      cardHighest: l(cardHighest, other.cardHighest),
+    );
+  }
+}
+
+/// 지금 테마의 화면 색.
+extension AppPaletteContext on BuildContext {
+  AppPalette get palette =>
+      Theme.of(this).extension<AppPalette>() ?? AppPalette.light;
 }
 
 /// 제목·버튼·숫자용 둥근 글꼴. 굵기는 하나뿐이라 굵게 지정하지 않는다.
@@ -45,29 +132,28 @@ const displayFont = 'Jua';
 TextStyle? _display(TextStyle? s) =>
     s?.copyWith(fontFamily: displayFont, fontWeight: FontWeight.w400);
 
-ThemeData buildAppTheme() {
-  final scheme =
-      ColorScheme.fromSeed(
-        seedColor: AppColors.pink,
-        brightness: Brightness.light,
-      ).copyWith(
-        primary: AppColors.pink,
+/// 밝은 테마 / 어두운 테마. 그림 위에 글자를 쓰는 화면(시작·스플래시)은 늘 밝은 테마를 쓴다.
+ThemeData buildAppTheme([Brightness brightness = Brightness.light]) {
+  final c = brightness == Brightness.dark ? AppPalette.dark : AppPalette.light;
+  final scheme = ColorScheme.fromSeed(seedColor: c.pink, brightness: brightness)
+      .copyWith(
+        primary: c.pink,
         onPrimary: Colors.white,
-        primaryContainer: AppColors.pinkSoft,
-        onPrimaryContainer: AppColors.ink,
-        secondary: AppColors.coin,
-        secondaryContainer: AppColors.butter,
-        onSecondaryContainer: AppColors.ink,
-        surface: AppColors.cream,
-        onSurface: AppColors.ink,
-        onSurfaceVariant: AppColors.inkSoft,
-        surfaceContainerLowest: AppColors.paper,
-        surfaceContainerLow: AppColors.paper,
-        surfaceContainer: AppColors.paper,
-        surfaceContainerHigh: const Color(0xFFFFF3E6),
-        surfaceContainerHighest: const Color(0xFFF8E8DA),
-        outline: AppColors.ink,
-        outlineVariant: AppColors.line,
+        primaryContainer: c.pinkSoft,
+        onPrimaryContainer: c.ink,
+        secondary: c.coin,
+        secondaryContainer: c.butter,
+        onSecondaryContainer: c.ink,
+        surface: c.cream,
+        onSurface: c.ink,
+        onSurfaceVariant: c.inkSoft,
+        surfaceContainerLowest: c.paper,
+        surfaceContainerLow: c.paper,
+        surfaceContainer: c.paper,
+        surfaceContainerHigh: c.cardHigh,
+        surfaceContainerHighest: c.cardHighest,
+        outline: c.ink,
+        outlineVariant: c.line,
       );
 
   final base = ThemeData(colorScheme: scheme);
@@ -87,27 +173,28 @@ ThemeData buildAppTheme() {
         titleSmall: _display(t.titleSmall),
         labelLarge: _display(t.labelLarge),
       )
-      .apply(bodyColor: AppColors.ink, displayColor: AppColors.ink);
+      .apply(bodyColor: c.ink, displayColor: c.ink);
 
   const stadium = StadiumBorder();
   final rounded20 = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(20),
-    side: const BorderSide(color: AppColors.line, width: 1.5),
+    side: BorderSide(color: c.line, width: 1.5),
   );
 
   return base.copyWith(
-    scaffoldBackgroundColor: AppColors.cream,
+    extensions: [c],
+    scaffoldBackgroundColor: c.cream,
     textTheme: textTheme,
     appBarTheme: AppBarTheme(
-      backgroundColor: AppColors.cream,
-      foregroundColor: AppColors.ink,
+      backgroundColor: c.cream,
+      foregroundColor: c.ink,
       centerTitle: true,
       elevation: 0,
       scrolledUnderElevation: 0,
       titleTextStyle: textTheme.headlineSmall,
     ),
     cardTheme: CardThemeData(
-      color: AppColors.paper,
+      color: c.paper,
       elevation: 0,
       shape: rounded20,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -122,93 +209,92 @@ ThemeData buildAppTheme() {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         shape: stadium,
-        foregroundColor: AppColors.ink,
-        side: const BorderSide(color: AppColors.ink, width: 1.5),
+        foregroundColor: c.ink,
+        side: BorderSide(color: c.ink, width: 1.5),
         textStyle: textTheme.titleMedium,
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: AppColors.ink,
+        foregroundColor: c.ink,
         textStyle: textTheme.titleSmall,
       ),
     ),
-    floatingActionButtonTheme: const FloatingActionButtonThemeData(
-      backgroundColor: AppColors.pink,
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: c.pink,
       foregroundColor: Colors.white,
-      shape: StadiumBorder(side: BorderSide(color: AppColors.ink, width: 2)),
+      shape: StadiumBorder(side: BorderSide(color: c.ink, width: 2)),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: AppColors.paper,
+      backgroundColor: c.paper,
       surfaceTintColor: Colors.transparent,
-      indicatorColor: AppColors.pinkSoft,
+      indicatorColor: c.pinkSoft,
       indicatorShape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
       height: 72,
       labelTextStyle: WidgetStatePropertyAll(
-        textTheme.labelLarge?.copyWith(color: AppColors.ink),
+        textTheme.labelLarge?.copyWith(color: c.ink),
       ),
-      iconTheme: const WidgetStatePropertyAll(
-        IconThemeData(color: AppColors.ink, size: 28),
-      ),
+      iconTheme: WidgetStatePropertyAll(IconThemeData(color: c.ink, size: 28)),
     ),
     chipTheme: ChipThemeData(
-      backgroundColor: AppColors.paper,
-      side: const BorderSide(color: AppColors.line, width: 1.5),
+      backgroundColor: c.paper,
+      side: BorderSide(color: c.line, width: 1.5),
       shape: stadium,
-      labelStyle: textTheme.labelLarge?.copyWith(color: AppColors.ink),
+      labelStyle: textTheme.labelLarge?.copyWith(color: c.ink),
     ),
-    bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: AppColors.paper,
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: c.paper,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
+      shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: AppColors.paper,
+      backgroundColor: c.paper,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      titleTextStyle: textTheme.titleLarge?.copyWith(color: AppColors.ink),
+      titleTextStyle: textTheme.titleLarge?.copyWith(color: c.ink),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: AppColors.paper,
+      fillColor: c.paper,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: AppColors.line, width: 1.5),
+        borderSide: BorderSide(color: c.line, width: 1.5),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: AppColors.line, width: 1.5),
+        borderSide: BorderSide(color: c.line, width: 1.5),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: AppColors.pink, width: 2),
+        borderSide: BorderSide(color: c.pink, width: 2),
       ),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: AppColors.ink,
+      backgroundColor: c.ink,
+      contentTextStyle: TextStyle(color: c.cream),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(
-      color: AppColors.pink,
-      linearTrackColor: AppColors.line,
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: c.pink,
+      linearTrackColor: c.line,
     ),
-    dividerTheme: const DividerThemeData(color: AppColors.line),
-    listTileTheme: const ListTileThemeData(iconColor: AppColors.ink),
+    dividerTheme: DividerThemeData(color: c.line),
+    listTileTheme: ListTileThemeData(iconColor: c.ink),
     checkboxTheme: CheckboxThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-      side: const BorderSide(color: AppColors.ink, width: 1.5),
+      side: BorderSide(color: c.ink, width: 1.5),
     ),
     // 선택한 탭을 분홍 알약으로 채운다 (PillTabBar가 바깥 테두리를 그림).
     tabBarTheme: TabBarThemeData(
       labelColor: Colors.white,
-      unselectedLabelColor: AppColors.inkSoft,
+      unselectedLabelColor: c.inkSoft,
       indicator: BoxDecoration(
-        color: AppColors.pink,
+        color: c.pink,
         borderRadius: BorderRadius.circular(14),
       ),
       indicatorSize: TabBarIndicatorSize.tab,

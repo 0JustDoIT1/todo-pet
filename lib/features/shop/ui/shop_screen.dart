@@ -175,7 +175,7 @@ class _PetTab extends ConsumerWidget {
                     label: '지금',
                     child: PetSprite(speciesId: species.id, stage: 1, size: 96),
                   ),
-                  const Icon(Icons.arrow_forward, color: AppColors.inkSoft),
+                  Icon(Icons.arrow_forward, color: context.palette.inkSoft),
                   _DetailPet(
                     label: '다 자라면?',
                     child: PetSprite(
@@ -350,7 +350,7 @@ class _Notice extends StatelessWidget {
       text,
       style: Theme.of(
         context,
-      ).textTheme.bodyMedium?.copyWith(color: AppColors.inkSoft),
+      ).textTheme.bodyMedium?.copyWith(color: context.palette.inkSoft),
     ),
   );
 }
@@ -397,9 +397,9 @@ class _ItemCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(8, 12, 8, 10),
       decoration: BoxDecoration(
-        color: AppColors.paper,
+        color: context.palette.paper,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.line, width: 1.5),
+        border: Border.all(color: context.palette.line, width: 1.5),
       ),
       child: Column(
         children: [
@@ -409,7 +409,7 @@ class _ItemCard extends StatelessWidget {
           Text(
             detail,
             style: textTheme.bodySmall?.copyWith(
-              color: AppColors.inkSoft,
+              color: context.palette.inkSoft,
               fontSize: 10,
             ),
             textAlign: TextAlign.center,

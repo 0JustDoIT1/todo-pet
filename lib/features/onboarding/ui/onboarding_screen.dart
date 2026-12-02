@@ -39,7 +39,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LightThemeScope(builder: _build);
+
+  Widget _build(BuildContext context) {
     final intro = _step == 0;
     final backdrop = intro ? OnboardingBackdrop.intro : OnboardingBackdrop.pick;
     // 아래 버튼은 장식 띠 위에 둔다(장식을 가리지 않게).

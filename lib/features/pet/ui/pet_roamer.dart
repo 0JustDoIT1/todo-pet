@@ -242,7 +242,8 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
             width: size * 0.6 * (1 - lift * 0.4),
             height: size * 0.12 * (1 - lift * 0.4),
             decoration: BoxDecoration(
-              color: AppColors.ink.withValues(alpha: 0.12),
+              // 방 그림 위 그림자라 테마와 상관없이 진한 갈색
+              color: AppPalette.light.ink.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(99),
             ),
           ),

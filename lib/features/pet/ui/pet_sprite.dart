@@ -51,7 +51,8 @@ class PetSprite extends StatelessWidget {
     );
     if (silhouette) {
       image = ColorFiltered(
-        colorFilter: const ColorFilter.mode(AppColors.ink, BlendMode.srcIn),
+        // 실루엣은 그림의 일부라 테마와 상관없이 진한 갈색
+        colorFilter: ColorFilter.mode(AppPalette.light.ink, BlendMode.srcIn),
         child: image,
       );
     }

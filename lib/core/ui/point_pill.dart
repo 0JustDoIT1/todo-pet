@@ -14,9 +14,9 @@ class PointPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(4, 4, 14, 4),
       decoration: BoxDecoration(
-        color: AppColors.butter,
+        color: context.palette.butter,
         borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: AppColors.ink, width: 1.5),
+        border: Border.all(color: context.palette.ink, width: 1.5),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -27,13 +27,13 @@ class PointPill extends StatelessWidget {
             height: 26,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.coin,
+              color: context.palette.coin,
               shape: BoxShape.circle,
-              border: Border.all(color: AppColors.ink, width: 1.5),
+              border: Border.all(color: context.palette.ink, width: 1.5),
             ),
             child: Text(
               'P',
-              style: style?.copyWith(fontSize: 14, color: AppColors.ink),
+              style: style?.copyWith(fontSize: 14, color: context.palette.ink),
             ),
           ),
           Text('$balance P', style: style),

@@ -213,7 +213,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 Expanded(
                                   child: _BigButton(
                                     label: '돌보기',
-                                    color: AppColors.butter,
+                                    color: context.palette.butter,
                                     icon: FoodIcon(
                                       foods.first,
                                       stage: pet.value!.pet.stage,
@@ -225,11 +225,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 Expanded(
                                   child: _BigButton(
                                     label: '꾸미기',
-                                    color: AppColors.pinkSoft,
-                                    icon: const Icon(
+                                    color: context.palette.pinkSoft,
+                                    icon: Icon(
                                       Icons.checkroom,
                                       size: 32,
-                                      color: AppColors.ink,
+                                      color: context.palette.ink,
                                     ),
                                     onTap: () =>
                                         setState(() => _decorating = true),
@@ -319,14 +319,14 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.fromLTRB(20, 10, 16, 12),
-    decoration: const BoxDecoration(
-      color: AppColors.paper,
+    decoration: BoxDecoration(
+      color: context.palette.paper,
       borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
     ),
     child: Row(
       spacing: 8,
       children: [
-        const Icon(Icons.pets, color: AppColors.pink, size: 28),
+        Icon(Icons.pets, color: context.palette.pink, size: 28),
         Text('투두펫', style: Theme.of(context).textTheme.headlineSmall),
         const Spacer(),
         const _AttendancePill(),
@@ -335,7 +335,7 @@ class _TopBar extends StatelessWidget {
         IconButton(
           tooltip: '통계',
           visualDensity: VisualDensity.compact,
-          icon: const Icon(Icons.bar_chart_rounded, color: AppColors.ink),
+          icon: Icon(Icons.bar_chart_rounded, color: context.palette.ink),
           onPressed: () => Navigator.of(
             context,
           ).push(MaterialPageRoute<void>(builder: (_) => const StatsScreen())),
@@ -356,9 +356,9 @@ class _AttendancePill extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: AppColors.pinkSoft,
+        color: context.palette.pinkSoft,
         borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: AppColors.ink, width: 1.5),
+        border: Border.all(color: context.palette.ink, width: 1.5),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -391,9 +391,9 @@ class _StatusCard extends StatelessWidget {
       width: 210,
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
       decoration: BoxDecoration(
-        color: AppColors.paper.withValues(alpha: 0.94),
+        color: context.palette.paper.withValues(alpha: 0.94),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.line, width: 1.5),
+        border: Border.all(color: context.palette.line, width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -409,19 +409,19 @@ class _StatusCard extends StatelessWidget {
               species.name,
               style: Theme.of(
                 context,
-              ).textTheme.bodySmall?.copyWith(color: AppColors.inkSoft),
+              ).textTheme.bodySmall?.copyWith(color: context.palette.inkSoft),
             ),
           _StatBar(
             icon: Icons.sentiment_satisfied_alt,
             label: '기분',
             value: view.mood,
-            color: AppColors.mood,
+            color: context.palette.mood,
           ),
           _StatBar(
             icon: Icons.restaurant,
             label: '배고픔',
             value: view.hunger,
-            color: AppColors.hunger,
+            color: context.palette.hunger,
           ),
           _StatBar(
             icon: Icons.favorite,
@@ -429,7 +429,7 @@ class _StatusCard extends StatelessWidget {
             value: view.affection,
             // 마지막 단계는 게이지를 가득 채운다.
             max: next ?? math.max(view.affection, 1),
-            color: AppColors.affection,
+            color: context.palette.affection,
             caption: next == null
                 ? '${view.affection}'
                 : '${view.affection}/$next',
@@ -465,15 +465,15 @@ class _StatBar extends StatelessWidget {
     return Row(
       spacing: 6,
       children: [
-        Icon(icon, size: 18, color: AppColors.ink),
+        Icon(icon, size: 18, color: context.palette.ink),
         SizedBox(width: 42, child: Text(label, style: small)),
         Expanded(
           child: Container(
             height: 12,
             decoration: BoxDecoration(
-              color: AppColors.cream,
+              color: context.palette.cream,
               borderRadius: BorderRadius.circular(99),
-              border: Border.all(color: AppColors.line, width: 1.5),
+              border: Border.all(color: context.palette.line, width: 1.5),
             ),
             alignment: Alignment.centerLeft,
             child: FractionallySizedBox(
@@ -510,8 +510,8 @@ class _BigButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     color: color,
-    shape: const StadiumBorder(
-      side: BorderSide(color: AppColors.ink, width: 2),
+    shape: StadiumBorder(
+      side: BorderSide(color: context.palette.ink, width: 2),
     ),
     child: InkWell(
       customBorder: const StadiumBorder(),
@@ -542,9 +542,9 @@ class _NoPet extends StatelessWidget {
       margin: const EdgeInsets.all(24),
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppColors.paper,
+        color: context.palette.paper,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.line, width: 1.5),
+        border: Border.all(color: context.palette.line, width: 1.5),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -577,10 +577,10 @@ class _TodaySummary extends ConsumerWidget {
     // 할일을 한 번도 만든 적 없으면 첫 할일 안내를 눈에 띄게 (PRD F6).
     if (!hasAny) {
       return Material(
-        color: AppColors.pinkSoft,
+        color: context.palette.pinkSoft,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
-          side: const BorderSide(color: AppColors.pink, width: 2),
+          side: BorderSide(color: context.palette.pink, width: 2),
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(24),
@@ -606,13 +606,13 @@ class _TodaySummary extends ConsumerWidget {
                       Text(
                         '할일을 적고 끝내면 포인트를 받아요',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.inkSoft,
+                          color: context.palette.inkSoft,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const Icon(Icons.add_circle, color: AppColors.pink, size: 32),
+                Icon(Icons.add_circle, color: context.palette.pink, size: 32),
               ],
             ),
           ),
@@ -621,9 +621,9 @@ class _TodaySummary extends ConsumerWidget {
     }
 
     return Material(
-      color: AppColors.paper,
-      shape: const StadiumBorder(
-        side: BorderSide(color: AppColors.line, width: 1.5),
+      color: context.palette.paper,
+      shape: StadiumBorder(
+        side: BorderSide(color: context.palette.line, width: 1.5),
       ),
       child: InkWell(
         customBorder: const StadiumBorder(),
@@ -647,7 +647,7 @@ class _TodaySummary extends ConsumerWidget {
                       const TextSpan(text: '오늘 할 일  '),
                       TextSpan(
                         text: '$done',
-                        style: const TextStyle(color: AppColors.pink),
+                        style: TextStyle(color: context.palette.pink),
                       ),
                       TextSpan(text: '/${todos.length}'),
                     ],

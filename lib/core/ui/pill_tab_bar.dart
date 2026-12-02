@@ -19,9 +19,9 @@ class PillTabBar extends StatelessWidget implements PreferredSizeWidget {
       height: 48,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.paper,
+        color: context.palette.paper,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.line, width: 1.5),
+        border: Border.all(color: context.palette.line, width: 1.5),
       ),
       // 글씨를 크게 해도 탭 글자가 잘리지 않게, 칸보다 길면 줄여서 보여준다.
       child: TabBar(

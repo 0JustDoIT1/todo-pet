@@ -19,7 +19,7 @@ class BackgroundPreview extends StatelessWidget {
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: AppColors.ink, width: 1.5),
+      border: Border.all(color: context.palette.ink, width: 1.5),
     ),
     child: Image.asset(
       roomBackgroundAsset(backgroundId),

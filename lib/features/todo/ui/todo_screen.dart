@@ -81,10 +81,10 @@ class _AddRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Padding(
     padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
     child: Material(
-      color: AppColors.paper,
+      color: context.palette.paper,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: AppColors.line, width: 1.5),
+        side: BorderSide(color: context.palette.line, width: 1.5),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
@@ -98,16 +98,16 @@ class _AddRow extends ConsumerWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: AppColors.pink,
+                  color: context.palette.pink,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(Icons.add, color: Colors.white),
               ),
               Text(
                 '새 할 일 추가하기',
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(color: AppColors.inkSoft),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: context.palette.inkSoft,
+                ),
               ),
             ],
           ),
@@ -145,7 +145,7 @@ class _ProgressCard extends ConsumerWidget {
                   Text(
                     dateLabel(today),
                     style: textTheme.bodySmall?.copyWith(
-                      color: AppColors.inkSoft,
+                      color: context.palette.inkSoft,
                     ),
                   ),
                   Text.rich(
@@ -155,7 +155,7 @@ class _ProgressCard extends ConsumerWidget {
                         const TextSpan(text: '오늘 '),
                         TextSpan(
                           text: '$done',
-                          style: const TextStyle(color: AppColors.pink),
+                          style: TextStyle(color: context.palette.pink),
                         ),
                         TextSpan(text: '/$total 완료'),
                       ],
@@ -372,7 +372,7 @@ class _HabitCard extends StatelessWidget {
                     ),
                   ),
                   if (habit.streak > 0) StreakChip(habit.streak),
-                  const Icon(Icons.chevron_right, color: AppColors.inkSoft),
+                  Icon(Icons.chevron_right, color: context.palette.inkSoft),
                 ],
               ),
               Row(
@@ -385,7 +385,7 @@ class _HabitCard extends StatelessWidget {
                         Text(
                           weekdayName(weekdayIndex(d.date)),
                           style: textTheme.bodySmall?.copyWith(
-                            color: AppColors.inkSoft,
+                            color: context.palette.inkSoft,
                           ),
                         ),
                         HabitCell(status: d.status),
@@ -503,14 +503,14 @@ class _TodoTile extends ConsumerWidget {
           _Chip(
             Icons.schedule,
             '${item.delayDays}일 지연',
-            background: AppColors.pinkSoft,
+            background: context.palette.pinkSoft,
             foreground: const Color(0xFFD9534F),
           ),
       ],
     );
 
     return Card(
-      color: done ? AppColors.pinkSoft : null,
+      color: done ? context.palette.pinkSoft : null,
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
         onTap: () => _edit(context, ref),
@@ -532,7 +532,7 @@ class _TodoTile extends ConsumerWidget {
                         todo.title,
                         style: textTheme.titleMedium?.copyWith(
                           decoration: done ? TextDecoration.lineThrough : null,
-                          color: done ? AppColors.inkSoft : null,
+                          color: done ? context.palette.inkSoft : null,
                         ),
                       ),
                     ),
@@ -554,8 +554,8 @@ class _TodoTile extends ConsumerWidget {
                                   : Icons.check_box_outline_blank,
                               size: 20,
                               color: i.checked
-                                  ? AppColors.pink
-                                  : AppColors.inkSoft,
+                                  ? context.palette.pink
+                                  : context.palette.inkSoft,
                             ),
                             Expanded(
                               child: Text(
@@ -615,11 +615,11 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = foreground ?? AppColors.ink;
+    final fg = foreground ?? context.palette.ink;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: background ?? AppColors.cream,
+        color: background ?? context.palette.cream,
         borderRadius: BorderRadius.circular(99),
       ),
       child: Row(
@@ -644,9 +644,9 @@ class _PointTag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
     decoration: BoxDecoration(
-      color: AppColors.butter,
+      color: context.palette.butter,
       borderRadius: BorderRadius.circular(99),
-      border: Border.all(color: AppColors.line, width: 1.5),
+      border: Border.all(color: context.palette.line, width: 1.5),
     ),
     child: Text('$points P', style: Theme.of(context).textTheme.titleSmall),
   );

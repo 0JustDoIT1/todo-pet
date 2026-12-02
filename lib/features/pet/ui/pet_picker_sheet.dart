@@ -135,7 +135,9 @@ class _PetPickerFormState extends State<PetPickerForm> {
         Text(
           '마음에 드는 친구를 선택해 주세요',
           textAlign: full ? TextAlign.center : TextAlign.start,
-          style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.inkSoft),
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: context.palette.inkSoft,
+          ),
         ),
         SizedBox(height: full ? 28 : 16),
         Row(
@@ -214,12 +216,12 @@ class _PetCard extends StatelessWidget {
     final border = error
         ? theme.colorScheme.error
         : selected
-        ? AppColors.pink
-        : AppColors.line;
+        ? context.palette.pink
+        : context.palette.line;
     return Opacity(
       opacity: enabled ? 1 : 0.4,
       child: Material(
-        color: selected ? AppColors.pinkSoft : AppColors.paper,
+        color: selected ? context.palette.pinkSoft : context.palette.paper,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(28),
           side: BorderSide(color: border, width: selected || error ? 2.5 : 1.5),
