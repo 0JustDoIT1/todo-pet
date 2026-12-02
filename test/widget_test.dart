@@ -35,6 +35,8 @@ void main() {
       () => Future<void>.delayed(const Duration(milliseconds: 100)),
     );
     await tester.pump();
+    // 켤 때 보이는 앱 안 스플래시 시간을 넘긴다.
+    await tester.pump(const Duration(milliseconds: 1300));
 
     for (final label in ['홈', '할일', '상점', '설정']) {
       expect(find.widgetWithText(NavigationDestination, label), findsOneWidget);

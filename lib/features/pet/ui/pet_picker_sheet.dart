@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/error/app_exception.dart';
+import '../../../core/ui/app_theme.dart';
 import '../domain/pet_rules.dart';
 import '../domain/species.dart';
 import 'pet_sprite.dart';
@@ -44,12 +45,16 @@ class PetPickerForm extends StatefulWidget {
     this.exclude = const {},
     this.initialSpecies,
     this.buttonLabel = '함께하기',
+    this.fillHeight = false,
   });
 
   final ValueChanged<PetChoice> onDone;
   final Set<String> exclude;
   final String? initialSpecies;
   final String buttonLabel;
+
+  /// 온보딩 화면처럼 높이를 채울 때: 제목을 가운데에 크게, 버튼은 맨 아래.
+  final bool fillHeight;
 
   @override
   State<PetPickerForm> createState() => _PetPickerFormState();
@@ -113,39 +118,43 @@ class _PetPickerFormState extends State<PetPickerForm> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final full = widget.fillHeight;
     return Column(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: full ? MainAxisSize.max : MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 16,
       children: [
-        Text('함께할 펫을 골라 주세요', style: theme.textTheme.titleLarge),
+        if (full) const SizedBox(height: 32),
+        Text(
+          '함께할 펫을 골라 주세요',
+          textAlign: full ? TextAlign.center : TextAlign.start,
+          style: full
+              ? theme.textTheme.headlineSmall
+              : theme.textTheme.titleLarge,
+        ),
+        const SizedBox(height: 6),
+        Text(
+          '마음에 드는 친구를 선택해 주세요',
+          textAlign: full ? TextAlign.center : TextAlign.start,
+          style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.inkSoft),
+        ),
+        SizedBox(height: full ? 28 : 16),
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          spacing: 10,
           children: [
             for (final s in starterSpecies)
-              ChoiceChip(
-                label: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Column(
-                    spacing: 4,
-                    children: [
-                      PetSprite(speciesId: s.id, stage: 1, size: 64),
-                      Text(s.defaultName),
-                    ],
-                  ),
+              Expanded(
+                child: _PetCard(
+                  species: s,
+                  selected: _speciesId == s.id,
+                  error: _speciesError != null,
+                  enabled: !widget.exclude.contains(s.id),
+                  onTap: () => _select(s),
                 ),
-                showCheckmark: false,
-                side: _speciesError == null
-                    ? null
-                    : BorderSide(color: theme.colorScheme.error, width: 1.5),
-                selected: _speciesId == s.id,
-                onSelected: widget.exclude.contains(s.id)
-                    ? null
-                    : (_) => _select(s),
               ),
           ],
         ),
-        if (_speciesError != null)
+        if (_speciesError != null) ...[
+          const SizedBox(height: 8),
           Text(
             _speciesError!,
             textAlign: TextAlign.center,
@@ -153,17 +162,83 @@ class _PetPickerFormState extends State<PetPickerForm> {
               color: theme.colorScheme.error,
             ),
           ),
+        ],
+        SizedBox(height: full ? 28 : 16),
+        Text('펫 이름', style: theme.textTheme.titleMedium),
+        const SizedBox(height: 8),
         TextField(
           controller: _name,
           maxLength: PetRules.nameMaxLength,
-          decoration: InputDecoration(labelText: '이름', errorText: _nameError),
+          decoration: InputDecoration(
+            hintText: '이름을 입력해 주세요',
+            errorText: _nameError,
+          ),
           onChanged: (_) {
             if (_nameError != null) setState(() => _nameError = null);
           },
           onSubmitted: (_) => _done(),
         ),
-        FilledButton(onPressed: _done, child: Text(widget.buttonLabel)),
+        if (full) const Spacer() else const SizedBox(height: 8),
+        const SizedBox(height: 16),
+        SizedBox(
+          height: full ? 56 : 48,
+          child: FilledButton(
+            onPressed: _done,
+            child: Text(widget.buttonLabel),
+          ),
+        ),
       ],
+    );
+  }
+}
+
+/// 펫 카드: 1단계 모습과 기본 이름. 고르면 분홍 테두리·바탕, 오류면 빨간 테두리.
+class _PetCard extends StatelessWidget {
+  const _PetCard({
+    required this.species,
+    required this.selected,
+    required this.error,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  final PetSpecies species;
+  final bool selected;
+  final bool error;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final border = error
+        ? theme.colorScheme.error
+        : selected
+        ? AppColors.pink
+        : AppColors.line;
+    return Opacity(
+      opacity: enabled ? 1 : 0.4,
+      child: Material(
+        color: selected ? AppColors.pinkSoft : AppColors.paper,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(28),
+          side: BorderSide(color: border, width: selected || error ? 2.5 : 1.5),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(28),
+          onTap: enabled ? onTap : null,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 20),
+            child: Column(
+              spacing: 10,
+              children: [
+                PetSprite(speciesId: species.id, stage: 1, size: 72),
+                Text(species.defaultName, style: theme.textTheme.titleMedium),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

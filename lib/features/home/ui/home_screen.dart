@@ -590,7 +590,13 @@ class _TodaySummary extends ConsumerWidget {
             child: Row(
               spacing: 12,
               children: [
-                const Icon(Icons.edit_note, color: AppColors.ink, size: 30),
+                Image.asset(
+                  'assets/items/first_todo.png',
+                  width: 44,
+                  height: 44,
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.none,
+                ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
