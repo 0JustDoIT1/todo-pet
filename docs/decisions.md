@@ -19,7 +19,7 @@
 | 구조 | 상태관리 | Riverpod, 코드 생성 없이 Provider 직접 작성 |
 | 구조 | API 방식 | 해당 없음 (Phase 1 로컬 전용, 서버 없음) |
 | 구조 | 디렉터리 규칙 | 기능별: `lib/features/<기능>/{domain,data,ui}`, 공통 `lib/core/`. domain은 Flutter 의존 없는 순수 Dart |
-| 데이터 | DB / ORM / 마이그레이션 도구 | 로컬 SQLite / Drift. 스키마 v4: todos·checklist_items·todo_occurrences·point_history·pets·user_profile + v2 owned_items(배경·소품 보유·소품 위치)·user_profile.equipped_background_id, v3 streak_freezes(프리즈 쓴 날), v4 pets.last_tap_gain_at(탭 쿨타임). 프리즈 개수는 저장하지 않고 구매 이력 수 − 사용한 날 수 |
+| 데이터 | DB / ORM / 마이그레이션 도구 | 로컬 SQLite / Drift. 스키마 v5: todos·checklist_items·todo_occurrences·point_history·pets·user_profile + v2 owned_items(배경·소품 보유·소품 위치)·user_profile.equipped_background_id, v3 streak_freezes(프리즈 쓴 날), v4 pets.last_tap_gain_at(탭 쿨타임), v5 user_profile.text_size·theme_mode(화면 설정). 프리즈 개수는 저장하지 않고 구매 이력 수 − 사용한 날 수 |
 | 데이터 | 시드·데이터 입력 방식 | 시드 없음. DB 생성 시 user_profile 1행만 넣음. 종·먹이·카테고리는 코드 상수(Phase 2에 카테고리 테이블을 만들면 같은 id로 시드) |
 | 데이터 | 스키마 버전 관리 | Drift schemaVersion + `drift_schemas/`(`dart run drift_dev make-migrations`). 생성 코드(`*.g.dart`)는 커밋 |
 | 데이터 | 저장 형식 | 날짜는 현지 'yyyy-MM-dd' 문자열. 취소한 회차는 행을 남기고 status만 바꾼다. pets.exp 컬럼은 애정도 |
@@ -66,14 +66,14 @@
 | 스트릭 보너스 (Phase 2) | 습관 스트릭 3·7·30 이상 +10%·+25%·+50%(내림), 기본+보너스를 이력 1줄로, 일일 상한 포함 | 기획서 2.4, 사용자 결정(상한 포함) |
 | 프리즈 (Phase 2) | 50P, 최대 2개, 날짜 넘김 때 출석 스트릭이 끊길 날마다 1개 자동 사용 | 기획서 2.5 + 초기값 |
 | 아이템 (Phase 2) | 기본 방 배경(무료, 처음부터 장착) + 배경 일반 3종 200~300P(1개 장착), 소품 일반 4종 60~120P(홈 맵 자유 배치, 위치는 맵 크기 비율로 저장) | 기획서 9.3 + 초기값(종 수), 자유 배치는 사용자 결정 |
-| 설정 (Phase 2) | 글씨 크기 휴대폰 따름(기본)·작게·보통·크게·아주 크게, 테마 휴대폰 따름(기본)·밝게·어둡게, 데이터 내보내기·가져오기(파일 1개, 통째로 교체, 두 번 확인)·초기화(두 번 확인) | 사용자 결정 |
+| 설정 (Phase 2) | 글씨 크기 작게·보통(기본, 휴대폰 글씨 크기 그대로)·크게, 배율 0.85·1.0·1.15(휴대폰 글씨 크기에 곱함), 테마 휴대폰 따름(기본)·밝게·어둡게, 데이터 내보내기·가져오기(파일 1개, 통째로 교체, 두 번 확인)·초기화(두 번 확인) | 사용자 결정 |
 | 알림 (Phase 2) | 아침 08:00 / 저녁 21:00(미완료 있을 때) / 습관 위기 20:00(출석 스트릭 3일+, 오늘 완료 없음), 하루 최대 3건, 7일치 예약 | 기획서 7.1 + 초기값 |
 | 통계 (Phase 2) | 습관 달성률 = 완료/(완료+결석), 원타임·체크리스트는 완료 개수로 따로. 홈 맨 위 줄 통계 버튼으로 들어가고, 이번 주·이번 달 탭이 달성률·완료 수·카테고리에 적용(이번 주 포인트는 항상 이번 주). 막대는 주=요일 7개, 달=달 안의 주(월~일). 펫 한마디·표정은 이번 주 달성률 기준: 80% 이상 칭찬(기쁨), 50~79% 응원(기쁨), 50% 미만 위로(우울), 기록 없음 습관 권유(기본) | 사용자 결정, 진입 위치·탭·구간·문구는 초기값 |
 | 온보딩 | 소개 → 펫 고르기·이름 → 첫 할일 1~3개, 마지막에 한 번에 저장. 첫 완료 보상 안내는 첫 지급 직후 1회 | 기획서 5.9, 사용자 승인 |
 
 ## PRD 반영 대기
 
-없음 (2026-12-01 PRD v0.11에 모두 반영).
+없음 (2026-12-02 PRD 3.11·6장·10장에 반영).
 
 ## 변경 로그
 
@@ -89,3 +89,4 @@
 - 2026-12-01 | 배고픔 30 이하면 펫이 멈춰서 배고픔 표정, 기분 30 이하면 느리고 짧게 걷고 우울 표정(새 그림, 시트 7번째 칸). 우울 칸 프롬프트 9개 추가 | 사용자 앱 확인 피드백·결정 | lib/features/pet/, lib/features/home/ui/home_screen.dart, docs/ART_PROMPTS.md, docs/PRD.md(v0.11, 사용자 승인)
 - 2026-12-01 | 우울 칸 그림 9장 적용(펫 시트 7칸 448×64) | 사용자 생성 | assets/pets/, lib/features/pet/ui/pet_sprite.dart, docs/ART_PROMPTS.md, ASSETS.md, CLAUDE.md
 - 2026-12-01 | F12 통계 화면 구현(홈 맨 위 줄 버튼, 이번 주·이번 달 탭, 펫 한마디 구간·문구 초기값) | PRD 3.10 + 초기값 | lib/features/stats/, lib/features/home/ui/home_screen.dart, docs/decisions.md, CLAUDE.md
+- 2026-12-02 | F13 화면 설정 1단계: 스키마 v5(user_profile.text_size·theme_mode, 추가만), 설정 화면에 글씨 크기(작게·보통·크게)·테마 고르기, 글씨 크기는 앱 전체에 바로 적용. 어두운 테마 색은 2단계 | 사용자 결정(글씨 크기 3가지)·승인(스키마) | lib/core/db/, drift_schemas/, lib/features/settings/, lib/app.dart, lib/core/ui/, docs/decisions.md, docs/PRD.md(3.11·6장·10장, 사용자 승인)
