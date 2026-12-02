@@ -132,9 +132,9 @@ class _PetTab extends ConsumerWidget {
                   name: s.defaultName,
                   detail: '입양\n1단계부터',
                   price: PetRules.adoptionPrice,
-                  onBuy: balance < PetRules.adoptionPrice
-                      ? null
-                      : () => _adopt(context, ref, owned),
+                  buttonLabel: '보기',
+                  // 자세히 보기에서 다 자란 모습(실루엣)을 보고 입양한다 (PRD 3.3).
+                  onBuy: () => _showDetail(context, ref, s, owned),
                 ),
             ],
           ),
@@ -143,13 +143,85 @@ class _PetTab extends ConsumerWidget {
     );
   }
 
+  /// 입양 자세히 보기: 1단계 모습, 다 자란 모습 실루엣, 가격, 입양 버튼.
+  Future<void> _showDetail(
+    BuildContext context,
+    WidgetRef ref,
+    PetSpecies species,
+    Set<String> owned,
+  ) async {
+    final adopt = await showModalBottomSheet<bool>(
+      context: context,
+      useSafeArea: true,
+      builder: (context) {
+        final text = Theme.of(context).textTheme;
+        final enough = balance >= PetRules.adoptionPrice;
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 16,
+            children: [
+              Text(
+                '${species.name} 계열 · ${species.defaultName}',
+                style: text.titleLarge,
+                textAlign: TextAlign.center,
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  _DetailPet(
+                    label: '지금',
+                    child: PetSprite(speciesId: species.id, stage: 1, size: 96),
+                  ),
+                  const Icon(Icons.arrow_forward, color: AppColors.inkSoft),
+                  _DetailPet(
+                    label: '다 자라면?',
+                    child: PetSprite(
+                      speciesId: species.id,
+                      stage: 3,
+                      size: 96,
+                      silhouette: true,
+                    ),
+                  ),
+                ],
+              ),
+              Text(
+                '그림자는 다 자란 모습이에요. 무엇이 될지는 키우면서 알게 돼요.',
+                style: text.bodySmall?.copyWith(color: AppColors.inkSoft),
+                textAlign: TextAlign.center,
+              ),
+              FilledButton(
+                onPressed: enough ? () => Navigator.pop(context, true) : null,
+                child: Text(
+                  enough
+                      ? '${PetRules.adoptionPrice}P로 입양하기'
+                      : '입양까지 ${PetRules.adoptionPrice - balance}P 남았어요',
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+    if (adopt == true && context.mounted) {
+      await _adopt(context, ref, owned, species.id);
+    }
+  }
+
   Future<void> _adopt(
     BuildContext context,
     WidgetRef ref,
     Set<String> owned,
+    String speciesId,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
-    final choice = await showPetPicker(context, excludeSpecies: owned);
+    final choice = await showPetPicker(
+      context,
+      excludeSpecies: owned,
+      initialSpecies: speciesId,
+    );
     if (choice == null) return;
     String message;
     try {
@@ -251,6 +323,23 @@ class _FreezeTab extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// 자세히 보기의 펫 그림 + 아래 이름표.
+class _DetailPet extends StatelessWidget {
+  const _DetailPet({required this.label, required this.child});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    spacing: 6,
+    children: [
+      child,
+      Text(label, style: Theme.of(context).textTheme.labelLarge),
+    ],
+  );
 }
 
 /// 탭 맨 위 안내 문장.

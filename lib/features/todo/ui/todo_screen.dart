@@ -56,8 +56,8 @@ class TodoScreen extends ConsumerWidget {
   }
 }
 
-/// 등록 화면을 열고, 저장하면 추가한다.
-Future<void> _addTodo(
+/// 등록 화면을 열고, 저장하면 추가한다. 홈의 첫 할일 안내에서도 쓴다.
+Future<void> addTodo(
   BuildContext context,
   WidgetRef ref,
   String defaultDate,
@@ -88,7 +88,7 @@ class _AddRow extends ConsumerWidget {
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
-        onTap: () => _addTodo(context, ref, date),
+        onTap: () => addTodo(context, ref, date),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(
@@ -204,9 +204,16 @@ class _TodayTab extends ConsumerWidget {
           _ProgressCard(today: today, items: items),
           _AddRow(date: today),
           if (items.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(32),
-              child: Center(child: Text('오늘 할일을 등록해 보세요')),
+            Padding(
+              padding: const EdgeInsets.all(32),
+              child: Center(
+                child: Text(
+                  ref.watch(hasAnyTodoProvider).value == false
+                      ? '아직 등록한 할 일이 없어요.\n할일을 적고 끝내면 포인트를 받아요.'
+                      : '오늘 할일을 등록해 보세요',
+                  textAlign: TextAlign.center,
+                ),
+              ),
             ),
           for (final item in items) _TodoTile(item: item, today: today),
         ],

@@ -14,6 +14,11 @@ final todayTodosProvider = FutureProvider<List<TodayTodo>>((ref) async {
   return ref.watch(todoServiceProvider).todayList();
 });
 
+/// 할일을 한 번이라도 만든 적이 있는지. 없으면 홈·할일 탭에서 첫 할일을 안내한다.
+final hasAnyTodoProvider = FutureProvider<bool>(
+  (ref) => ref.watch(todoServiceProvider).hasAnyTodo(),
+);
+
 /// 캘린더에서 고른 날짜 ('yyyy-MM-dd'). null이면 오늘.
 class CalendarDateNotifier extends Notifier<String?> {
   @override
@@ -83,6 +88,7 @@ Future<void> runTodoAction(
     message = e.message;
   }
   ref.invalidate(todayTodosProvider);
+  ref.invalidate(hasAnyTodoProvider);
   ref.invalidate(dateTodosProvider);
   ref.invalidate(completedHistoryProvider);
   ref.invalidate(habitsProvider);

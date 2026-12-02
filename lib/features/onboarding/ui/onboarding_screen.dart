@@ -7,8 +7,8 @@ import '../../pet/ui/pet_picker_sheet.dart';
 import '../../pet/ui/pet_sprite.dart';
 import '../data/onboarding_service.dart';
 
-/// 온보딩 (PRD F6, 기획서 5.9): 소개 → 펫 고르기·이름 → 첫 할일 1~3개.
-/// 마지막 단계에서 한 번에 저장한다.
+/// 온보딩 (PRD F6, 기획서 5.9): 소개 → 펫 고르기·이름 → 저장.
+/// 첫 할일은 받지 않고, 홈에서 "아직 등록한 할 일이 없어요"로 안내한다.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -18,39 +18,22 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   int _step = 0;
-  PetChoice? _pet;
-  final _todos = List.generate(
-    OnboardingService.maxFirstTodos,
-    (_) => TextEditingController(),
-  );
-  String? _error;
   bool _saving = false;
 
-  @override
-  void dispose() {
-    for (final c in _todos) {
-      c.dispose();
-    }
-    super.dispose();
-  }
-
-  Future<void> _finish() async {
-    final pet = _pet!;
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
+  Future<void> _finish(PetChoice pet) async {
+    if (_saving) return;
+    setState(() => _saving = true);
     try {
       await ref
           .read(onboardingServiceProvider)
-          .finish(
-            speciesId: pet.speciesId,
-            petName: pet.name,
-            todoTitles: [for (final c in _todos) c.text],
-          );
+          .finish(speciesId: pet.speciesId, petName: pet.name);
       ref.invalidate(onboardingDoneProvider);
     } on AppException catch (e) {
-      setState(() => _error = e.message);
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(e.message)));
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -64,14 +47,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           padding: const EdgeInsets.all(24),
           child: switch (_step) {
             0 => _intro(context),
-            1 => PetPickerForm(
-              buttonLabel: '다음',
-              onDone: (choice) => setState(() {
-                _pet = choice;
-                _step = 2;
-              }),
-            ),
-            _ => _firstTodos(context),
+            _ => PetPickerForm(buttonLabel: '시작하기', onDone: _finish),
           },
         ),
       ),
@@ -110,47 +86,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         FilledButton(
           onPressed: () => setState(() => _step = 1),
           child: const Text('시작하기'),
-        ),
-      ],
-    );
-  }
-
-  Widget _firstTodos(BuildContext context) {
-    final theme = Theme.of(context);
-    final pet = _pet!;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 16,
-      children: [
-        // 이름 뒤 조사(와/과)가 받침에 따라 달라 이름은 따로 줄에 둔다.
-        Row(
-          spacing: 8,
-          children: [
-            PetSprite(speciesId: pet.speciesId, stage: 1, size: 48),
-            Text(pet.name, style: theme.textTheme.titleMedium),
-          ],
-        ),
-        Text('오늘 할일을 적어 주세요', style: theme.textTheme.titleLarge),
-        const Text('하나만 적어도 괜찮아요. 완료하면 10P를 받아요.'),
-        for (final (i, c) in _todos.indexed)
-          TextField(
-            controller: c,
-            decoration: InputDecoration(labelText: '할일 ${i + 1}'),
-          ),
-        if (_error != null)
-          Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
-        Row(
-          children: [
-            TextButton(
-              onPressed: _saving ? null : () => setState(() => _step = 1),
-              child: const Text('이전'),
-            ),
-            const Spacer(),
-            FilledButton(
-              onPressed: _saving ? null : _finish,
-              child: const Text('시작하기'),
-            ),
-          ],
         ),
       ],
     );

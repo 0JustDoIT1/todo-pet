@@ -165,6 +165,10 @@ class TodoService {
 
   /// 오늘 목록: 오늘 해당하는 반복 + 오늘·지난 날짜의 원타임·체크리스트.
   /// 지난 날에 이미 완료한 원타임·체크리스트는 뺀다.
+  /// 할일을 한 번이라도 만든 적이 있는지(지운 할일 포함). 홈의 첫 할일 안내 기준.
+  Future<bool> hasAnyTodo() async =>
+      (await (_db.select(_db.todos)..limit(1)).get()).isNotEmpty;
+
   Future<List<TodayTodo>> todayList() async {
     final today = _today;
     final todos = await (_db.select(

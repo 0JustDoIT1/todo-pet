@@ -34,6 +34,14 @@ void main() {
     db.checklistItems,
   )..where((i) => i.todoId.equals(todoId))).get();
 
+  test('할일을 한 번이라도 만들었는지 (지운 할일도 포함, 첫 할일 안내 기준)', () async {
+    expect(await todos.hasAnyTodo(), isFalse);
+    final id = await todos.quickAdd('물 마시기');
+    expect(await todos.hasAnyTodo(), isTrue);
+    await todos.delete(id);
+    expect(await todos.hasAnyTodo(), isTrue);
+  });
+
   test('빠른 등록은 오늘·난이도 중으로 저장되고 완료하면 10P (기획서 2.3)', () async {
     final id = await todos.quickAdd(' 물 마시기 ');
     final todo = await (db.select(

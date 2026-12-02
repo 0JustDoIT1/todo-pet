@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/date/date_key.dart';
 import '../../../core/date/now_provider.dart';
 import '../../../core/error/app_exception.dart';
 import '../../../core/ui/app_theme.dart';
@@ -23,6 +24,7 @@ import '../../pet/ui/pet_sprite.dart';
 import '../../shop/domain/shop_items.dart';
 import '../../shop/ui/shop_providers.dart';
 import '../../todo/ui/todo_providers.dart';
+import '../../todo/ui/todo_screen.dart' show addTodo;
 import '../../stats/ui/stats_screen.dart';
 import 'decor_layer.dart';
 import 'room_background.dart';
@@ -567,8 +569,50 @@ class _TodaySummary extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final todos = ref.watch(todayTodosProvider).value ?? const [];
+    final hasAny = ref.watch(hasAnyTodoProvider).value ?? true;
     final done = todos.where((t) => t.isCompleted).length;
     final style = Theme.of(context).textTheme.titleMedium;
+    final today = dateKey(ref.read(nowProvider)());
+
+    // 할일을 한 번도 만든 적 없으면 첫 할일 안내를 눈에 띄게 (PRD F6).
+    if (!hasAny) {
+      return Material(
+        color: AppColors.pinkSoft,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: const BorderSide(color: AppColors.pink, width: 2),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: () => addTodo(context, ref, today),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 14, 14, 14),
+            child: Row(
+              spacing: 12,
+              children: [
+                const Icon(Icons.edit_note, color: AppColors.ink, size: 30),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 2,
+                    children: [
+                      Text('아직 등록한 할 일이 없어요', style: style),
+                      Text(
+                        '할일을 적고 끝내면 포인트를 받아요',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.inkSoft,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.add_circle, color: AppColors.pink, size: 32),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     return Material(
       color: AppColors.paper,
@@ -577,28 +621,34 @@ class _TodaySummary extends ConsumerWidget {
       ),
       child: InkWell(
         customBorder: const StadiumBorder(),
-        onTap: () => ref.read(mainTabProvider.notifier).select(MainTab.todo),
+        // 오늘 할 일이 없으면 바로 추가, 있으면 할일 탭으로.
+        onTap: todos.isEmpty
+            ? () => addTodo(context, ref, today)
+            : () => ref.read(mainTabProvider.notifier).select(MainTab.todo),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           child: Row(
             spacing: 10,
             children: [
               const Icon(Icons.assignment_turned_in_outlined),
-              Text.rich(
-                TextSpan(
-                  style: style,
-                  children: [
-                    const TextSpan(text: '오늘 할 일  '),
-                    TextSpan(
-                      text: '$done',
-                      style: const TextStyle(color: AppColors.pink),
-                    ),
-                    TextSpan(text: '/${todos.length}'),
-                  ],
+              if (todos.isEmpty)
+                Text('오늘 할 일이 없어요', style: style)
+              else
+                Text.rich(
+                  TextSpan(
+                    style: style,
+                    children: [
+                      const TextSpan(text: '오늘 할 일  '),
+                      TextSpan(
+                        text: '$done',
+                        style: const TextStyle(color: AppColors.pink),
+                      ),
+                      TextSpan(text: '/${todos.length}'),
+                    ],
+                  ),
                 ),
-              ),
               const Spacer(),
-              const Icon(Icons.chevron_right),
+              Icon(todos.isEmpty ? Icons.add : Icons.chevron_right),
             ],
           ),
         ),
