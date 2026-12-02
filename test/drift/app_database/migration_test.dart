@@ -8,6 +8,7 @@ import 'generated/schema.dart';
 
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v4.dart' as v4;
+import 'generated/schema_v5.dart' as v5;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -113,6 +114,42 @@ void main() {
         );
         expect(await newDb.select(newDb.ownedItems).get(), isEmpty);
         expect(await newDb.select(newDb.streakFreezes).get(), isEmpty);
+      },
+    );
+  });
+
+  // v4 프로필이 v5로 올라가도 그대로 남고, 화면 설정은 기본값(보통·휴대폰 따름)이다.
+  test('v4 → v5: 프로필을 유지하고 글씨 크기·테마는 기본값', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 4,
+      newVersion: 5,
+      createOld: v4.DatabaseAtV4.new,
+      createNew: v5.DatabaseAtV5.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.userProfile,
+          const v4.UserProfileData(
+            id: 1,
+            activePetId: null,
+            lastProcessedDate: '2026-12-01',
+            onboardingDone: 1,
+            equippedBackgroundId: 'bg_mint',
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.userProfile).get(), [
+          const v5.UserProfileData(
+            id: 1,
+            activePetId: null,
+            lastProcessedDate: '2026-12-01',
+            onboardingDone: 1,
+            equippedBackgroundId: 'bg_mint',
+            textSize: 'normal',
+            themeMode: 'system',
+          ),
+        ]);
       },
     );
   });

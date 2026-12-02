@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
 import '../../features/points/domain/point_reason.dart';
+import '../../features/settings/domain/display_settings.dart';
 import '../../features/shop/domain/shop_items.dart';
 import '../../features/todo/domain/todo_enums.dart';
 import 'app_database.steps.dart';
@@ -28,7 +29,7 @@ class AppDatabase extends _$AppDatabase {
 
   // 스키마를 바꾸면 버전을 올리고 `dart run drift_dev make-migrations`를 실행한다.
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -53,6 +54,11 @@ class AppDatabase extends _$AppDatabase {
       // v4: 탭 쿨타임
       from3To4: (m, schema) async {
         await m.addColumn(schema.pets, schema.pets.lastTapGainAt);
+      },
+      // v5: 화면 설정(글씨 크기·테마)
+      from4To5: (m, schema) async {
+        await m.addColumn(schema.userProfile, schema.userProfile.textSize);
+        await m.addColumn(schema.userProfile, schema.userProfile.themeMode);
       },
     ),
     beforeOpen: (details) async {

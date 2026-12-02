@@ -2568,12 +2568,34 @@ class $UserProfileTable extends UserProfile
         requiredDuringInsert: false,
       );
   @override
+  late final GeneratedColumnWithTypeConverter<TextSizeSetting, String>
+  textSize = GeneratedColumn<String>(
+    'text_size',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: Constant(TextSizeSetting.normal.name),
+  ).withConverter<TextSizeSetting>($UserProfileTable.$convertertextSize);
+  @override
+  late final GeneratedColumnWithTypeConverter<ThemeSetting, String> themeMode =
+      GeneratedColumn<String>(
+        'theme_mode',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(ThemeSetting.system.name),
+      ).withConverter<ThemeSetting>($UserProfileTable.$converterthemeMode);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     activePetId,
     lastProcessedDate,
     onboardingDone,
     equippedBackgroundId,
+    textSize,
+    themeMode,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2655,6 +2677,18 @@ class $UserProfileTable extends UserProfile
         DriftSqlType.string,
         data['${effectivePrefix}equipped_background_id'],
       ),
+      textSize: $UserProfileTable.$convertertextSize.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}text_size'],
+        )!,
+      ),
+      themeMode: $UserProfileTable.$converterthemeMode.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}theme_mode'],
+        )!,
+      ),
     );
   }
 
@@ -2662,6 +2696,13 @@ class $UserProfileTable extends UserProfile
   $UserProfileTable createAlias(String alias) {
     return $UserProfileTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<TextSizeSetting, String, String>
+  $convertertextSize = const EnumNameConverter<TextSizeSetting>(
+    TextSizeSetting.values,
+  );
+  static JsonTypeConverter2<ThemeSetting, String, String> $converterthemeMode =
+      const EnumNameConverter<ThemeSetting>(ThemeSetting.values);
 }
 
 class UserProfileData extends DataClass implements Insertable<UserProfileData> {
@@ -2672,12 +2713,20 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
 
   /// 장착한 배경 id (v2). 비어 있으면 기본 방.
   final String? equippedBackgroundId;
+
+  /// 글씨 크기 (v5, PRD 3.11). 기본은 보통(휴대폰 글씨 크기 그대로).
+  final TextSizeSetting textSize;
+
+  /// 화면 테마 (v5, PRD 3.11). 기본은 휴대폰 설정 따름.
+  final ThemeSetting themeMode;
   const UserProfileData({
     required this.id,
     this.activePetId,
     this.lastProcessedDate,
     required this.onboardingDone,
     this.equippedBackgroundId,
+    required this.textSize,
+    required this.themeMode,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2692,6 +2741,16 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     map['onboarding_done'] = Variable<bool>(onboardingDone);
     if (!nullToAbsent || equippedBackgroundId != null) {
       map['equipped_background_id'] = Variable<String>(equippedBackgroundId);
+    }
+    {
+      map['text_size'] = Variable<String>(
+        $UserProfileTable.$convertertextSize.toSql(textSize),
+      );
+    }
+    {
+      map['theme_mode'] = Variable<String>(
+        $UserProfileTable.$converterthemeMode.toSql(themeMode),
+      );
     }
     return map;
   }
@@ -2709,6 +2768,8 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       equippedBackgroundId: equippedBackgroundId == null && nullToAbsent
           ? const Value.absent()
           : Value(equippedBackgroundId),
+      textSize: Value(textSize),
+      themeMode: Value(themeMode),
     );
   }
 
@@ -2727,6 +2788,12 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       equippedBackgroundId: serializer.fromJson<String?>(
         json['equippedBackgroundId'],
       ),
+      textSize: $UserProfileTable.$convertertextSize.fromJson(
+        serializer.fromJson<String>(json['textSize']),
+      ),
+      themeMode: $UserProfileTable.$converterthemeMode.fromJson(
+        serializer.fromJson<String>(json['themeMode']),
+      ),
     );
   }
   @override
@@ -2738,6 +2805,12 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       'lastProcessedDate': serializer.toJson<String?>(lastProcessedDate),
       'onboardingDone': serializer.toJson<bool>(onboardingDone),
       'equippedBackgroundId': serializer.toJson<String?>(equippedBackgroundId),
+      'textSize': serializer.toJson<String>(
+        $UserProfileTable.$convertertextSize.toJson(textSize),
+      ),
+      'themeMode': serializer.toJson<String>(
+        $UserProfileTable.$converterthemeMode.toJson(themeMode),
+      ),
     };
   }
 
@@ -2747,6 +2820,8 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     Value<String?> lastProcessedDate = const Value.absent(),
     bool? onboardingDone,
     Value<String?> equippedBackgroundId = const Value.absent(),
+    TextSizeSetting? textSize,
+    ThemeSetting? themeMode,
   }) => UserProfileData(
     id: id ?? this.id,
     activePetId: activePetId.present ? activePetId.value : this.activePetId,
@@ -2757,6 +2832,8 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     equippedBackgroundId: equippedBackgroundId.present
         ? equippedBackgroundId.value
         : this.equippedBackgroundId,
+    textSize: textSize ?? this.textSize,
+    themeMode: themeMode ?? this.themeMode,
   );
   UserProfileData copyWithCompanion(UserProfileCompanion data) {
     return UserProfileData(
@@ -2773,6 +2850,8 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       equippedBackgroundId: data.equippedBackgroundId.present
           ? data.equippedBackgroundId.value
           : this.equippedBackgroundId,
+      textSize: data.textSize.present ? data.textSize.value : this.textSize,
+      themeMode: data.themeMode.present ? data.themeMode.value : this.themeMode,
     );
   }
 
@@ -2783,7 +2862,9 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
           ..write('activePetId: $activePetId, ')
           ..write('lastProcessedDate: $lastProcessedDate, ')
           ..write('onboardingDone: $onboardingDone, ')
-          ..write('equippedBackgroundId: $equippedBackgroundId')
+          ..write('equippedBackgroundId: $equippedBackgroundId, ')
+          ..write('textSize: $textSize, ')
+          ..write('themeMode: $themeMode')
           ..write(')'))
         .toString();
   }
@@ -2795,6 +2876,8 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     lastProcessedDate,
     onboardingDone,
     equippedBackgroundId,
+    textSize,
+    themeMode,
   );
   @override
   bool operator ==(Object other) =>
@@ -2804,7 +2887,9 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
           other.activePetId == this.activePetId &&
           other.lastProcessedDate == this.lastProcessedDate &&
           other.onboardingDone == this.onboardingDone &&
-          other.equippedBackgroundId == this.equippedBackgroundId);
+          other.equippedBackgroundId == this.equippedBackgroundId &&
+          other.textSize == this.textSize &&
+          other.themeMode == this.themeMode);
 }
 
 class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
@@ -2813,12 +2898,16 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
   final Value<String?> lastProcessedDate;
   final Value<bool> onboardingDone;
   final Value<String?> equippedBackgroundId;
+  final Value<TextSizeSetting> textSize;
+  final Value<ThemeSetting> themeMode;
   const UserProfileCompanion({
     this.id = const Value.absent(),
     this.activePetId = const Value.absent(),
     this.lastProcessedDate = const Value.absent(),
     this.onboardingDone = const Value.absent(),
     this.equippedBackgroundId = const Value.absent(),
+    this.textSize = const Value.absent(),
+    this.themeMode = const Value.absent(),
   });
   UserProfileCompanion.insert({
     this.id = const Value.absent(),
@@ -2826,6 +2915,8 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     this.lastProcessedDate = const Value.absent(),
     this.onboardingDone = const Value.absent(),
     this.equippedBackgroundId = const Value.absent(),
+    this.textSize = const Value.absent(),
+    this.themeMode = const Value.absent(),
   });
   static Insertable<UserProfileData> custom({
     Expression<int>? id,
@@ -2833,6 +2924,8 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     Expression<String>? lastProcessedDate,
     Expression<bool>? onboardingDone,
     Expression<String>? equippedBackgroundId,
+    Expression<String>? textSize,
+    Expression<String>? themeMode,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2841,6 +2934,8 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
       if (onboardingDone != null) 'onboarding_done': onboardingDone,
       if (equippedBackgroundId != null)
         'equipped_background_id': equippedBackgroundId,
+      if (textSize != null) 'text_size': textSize,
+      if (themeMode != null) 'theme_mode': themeMode,
     });
   }
 
@@ -2850,6 +2945,8 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     Value<String?>? lastProcessedDate,
     Value<bool>? onboardingDone,
     Value<String?>? equippedBackgroundId,
+    Value<TextSizeSetting>? textSize,
+    Value<ThemeSetting>? themeMode,
   }) {
     return UserProfileCompanion(
       id: id ?? this.id,
@@ -2857,6 +2954,8 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
       lastProcessedDate: lastProcessedDate ?? this.lastProcessedDate,
       onboardingDone: onboardingDone ?? this.onboardingDone,
       equippedBackgroundId: equippedBackgroundId ?? this.equippedBackgroundId,
+      textSize: textSize ?? this.textSize,
+      themeMode: themeMode ?? this.themeMode,
     );
   }
 
@@ -2880,6 +2979,16 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
         equippedBackgroundId.value,
       );
     }
+    if (textSize.present) {
+      map['text_size'] = Variable<String>(
+        $UserProfileTable.$convertertextSize.toSql(textSize.value),
+      );
+    }
+    if (themeMode.present) {
+      map['theme_mode'] = Variable<String>(
+        $UserProfileTable.$converterthemeMode.toSql(themeMode.value),
+      );
+    }
     return map;
   }
 
@@ -2890,7 +2999,9 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
           ..write('activePetId: $activePetId, ')
           ..write('lastProcessedDate: $lastProcessedDate, ')
           ..write('onboardingDone: $onboardingDone, ')
-          ..write('equippedBackgroundId: $equippedBackgroundId')
+          ..write('equippedBackgroundId: $equippedBackgroundId, ')
+          ..write('textSize: $textSize, ')
+          ..write('themeMode: $themeMode')
           ..write(')'))
         .toString();
   }
@@ -5541,6 +5652,8 @@ typedef $$UserProfileTableCreateCompanionBuilder =
       Value<String?> lastProcessedDate,
       Value<bool> onboardingDone,
       Value<String?> equippedBackgroundId,
+      Value<TextSizeSetting> textSize,
+      Value<ThemeSetting> themeMode,
     });
 typedef $$UserProfileTableUpdateCompanionBuilder =
     UserProfileCompanion Function({
@@ -5549,6 +5662,8 @@ typedef $$UserProfileTableUpdateCompanionBuilder =
       Value<String?> lastProcessedDate,
       Value<bool> onboardingDone,
       Value<String?> equippedBackgroundId,
+      Value<TextSizeSetting> textSize,
+      Value<ThemeSetting> themeMode,
     });
 
 final class $$UserProfileTableReferences
@@ -5600,6 +5715,18 @@ class $$UserProfileTableFilterComposer
   ColumnFilters<String> get equippedBackgroundId => $composableBuilder(
     column: $table.equippedBackgroundId,
     builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<TextSizeSetting, TextSizeSetting, String>
+  get textSize => $composableBuilder(
+    column: $table.textSize,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<ThemeSetting, ThemeSetting, String>
+  get themeMode => $composableBuilder(
+    column: $table.themeMode,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
   $$PetsTableFilterComposer get activePetId {
@@ -5655,6 +5782,16 @@ class $$UserProfileTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get textSize => $composableBuilder(
+    column: $table.textSize,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get themeMode => $composableBuilder(
+    column: $table.themeMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$PetsTableOrderingComposer get activePetId {
     final $$PetsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -5705,6 +5842,12 @@ class $$UserProfileTableAnnotationComposer
     column: $table.equippedBackgroundId,
     builder: (column) => column,
   );
+
+  GeneratedColumnWithTypeConverter<TextSizeSetting, String> get textSize =>
+      $composableBuilder(column: $table.textSize, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<ThemeSetting, String> get themeMode =>
+      $composableBuilder(column: $table.themeMode, builder: (column) => column);
 
   $$PetsTableAnnotationComposer get activePetId {
     final $$PetsTableAnnotationComposer composer = $composerBuilder(
@@ -5763,12 +5906,16 @@ class $$UserProfileTableTableManager
                 Value<String?> lastProcessedDate = const Value.absent(),
                 Value<bool> onboardingDone = const Value.absent(),
                 Value<String?> equippedBackgroundId = const Value.absent(),
+                Value<TextSizeSetting> textSize = const Value.absent(),
+                Value<ThemeSetting> themeMode = const Value.absent(),
               }) => UserProfileCompanion(
                 id: id,
                 activePetId: activePetId,
                 lastProcessedDate: lastProcessedDate,
                 onboardingDone: onboardingDone,
                 equippedBackgroundId: equippedBackgroundId,
+                textSize: textSize,
+                themeMode: themeMode,
               ),
           createCompanionCallback:
               ({
@@ -5777,12 +5924,16 @@ class $$UserProfileTableTableManager
                 Value<String?> lastProcessedDate = const Value.absent(),
                 Value<bool> onboardingDone = const Value.absent(),
                 Value<String?> equippedBackgroundId = const Value.absent(),
+                Value<TextSizeSetting> textSize = const Value.absent(),
+                Value<ThemeSetting> themeMode = const Value.absent(),
               }) => UserProfileCompanion.insert(
                 id: id,
                 activePetId: activePetId,
                 lastProcessedDate: lastProcessedDate,
                 onboardingDone: onboardingDone,
                 equippedBackgroundId: equippedBackgroundId,
+                textSize: textSize,
+                themeMode: themeMode,
               ),
           withReferenceMapper: (p0) => p0
               .map(

@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../features/points/domain/point_reason.dart';
+import '../../features/settings/domain/display_settings.dart';
 import '../../features/shop/domain/shop_items.dart';
 import '../../features/todo/domain/todo_enums.dart';
 
@@ -96,6 +97,16 @@ class UserProfile extends Table {
 
   /// 장착한 배경 id (v2). 비어 있으면 기본 방.
   TextColumn get equippedBackgroundId => text().nullable()();
+
+  /// 글씨 크기 (v5, PRD 3.11). 기본은 보통(휴대폰 글씨 크기 그대로).
+  TextColumn get textSize => textEnum<TextSizeSetting>().withDefault(
+    Constant(TextSizeSetting.normal.name),
+  )();
+
+  /// 화면 테마 (v5, PRD 3.11). 기본은 휴대폰 설정 따름.
+  TextColumn get themeMode => textEnum<ThemeSetting>().withDefault(
+    Constant(ThemeSetting.system.name),
+  )();
 
   @override
   Set<Column> get primaryKey => {id};
