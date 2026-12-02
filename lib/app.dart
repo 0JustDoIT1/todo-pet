@@ -5,20 +5,33 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/ui/app_theme.dart';
 import 'core/ui/day_change_watcher.dart';
 import 'core/ui/main_shell.dart';
+import 'core/ui/scaled_text.dart';
 import 'features/onboarding/data/onboarding_service.dart';
 import 'features/onboarding/ui/onboarding_screen.dart';
+import 'features/settings/data/settings_service.dart';
+import 'features/settings/domain/display_settings.dart';
 
-class TodoPetApp extends StatelessWidget {
+class TodoPetApp extends ConsumerWidget {
   const TodoPetApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // 화면 설정(PRD 3.11). 읽는 동안은 기본값(보통·휴대폰 따름).
+    final settings = ref.watch(displaySettingsProvider).value;
+    final textSize = settings?.textSize ?? TextSizeSetting.normal;
     return MaterialApp(
       title: '투두펫',
       theme: buildAppTheme(),
+      themeMode: switch (settings?.theme ?? ThemeSetting.system) {
+        ThemeSetting.system => ThemeMode.system,
+        ThemeSetting.light => ThemeMode.light,
+        ThemeSetting.dark => ThemeMode.dark,
+      },
       locale: const Locale('ko'),
       supportedLocales: const [Locale('ko')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      builder: (context, child) =>
+          AppTextScale(factor: textSize.scale, child: child!),
       home: const _StartGate(),
     );
   }

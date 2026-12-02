@@ -48,5 +48,7 @@ void main() {
 
     // 위젯 트리를 내려 자정 타이머를 정리한다.
     await tester.pumpWidget(const SizedBox());
+    // 화면 설정을 지켜보던 DB 구독은 잠깐 뒤에 닫힌다(drift). 시간을 흘려 정리한다.
+    await tester.pump(const Duration(seconds: 1));
   });
 }
