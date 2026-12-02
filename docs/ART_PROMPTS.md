@@ -32,6 +32,9 @@ Claude가 하는 일: 투명 배경 확인 → 효과선 등 잔여물 지우기
   | 소품 | `assets/props/<id>.png` | 64×64 | 투명 |
   | 프리즈 | `assets/items/freeze.png` | 32×32 | 투명 |
   | 앱 아이콘 | `assets/icon/app_icon.png` | 1024×1024 | 채움 |
+  | 시작·펫 고르기 배경 | `assets/onboarding/bg_intro_top·bottom.png`, `bg_pick_top·bottom.png` | 폭 256 위·아래 장식 띠(가운데 종이는 앱이 같은 색으로 채움) | 띠 밖 투명 |
+  | 시작 장면 | `assets/onboarding/scene_intro.png` | 384×230 (그림 영역) | 투명 |
+  | 첫 할일 안내 그림 | `assets/items/first_todo.png` | 64×64 | 투명 |
 
 - **펫 칸 순서**: 생성은 3×2(윗줄 기본·눈 감음·기쁨, 아랫줄 배고픔·움직임1·움직임2) + 우울 1장(2-1장), 앱 시트는 `기본 | 눈 감음 | 기쁨 | 배고픔 | 걷기1 | 걷기2 | 우울`.
 - **펫 자세**: 얼굴은 보는 사람을 향하고 몸은 **보는 사람 기준 왼쪽으로 살짝 돈** 3/4 자세(꼬리가 오른쪽에 보임). 토끼 2·3단계의 움직임 칸은 얼굴은 정면, 몸은 왼쪽으로 깡총. 앱은 오른쪽으로 갈 때 좌우 반전한다(`pet_sprite.dart`의 `petArtFacesLeft`).
@@ -446,4 +449,48 @@ App icon, square image 1024x1024, cute kawaii pixel art: chunky visible pixels, 
 An original baby kitten character, only its head and front paws, peeking up happily from behind a large white checkmark: a round bun-shaped head, warm apricot-orange fur (#fdab58), cream face and muzzle (#fde1c4), one short darker orange stripe on the forehead, small rounded triangle ears with cream insides, big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, pink blush, short dark whisker lines.
 Solid warm cream-orange background filling the whole square (not transparent, no vignette), the character centered and filling about 60% of the icon,
 simple and readable at small sizes, no text, no letters, no logos, no watermark, no rounded corners.
+```
+
+## 9. 시작·펫 고르기·스플래시 그림 4장
+
+시작 화면과 펫 고르기 화면을 꾸미는 도트 그림이다(2026-12-02 사용자 디자인 예시 기준, 장식도 도트). 화면은 이렇게 만든다.
+
+- **스플래시 (앱을 켤 때)**: 먼저 Android 기본 스플래시(크림색 바탕 + 앱 아이콘, 그림 필요 없음, 설정만)가 뜨고, 이어서 앱 안에서 약 1초 동안 시작 장면(9-2)과 '투두펫' 글자를 보여준 뒤 시작 화면이나 홈으로 넘어간다.
+- **시작 화면**: 배경(9-1) 위에 '투두펫' 글자, 시작 장면(9-2), 그 위에 펫 3마리(앱이 펫 시트의 기쁨 칸으로 그림), 소개 문구, 시작하기 버튼.
+- **펫 고르기**: 배경(9-3) 위에 제목, 펫 카드 3장, 이름 칸, 시작하기 버튼.
+- **글자와 펫은 그림에 넣지 않는다.** 글자는 앱이 Jua 글꼴로 쓰고(AI 그림 속 글자는 깨지기 쉬움), 펫은 앱이 펫 시트로 그린다(그림 속 펫은 시트와 모습이 달라짐).
+- 배경 2장은 **가운데를 비워 둔다**(글자·카드·버튼 자리). 장식은 가장자리에만.
+
+### [x] 9-1 시작 화면 배경 — 원본 파일 이름 `bg_onboarding_intro.png`
+```
+Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm. No text, no letters, no numbers, no logos, no watermark, no characters, no animals.
+Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels.
+A soft warm cream paper background (#fff8ef) with a very subtle paper texture.
+Decorations only near the edges: in the top-left corner a soft peach round blob with a small leafy green sprig; at the bottom-left a soft peach cloud shape; at the bottom-right a gentle light-green hill with a small two-leaf sprout.
+Keep the middle 70% of the image completely plain cream so text and buttons can sit on top.
+```
+
+### [x] 9-2 시작 장면 — 원본 파일 이름 `scene_intro.png`
+```
+Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm. No text, no letters, no numbers, no logos, no watermark, no characters, no animals.
+Landscape image 1536x1024, genuinely transparent alpha background around the scene. No glow, no ground shadow outside the scene.
+A small cozy garden island seen from slightly above: a soft oval patch of light-green grass with a few tiny white daisies.
+On the grass: a small cream wooden pet house with a pink roof and a pink paw emblem at the back right, a stack of two books (green and peach) at the left, a pink pet food bowl with brown kibble at the front center-left, a green ball of yarn at the front right, and two small leafy plants behind the grass.
+Keep the center of the grass flat and empty for three small pets standing in a row (they are drawn separately).
+```
+
+### [x] 9-3 펫 고르기 배경 — 원본 파일 이름 `bg_onboarding_pick.png`
+```
+Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm. No text, no letters, no numbers, no logos, no watermark, no characters, no animals.
+Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels.
+A soft warm cream paper background (#fff8ef) with a very subtle paper texture.
+Decorations only near the edges: in the top-left corner a small triangle of pink gingham fabric; in the top-right corner a soft olive-green blob with a small white paw print; at the bottom-left a stack of two books (green and peach) with a ribbon bookmark; at the bottom-right a cozy cream mug with a pink paw print on a pink gingham doily, next to a small leafy plant.
+Keep the middle 65% of the image completely plain cream so the title, pet cards and button can sit on top.
+```
+
+### [x] 9-4 첫 할일 안내 그림 — 원본 파일 이름 `item_first_todo.png` (선택: 홈 "아직 등록한 할 일이 없어요" 칸의 아이콘)
+```
+Cute kawaii pixel art: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels.
+Genuinely transparent alpha background. No glow, no vignette, no shadow, no text, no letters, no logos, no watermark.
+Item: a small spiral notepad with a pink gingham tape on top, three checkbox lines with the first box ticked in pink (no words, only short lines), and a pink pencil leaning on the right side, with two tiny sparkles.
 ```

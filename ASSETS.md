@@ -11,6 +11,9 @@
 | `assets/emotes/emotes.png` | 같음, 원본 `emotes.png`(1536×1024, 4×2) | 칸 분리 → 옆 칸에서 넘어온 조각 제거 → 칸마다 위와 같이 32×32 → 256×32 시트(1×8) | 같음 |
 | `assets/props/prop_cushion·plant·ball·lamp.png` | 같음, 원본 같은 이름(1254×1254, 투명) | 먹이와 같은 방식으로 64×64 | 같음 |
 | `assets/items/freeze.png` | 같음, 원본 `item_freeze.png` | 먹이와 같은 방식으로 32×32 | 같음 |
+| `assets/onboarding/bg_intro_top·bottom.png`, `bg_pick_top·bottom.png` | ChatGPT 이미지 생성(OpenAI), 2026-12, 원본 `bg_onboarding_intro.png`·`bg_onboarding_pick.png`(1024×1536, 채움) | 256×384로 축소(면적 평균) → 가운데 종이색과 다른 줄까지 위·아래 띠로 자르고 종이색 부분은 투명으로 | 생성 도구 이용약관에 따름(출시 전 상업 이용 조건 확인, PRD 9장) |
+| `assets/onboarding/scene_intro.png` | 같음, 원본 `scene_intro.png`(1536×1024, 투명) | 그림 영역으로 잘라 폭 384로 축소(면적 평균) → 투명도 이진화 | 같음 |
+| `assets/items/first_todo.png` | 같음, 원본 `item_first_todo.png`(1254×1254, 투명) | 먹이 아이콘과 같은 방식으로 64×64 | 같음 |
 | `assets/backgrounds/bg_default·mint·night·garden.png` | 같음, 원본 같은 이름(1024×1536, 채움) | 바닥 무늬의 세로 주기를 찾아 아래쪽을 이어 붙여 1024×2048로 늘림 → 256×512로 축소(면적 평균) | 같음 |
 | `assets/icon/app_icon.png`, Android `mipmap-*/ic_launcher.png`, iOS `AppIcon.appiconset/*.png` | ChatGPT 이미지 생성(OpenAI), 2026-12, 원본 `app_icon.png`(1254×1254, 채움) | 1024×1024로 축소, 플랫폼별 기존 크기로 다시 저장(투명도 없음) | 같음 |
 | Android `mipmap-*/ic_launcher_foreground.png` (적응형 아이콘 앞쪽 그림) | 위 앱 아이콘과 같음 | 108dp 캔버스의 안전 영역(72dp)에 아이콘 전체를 넣음. 배경색 `#FDBD6D`(아이콘 테두리 평균색)은 `values/ic_launcher_background.xml` | 같음 |
