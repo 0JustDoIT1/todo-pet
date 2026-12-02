@@ -46,7 +46,7 @@ class _StartGate extends ConsumerStatefulWidget {
   const _StartGate();
 
   /// 앱 안 스플래시를 보여주는 최소 시간 (초기값).
-  static const splashTime = Duration(milliseconds: 1200);
+  static const splashTime = Duration(milliseconds: 2000);
 
   @override
   ConsumerState<_StartGate> createState() => _StartGateState();

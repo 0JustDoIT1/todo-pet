@@ -36,7 +36,7 @@ void main() {
     );
     await tester.pump();
     // 켤 때 보이는 앱 안 스플래시 시간을 넘긴다.
-    await tester.pump(const Duration(milliseconds: 1300));
+    await tester.pump(const Duration(milliseconds: 2100));
 
     for (final label in ['홈', '할일', '상점', '설정']) {
       expect(find.widgetWithText(NavigationDestination, label), findsOneWidget);
