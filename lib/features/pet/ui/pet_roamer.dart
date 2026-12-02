@@ -99,7 +99,10 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
       });
     }
     if (old.emoteSignal != widget.emoteSignal && widget.emote != null) {
-      _emotePop.forward(from: 0);
+      // 걷는 중에 Zzz는 어색해서 띄우지 않는다.
+      if (!(widget.emote == Emote.sleep && _walking)) {
+        _emotePop.forward(from: 0);
+      }
     }
   }
 

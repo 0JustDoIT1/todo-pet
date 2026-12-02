@@ -45,6 +45,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Emote? _emote;
   int _emoteSignal = 0;
 
+  /// 마지막으로 쓰다듬거나 먹이를 준 시각. 그 뒤 잠깐은 가만히 있을 때 아이콘을 띄우지 않는다
+  /// (반응 아이콘 바로 뒤에 엉뚱한 아이콘이 끼어들지 않게).
+  DateTime _lastInteraction = DateTime.fromMillisecondsSinceEpoch(0);
+  static const _idleQuietAfterInteraction = Duration(seconds: 15);
+
   @override
   void initState() {
     super.initState();
@@ -58,6 +63,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     _idleTimer = Timer.periodic(const Duration(seconds: 20), (_) {
       final view = ref.read(activePetProvider).value;
       if (view == null || view.expression == PetExpression.sad) return;
+      if (DateTime.now().difference(_lastInteraction) <
+          _idleQuietAfterInteraction) {
+        return;
+      }
       if (_random.nextDouble() < 0.4) return;
       _showEmote(
         EmoteTrigger.idle,
@@ -97,6 +106,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ..showSnackBar(SnackBar(content: Text(text)));
 
   Future<void> _tap(PetView view) async {
+    _lastInteraction = DateTime.now();
     setState(() => _jump++);
     try {
       final gained = await ref.read(petServiceProvider).tap();
@@ -121,6 +131,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (food == null || !mounted) return;
     final result = await feedPet(context, ref, food);
     if (result == null || !mounted) return;
+    _lastInteraction = DateTime.now();
     setState(() => _jump++);
     _showEmote(
       result.grewUp ? EmoteTrigger.grewUp : EmoteTrigger.fed,

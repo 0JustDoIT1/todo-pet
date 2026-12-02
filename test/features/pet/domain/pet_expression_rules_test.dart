@@ -19,7 +19,7 @@ void main() {
       expect(PetExpressionRules.available(3).length, 8);
     });
 
-    test('탭·먹이는 하트, 3단계는 큰 하트. 더 안 오르는 탭은 음표', () {
+    test('탭·먹이는 하트, 3단계는 큰 하트. 수치가 안 오르는 탭도 하트', () {
       expect(
         PetExpressionRules.emoteFor(EmoteTrigger.tapGain, stage: 1),
         Emote.heart,
@@ -30,7 +30,7 @@ void main() {
       );
       expect(
         PetExpressionRules.emoteFor(EmoteTrigger.tapNoGain, stage: 2),
-        Emote.note,
+        Emote.heart,
       );
     });
 

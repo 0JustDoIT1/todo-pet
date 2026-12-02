@@ -79,9 +79,10 @@ abstract final class PetExpressionRules {
     bool night = false,
     int roll = 0,
   }) => switch (trigger) {
+    // 쓰다듬으면 수치가 오르든(쿨타임·하루 10회) 아니든 같은 하트. 오른 양은 게이지로 보인다.
     EmoteTrigger.tapGain ||
+    EmoteTrigger.tapNoGain ||
     EmoteTrigger.fed => stage >= 3 ? Emote.bigHeart : Emote.heart,
-    EmoteTrigger.tapNoGain => Emote.note,
     EmoteTrigger.grewUp =>
       stage >= 3
           ? Emote.sparkle
