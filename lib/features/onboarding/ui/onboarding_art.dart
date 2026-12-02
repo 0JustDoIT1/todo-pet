@@ -8,7 +8,8 @@ import '../../pet/ui/pet_sprite.dart';
 /// 화면 폭에 맞춰 위·아래에 붙여 화면 비율이 달라도 모서리 장식이 잘리지 않는다.
 enum OnboardingBackdrop {
   intro('bg_intro', Color(0xFFFEF5E8), 42),
-  pick('bg_pick', Color(0xFFFEF3E3), 90);
+  pick('bg_pick', Color(0xFFFEF3E3), 90),
+  splash('bg_splash', Color(0xFFFEF5E9), 51);
 
   const OnboardingBackdrop(this.asset, this.paper, this.bottomBandRows);
 
@@ -191,40 +192,160 @@ class PawDivider extends StatelessWidget {
   }
 }
 
-/// 앱 안 스플래시 (켤 때 약 1초): 시작 배경 위에 제목과 시작 장면.
-/// 정해진 시간이 지나도 불러오는 중이면([loading]) 아래에 작은 로딩 표시를 더한다.
+/// 앱 안 스플래시 (켤 때 약 1초, 2026-12-02 디자인 예시): 잔디 위에 모인 펫 3마리,
+/// 큰 '투두펫' 글자·발바닥·밑줄, 한 줄 문구. 정해진 시간이 지나도 불러오는 중이면
+/// ([loading]) 아래에 작은 로딩 표시를 더한다.
 class SplashView extends StatelessWidget {
   const SplashView({super.key, this.loading = false});
 
   final bool loading;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: OnboardingBackground(
-      backdrop: OnboardingBackdrop.intro,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 24,
-            children: [
-              const AppTitle(),
-              const IntroScene(sidePadding: 64),
-              SizedBox(
-                width: 24,
-                height: 24,
-                child: loading
-                    ? const CircularProgressIndicator(
-                        strokeWidth: 3,
-                        color: AppColors.pink,
-                      )
-                    : null,
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Scaffold(
+      body: OnboardingBackground(
+        backdrop: OnboardingBackdrop.splash,
+        // 화면이 짧으면(가로 모드 등) 통째로 줄여서 넘치지 않게
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SplashPets(sidePadding: 64),
+                  const SizedBox(height: 28),
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Text(
+                        '투두펫',
+                        style: text.displayLarge?.copyWith(
+                          color: AppColors.ink,
+                          fontSize: 64,
+                          height: 1.1,
+                        ),
+                      ),
+                      const Positioned(
+                        right: -40,
+                        bottom: 4,
+                        child: Icon(
+                          Icons.pets,
+                          color: AppColors.pink,
+                          size: 32,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    width: 180,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: AppColors.pink,
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    '할 일도, 우리 펫도 함께 자라요',
+                    style: text.titleMedium?.copyWith(color: AppColors.ink),
+                  ),
+                  const SizedBox(height: 28),
+                  SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: loading
+                        ? const CircularProgressIndicator(
+                            strokeWidth: 3,
+                            color: AppColors.pink,
+                          )
+                        : null,
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
+}
+
+/// 스플래시의 잔디와 펫 3마리 (강아지 가운데 뒤, 고양이 왼쪽, 토끼 오른쪽).
+/// 펫은 2단계 앉은 모습의 기쁨 칸. 잔디·펫 모두 정수 배율로 그린다(도트가 고르게).
+class SplashPets extends StatelessWidget {
+  const SplashPets({super.key, required this.sidePadding});
+
+  /// 화면 양옆 여백 합(dp).
+  final double sidePadding;
+
+  /// 잔디 그림 크기 (assets/onboarding/splash_grass.png).
+  static const _w = 384, _h = 173;
+
+  @override
+  Widget build(BuildContext context) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final maxWidth = MediaQuery.sizeOf(context).width - sidePadding;
+    final k = (maxWidth * dpr / _w).floor().clamp(1, 100);
+    final w = k * _w / dpr;
+    final h = k * _h / dpr;
+    // 펫 시트 한 칸(64픽셀)을 정수 배로: 강아지는 조금 크게
+    double snap(double target) =>
+        (target * dpr / 64).floor().clamp(1, 100) * 64 / dpr;
+    final dog = snap(w * 0.40);
+    final side = snap(w * 0.34);
+    // 펫이 잔디 위로 올라오는 만큼 위 여백
+    final top = dog * 0.75;
+
+    Widget pet(String id, double size, {bool flip = false}) => Transform.flip(
+      flipX: flip,
+      child: PetSprite(
+        speciesId: id,
+        stage: 2,
+        cell: SpriteCell.happy,
+        size: size,
+      ),
+    );
+
+    return SizedBox(
+      width: w,
+      height: h + top,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: h,
+            child: Image.asset(
+              'assets/onboarding/splash_grass.png',
+              fit: BoxFit.fill,
+              filterQuality: FilterQuality.none,
+            ),
+          ),
+          // 뒤: 강아지 (가운데)
+          Positioned(
+            left: (w - dog) / 2,
+            bottom: h * 0.55,
+            child: pet('dog', dog),
+          ),
+          // 앞: 고양이(왼쪽, 가운데를 보게 뒤집음)·토끼(오른쪽)
+          Positioned(
+            left: w * 0.28 - side / 2,
+            bottom: h * 0.36,
+            child: pet('cat', side, flip: petArtFacesLeft),
+          ),
+          Positioned(
+            left: w * 0.72 - side / 2,
+            bottom: h * 0.36,
+            child: pet('rabbit', side),
+          ),
+        ],
+      ),
+    );
+  }
 }
