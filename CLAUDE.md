@@ -116,7 +116,7 @@ assets/food/<id>.png, <id>_s1.png, <id>_s3.png: 먹이 아이콘 32×32 (2단계
 assets/emotes/emotes.png: 감정 아이콘 시트 1×8 256×32
 assets/props/<id>.png: 소품 64×64, assets/items/freeze.png: 프리즈 32×32
 assets/backgrounds/<id>.png: 방 배경 256×512 (위 384가 원래 그림·위쪽 약 30% 벽, 아래는 이어 붙인 바닥. 홈은 맨 위 줄 아래부터 화면 폭에 맞춰 그림)
-assets/onboarding/: 시작·펫 고르기 배경 위·아래 장식 띠(가운데 종이색은 코드), 시작 장면(펫은 코드로 위에 그림). 스플래시도 시작 장면을 씀
+assets/onboarding/: 시작·펫 고르기·스플래시 배경 위·아래 장식 띠(가운데 종이색은 코드), 시작 장면·스플래시 잔디(펫은 코드로 위에 그림, 정수 배율)
 assets/fonts/: Jua 글꼴(제목·버튼·숫자용)과 라이선스 OFL.txt
 assets/icon/app_icon.png: 앱 아이콘 원본 1024×1024 (플랫폼 아이콘 파일은 android/·ios/에 크기별로 저장)
 docs/: 기획(PRD)·결정 기록·그림 프롬프트(ART_PROMPTS.md)·모듈 규칙

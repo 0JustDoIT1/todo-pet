@@ -457,7 +457,7 @@ simple and readable at small sizes, no text, no letters, no logos, no watermark,
 
 시작 화면과 펫 고르기 화면을 꾸미는 도트 그림이다(2026-12-02 사용자 디자인 예시 기준, 장식도 도트). 화면은 이렇게 만든다.
 
-- **스플래시 (앱을 켤 때)**: 먼저 Android 기본 스플래시(크림색 바탕 + 앱 아이콘, 그림 필요 없음, 설정만)가 뜨고, 이어서 앱 안에서 약 1초 동안 시작 장면(9-2)과 '투두펫' 글자를 보여준 뒤 시작 화면이나 홈으로 넘어간다.
+- **스플래시 (앱을 켤 때)**: 먼저 Android 기본 스플래시(크림색 바탕 + 앱 아이콘, 그림 필요 없음, 설정만)가 뜨고, 이어서 앱 안에서 약 1.2초 동안 스플래시 배경(9-5)·잔디(9-6) 위에 펫 3마리와 '투두펫' 글자를 보여준 뒤 시작 화면이나 홈으로 겹쳐 바뀐다.
 - **시작 화면**: 배경(9-1) 위에 '투두펫' 글자, 시작 장면(9-2), 그 위에 펫 3마리(앱이 펫 시트의 기쁨 칸으로 그림), 소개 문구, 시작하기 버튼.
 - **펫 고르기**: 배경(9-3) 위에 제목, 펫 카드 3장, 이름 칸, 시작하기 버튼.
 - **글자와 펫은 그림에 넣지 않는다.** 글자는 앱이 Jua 글꼴로 쓰고(AI 그림 속 글자는 깨지기 쉬움), 펫은 앱이 펫 시트로 그린다(그림 속 펫은 시트와 모습이 달라짐).
@@ -501,7 +501,7 @@ Item: a small spiral notepad with a pink gingham tape on top, three checkbox lin
 
 앱을 켤 때 1초쯤 보이는 화면이다. 펫 3마리가 잔디 위에 모여 앉고(강아지가 가운데 뒤, 고양이 왼쪽, 토끼 오른쪽), 아래에 큰 '투두펫' 글자와 발바닥, 분홍 밑줄, "할 일도, 우리 펫도 함께 자라요" 문구. **펫·글자는 앱이 그린다**(펫은 2단계 앉은 모습의 기쁨 칸). 디자인 예시의 스카프·목걸이·리본은 펫 소품 금지 규칙에 따라 넣지 않는다. 그림은 아래 2장만 만든다.
 
-### [ ] 9-5 스플래시 배경 — 원본 파일 이름 `bg_splash.png`
+### [x] 9-5 스플래시 배경 — 원본 파일 이름 `bg_splash.png`
 ```
 Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm. No text, no letters, no numbers, no logos, no watermark, no characters, no animals.
 Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels.
@@ -510,7 +510,7 @@ Decorations only in the four corners: top-left a large soft peach rounded blob; 
 Keep the middle 75% of the image completely plain cream so the pets, title and text can sit on top.
 ```
 
-### [ ] 9-6 스플래시 잔디 — 원본 파일 이름 `splash_grass.png`
+### [x] 9-6 스플래시 잔디 — 원본 파일 이름 `splash_grass.png`
 ```
 Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm. No text, no letters, no numbers, no logos, no watermark, no characters, no animals.
 Landscape image 1536x1024, genuinely transparent alpha background around the grass. No glow, no ground shadow outside the grass.
