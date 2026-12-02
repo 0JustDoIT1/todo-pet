@@ -35,6 +35,8 @@ Claude가 하는 일: 투명 배경 확인 → 효과선 등 잔여물 지우기
   | 시작·펫 고르기 배경 | `assets/onboarding/bg_intro_top·bottom.png`, `bg_pick_top·bottom.png` | 폭 256 위·아래 장식 띠(가운데 종이는 앱이 같은 색으로 채움) | 띠 밖 투명 |
   | 시작 장면 | `assets/onboarding/scene_intro.png` | 384×230 (그림 영역) | 투명 |
   | 첫 할일 안내 그림 | `assets/items/first_todo.png` | 64×64 | 투명 |
+  | 스플래시 배경 | `assets/onboarding/bg_splash_top·bottom.png` | 폭 256 위·아래 장식 띠 | 띠 밖 투명 |
+  | 스플래시 잔디 | `assets/onboarding/splash_grass.png` | 폭 384 (그림 영역) | 투명 |
 
 - **펫 칸 순서**: 생성은 3×2(윗줄 기본·눈 감음·기쁨, 아랫줄 배고픔·움직임1·움직임2) + 우울 1장(2-1장), 앱 시트는 `기본 | 눈 감음 | 기쁨 | 배고픔 | 걷기1 | 걷기2 | 우울`.
 - **펫 자세**: 얼굴은 보는 사람을 향하고 몸은 **보는 사람 기준 왼쪽으로 살짝 돈** 3/4 자세(꼬리가 오른쪽에 보임). 토끼 2·3단계의 움직임 칸은 얼굴은 정면, 몸은 왼쪽으로 깡총. 앱은 오른쪽으로 갈 때 좌우 반전한다(`pet_sprite.dart`의 `petArtFacesLeft`).
@@ -493,4 +495,25 @@ Keep the middle 65% of the image completely plain cream so the title, pet cards 
 Cute kawaii pixel art: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels.
 Genuinely transparent alpha background. No glow, no vignette, no shadow, no text, no letters, no logos, no watermark.
 Item: a small spiral notepad with a pink gingham tape on top, three checkbox lines with the first box ticked in pink (no words, only short lines), and a pink pencil leaning on the right side, with two tiny sparkles.
+```
+
+### 스플래시 (2026-12-02 디자인 예시 기준)
+
+앱을 켤 때 1초쯤 보이는 화면이다. 펫 3마리가 잔디 위에 모여 앉고(강아지가 가운데 뒤, 고양이 왼쪽, 토끼 오른쪽), 아래에 큰 '투두펫' 글자와 발바닥, 분홍 밑줄, "할 일도, 우리 펫도 함께 자라요" 문구. **펫·글자는 앱이 그린다**(펫은 2단계 앉은 모습의 기쁨 칸). 디자인 예시의 스카프·목걸이·리본은 펫 소품 금지 규칙에 따라 넣지 않는다. 그림은 아래 2장만 만든다.
+
+### [ ] 9-5 스플래시 배경 — 원본 파일 이름 `bg_splash.png`
+```
+Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm. No text, no letters, no numbers, no logos, no watermark, no characters, no animals.
+Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels.
+A soft warm cream paper background (#fff8ef) with a very subtle paper texture.
+Decorations only in the four corners: top-left a large soft peach rounded blob; top-right a thin green leafy sprig with three small coral-red berries; bottom-left a thin green leafy sprig with one coral flower; bottom-right a large soft peach rounded blob with three tiny olive accent lines above it.
+Keep the middle 75% of the image completely plain cream so the pets, title and text can sit on top.
+```
+
+### [ ] 9-6 스플래시 잔디 — 원본 파일 이름 `splash_grass.png`
+```
+Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm. No text, no letters, no numbers, no logos, no watermark, no characters, no animals.
+Landscape image 1536x1024, genuinely transparent alpha background around the grass. No glow, no ground shadow outside the grass.
+A soft wide rounded patch of light-green grass seen from slightly above, with a few short grass tufts and four small white daisies with yellow centers around the edges.
+Keep the middle of the grass flat and empty for three small pets sitting close together (they are drawn separately). No pet house, no props.
 ```
