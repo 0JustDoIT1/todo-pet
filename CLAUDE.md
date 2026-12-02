@@ -140,7 +140,7 @@ PRD에서 절대 깨지면 안 되는 규칙. 위반하는 코드는 작성하�
   - Drift 코드 생성: `dart run build_runner build`
   - Git: 작업마다 `feat/`·`fix/`·`docs/`·`chore/` 등 브랜치를 main에서 새로 만들고, 끝나면 main에 `git merge --ff-only`로 합친다. 커밋 메시지는 한국어 `종류: 요약`, Co-Authored-By 트레일러는 넣지 않는다
   - 종·먹이·카테고리는 코드 상수로 둔다. DB에는 사용자 데이터만 둔다
-  - 그림은 2D 픽셀아트(도트)이며 `FilterQuality.none`으로 그린다. 화면 UI 색·모양은 `lib/core/ui/app_theme.dart`
+  - 그림은 2D 픽셀아트(도트)이며 `FilterQuality.none`으로 그린다. 화면 UI 색·모양은 `lib/core/ui/app_theme.dart`(밝은·어두운 색 두 벌 `AppPalette`, 화면에서는 `context.palette.색`으로 쓴다. 그림 위 그림자·실루엣과 시작·스플래시 화면은 테마와 상관없이 밝은 색)
   - 새 그림은 `docs/ART_PROMPTS.md` 규격을 따르고 `ASSETS.md`에 출처를 적는다
 
 ## 적용 모듈
