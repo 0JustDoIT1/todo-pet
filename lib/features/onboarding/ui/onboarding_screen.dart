@@ -72,7 +72,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         const SizedBox(height: 24),
         const Center(child: AppTitle()),
         const SizedBox(height: 20),
-        const IntroScene(),
+        const IntroScene(sidePadding: 48),
         const SizedBox(height: 20),
         Text(
           '할일을 끝내면 포인트가 쌓이고,\n그 포인트로 펫을 돌봐요',
@@ -83,7 +83,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         const PawDivider(),
         const SizedBox(height: 16),
         Text(
-          '먹이를 주고 놀아 주면 펫이 조금씩 자라요.\n돌보지 못해도 아프거나 떠나지 않아요.',
+          '먹이를 주고 놀아 주면 펫이 조금씩 자라요.',
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyLarge,
         ),

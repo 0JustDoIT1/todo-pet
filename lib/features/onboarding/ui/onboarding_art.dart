@@ -100,50 +100,69 @@ class AppTitle extends StatelessWidget {
 
 /// 시작 장면: 잔디밭 그림 위에 1단계 펫 3마리(기쁨 칸)를 나란히 세운다.
 /// 펫은 그림에 들어 있지 않고 펫 시트로 그린다(시트와 모습이 같게).
+/// 도트가 고르게 보이도록 그림 한 픽셀이 화면 픽셀 정수 개가 되게 크기를 맞춘다
+/// (2.5배처럼 정수가 아니면 픽셀 폭이 들쭉날쭉해 화면이 일렁여 보인다).
 class IntroScene extends StatelessWidget {
-  const IntroScene({super.key});
+  const IntroScene({super.key, required this.sidePadding});
 
-  /// 장면 그림 비율 (assets/onboarding/scene_intro.png 384×230).
-  static const _aspect = 384 / 230;
+  /// 화면 양옆 여백 합(dp). 화면 폭에서 빼서 장면 폭을 정한다.
+  /// (LayoutBuilder는 IntrinsicHeight 안에서 쓸 수 없어 화면 폭으로 계산)
+  final double sidePadding;
+
+  /// 장면 그림 크기 (assets/onboarding/scene_intro.png).
+  static const _w = 384, _h = 230;
 
   @override
-  Widget build(BuildContext context) => AspectRatio(
-    aspectRatio: _aspect,
-    child: LayoutBuilder(
-      builder: (context, c) {
-        final petSize = c.maxWidth * 0.17;
-        return Stack(
-          children: [
-            Positioned.fill(
-              child: Image.asset(
-                'assets/onboarding/scene_intro.png',
-                fit: BoxFit.fill,
-                filterQuality: FilterQuality.none,
-              ),
+  Widget build(BuildContext context) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final maxWidth = MediaQuery.sizeOf(context).width - sidePadding;
+    return Builder(
+      builder: (context) {
+        // 그림 1픽셀 = 화면 k픽셀 (정수)
+        final k = (maxWidth * dpr / _w).floor().clamp(1, 100);
+        final width = k * _w / dpr;
+        final height = k * _h / dpr;
+        // 펫 시트 한 칸(64픽셀)도 정수 배로
+        final petScale = (width * 0.17 * dpr / 64).floor().clamp(1, 100);
+        final petSize = petScale * 64 / dpr;
+        return Center(
+          child: SizedBox(
+            width: width,
+            height: height,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: Image.asset(
+                    'assets/onboarding/scene_intro.png',
+                    fit: BoxFit.fill,
+                    filterQuality: FilterQuality.none,
+                  ),
+                ),
+                // 잔디 가운데(빈 자리)에 발이 닿게
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: height * 0.42,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (final s in starterSpecies)
+                        PetSprite(
+                          speciesId: s.id,
+                          stage: 1,
+                          cell: SpriteCell.happy,
+                          size: petSize,
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            // 잔디 가운데(빈 자리)에 발이 닿게
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: c.maxHeight * 0.42,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (final s in starterSpecies)
-                    PetSprite(
-                      speciesId: s.id,
-                      stage: 1,
-                      cell: SpriteCell.happy,
-                      size: petSize,
-                    ),
-                ],
-              ),
-            ),
-          ],
+          ),
         );
       },
-    ),
-  );
+    );
+  }
 }
 
 /// 가는 선 사이 발바닥 하나 (문구 사이 장식).
@@ -173,8 +192,11 @@ class PawDivider extends StatelessWidget {
 }
 
 /// 앱 안 스플래시 (켤 때 약 1초): 시작 배경 위에 제목과 시작 장면.
+/// 정해진 시간이 지나도 불러오는 중이면([loading]) 아래에 작은 로딩 표시를 더한다.
 class SplashView extends StatelessWidget {
-  const SplashView({super.key});
+  const SplashView({super.key, this.loading = false});
+
+  final bool loading;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -186,7 +208,20 @@ class SplashView extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             spacing: 24,
-            children: const [AppTitle(), IntroScene()],
+            children: [
+              const AppTitle(),
+              const IntroScene(sidePadding: 64),
+              SizedBox(
+                width: 24,
+                height: 24,
+                child: loading
+                    ? const CircularProgressIndicator(
+                        strokeWidth: 3,
+                        color: AppColors.pink,
+                      )
+                    : null,
+              ),
+            ],
           ),
         ),
       ),

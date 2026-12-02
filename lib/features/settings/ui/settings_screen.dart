@@ -23,7 +23,6 @@ class SettingsScreen extends ConsumerWidget {
           _Choice<TextSizeSetting>(
             icon: Icons.format_size,
             title: '글씨 크기',
-            caption: '보통은 휴대폰 글씨 크기 그대로예요.',
             values: TextSizeSetting.values,
             label: (v) => v.label,
             selected: settings?.textSize ?? TextSizeSetting.normal,
@@ -32,7 +31,6 @@ class SettingsScreen extends ConsumerWidget {
           _Choice<ThemeSetting>(
             icon: Icons.contrast,
             title: '화면 테마',
-            caption: '펫과 아이템 그림은 테마와 상관없이 그대로 보여요.',
             values: ThemeSetting.values,
             label: (v) => switch (v) {
               ThemeSetting.system => '휴대폰 따름',
@@ -79,12 +77,11 @@ class SettingsScreen extends ConsumerWidget {
   );
 }
 
-/// 설정 한 줄: 제목·설명 아래에 고르는 버튼들.
+/// 설정 한 줄: 제목 아래에 고르는 버튼들.
 class _Choice<T> extends StatelessWidget {
   const _Choice({
     required this.icon,
     required this.title,
-    required this.caption,
     required this.values,
     required this.label,
     required this.selected,
@@ -93,7 +90,6 @@ class _Choice<T> extends StatelessWidget {
 
   final IconData icon;
   final String title;
-  final String caption;
   final List<T> values;
   final String Function(T) label;
   final T selected;
@@ -105,24 +101,17 @@ class _Choice<T> extends StatelessWidget {
     title: Text(title),
     subtitle: Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 6,
-        children: [
-          SizedBox(
-            width: double.infinity,
-            child: SegmentedButton<T>(
-              showSelectedIcon: false,
-              segments: [
-                for (final v in values)
-                  ButtonSegment(value: v, label: Text(label(v))),
-              ],
-              selected: {selected},
-              onSelectionChanged: (s) => onChanged(s.single),
-            ),
-          ),
-          Text(caption),
-        ],
+      child: SizedBox(
+        width: double.infinity,
+        child: SegmentedButton<T>(
+          showSelectedIcon: false,
+          segments: [
+            for (final v in values)
+              ButtonSegment(value: v, label: Text(label(v))),
+          ],
+          selected: {selected},
+          onSelectionChanged: (s) => onChanged(s.single),
+        ),
       ),
     ),
   );

@@ -187,11 +187,6 @@ class _PetTab extends ConsumerWidget {
                   ),
                 ],
               ),
-              Text(
-                '그림자는 다 자란 모습이에요. 무엇이 될지는 키우면서 알게 돼요.',
-                style: text.bodySmall?.copyWith(color: AppColors.inkSoft),
-                textAlign: TextAlign.center,
-              ),
               FilledButton(
                 onPressed: enough ? () => Navigator.pop(context, true) : null,
                 child: Text(

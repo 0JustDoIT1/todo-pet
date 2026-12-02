@@ -73,14 +73,26 @@ class _StartGateState extends ConsumerState<_StartGate> {
   @override
   Widget build(BuildContext context) {
     final done = ref.watch(onboardingDoneProvider);
-    if (!_splashDone && done is! AsyncError) return const SplashView();
-    return switch (done) {
-      AsyncData(value: true) => const DayChangeWatcher(child: MainShell()),
-      AsyncData(value: false) => const OnboardingScreen(),
-      AsyncError(:final error) => Scaffold(
-        body: Center(child: Text('시작하지 못했어요: $error')),
-      ),
-      _ => const SplashView(),
-    };
+    final Widget page = !_splashDone && done is! AsyncError
+        ? const SplashView(key: ValueKey('splash'))
+        : switch (done) {
+            AsyncData(value: true) => const DayChangeWatcher(
+              key: ValueKey('main'),
+              child: MainShell(),
+            ),
+            AsyncData(value: false) => const OnboardingScreen(
+              key: ValueKey('onboarding'),
+            ),
+            AsyncError(:final error) => Scaffold(
+              body: Center(child: Text('시작하지 못했어요: $error')),
+            ),
+            // 스플래시 시간이 지나도 아직 불러오는 중이면 작은 로딩 표시
+            _ => const SplashView(key: ValueKey('splash'), loading: true),
+          };
+    // 스플래시에서 다음 화면으로 갑자기 바뀌지 않게 부드럽게 겹쳐 바꾼다.
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 400),
+      child: page,
+    );
   }
 }
