@@ -85,6 +85,19 @@ class Pets extends Table {
 
   /// 마지막으로 탭 보상(기분·애정도)을 받은 시각 (v4). 1시간 쿨타임 기준.
   DateTimeColumn get lastTapGainAt => dateTime().nullable()();
+
+  // 취향 (v7, PRD 3.12). 비어 있으면 처음 읽을 때 무작위로 정한다.
+  /// 좋아하는 먹이 등급 id (basic·snack·special).
+  TextColumn get favoriteFoodId => text().nullable()();
+
+  /// 좋아하는 배경 id (기본 방 포함).
+  TextColumn get favoriteBackgroundId => text().nullable()();
+
+  /// 좋아하는 먹이·배경을 사용자가 알게 됐는지.
+  BoolColumn get favoriteFoodKnown =>
+      boolean().withDefault(const Constant(false))();
+  BoolColumn get favoriteBackgroundKnown =>
+      boolean().withDefault(const Constant(false))();
 }
 
 /// 항상 1행(id = 1).

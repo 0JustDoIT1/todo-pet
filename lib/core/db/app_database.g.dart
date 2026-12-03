@@ -1975,6 +1975,58 @@ class $PetsTable extends Pets with TableInfo<$PetsTable, Pet> {
         type: DriftSqlType.dateTime,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _favoriteFoodIdMeta = const VerificationMeta(
+    'favoriteFoodId',
+  );
+  @override
+  late final GeneratedColumn<String> favoriteFoodId = GeneratedColumn<String>(
+    'favorite_food_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _favoriteBackgroundIdMeta =
+      const VerificationMeta('favoriteBackgroundId');
+  @override
+  late final GeneratedColumn<String> favoriteBackgroundId =
+      GeneratedColumn<String>(
+        'favorite_background_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _favoriteFoodKnownMeta = const VerificationMeta(
+    'favoriteFoodKnown',
+  );
+  @override
+  late final GeneratedColumn<bool> favoriteFoodKnown = GeneratedColumn<bool>(
+    'favorite_food_known',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("favorite_food_known" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _favoriteBackgroundKnownMeta =
+      const VerificationMeta('favoriteBackgroundKnown');
+  @override
+  late final GeneratedColumn<bool> favoriteBackgroundKnown =
+      GeneratedColumn<bool>(
+        'favorite_background_known',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("favorite_background_known" IN (0, 1))',
+        ),
+        defaultValue: const Constant(false),
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1988,6 +2040,10 @@ class $PetsTable extends Pets with TableInfo<$PetsTable, Pet> {
     tapCount,
     tapDate,
     lastTapGainAt,
+    favoriteFoodId,
+    favoriteBackgroundId,
+    favoriteFoodKnown,
+    favoriteBackgroundKnown,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2080,6 +2136,42 @@ class $PetsTable extends Pets with TableInfo<$PetsTable, Pet> {
         ),
       );
     }
+    if (data.containsKey('favorite_food_id')) {
+      context.handle(
+        _favoriteFoodIdMeta,
+        favoriteFoodId.isAcceptableOrUnknown(
+          data['favorite_food_id']!,
+          _favoriteFoodIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('favorite_background_id')) {
+      context.handle(
+        _favoriteBackgroundIdMeta,
+        favoriteBackgroundId.isAcceptableOrUnknown(
+          data['favorite_background_id']!,
+          _favoriteBackgroundIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('favorite_food_known')) {
+      context.handle(
+        _favoriteFoodKnownMeta,
+        favoriteFoodKnown.isAcceptableOrUnknown(
+          data['favorite_food_known']!,
+          _favoriteFoodKnownMeta,
+        ),
+      );
+    }
+    if (data.containsKey('favorite_background_known')) {
+      context.handle(
+        _favoriteBackgroundKnownMeta,
+        favoriteBackgroundKnown.isAcceptableOrUnknown(
+          data['favorite_background_known']!,
+          _favoriteBackgroundKnownMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2133,6 +2225,22 @@ class $PetsTable extends Pets with TableInfo<$PetsTable, Pet> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_tap_gain_at'],
       ),
+      favoriteFoodId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}favorite_food_id'],
+      ),
+      favoriteBackgroundId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}favorite_background_id'],
+      ),
+      favoriteFoodKnown: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}favorite_food_known'],
+      )!,
+      favoriteBackgroundKnown: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}favorite_background_known'],
+      )!,
     );
   }
 
@@ -2156,6 +2264,16 @@ class Pet extends DataClass implements Insertable<Pet> {
 
   /// 마지막으로 탭 보상(기분·애정도)을 받은 시각 (v4). 1시간 쿨타임 기준.
   final DateTime? lastTapGainAt;
+
+  /// 좋아하는 먹이 등급 id (basic·snack·special).
+  final String? favoriteFoodId;
+
+  /// 좋아하는 배경 id (기본 방 포함).
+  final String? favoriteBackgroundId;
+
+  /// 좋아하는 먹이·배경을 사용자가 알게 됐는지.
+  final bool favoriteFoodKnown;
+  final bool favoriteBackgroundKnown;
   const Pet({
     required this.id,
     required this.speciesId,
@@ -2168,6 +2286,10 @@ class Pet extends DataClass implements Insertable<Pet> {
     required this.tapCount,
     this.tapDate,
     this.lastTapGainAt,
+    this.favoriteFoodId,
+    this.favoriteBackgroundId,
+    required this.favoriteFoodKnown,
+    required this.favoriteBackgroundKnown,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2187,6 +2309,14 @@ class Pet extends DataClass implements Insertable<Pet> {
     if (!nullToAbsent || lastTapGainAt != null) {
       map['last_tap_gain_at'] = Variable<DateTime>(lastTapGainAt);
     }
+    if (!nullToAbsent || favoriteFoodId != null) {
+      map['favorite_food_id'] = Variable<String>(favoriteFoodId);
+    }
+    if (!nullToAbsent || favoriteBackgroundId != null) {
+      map['favorite_background_id'] = Variable<String>(favoriteBackgroundId);
+    }
+    map['favorite_food_known'] = Variable<bool>(favoriteFoodKnown);
+    map['favorite_background_known'] = Variable<bool>(favoriteBackgroundKnown);
     return map;
   }
 
@@ -2207,6 +2337,14 @@ class Pet extends DataClass implements Insertable<Pet> {
       lastTapGainAt: lastTapGainAt == null && nullToAbsent
           ? const Value.absent()
           : Value(lastTapGainAt),
+      favoriteFoodId: favoriteFoodId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(favoriteFoodId),
+      favoriteBackgroundId: favoriteBackgroundId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(favoriteBackgroundId),
+      favoriteFoodKnown: Value(favoriteFoodKnown),
+      favoriteBackgroundKnown: Value(favoriteBackgroundKnown),
     );
   }
 
@@ -2227,6 +2365,14 @@ class Pet extends DataClass implements Insertable<Pet> {
       tapCount: serializer.fromJson<int>(json['tapCount']),
       tapDate: serializer.fromJson<String?>(json['tapDate']),
       lastTapGainAt: serializer.fromJson<DateTime?>(json['lastTapGainAt']),
+      favoriteFoodId: serializer.fromJson<String?>(json['favoriteFoodId']),
+      favoriteBackgroundId: serializer.fromJson<String?>(
+        json['favoriteBackgroundId'],
+      ),
+      favoriteFoodKnown: serializer.fromJson<bool>(json['favoriteFoodKnown']),
+      favoriteBackgroundKnown: serializer.fromJson<bool>(
+        json['favoriteBackgroundKnown'],
+      ),
     );
   }
   @override
@@ -2244,6 +2390,12 @@ class Pet extends DataClass implements Insertable<Pet> {
       'tapCount': serializer.toJson<int>(tapCount),
       'tapDate': serializer.toJson<String?>(tapDate),
       'lastTapGainAt': serializer.toJson<DateTime?>(lastTapGainAt),
+      'favoriteFoodId': serializer.toJson<String?>(favoriteFoodId),
+      'favoriteBackgroundId': serializer.toJson<String?>(favoriteBackgroundId),
+      'favoriteFoodKnown': serializer.toJson<bool>(favoriteFoodKnown),
+      'favoriteBackgroundKnown': serializer.toJson<bool>(
+        favoriteBackgroundKnown,
+      ),
     };
   }
 
@@ -2259,6 +2411,10 @@ class Pet extends DataClass implements Insertable<Pet> {
     int? tapCount,
     Value<String?> tapDate = const Value.absent(),
     Value<DateTime?> lastTapGainAt = const Value.absent(),
+    Value<String?> favoriteFoodId = const Value.absent(),
+    Value<String?> favoriteBackgroundId = const Value.absent(),
+    bool? favoriteFoodKnown,
+    bool? favoriteBackgroundKnown,
   }) => Pet(
     id: id ?? this.id,
     speciesId: speciesId ?? this.speciesId,
@@ -2273,6 +2429,15 @@ class Pet extends DataClass implements Insertable<Pet> {
     lastTapGainAt: lastTapGainAt.present
         ? lastTapGainAt.value
         : this.lastTapGainAt,
+    favoriteFoodId: favoriteFoodId.present
+        ? favoriteFoodId.value
+        : this.favoriteFoodId,
+    favoriteBackgroundId: favoriteBackgroundId.present
+        ? favoriteBackgroundId.value
+        : this.favoriteBackgroundId,
+    favoriteFoodKnown: favoriteFoodKnown ?? this.favoriteFoodKnown,
+    favoriteBackgroundKnown:
+        favoriteBackgroundKnown ?? this.favoriteBackgroundKnown,
   );
   Pet copyWithCompanion(PetsCompanion data) {
     return Pet(
@@ -2291,6 +2456,18 @@ class Pet extends DataClass implements Insertable<Pet> {
       lastTapGainAt: data.lastTapGainAt.present
           ? data.lastTapGainAt.value
           : this.lastTapGainAt,
+      favoriteFoodId: data.favoriteFoodId.present
+          ? data.favoriteFoodId.value
+          : this.favoriteFoodId,
+      favoriteBackgroundId: data.favoriteBackgroundId.present
+          ? data.favoriteBackgroundId.value
+          : this.favoriteBackgroundId,
+      favoriteFoodKnown: data.favoriteFoodKnown.present
+          ? data.favoriteFoodKnown.value
+          : this.favoriteFoodKnown,
+      favoriteBackgroundKnown: data.favoriteBackgroundKnown.present
+          ? data.favoriteBackgroundKnown.value
+          : this.favoriteBackgroundKnown,
     );
   }
 
@@ -2307,7 +2484,11 @@ class Pet extends DataClass implements Insertable<Pet> {
           ..write('lastUpdatedAt: $lastUpdatedAt, ')
           ..write('tapCount: $tapCount, ')
           ..write('tapDate: $tapDate, ')
-          ..write('lastTapGainAt: $lastTapGainAt')
+          ..write('lastTapGainAt: $lastTapGainAt, ')
+          ..write('favoriteFoodId: $favoriteFoodId, ')
+          ..write('favoriteBackgroundId: $favoriteBackgroundId, ')
+          ..write('favoriteFoodKnown: $favoriteFoodKnown, ')
+          ..write('favoriteBackgroundKnown: $favoriteBackgroundKnown')
           ..write(')'))
         .toString();
   }
@@ -2325,6 +2506,10 @@ class Pet extends DataClass implements Insertable<Pet> {
     tapCount,
     tapDate,
     lastTapGainAt,
+    favoriteFoodId,
+    favoriteBackgroundId,
+    favoriteFoodKnown,
+    favoriteBackgroundKnown,
   );
   @override
   bool operator ==(Object other) =>
@@ -2340,7 +2525,11 @@ class Pet extends DataClass implements Insertable<Pet> {
           other.lastUpdatedAt == this.lastUpdatedAt &&
           other.tapCount == this.tapCount &&
           other.tapDate == this.tapDate &&
-          other.lastTapGainAt == this.lastTapGainAt);
+          other.lastTapGainAt == this.lastTapGainAt &&
+          other.favoriteFoodId == this.favoriteFoodId &&
+          other.favoriteBackgroundId == this.favoriteBackgroundId &&
+          other.favoriteFoodKnown == this.favoriteFoodKnown &&
+          other.favoriteBackgroundKnown == this.favoriteBackgroundKnown);
 }
 
 class PetsCompanion extends UpdateCompanion<Pet> {
@@ -2355,6 +2544,10 @@ class PetsCompanion extends UpdateCompanion<Pet> {
   final Value<int> tapCount;
   final Value<String?> tapDate;
   final Value<DateTime?> lastTapGainAt;
+  final Value<String?> favoriteFoodId;
+  final Value<String?> favoriteBackgroundId;
+  final Value<bool> favoriteFoodKnown;
+  final Value<bool> favoriteBackgroundKnown;
   const PetsCompanion({
     this.id = const Value.absent(),
     this.speciesId = const Value.absent(),
@@ -2367,6 +2560,10 @@ class PetsCompanion extends UpdateCompanion<Pet> {
     this.tapCount = const Value.absent(),
     this.tapDate = const Value.absent(),
     this.lastTapGainAt = const Value.absent(),
+    this.favoriteFoodId = const Value.absent(),
+    this.favoriteBackgroundId = const Value.absent(),
+    this.favoriteFoodKnown = const Value.absent(),
+    this.favoriteBackgroundKnown = const Value.absent(),
   });
   PetsCompanion.insert({
     this.id = const Value.absent(),
@@ -2380,6 +2577,10 @@ class PetsCompanion extends UpdateCompanion<Pet> {
     this.tapCount = const Value.absent(),
     this.tapDate = const Value.absent(),
     this.lastTapGainAt = const Value.absent(),
+    this.favoriteFoodId = const Value.absent(),
+    this.favoriteBackgroundId = const Value.absent(),
+    this.favoriteFoodKnown = const Value.absent(),
+    this.favoriteBackgroundKnown = const Value.absent(),
   }) : speciesId = Value(speciesId),
        name = Value(name),
        mood = Value(mood),
@@ -2397,6 +2598,10 @@ class PetsCompanion extends UpdateCompanion<Pet> {
     Expression<int>? tapCount,
     Expression<String>? tapDate,
     Expression<DateTime>? lastTapGainAt,
+    Expression<String>? favoriteFoodId,
+    Expression<String>? favoriteBackgroundId,
+    Expression<bool>? favoriteFoodKnown,
+    Expression<bool>? favoriteBackgroundKnown,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2410,6 +2615,12 @@ class PetsCompanion extends UpdateCompanion<Pet> {
       if (tapCount != null) 'tap_count': tapCount,
       if (tapDate != null) 'tap_date': tapDate,
       if (lastTapGainAt != null) 'last_tap_gain_at': lastTapGainAt,
+      if (favoriteFoodId != null) 'favorite_food_id': favoriteFoodId,
+      if (favoriteBackgroundId != null)
+        'favorite_background_id': favoriteBackgroundId,
+      if (favoriteFoodKnown != null) 'favorite_food_known': favoriteFoodKnown,
+      if (favoriteBackgroundKnown != null)
+        'favorite_background_known': favoriteBackgroundKnown,
     });
   }
 
@@ -2425,6 +2636,10 @@ class PetsCompanion extends UpdateCompanion<Pet> {
     Value<int>? tapCount,
     Value<String?>? tapDate,
     Value<DateTime?>? lastTapGainAt,
+    Value<String?>? favoriteFoodId,
+    Value<String?>? favoriteBackgroundId,
+    Value<bool>? favoriteFoodKnown,
+    Value<bool>? favoriteBackgroundKnown,
   }) {
     return PetsCompanion(
       id: id ?? this.id,
@@ -2438,6 +2653,11 @@ class PetsCompanion extends UpdateCompanion<Pet> {
       tapCount: tapCount ?? this.tapCount,
       tapDate: tapDate ?? this.tapDate,
       lastTapGainAt: lastTapGainAt ?? this.lastTapGainAt,
+      favoriteFoodId: favoriteFoodId ?? this.favoriteFoodId,
+      favoriteBackgroundId: favoriteBackgroundId ?? this.favoriteBackgroundId,
+      favoriteFoodKnown: favoriteFoodKnown ?? this.favoriteFoodKnown,
+      favoriteBackgroundKnown:
+          favoriteBackgroundKnown ?? this.favoriteBackgroundKnown,
     );
   }
 
@@ -2477,6 +2697,22 @@ class PetsCompanion extends UpdateCompanion<Pet> {
     if (lastTapGainAt.present) {
       map['last_tap_gain_at'] = Variable<DateTime>(lastTapGainAt.value);
     }
+    if (favoriteFoodId.present) {
+      map['favorite_food_id'] = Variable<String>(favoriteFoodId.value);
+    }
+    if (favoriteBackgroundId.present) {
+      map['favorite_background_id'] = Variable<String>(
+        favoriteBackgroundId.value,
+      );
+    }
+    if (favoriteFoodKnown.present) {
+      map['favorite_food_known'] = Variable<bool>(favoriteFoodKnown.value);
+    }
+    if (favoriteBackgroundKnown.present) {
+      map['favorite_background_known'] = Variable<bool>(
+        favoriteBackgroundKnown.value,
+      );
+    }
     return map;
   }
 
@@ -2493,7 +2729,11 @@ class PetsCompanion extends UpdateCompanion<Pet> {
           ..write('lastUpdatedAt: $lastUpdatedAt, ')
           ..write('tapCount: $tapCount, ')
           ..write('tapDate: $tapDate, ')
-          ..write('lastTapGainAt: $lastTapGainAt')
+          ..write('lastTapGainAt: $lastTapGainAt, ')
+          ..write('favoriteFoodId: $favoriteFoodId, ')
+          ..write('favoriteBackgroundId: $favoriteBackgroundId, ')
+          ..write('favoriteFoodKnown: $favoriteFoodKnown, ')
+          ..write('favoriteBackgroundKnown: $favoriteBackgroundKnown')
           ..write(')'))
         .toString();
   }
@@ -5625,6 +5865,10 @@ typedef $$PetsTableCreateCompanionBuilder =
       Value<int> tapCount,
       Value<String?> tapDate,
       Value<DateTime?> lastTapGainAt,
+      Value<String?> favoriteFoodId,
+      Value<String?> favoriteBackgroundId,
+      Value<bool> favoriteFoodKnown,
+      Value<bool> favoriteBackgroundKnown,
     });
 typedef $$PetsTableUpdateCompanionBuilder =
     PetsCompanion Function({
@@ -5639,6 +5883,10 @@ typedef $$PetsTableUpdateCompanionBuilder =
       Value<int> tapCount,
       Value<String?> tapDate,
       Value<DateTime?> lastTapGainAt,
+      Value<String?> favoriteFoodId,
+      Value<String?> favoriteBackgroundId,
+      Value<bool> favoriteFoodKnown,
+      Value<bool> favoriteBackgroundKnown,
     });
 
 final class $$PetsTableReferences
@@ -5724,6 +5972,26 @@ class $$PetsTableFilterComposer extends Composer<_$AppDatabase, $PetsTable> {
 
   ColumnFilters<DateTime> get lastTapGainAt => $composableBuilder(
     column: $table.lastTapGainAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get favoriteFoodId => $composableBuilder(
+    column: $table.favoriteFoodId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get favoriteBackgroundId => $composableBuilder(
+    column: $table.favoriteBackgroundId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get favoriteFoodKnown => $composableBuilder(
+    column: $table.favoriteFoodKnown,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get favoriteBackgroundKnown => $composableBuilder(
+    column: $table.favoriteBackgroundKnown,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5815,6 +6083,26 @@ class $$PetsTableOrderingComposer extends Composer<_$AppDatabase, $PetsTable> {
     column: $table.lastTapGainAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get favoriteFoodId => $composableBuilder(
+    column: $table.favoriteFoodId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get favoriteBackgroundId => $composableBuilder(
+    column: $table.favoriteBackgroundId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get favoriteFoodKnown => $composableBuilder(
+    column: $table.favoriteFoodKnown,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get favoriteBackgroundKnown => $composableBuilder(
+    column: $table.favoriteBackgroundKnown,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PetsTableAnnotationComposer
@@ -5860,6 +6148,26 @@ class $$PetsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get lastTapGainAt => $composableBuilder(
     column: $table.lastTapGainAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get favoriteFoodId => $composableBuilder(
+    column: $table.favoriteFoodId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get favoriteBackgroundId => $composableBuilder(
+    column: $table.favoriteBackgroundId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get favoriteFoodKnown => $composableBuilder(
+    column: $table.favoriteFoodKnown,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get favoriteBackgroundKnown => $composableBuilder(
+    column: $table.favoriteBackgroundKnown,
     builder: (column) => column,
   );
 
@@ -5928,6 +6236,10 @@ class $$PetsTableTableManager
                 Value<int> tapCount = const Value.absent(),
                 Value<String?> tapDate = const Value.absent(),
                 Value<DateTime?> lastTapGainAt = const Value.absent(),
+                Value<String?> favoriteFoodId = const Value.absent(),
+                Value<String?> favoriteBackgroundId = const Value.absent(),
+                Value<bool> favoriteFoodKnown = const Value.absent(),
+                Value<bool> favoriteBackgroundKnown = const Value.absent(),
               }) => PetsCompanion(
                 id: id,
                 speciesId: speciesId,
@@ -5940,6 +6252,10 @@ class $$PetsTableTableManager
                 tapCount: tapCount,
                 tapDate: tapDate,
                 lastTapGainAt: lastTapGainAt,
+                favoriteFoodId: favoriteFoodId,
+                favoriteBackgroundId: favoriteBackgroundId,
+                favoriteFoodKnown: favoriteFoodKnown,
+                favoriteBackgroundKnown: favoriteBackgroundKnown,
               ),
           createCompanionCallback:
               ({
@@ -5954,6 +6270,10 @@ class $$PetsTableTableManager
                 Value<int> tapCount = const Value.absent(),
                 Value<String?> tapDate = const Value.absent(),
                 Value<DateTime?> lastTapGainAt = const Value.absent(),
+                Value<String?> favoriteFoodId = const Value.absent(),
+                Value<String?> favoriteBackgroundId = const Value.absent(),
+                Value<bool> favoriteFoodKnown = const Value.absent(),
+                Value<bool> favoriteBackgroundKnown = const Value.absent(),
               }) => PetsCompanion.insert(
                 id: id,
                 speciesId: speciesId,
@@ -5966,6 +6286,10 @@ class $$PetsTableTableManager
                 tapCount: tapCount,
                 tapDate: tapDate,
                 lastTapGainAt: lastTapGainAt,
+                favoriteFoodId: favoriteFoodId,
+                favoriteBackgroundId: favoriteBackgroundId,
+                favoriteFoodKnown: favoriteFoodKnown,
+                favoriteBackgroundKnown: favoriteBackgroundKnown,
               ),
           withReferenceMapper: (p0) => p0
               .map(

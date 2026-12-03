@@ -10,6 +10,7 @@ import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
+import 'generated/schema_v7.dart' as v7;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -194,6 +195,57 @@ void main() {
             notifyHabit: 1,
             notifyHabitMinute: 1200,
             notificationAsked: 0,
+          ),
+        ]);
+      },
+    );
+  });
+
+  // v6 펫이 v7로 올라가도 그대로 남고, 취향은 비어 있다(앱이 처음 읽을 때 정함).
+  test('v6 → v7: 펫을 유지하고 취향은 비어 있음', () async {
+    final updated = DateTime(2026, 12, 3, 9);
+    await verifier.testWithDataIntegrity(
+      oldVersion: 6,
+      newVersion: 7,
+      createOld: v6.DatabaseAtV6.new,
+      createNew: v7.DatabaseAtV7.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.pets,
+          v6.PetsData(
+            id: 1,
+            speciesId: 'cat',
+            name: '나비',
+            stage: 2,
+            exp: 70,
+            mood: 60,
+            hunger: 50,
+            lastUpdatedAt: updated.millisecondsSinceEpoch ~/ 1000,
+            tapCount: 3,
+            tapDate: '2026-12-03',
+            lastTapGainAt: null,
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.pets).get(), [
+          v7.PetsData(
+            id: 1,
+            speciesId: 'cat',
+            name: '나비',
+            stage: 2,
+            exp: 70,
+            mood: 60,
+            hunger: 50,
+            lastUpdatedAt: updated.millisecondsSinceEpoch ~/ 1000,
+            tapCount: 3,
+            tapDate: '2026-12-03',
+            lastTapGainAt: null,
+            favoriteFoodId: null,
+            favoriteBackgroundId: null,
+            favoriteFoodKnown: 0,
+            favoriteBackgroundKnown: 0,
           ),
         ]);
       },
