@@ -119,21 +119,17 @@ class _PetTab extends ConsumerWidget {
         if (adoptable.isEmpty)
           const _Notice('모두 함께하고 있어요')
         else ...[
-          _Notice(
-            balance < PetRules.adoptionPrice
-                ? '입양까지 ${PetRules.adoptionPrice - balance}P 남았어요'
-                : '새 펫은 1단계부터 시작해요.',
-          ),
+          if (balance < PetRules.adoptionPrice)
+            _Notice('입양까지 ${PetRules.adoptionPrice - balance}P 남았어요'),
           _Grid(
             children: [
               for (final s in adoptable)
                 _ItemCard(
                   image: PetSprite(speciesId: s.id, stage: 1, size: 72),
                   name: s.defaultName,
-                  detail: '입양\n1단계부터',
                   price: PetRules.adoptionPrice,
                   buttonLabel: '보기',
-                  // 자세히 보기에서 다 자란 모습(실루엣)을 보고 입양한다 (PRD 3.3).
+                  // 자세히 보기에서 자라는 모습(2·3단계 실루엣)을 보고 입양한다 (PRD 3.3).
                   onBuy: () => _showDetail(context, ref, s, owned),
                 ),
             ],
@@ -143,7 +139,7 @@ class _PetTab extends ConsumerWidget {
     );
   }
 
-  /// 입양 자세히 보기: 1단계 모습, 다 자란 모습 실루엣, 가격, 입양 버튼.
+  /// 입양 자세히 보기: 1단계 → 2단계 → 3단계(2·3단계는 실루엣), 가격, 입양 버튼.
   Future<void> _showDetail(
     BuildContext context,
     WidgetRef ref,
@@ -156,6 +152,9 @@ class _PetTab extends ConsumerWidget {
       builder: (context) {
         final text = Theme.of(context).textTheme;
         final enough = balance >= PetRules.adoptionPrice;
+        // 펫 시트 한 칸(64픽셀)이 화면 픽셀 정수 배가 되게(도트가 고르게)
+        final dpr = MediaQuery.devicePixelRatioOf(context);
+        final petSize = (76 * dpr / 64).floor().clamp(1, 100) * 64 / dpr;
         return Padding(
           padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
           child: Column(
@@ -172,20 +171,24 @@ class _PetTab extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  _DetailPet(
-                    label: '지금',
-                    child: PetSprite(speciesId: species.id, stage: 1, size: 96),
-                  ),
-                  Icon(Icons.arrow_forward, color: context.palette.inkSoft),
-                  _DetailPet(
-                    label: '다 자라면?',
-                    child: PetSprite(
-                      speciesId: species.id,
-                      stage: 3,
-                      size: 96,
-                      silhouette: true,
+                  for (final stage in [1, 2, 3]) ...[
+                    if (stage > 1)
+                      Icon(
+                        Icons.arrow_forward,
+                        size: 20,
+                        color: context.palette.inkSoft,
+                      ),
+                    _DetailPet(
+                      label: '$stage단계',
+                      child: PetSprite(
+                        speciesId: species.id,
+                        stage: stage,
+                        size: petSize,
+                        // 자라는 모습은 키우면서 알게 되도록 2·3단계는 실루엣
+                        silhouette: stage > 1,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
               FilledButton(
@@ -379,7 +382,7 @@ class _ItemCard extends StatelessWidget {
   const _ItemCard({
     required this.image,
     required this.name,
-    required this.detail,
+    this.detail,
     required this.price,
     required this.onBuy,
     this.buttonLabel = '구매',
@@ -387,7 +390,9 @@ class _ItemCard extends StatelessWidget {
 
   final Widget image;
   final String name;
-  final String detail;
+
+  /// 효과·종류 한두 줄. 없으면 비운다.
+  final String? detail;
   final int price;
   final VoidCallback? onBuy;
   final String buttonLabel;
@@ -406,16 +411,18 @@ class _ItemCard extends StatelessWidget {
         children: [
           Expanded(child: Center(child: image)),
           Text(name, style: textTheme.titleMedium),
-          const SizedBox(height: 2),
-          Text(
-            detail,
-            style: textTheme.bodySmall?.copyWith(
-              color: context.palette.inkSoft,
-              fontSize: 10,
+          if (detail != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              detail!,
+              style: textTheme.bodySmall?.copyWith(
+                color: context.palette.inkSoft,
+                fontSize: 10,
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 2,
             ),
-            textAlign: TextAlign.center,
-            maxLines: 2,
-          ),
+          ],
           const SizedBox(height: 6),
           Text('$price P', style: textTheme.titleSmall),
           const SizedBox(height: 6),
