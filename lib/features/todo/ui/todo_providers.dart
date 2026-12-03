@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/error/app_exception.dart';
 import '../../../core/ui/day_change_watcher.dart';
 import '../../../core/ui/main_tab.dart';
+import '../../notifications/data/notification_service.dart';
+import '../../notifications/ui/exact_alarm_prompt.dart';
 import '../../points/data/point_service.dart';
 import '../data/habit_service.dart';
 import '../data/todo_service.dart';
@@ -95,6 +99,8 @@ Future<void> runTodoAction(
   ref.invalidate(habitMonthProvider);
   ref.invalidate(attendanceStreakProvider);
   ref.invalidate(balanceProvider);
+  // 오늘 남은 할일·습관 완료가 바뀌었으니 알림 예약을 다시 짠다 (PRD 3.9).
+  unawaited(ref.read(notificationServiceProvider).sync());
   if (message != null) {
     messenger
       ..hideCurrentSnackBar()
@@ -118,6 +124,7 @@ Future<void> runCompletion(
     return amount == null ? null : pointMessage(amount!);
   });
   if (isFirst && (amount ?? 0) > 0 && context.mounted) {
+    final notifications = ref.read(notificationServiceProvider);
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
@@ -141,6 +148,11 @@ Future<void> runCompletion(
         ],
       ),
     );
+    // 보상 안내를 닫은 직후 알림 권한을 한 번 묻고, 허용하면 정한 시각에 오도록
+    // '알람 및 리마인더'도 안내한다 (PRD 3.9).
+    if (await notifications.askOnce() && context.mounted) {
+      await promptExactAlarm(context, notifications);
+    }
   }
 }
 

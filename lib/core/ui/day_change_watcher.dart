@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/notifications/data/notification_service.dart';
 import '../../features/todo/data/day_rollover_service.dart';
 import '../date/now_provider.dart';
 
@@ -12,7 +13,15 @@ final dayRolloverProvider = FutureProvider<void>(
   (ref) => ref.watch(dayRolloverServiceProvider).run(),
 );
 
-/// 앱을 다시 열 때와 켜 둔 채 자정을 넘길 때 날짜 넘김을 다시 처리한다 (PRD 3.4).
+/// 날짜 넘김 처리 뒤 알림 7일치 예약을 다시 짠다 (PRD 3.9). 앱을 열 때·자정·DB를 새로 열 때
+/// (가져오기·초기화) 다시 계산된다.
+final notificationSyncProvider = FutureProvider<void>((ref) async {
+  await ref.watch(dayRolloverProvider.future);
+  await ref.watch(notificationServiceProvider).sync();
+});
+
+/// 앱을 다시 열 때와 켜 둔 채 자정을 넘길 때 날짜 넘김을 다시 처리하고 알림 예약을 맞춘다
+/// (PRD 3.4, 3.9).
 class DayChangeWatcher extends ConsumerStatefulWidget {
   const DayChangeWatcher({super.key, required this.child});
 
@@ -57,5 +66,8 @@ class _DayChangeWatcherState extends ConsumerState<DayChangeWatcher> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) {
+    ref.watch(notificationSyncProvider);
+    return widget.child;
+  }
 }

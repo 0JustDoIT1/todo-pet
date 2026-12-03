@@ -7,13 +7,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/date/now_provider.dart';
 import '../../../core/db/database_provider.dart';
 import '../../../core/error/app_exception.dart';
+import '../../../core/ui/day_change_watcher.dart';
 import '../../../core/ui/main_tab.dart';
+import '../../notifications/data/notification_service.dart';
+import '../../notifications/domain/notification_rules.dart';
 import '../data/backup_service.dart';
 import '../data/data_reset_service.dart';
 import '../data/settings_service.dart';
 import '../domain/display_settings.dart';
 
-/// 설정 (PRD 3.11): 화면(글씨 크기·테마), 데이터(내보내기·가져오기·초기화), 정보(오픈소스 라이선스·그림 출처).
+/// 설정 (PRD 3.11): 알림(종류별 켜기·시각), 화면(글씨 크기·테마), 데이터(내보내기·가져오기·초기화), 정보(오픈소스 라이선스·그림 출처).
 /// 펫 교체·이름 변경은 상점 '펫' 탭으로 옮김(PRD 3.8).
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -28,6 +31,10 @@ class SettingsScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('설정')),
       body: ListView(
         children: [
+          ListTile(title: Text('알림', style: theme.textTheme.titleMedium)),
+          const _PermissionTile(),
+          for (final kind in NotificationKind.values) _NotificationTile(kind),
+          const Divider(height: 24),
           ListTile(title: Text('화면', style: theme.textTheme.titleMedium)),
           _Choice<TextSizeSetting>(
             icon: Icons.format_size,
@@ -255,6 +262,103 @@ class SettingsScreen extends ConsumerWidget {
       ],
     ),
   );
+}
+
+/// 휴대폰 알림 허용 상태. 앱으로 돌아올 때마다(설정 화면에서 돌아올 때 포함) 다시 확인한다.
+final _notificationPermissionProvider =
+    FutureProvider<({bool notify, bool exact})>((ref) async {
+      await ref.watch(dayRolloverProvider.future);
+      final service = ref.watch(notificationServiceProvider);
+      return (
+        notify: await service.isPermitted(),
+        exact: await service.canScheduleExact(),
+      );
+    });
+
+/// 알림이 꺼져 있거나 정한 시각에 오지 않을 수 있을 때만 보이는 줄 (PRD 3.9).
+class _PermissionTile extends ConsumerWidget {
+  const _PermissionTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = ref.watch(_notificationPermissionProvider).value;
+    if (p == null || (p.notify && p.exact)) return const SizedBox.shrink();
+    final service = ref.read(notificationServiceProvider);
+    return ListTile(
+      leading: Icon(
+        p.notify ? Icons.alarm_off_outlined : Icons.notifications_off_outlined,
+        color: Theme.of(context).colorScheme.error,
+      ),
+      title: Text(p.notify ? '알림이 늦게 올 수 있어요' : '휴대폰에서 알림이 꺼져 있어요'),
+      trailing: TextButton(
+        onPressed: () async {
+          if (!p.notify) {
+            // 이미 거절해 휴대폰이 더 묻지 않으면 이 앱 알림 설정 화면을 연다.
+            if (!await service.requestPermission()) {
+              await service.openSettings();
+            }
+          } else {
+            await service.requestExactPermission();
+          }
+          ref.invalidate(_notificationPermissionProvider);
+        },
+        child: const Text('허용하기'),
+      ),
+    );
+  }
+}
+
+/// 알림 한 종류: 켜기·끄기와 시각. 줄을 누르면 시각을 고른다.
+class _NotificationTile extends ConsumerWidget {
+  const _NotificationTile(this.kind);
+
+  final NotificationKind kind;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings =
+        ref.watch(notificationSettingsProvider).value ??
+        const NotificationSettings();
+    final service = ref.read(notificationServiceProvider);
+    final on = settings.enabled(kind);
+    final minute = settings.minute(kind);
+    final time = TimeOfDay(hour: minute ~/ 60, minute: minute % 60);
+    final (icon, title, condition) = switch (kind) {
+      NotificationKind.morning => (
+        Icons.wb_sunny_outlined,
+        '아침 알림',
+        '오늘 할 일 정하기',
+      ),
+      NotificationKind.evening => (
+        Icons.nightlight_outlined,
+        '저녁 알림',
+        '남은 할 일이 있을 때',
+      ),
+      NotificationKind.habit => (
+        Icons.local_fire_department_outlined,
+        '습관 알림',
+        '연속 기록을 지킬 때',
+      ),
+    };
+    return ListTile(
+      leading: Icon(icon),
+      title: Text(title),
+      subtitle: Text('${time.format(context)} · $condition'),
+      onTap: () async {
+        final picked = await showTimePicker(
+          context: context,
+          initialTime: time,
+        );
+        if (picked == null) return;
+        await service.setMinute(kind, picked.hour * 60 + picked.minute);
+        if (!on) await service.setEnabled(kind, true);
+      },
+      trailing: Switch(
+        value: on,
+        onChanged: (v) => service.setEnabled(kind, v),
+      ),
+    );
+  }
 }
 
 /// 가져올 파일 크기 상한 (내보낸 파일은 보통 수십 KB).

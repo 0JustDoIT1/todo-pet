@@ -8,6 +8,32 @@ import 'package:todo_pet/app.dart';
 import 'package:todo_pet/core/date/now_provider.dart';
 import 'package:todo_pet/core/db/app_database.dart';
 import 'package:todo_pet/core/db/database_provider.dart';
+import 'package:todo_pet/features/notifications/data/notification_scheduler.dart';
+import 'package:todo_pet/features/notifications/domain/notification_rules.dart';
+
+/// 테스트에서는 휴대폰 알림 플러그인을 부르지 않는다.
+class _NoopScheduler implements NotificationScheduler {
+  @override
+  Future<void> cancelAll() async {}
+
+  @override
+  Future<void> schedule(PlannedNotification n, {required bool exact}) async {}
+
+  @override
+  Future<bool> isPermitted() async => true;
+
+  @override
+  Future<bool> requestPermission() async => true;
+
+  @override
+  Future<bool> canScheduleExact() async => true;
+
+  @override
+  Future<void> requestExactPermission() async {}
+
+  @override
+  Future<void> openSettings() async {}
+}
 
 void main() {
   testWidgets('앱이 뜨고 하단 탭 4개로 화면을 전환한다', (tester) async {
@@ -25,6 +51,7 @@ void main() {
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
           nowProvider.overrideWithValue(() => DateTime(2026, 11, 25, 9)),
+          notificationSchedulerProvider.overrideWithValue(_NoopScheduler()),
         ],
         child: const TodoPetApp(),
       ),

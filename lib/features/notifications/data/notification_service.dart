@@ -1,0 +1,189 @@
+import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/date/now_provider.dart';
+import '../../../core/db/app_database.dart';
+import '../../../core/db/database_provider.dart';
+import '../../pet/data/pet_service.dart';
+import '../../todo/data/habit_service.dart';
+import '../../todo/data/todo_service.dart';
+import '../../todo/domain/todo_enums.dart';
+import '../domain/notification_rules.dart';
+import 'notification_scheduler.dart';
+
+/// 알림 설정 저장과 예약 맞추기 (PRD 3.9).
+class NotificationService {
+  NotificationService(
+    this._db,
+    this._scheduler,
+    this._todos,
+    this._habits,
+    this._pets,
+    this._now,
+  );
+
+  final AppDatabase _db;
+  final NotificationScheduler _scheduler;
+  final TodoService _todos;
+  final HabitService _habits;
+  final PetService _pets;
+  final DateTime Function() _now;
+
+  static NotificationSettings _fromRow(UserProfileData p) =>
+      NotificationSettings(
+        morning: p.notifyMorning,
+        morningMinute: p.notifyMorningMinute,
+        evening: p.notifyEvening,
+        eveningMinute: p.notifyEveningMinute,
+        habit: p.notifyHabit,
+        habitMinute: p.notifyHabitMinute,
+      );
+
+  Stream<NotificationSettings> watchSettings() =>
+      _db.select(_db.userProfile).watchSingle().map(_fromRow);
+
+  Future<NotificationSettings> settings() async =>
+      _fromRow(await _db.select(_db.userProfile).getSingle());
+
+  Future<void> setEnabled(NotificationKind kind, bool on) async {
+    await _db.update(_db.userProfile).write(switch (kind) {
+      NotificationKind.morning => UserProfileCompanion(
+        notifyMorning: Value(on),
+      ),
+      NotificationKind.evening => UserProfileCompanion(
+        notifyEvening: Value(on),
+      ),
+      NotificationKind.habit => UserProfileCompanion(notifyHabit: Value(on)),
+    });
+    await sync();
+  }
+
+  Future<void> setMinute(NotificationKind kind, int minute) async {
+    await _db.update(_db.userProfile).write(switch (kind) {
+      NotificationKind.morning => UserProfileCompanion(
+        notifyMorningMinute: Value(minute),
+      ),
+      NotificationKind.evening => UserProfileCompanion(
+        notifyEveningMinute: Value(minute),
+      ),
+      NotificationKind.habit => UserProfileCompanion(
+        notifyHabitMinute: Value(minute),
+      ),
+    });
+    await sync();
+  }
+
+  /// 오늘 상태로 앞으로 7일치 예약을 다시 짠다. 앱을 열 때·날짜가 바뀔 때·할일이 바뀔 때·
+  /// 설정을 바꿀 때 부른다. 모두 지우고 다시 넣으므로 오늘 조건이 사라진 알림도 빠진다.
+  /// 권한이 없어도 예약은 해 둔다(나중에 허용하면 바로 울린다).
+  /// '알람 및 리마인더'가 허용돼 있으면 정확한 시각에 예약한다.
+  Future<void> sync() async {
+    final plan = NotificationRules.plan(
+      settings: await settings(),
+      state: await todayState(),
+      now: _now(),
+    );
+    try {
+      final exact = await _scheduler.canScheduleExact();
+      await _scheduler.cancelAll();
+      for (final n in plan) {
+        await _scheduler.schedule(n, exact: exact);
+      }
+    } catch (e) {
+      // 알림 예약이 실패해도 앱 사용은 막지 않는다.
+      debugPrint('알림 예약 실패: ${e.runtimeType}');
+    }
+  }
+
+  /// 알림 조건을 판단할 오늘 상태.
+  Future<TodayNotificationState> todayState() async {
+    final pet = await _pets.activePet();
+    final today = await _todos.todayList();
+    return TodayNotificationState(
+      petName: pet?.pet.name,
+      remainingToday: today
+          .where((t) => t.status != OccurrenceStatus.completed)
+          .length,
+      attendanceStreak: await _habits.attendanceStreak(),
+      habitDoneToday: today.any(
+        (t) =>
+            t.todo.type == TodoType.repeat &&
+            t.status == OccurrenceStatus.completed,
+      ),
+    );
+  }
+
+  /// 첫 완료 보상 안내 직후 한 번만 권한을 묻는다 (PRD 3.9). 이번에 물어서 허용받았으면 true,
+  /// 이미 물었거나 거절했으면 false.
+  Future<bool> askOnce() async {
+    final profile = await _db.select(_db.userProfile).getSingle();
+    if (profile.notificationAsked) return false;
+    await _db
+        .update(_db.userProfile)
+        .write(const UserProfileCompanion(notificationAsked: Value(true)));
+    return requestPermission();
+  }
+
+  Future<bool> isPermitted() async {
+    try {
+      return await _scheduler.isPermitted();
+    } catch (e) {
+      debugPrint('알림 권한 확인 실패: ${e.runtimeType}');
+      return false;
+    }
+  }
+
+  /// 설정에서 권한을 다시 묻는다. 휴대폰이 더 묻지 않으면 false.
+  Future<bool> requestPermission() async {
+    try {
+      return await _scheduler.requestPermission();
+    } catch (e) {
+      debugPrint('알림 권한 요청 실패: ${e.runtimeType}');
+      return false;
+    }
+  }
+
+  Future<bool> canScheduleExact() async {
+    try {
+      return await _scheduler.canScheduleExact();
+    } catch (e) {
+      debugPrint('정확한 알람 확인 실패: ${e.runtimeType}');
+      return false;
+    }
+  }
+
+  /// '알람 및 리마인더' 화면을 열고, 돌아오면 예약을 다시 짠다(허용했으면 정확한 시각으로).
+  Future<void> requestExactPermission() async {
+    try {
+      await _scheduler.requestExactPermission();
+    } catch (e) {
+      debugPrint('정확한 알람 권한 요청 실패: ${e.runtimeType}');
+    }
+    await sync();
+  }
+
+  /// 휴대폰 설정의 이 앱 알림 화면을 연다.
+  Future<void> openSettings() async {
+    try {
+      await _scheduler.openSettings();
+    } catch (e) {
+      debugPrint('알림 설정 열기 실패: ${e.runtimeType}');
+    }
+  }
+}
+
+final notificationServiceProvider = Provider<NotificationService>(
+  (ref) => NotificationService(
+    ref.watch(appDatabaseProvider),
+    ref.watch(notificationSchedulerProvider),
+    ref.watch(todoServiceProvider),
+    ref.watch(habitServiceProvider),
+    ref.watch(petServiceProvider),
+    ref.watch(nowProvider),
+  ),
+);
+
+final notificationSettingsProvider = StreamProvider<NotificationSettings>(
+  (ref) => ref.watch(notificationServiceProvider).watchSettings(),
+);
