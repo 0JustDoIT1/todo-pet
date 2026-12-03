@@ -98,3 +98,4 @@
 - 2026-12-02 | 어두운 테마: 화면 색을 밝은·어두운 두 벌(AppPalette)로 나누고 화면 코드 114곳을 지금 테마 색으로 바꿈. 어두운 색은 짙은 갈색 바탕·크림 글자·분홍 강조 그대로(초기값). 그림(펫·아이템·배경)과 그 위 그림자·실루엣, 시작·펫 고르기·스플래시 화면은 테마와 상관없이 밝게 | 사용자 요청(F13 2단계) | lib/core/ui/app_theme.dart, lib/app.dart, lib/features/*/ui/, CLAUDE.md
 - 2026-12-03 | 화면에서 계열·종류 이름 빼기(홈 상태 카드의 "고양이" 줄, 상점 자세히 보기의 "고양이 계열 · 냥이" → "냥이") | 사용자 피드백("계열"이 몬스터 같아 어색함) | lib/features/home/ui/home_screen.dart, lib/features/shop/ui/shop_screen.dart, docs/decisions.md
 - 2026-12-03 | 입양 카드에서 "입양·1단계부터" 문구와 탭 위 "새 펫은 1단계부터 시작해요" 빼기, 입양 자세히 보기는 1단계 → 2단계 → 3단계(2·3단계 실루엣)로 | 사용자 피드백 | lib/features/shop/ui/shop_screen.dart, docs/decisions.md, docs/PRD.md(3.3, 사용자 승인)
+- 2026-12-03 | 데이터 초기화(F13): 설정 '데이터' 칸에서 두 번 확인 후 모든 표를 비우고 빈 프로필 1행만 남겨 시작 화면부터. 다시 시작하면 홈 탭, 온보딩을 마치면 DB 연결을 새로 열어 지난 값이 남지 않게. 초기화 전 내보내기 권유는 내보내기 구현 때 넣음 | PRD 3.11 | lib/features/settings/, lib/features/onboarding/ui/onboarding_screen.dart, docs/decisions.md, docs/PRD.md(10장, 사용자 승인)
