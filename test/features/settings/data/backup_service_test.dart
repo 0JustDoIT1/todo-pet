@@ -141,8 +141,8 @@ void main() {
   group('이 앱 파일이 아니면 거절하고 지금 데이터를 그대로 둔다', () {
     for (final (name, text) in [
       ('JSON이 아님', 'hello'),
-      ('다른 앱 파일', '{"app": "other", "format": 1, "schemaVersion": 5}'),
-      ('표가 빠짐', '{"app": "todopet", "format": 1, "schemaVersion": 5}'),
+      ('다른 앱 파일', '{"app": "other", "format": 1, "schemaVersion": 6}'),
+      ('표가 빠짐', '{"app": "todopet", "format": 1, "schemaVersion": 6}'),
       ('목록이 아님', '[1, 2]'),
     ]) {
       test(name, () async {
@@ -178,6 +178,42 @@ void main() {
         throwsA(isA<InvalidBackupFile>()),
       );
     });
+  });
+
+  test('v5 앱에서 내보낸 파일도 받고, 알림 설정은 기본값으로 채운다', () async {
+    await fill(source, petName: '나비');
+    final json =
+        jsonDecode(await BackupService(source).exportJson(now()))
+            as Map<String, dynamic>;
+    // v5 파일 모양: 알림 설정 키가 없다
+    json['schemaVersion'] = 5;
+    final profile =
+        ((json['tables'] as Map)['user_profile'] as List).single
+            as Map<String, dynamic>;
+    profile.removeWhere((k, _) => k.startsWith('notif'));
+
+    final service = BackupService(target);
+    await service.restore(service.parse(jsonEncode(json)));
+
+    final p = await target.select(target.userProfile).getSingle();
+    expect(p.themeMode, ThemeSetting.dark);
+    expect(p.notifyMorning && p.notifyEvening && p.notifyHabit, isTrue);
+    expect(
+      [p.notifyMorningMinute, p.notifyEveningMinute, p.notifyHabitMinute],
+      [480, 1260, 1200],
+    );
+    expect(p.notificationAsked, isFalse);
+  });
+
+  test('v5보다 오래된 파일은 이 앱 파일로 보지 않는다', () async {
+    final json =
+        jsonDecode(await BackupService(source).exportJson(now()))
+            as Map<String, dynamic>;
+    json['schemaVersion'] = 4;
+    expect(
+      () => BackupService(target).parse(jsonEncode(json)),
+      throwsA(isA<InvalidBackupFile>()),
+    );
   });
 
   test('더 새 버전 앱에서 만든 파일은 거절한다', () async {

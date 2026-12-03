@@ -2587,6 +2587,100 @@ class $UserProfileTable extends UserProfile
         requiredDuringInsert: false,
         defaultValue: Constant(ThemeSetting.system.name),
       ).withConverter<ThemeSetting>($UserProfileTable.$converterthemeMode);
+  static const VerificationMeta _notifyMorningMeta = const VerificationMeta(
+    'notifyMorning',
+  );
+  @override
+  late final GeneratedColumn<bool> notifyMorning = GeneratedColumn<bool>(
+    'notify_morning',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("notify_morning" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _notifyMorningMinuteMeta =
+      const VerificationMeta('notifyMorningMinute');
+  @override
+  late final GeneratedColumn<int> notifyMorningMinute = GeneratedColumn<int>(
+    'notify_morning_minute',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(8 * 60),
+  );
+  static const VerificationMeta _notifyEveningMeta = const VerificationMeta(
+    'notifyEvening',
+  );
+  @override
+  late final GeneratedColumn<bool> notifyEvening = GeneratedColumn<bool>(
+    'notify_evening',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("notify_evening" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _notifyEveningMinuteMeta =
+      const VerificationMeta('notifyEveningMinute');
+  @override
+  late final GeneratedColumn<int> notifyEveningMinute = GeneratedColumn<int>(
+    'notify_evening_minute',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(21 * 60),
+  );
+  static const VerificationMeta _notifyHabitMeta = const VerificationMeta(
+    'notifyHabit',
+  );
+  @override
+  late final GeneratedColumn<bool> notifyHabit = GeneratedColumn<bool>(
+    'notify_habit',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("notify_habit" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _notifyHabitMinuteMeta = const VerificationMeta(
+    'notifyHabitMinute',
+  );
+  @override
+  late final GeneratedColumn<int> notifyHabitMinute = GeneratedColumn<int>(
+    'notify_habit_minute',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(20 * 60),
+  );
+  static const VerificationMeta _notificationAskedMeta = const VerificationMeta(
+    'notificationAsked',
+  );
+  @override
+  late final GeneratedColumn<bool> notificationAsked = GeneratedColumn<bool>(
+    'notification_asked',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("notification_asked" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2596,6 +2690,13 @@ class $UserProfileTable extends UserProfile
     equippedBackgroundId,
     textSize,
     themeMode,
+    notifyMorning,
+    notifyMorningMinute,
+    notifyEvening,
+    notifyEveningMinute,
+    notifyHabit,
+    notifyHabitMinute,
+    notificationAsked,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2648,6 +2749,69 @@ class $UserProfileTable extends UserProfile
         ),
       );
     }
+    if (data.containsKey('notify_morning')) {
+      context.handle(
+        _notifyMorningMeta,
+        notifyMorning.isAcceptableOrUnknown(
+          data['notify_morning']!,
+          _notifyMorningMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notify_morning_minute')) {
+      context.handle(
+        _notifyMorningMinuteMeta,
+        notifyMorningMinute.isAcceptableOrUnknown(
+          data['notify_morning_minute']!,
+          _notifyMorningMinuteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notify_evening')) {
+      context.handle(
+        _notifyEveningMeta,
+        notifyEvening.isAcceptableOrUnknown(
+          data['notify_evening']!,
+          _notifyEveningMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notify_evening_minute')) {
+      context.handle(
+        _notifyEveningMinuteMeta,
+        notifyEveningMinute.isAcceptableOrUnknown(
+          data['notify_evening_minute']!,
+          _notifyEveningMinuteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notify_habit')) {
+      context.handle(
+        _notifyHabitMeta,
+        notifyHabit.isAcceptableOrUnknown(
+          data['notify_habit']!,
+          _notifyHabitMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notify_habit_minute')) {
+      context.handle(
+        _notifyHabitMinuteMeta,
+        notifyHabitMinute.isAcceptableOrUnknown(
+          data['notify_habit_minute']!,
+          _notifyHabitMinuteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notification_asked')) {
+      context.handle(
+        _notificationAskedMeta,
+        notificationAsked.isAcceptableOrUnknown(
+          data['notification_asked']!,
+          _notificationAskedMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2689,6 +2853,34 @@ class $UserProfileTable extends UserProfile
           data['${effectivePrefix}theme_mode'],
         )!,
       ),
+      notifyMorning: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}notify_morning'],
+      )!,
+      notifyMorningMinute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}notify_morning_minute'],
+      )!,
+      notifyEvening: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}notify_evening'],
+      )!,
+      notifyEveningMinute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}notify_evening_minute'],
+      )!,
+      notifyHabit: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}notify_habit'],
+      )!,
+      notifyHabitMinute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}notify_habit_minute'],
+      )!,
+      notificationAsked: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}notification_asked'],
+      )!,
     );
   }
 
@@ -2719,6 +2911,15 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
 
   /// 화면 테마 (v5, PRD 3.11). 기본은 휴대폰 설정 따름.
   final ThemeSetting themeMode;
+  final bool notifyMorning;
+  final int notifyMorningMinute;
+  final bool notifyEvening;
+  final int notifyEveningMinute;
+  final bool notifyHabit;
+  final int notifyHabitMinute;
+
+  /// 알림 권한을 한 번 물었는지 (v6). 첫 완료 보상 안내 직후 1회만 묻는다.
+  final bool notificationAsked;
   const UserProfileData({
     required this.id,
     this.activePetId,
@@ -2727,6 +2928,13 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     this.equippedBackgroundId,
     required this.textSize,
     required this.themeMode,
+    required this.notifyMorning,
+    required this.notifyMorningMinute,
+    required this.notifyEvening,
+    required this.notifyEveningMinute,
+    required this.notifyHabit,
+    required this.notifyHabitMinute,
+    required this.notificationAsked,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2752,6 +2960,13 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
         $UserProfileTable.$converterthemeMode.toSql(themeMode),
       );
     }
+    map['notify_morning'] = Variable<bool>(notifyMorning);
+    map['notify_morning_minute'] = Variable<int>(notifyMorningMinute);
+    map['notify_evening'] = Variable<bool>(notifyEvening);
+    map['notify_evening_minute'] = Variable<int>(notifyEveningMinute);
+    map['notify_habit'] = Variable<bool>(notifyHabit);
+    map['notify_habit_minute'] = Variable<int>(notifyHabitMinute);
+    map['notification_asked'] = Variable<bool>(notificationAsked);
     return map;
   }
 
@@ -2770,6 +2985,13 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
           : Value(equippedBackgroundId),
       textSize: Value(textSize),
       themeMode: Value(themeMode),
+      notifyMorning: Value(notifyMorning),
+      notifyMorningMinute: Value(notifyMorningMinute),
+      notifyEvening: Value(notifyEvening),
+      notifyEveningMinute: Value(notifyEveningMinute),
+      notifyHabit: Value(notifyHabit),
+      notifyHabitMinute: Value(notifyHabitMinute),
+      notificationAsked: Value(notificationAsked),
     );
   }
 
@@ -2794,6 +3016,17 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       themeMode: $UserProfileTable.$converterthemeMode.fromJson(
         serializer.fromJson<String>(json['themeMode']),
       ),
+      notifyMorning: serializer.fromJson<bool>(json['notifyMorning']),
+      notifyMorningMinute: serializer.fromJson<int>(
+        json['notifyMorningMinute'],
+      ),
+      notifyEvening: serializer.fromJson<bool>(json['notifyEvening']),
+      notifyEveningMinute: serializer.fromJson<int>(
+        json['notifyEveningMinute'],
+      ),
+      notifyHabit: serializer.fromJson<bool>(json['notifyHabit']),
+      notifyHabitMinute: serializer.fromJson<int>(json['notifyHabitMinute']),
+      notificationAsked: serializer.fromJson<bool>(json['notificationAsked']),
     );
   }
   @override
@@ -2811,6 +3044,13 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       'themeMode': serializer.toJson<String>(
         $UserProfileTable.$converterthemeMode.toJson(themeMode),
       ),
+      'notifyMorning': serializer.toJson<bool>(notifyMorning),
+      'notifyMorningMinute': serializer.toJson<int>(notifyMorningMinute),
+      'notifyEvening': serializer.toJson<bool>(notifyEvening),
+      'notifyEveningMinute': serializer.toJson<int>(notifyEveningMinute),
+      'notifyHabit': serializer.toJson<bool>(notifyHabit),
+      'notifyHabitMinute': serializer.toJson<int>(notifyHabitMinute),
+      'notificationAsked': serializer.toJson<bool>(notificationAsked),
     };
   }
 
@@ -2822,6 +3062,13 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     Value<String?> equippedBackgroundId = const Value.absent(),
     TextSizeSetting? textSize,
     ThemeSetting? themeMode,
+    bool? notifyMorning,
+    int? notifyMorningMinute,
+    bool? notifyEvening,
+    int? notifyEveningMinute,
+    bool? notifyHabit,
+    int? notifyHabitMinute,
+    bool? notificationAsked,
   }) => UserProfileData(
     id: id ?? this.id,
     activePetId: activePetId.present ? activePetId.value : this.activePetId,
@@ -2834,6 +3081,13 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
         : this.equippedBackgroundId,
     textSize: textSize ?? this.textSize,
     themeMode: themeMode ?? this.themeMode,
+    notifyMorning: notifyMorning ?? this.notifyMorning,
+    notifyMorningMinute: notifyMorningMinute ?? this.notifyMorningMinute,
+    notifyEvening: notifyEvening ?? this.notifyEvening,
+    notifyEveningMinute: notifyEveningMinute ?? this.notifyEveningMinute,
+    notifyHabit: notifyHabit ?? this.notifyHabit,
+    notifyHabitMinute: notifyHabitMinute ?? this.notifyHabitMinute,
+    notificationAsked: notificationAsked ?? this.notificationAsked,
   );
   UserProfileData copyWithCompanion(UserProfileCompanion data) {
     return UserProfileData(
@@ -2852,6 +3106,27 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
           : this.equippedBackgroundId,
       textSize: data.textSize.present ? data.textSize.value : this.textSize,
       themeMode: data.themeMode.present ? data.themeMode.value : this.themeMode,
+      notifyMorning: data.notifyMorning.present
+          ? data.notifyMorning.value
+          : this.notifyMorning,
+      notifyMorningMinute: data.notifyMorningMinute.present
+          ? data.notifyMorningMinute.value
+          : this.notifyMorningMinute,
+      notifyEvening: data.notifyEvening.present
+          ? data.notifyEvening.value
+          : this.notifyEvening,
+      notifyEveningMinute: data.notifyEveningMinute.present
+          ? data.notifyEveningMinute.value
+          : this.notifyEveningMinute,
+      notifyHabit: data.notifyHabit.present
+          ? data.notifyHabit.value
+          : this.notifyHabit,
+      notifyHabitMinute: data.notifyHabitMinute.present
+          ? data.notifyHabitMinute.value
+          : this.notifyHabitMinute,
+      notificationAsked: data.notificationAsked.present
+          ? data.notificationAsked.value
+          : this.notificationAsked,
     );
   }
 
@@ -2864,7 +3139,14 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
           ..write('onboardingDone: $onboardingDone, ')
           ..write('equippedBackgroundId: $equippedBackgroundId, ')
           ..write('textSize: $textSize, ')
-          ..write('themeMode: $themeMode')
+          ..write('themeMode: $themeMode, ')
+          ..write('notifyMorning: $notifyMorning, ')
+          ..write('notifyMorningMinute: $notifyMorningMinute, ')
+          ..write('notifyEvening: $notifyEvening, ')
+          ..write('notifyEveningMinute: $notifyEveningMinute, ')
+          ..write('notifyHabit: $notifyHabit, ')
+          ..write('notifyHabitMinute: $notifyHabitMinute, ')
+          ..write('notificationAsked: $notificationAsked')
           ..write(')'))
         .toString();
   }
@@ -2878,6 +3160,13 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     equippedBackgroundId,
     textSize,
     themeMode,
+    notifyMorning,
+    notifyMorningMinute,
+    notifyEvening,
+    notifyEveningMinute,
+    notifyHabit,
+    notifyHabitMinute,
+    notificationAsked,
   );
   @override
   bool operator ==(Object other) =>
@@ -2889,7 +3178,14 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
           other.onboardingDone == this.onboardingDone &&
           other.equippedBackgroundId == this.equippedBackgroundId &&
           other.textSize == this.textSize &&
-          other.themeMode == this.themeMode);
+          other.themeMode == this.themeMode &&
+          other.notifyMorning == this.notifyMorning &&
+          other.notifyMorningMinute == this.notifyMorningMinute &&
+          other.notifyEvening == this.notifyEvening &&
+          other.notifyEveningMinute == this.notifyEveningMinute &&
+          other.notifyHabit == this.notifyHabit &&
+          other.notifyHabitMinute == this.notifyHabitMinute &&
+          other.notificationAsked == this.notificationAsked);
 }
 
 class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
@@ -2900,6 +3196,13 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
   final Value<String?> equippedBackgroundId;
   final Value<TextSizeSetting> textSize;
   final Value<ThemeSetting> themeMode;
+  final Value<bool> notifyMorning;
+  final Value<int> notifyMorningMinute;
+  final Value<bool> notifyEvening;
+  final Value<int> notifyEveningMinute;
+  final Value<bool> notifyHabit;
+  final Value<int> notifyHabitMinute;
+  final Value<bool> notificationAsked;
   const UserProfileCompanion({
     this.id = const Value.absent(),
     this.activePetId = const Value.absent(),
@@ -2908,6 +3211,13 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     this.equippedBackgroundId = const Value.absent(),
     this.textSize = const Value.absent(),
     this.themeMode = const Value.absent(),
+    this.notifyMorning = const Value.absent(),
+    this.notifyMorningMinute = const Value.absent(),
+    this.notifyEvening = const Value.absent(),
+    this.notifyEveningMinute = const Value.absent(),
+    this.notifyHabit = const Value.absent(),
+    this.notifyHabitMinute = const Value.absent(),
+    this.notificationAsked = const Value.absent(),
   });
   UserProfileCompanion.insert({
     this.id = const Value.absent(),
@@ -2917,6 +3227,13 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     this.equippedBackgroundId = const Value.absent(),
     this.textSize = const Value.absent(),
     this.themeMode = const Value.absent(),
+    this.notifyMorning = const Value.absent(),
+    this.notifyMorningMinute = const Value.absent(),
+    this.notifyEvening = const Value.absent(),
+    this.notifyEveningMinute = const Value.absent(),
+    this.notifyHabit = const Value.absent(),
+    this.notifyHabitMinute = const Value.absent(),
+    this.notificationAsked = const Value.absent(),
   });
   static Insertable<UserProfileData> custom({
     Expression<int>? id,
@@ -2926,6 +3243,13 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     Expression<String>? equippedBackgroundId,
     Expression<String>? textSize,
     Expression<String>? themeMode,
+    Expression<bool>? notifyMorning,
+    Expression<int>? notifyMorningMinute,
+    Expression<bool>? notifyEvening,
+    Expression<int>? notifyEveningMinute,
+    Expression<bool>? notifyHabit,
+    Expression<int>? notifyHabitMinute,
+    Expression<bool>? notificationAsked,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2936,6 +3260,15 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
         'equipped_background_id': equippedBackgroundId,
       if (textSize != null) 'text_size': textSize,
       if (themeMode != null) 'theme_mode': themeMode,
+      if (notifyMorning != null) 'notify_morning': notifyMorning,
+      if (notifyMorningMinute != null)
+        'notify_morning_minute': notifyMorningMinute,
+      if (notifyEvening != null) 'notify_evening': notifyEvening,
+      if (notifyEveningMinute != null)
+        'notify_evening_minute': notifyEveningMinute,
+      if (notifyHabit != null) 'notify_habit': notifyHabit,
+      if (notifyHabitMinute != null) 'notify_habit_minute': notifyHabitMinute,
+      if (notificationAsked != null) 'notification_asked': notificationAsked,
     });
   }
 
@@ -2947,6 +3280,13 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     Value<String?>? equippedBackgroundId,
     Value<TextSizeSetting>? textSize,
     Value<ThemeSetting>? themeMode,
+    Value<bool>? notifyMorning,
+    Value<int>? notifyMorningMinute,
+    Value<bool>? notifyEvening,
+    Value<int>? notifyEveningMinute,
+    Value<bool>? notifyHabit,
+    Value<int>? notifyHabitMinute,
+    Value<bool>? notificationAsked,
   }) {
     return UserProfileCompanion(
       id: id ?? this.id,
@@ -2956,6 +3296,13 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
       equippedBackgroundId: equippedBackgroundId ?? this.equippedBackgroundId,
       textSize: textSize ?? this.textSize,
       themeMode: themeMode ?? this.themeMode,
+      notifyMorning: notifyMorning ?? this.notifyMorning,
+      notifyMorningMinute: notifyMorningMinute ?? this.notifyMorningMinute,
+      notifyEvening: notifyEvening ?? this.notifyEvening,
+      notifyEveningMinute: notifyEveningMinute ?? this.notifyEveningMinute,
+      notifyHabit: notifyHabit ?? this.notifyHabit,
+      notifyHabitMinute: notifyHabitMinute ?? this.notifyHabitMinute,
+      notificationAsked: notificationAsked ?? this.notificationAsked,
     );
   }
 
@@ -2989,6 +3336,27 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
         $UserProfileTable.$converterthemeMode.toSql(themeMode.value),
       );
     }
+    if (notifyMorning.present) {
+      map['notify_morning'] = Variable<bool>(notifyMorning.value);
+    }
+    if (notifyMorningMinute.present) {
+      map['notify_morning_minute'] = Variable<int>(notifyMorningMinute.value);
+    }
+    if (notifyEvening.present) {
+      map['notify_evening'] = Variable<bool>(notifyEvening.value);
+    }
+    if (notifyEveningMinute.present) {
+      map['notify_evening_minute'] = Variable<int>(notifyEveningMinute.value);
+    }
+    if (notifyHabit.present) {
+      map['notify_habit'] = Variable<bool>(notifyHabit.value);
+    }
+    if (notifyHabitMinute.present) {
+      map['notify_habit_minute'] = Variable<int>(notifyHabitMinute.value);
+    }
+    if (notificationAsked.present) {
+      map['notification_asked'] = Variable<bool>(notificationAsked.value);
+    }
     return map;
   }
 
@@ -3001,7 +3369,14 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
           ..write('onboardingDone: $onboardingDone, ')
           ..write('equippedBackgroundId: $equippedBackgroundId, ')
           ..write('textSize: $textSize, ')
-          ..write('themeMode: $themeMode')
+          ..write('themeMode: $themeMode, ')
+          ..write('notifyMorning: $notifyMorning, ')
+          ..write('notifyMorningMinute: $notifyMorningMinute, ')
+          ..write('notifyEvening: $notifyEvening, ')
+          ..write('notifyEveningMinute: $notifyEveningMinute, ')
+          ..write('notifyHabit: $notifyHabit, ')
+          ..write('notifyHabitMinute: $notifyHabitMinute, ')
+          ..write('notificationAsked: $notificationAsked')
           ..write(')'))
         .toString();
   }
@@ -5654,6 +6029,13 @@ typedef $$UserProfileTableCreateCompanionBuilder =
       Value<String?> equippedBackgroundId,
       Value<TextSizeSetting> textSize,
       Value<ThemeSetting> themeMode,
+      Value<bool> notifyMorning,
+      Value<int> notifyMorningMinute,
+      Value<bool> notifyEvening,
+      Value<int> notifyEveningMinute,
+      Value<bool> notifyHabit,
+      Value<int> notifyHabitMinute,
+      Value<bool> notificationAsked,
     });
 typedef $$UserProfileTableUpdateCompanionBuilder =
     UserProfileCompanion Function({
@@ -5664,6 +6046,13 @@ typedef $$UserProfileTableUpdateCompanionBuilder =
       Value<String?> equippedBackgroundId,
       Value<TextSizeSetting> textSize,
       Value<ThemeSetting> themeMode,
+      Value<bool> notifyMorning,
+      Value<int> notifyMorningMinute,
+      Value<bool> notifyEvening,
+      Value<int> notifyEveningMinute,
+      Value<bool> notifyHabit,
+      Value<int> notifyHabitMinute,
+      Value<bool> notificationAsked,
     });
 
 final class $$UserProfileTableReferences
@@ -5729,6 +6118,41 @@ class $$UserProfileTableFilterComposer
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
+  ColumnFilters<bool> get notifyMorning => $composableBuilder(
+    column: $table.notifyMorning,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get notifyMorningMinute => $composableBuilder(
+    column: $table.notifyMorningMinute,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get notifyEvening => $composableBuilder(
+    column: $table.notifyEvening,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get notifyEveningMinute => $composableBuilder(
+    column: $table.notifyEveningMinute,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get notifyHabit => $composableBuilder(
+    column: $table.notifyHabit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get notifyHabitMinute => $composableBuilder(
+    column: $table.notifyHabitMinute,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get notificationAsked => $composableBuilder(
+    column: $table.notificationAsked,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$PetsTableFilterComposer get activePetId {
     final $$PetsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -5792,6 +6216,41 @@ class $$UserProfileTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get notifyMorning => $composableBuilder(
+    column: $table.notifyMorning,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get notifyMorningMinute => $composableBuilder(
+    column: $table.notifyMorningMinute,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get notifyEvening => $composableBuilder(
+    column: $table.notifyEvening,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get notifyEveningMinute => $composableBuilder(
+    column: $table.notifyEveningMinute,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get notifyHabit => $composableBuilder(
+    column: $table.notifyHabit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get notifyHabitMinute => $composableBuilder(
+    column: $table.notifyHabitMinute,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get notificationAsked => $composableBuilder(
+    column: $table.notificationAsked,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$PetsTableOrderingComposer get activePetId {
     final $$PetsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -5848,6 +6307,41 @@ class $$UserProfileTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<ThemeSetting, String> get themeMode =>
       $composableBuilder(column: $table.themeMode, builder: (column) => column);
+
+  GeneratedColumn<bool> get notifyMorning => $composableBuilder(
+    column: $table.notifyMorning,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get notifyMorningMinute => $composableBuilder(
+    column: $table.notifyMorningMinute,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get notifyEvening => $composableBuilder(
+    column: $table.notifyEvening,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get notifyEveningMinute => $composableBuilder(
+    column: $table.notifyEveningMinute,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get notifyHabit => $composableBuilder(
+    column: $table.notifyHabit,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get notifyHabitMinute => $composableBuilder(
+    column: $table.notifyHabitMinute,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get notificationAsked => $composableBuilder(
+    column: $table.notificationAsked,
+    builder: (column) => column,
+  );
 
   $$PetsTableAnnotationComposer get activePetId {
     final $$PetsTableAnnotationComposer composer = $composerBuilder(
@@ -5908,6 +6402,13 @@ class $$UserProfileTableTableManager
                 Value<String?> equippedBackgroundId = const Value.absent(),
                 Value<TextSizeSetting> textSize = const Value.absent(),
                 Value<ThemeSetting> themeMode = const Value.absent(),
+                Value<bool> notifyMorning = const Value.absent(),
+                Value<int> notifyMorningMinute = const Value.absent(),
+                Value<bool> notifyEvening = const Value.absent(),
+                Value<int> notifyEveningMinute = const Value.absent(),
+                Value<bool> notifyHabit = const Value.absent(),
+                Value<int> notifyHabitMinute = const Value.absent(),
+                Value<bool> notificationAsked = const Value.absent(),
               }) => UserProfileCompanion(
                 id: id,
                 activePetId: activePetId,
@@ -5916,6 +6417,13 @@ class $$UserProfileTableTableManager
                 equippedBackgroundId: equippedBackgroundId,
                 textSize: textSize,
                 themeMode: themeMode,
+                notifyMorning: notifyMorning,
+                notifyMorningMinute: notifyMorningMinute,
+                notifyEvening: notifyEvening,
+                notifyEveningMinute: notifyEveningMinute,
+                notifyHabit: notifyHabit,
+                notifyHabitMinute: notifyHabitMinute,
+                notificationAsked: notificationAsked,
               ),
           createCompanionCallback:
               ({
@@ -5926,6 +6434,13 @@ class $$UserProfileTableTableManager
                 Value<String?> equippedBackgroundId = const Value.absent(),
                 Value<TextSizeSetting> textSize = const Value.absent(),
                 Value<ThemeSetting> themeMode = const Value.absent(),
+                Value<bool> notifyMorning = const Value.absent(),
+                Value<int> notifyMorningMinute = const Value.absent(),
+                Value<bool> notifyEvening = const Value.absent(),
+                Value<int> notifyEveningMinute = const Value.absent(),
+                Value<bool> notifyHabit = const Value.absent(),
+                Value<int> notifyHabitMinute = const Value.absent(),
+                Value<bool> notificationAsked = const Value.absent(),
               }) => UserProfileCompanion.insert(
                 id: id,
                 activePetId: activePetId,
@@ -5934,6 +6449,13 @@ class $$UserProfileTableTableManager
                 equippedBackgroundId: equippedBackgroundId,
                 textSize: textSize,
                 themeMode: themeMode,
+                notifyMorning: notifyMorning,
+                notifyMorningMinute: notifyMorningMinute,
+                notifyEvening: notifyEvening,
+                notifyEveningMinute: notifyEveningMinute,
+                notifyHabit: notifyHabit,
+                notifyHabitMinute: notifyHabitMinute,
+                notificationAsked: notificationAsked,
               ),
           withReferenceMapper: (p0) => p0
               .map(

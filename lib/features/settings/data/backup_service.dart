@@ -11,7 +11,7 @@ import 'data_reset_service.dart';
 /// 데이터 내보내기·가져오기 (PRD 3.11). 모든 표를 JSON 파일 하나로 만들고,
 /// 그 파일로 지금 데이터를 통째로 바꾼다.
 ///
-/// 파일 모양: `{"app": "todopet", "format": 1, "schemaVersion": 5, "exportedAt": …,
+/// 파일 모양: `{"app": "todopet", "format": 1, "schemaVersion": 6, "exportedAt": …,
 /// "tables": {"todos": [...], ...}}`. 행은 Drift 데이터 클래스의 toJson 그대로다.
 class BackupService {
   BackupService(this._db);
@@ -71,12 +71,12 @@ class BackupService {
     if (format > formatVersion || schema > _db.schemaVersion) {
       throw const BackupFromNewerApp();
     }
-    // 스키마를 올리면 여기서 예전 버전 파일의 행을 새 모양으로 바꿔 받는다.
-    // 지금은 내보내기가 v5에서 처음 생겨 예전 버전 파일이 없다.
-    if (schema != _db.schemaVersion) throw const InvalidBackupFile();
+    // 내보내기는 v5에서 처음 생겼다. 그보다 오래된 파일은 없다.
+    if (schema < 5) throw const InvalidBackupFile();
 
     try {
       final tables = decoded['tables'] as Map<String, dynamic>;
+      _upgrade(tables, from: schema);
       List<T> read<T>(String key, T Function(Map<String, dynamic>) fromJson) =>
           [
             for (final r in tables[key] as List)
@@ -102,6 +102,23 @@ class BackupService {
     } catch (_) {
       // 키가 없거나 타입이 맞지 않음(TypeError 등)
       throw const InvalidBackupFile();
+    }
+  }
+
+  /// 예전 버전 파일의 행을 지금 모양으로 바꾼다. 스키마를 올릴 때마다 한 단계씩 더한다.
+  static void _upgrade(Map<String, dynamic> tables, {required int from}) {
+    if (from < 6) {
+      // v6: 알림 설정. DB 마이그레이션과 같은 기본값(모두 켜짐, 권한은 아직 안 물음)
+      for (final row in tables['user_profile'] as List) {
+        (row as Map<String, dynamic>)
+          ..putIfAbsent('notifyMorning', () => true)
+          ..putIfAbsent('notifyMorningMinute', () => 8 * 60)
+          ..putIfAbsent('notifyEvening', () => true)
+          ..putIfAbsent('notifyEveningMinute', () => 21 * 60)
+          ..putIfAbsent('notifyHabit', () => true)
+          ..putIfAbsent('notifyHabitMinute', () => 20 * 60)
+          ..putIfAbsent('notificationAsked', () => false);
+      }
     }
   }
 

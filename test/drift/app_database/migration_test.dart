@@ -9,6 +9,7 @@ import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
+import 'generated/schema_v6.dart' as v6;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -148,6 +149,51 @@ void main() {
             equippedBackgroundId: 'bg_mint',
             textSize: 'normal',
             themeMode: 'system',
+          ),
+        ]);
+      },
+    );
+  });
+
+  // v5 프로필이 v6으로 올라가도 그대로 남고, 알림은 모두 켜짐·기본 시각, 권한은 아직 묻지 않음.
+  test('v5 → v6: 프로필을 유지하고 알림 설정은 기본값', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 5,
+      newVersion: 6,
+      createOld: v5.DatabaseAtV5.new,
+      createNew: v6.DatabaseAtV6.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.userProfile,
+          const v5.UserProfileData(
+            id: 1,
+            activePetId: null,
+            lastProcessedDate: '2026-12-03',
+            onboardingDone: 1,
+            equippedBackgroundId: 'bg_mint',
+            textSize: 'large',
+            themeMode: 'dark',
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.userProfile).get(), [
+          const v6.UserProfileData(
+            id: 1,
+            activePetId: null,
+            lastProcessedDate: '2026-12-03',
+            onboardingDone: 1,
+            equippedBackgroundId: 'bg_mint',
+            textSize: 'large',
+            themeMode: 'dark',
+            notifyMorning: 1,
+            notifyMorningMinute: 480,
+            notifyEvening: 1,
+            notifyEveningMinute: 1260,
+            notifyHabit: 1,
+            notifyHabitMinute: 1200,
+            notificationAsked: 0,
           ),
         ]);
       },

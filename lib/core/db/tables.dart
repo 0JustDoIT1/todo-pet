@@ -108,6 +108,21 @@ class UserProfile extends Table {
     Constant(ThemeSetting.system.name),
   )();
 
+  // 알림 설정 (v6, PRD 3.9). 종류별 켜짐과 시각(자정부터 지난 분). 기본은 모두 켜짐.
+  BoolColumn get notifyMorning => boolean().withDefault(const Constant(true))();
+  IntColumn get notifyMorningMinute =>
+      integer().withDefault(const Constant(8 * 60))();
+  BoolColumn get notifyEvening => boolean().withDefault(const Constant(true))();
+  IntColumn get notifyEveningMinute =>
+      integer().withDefault(const Constant(21 * 60))();
+  BoolColumn get notifyHabit => boolean().withDefault(const Constant(true))();
+  IntColumn get notifyHabitMinute =>
+      integer().withDefault(const Constant(20 * 60))();
+
+  /// 알림 권한을 한 번 물었는지 (v6). 첫 완료 보상 안내 직후 1회만 묻는다.
+  BoolColumn get notificationAsked =>
+      boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {id};
 }

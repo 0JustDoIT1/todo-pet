@@ -29,7 +29,7 @@ class AppDatabase extends _$AppDatabase {
 
   // 스키마를 바꾸면 버전을 올리고 `dart run drift_dev make-migrations`를 실행한다.
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -59,6 +59,17 @@ class AppDatabase extends _$AppDatabase {
       from4To5: (m, schema) async {
         await m.addColumn(schema.userProfile, schema.userProfile.textSize);
         await m.addColumn(schema.userProfile, schema.userProfile.themeMode);
+      },
+      // v6: 알림 설정(종류별 켜짐·시각, 권한을 물었는지)
+      from5To6: (m, schema) async {
+        final p = schema.userProfile;
+        await m.addColumn(p, p.notifyMorning);
+        await m.addColumn(p, p.notifyMorningMinute);
+        await m.addColumn(p, p.notifyEvening);
+        await m.addColumn(p, p.notifyEveningMinute);
+        await m.addColumn(p, p.notifyHabit);
+        await m.addColumn(p, p.notifyHabitMinute);
+        await m.addColumn(p, p.notificationAsked);
       },
     ),
     beforeOpen: (details) async {
