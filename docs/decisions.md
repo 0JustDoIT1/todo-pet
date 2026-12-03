@@ -14,7 +14,7 @@
 | 플랫폼 | 대상 플랫폼·기기 | 모바일 앱. Phase 1 개발·검증은 Android, ios/ 폴더는 생성만(빌드는 Mac 필요). 패키지명 `com.justdoit.todopet` (변경 금지), 앱 이름 '투두펫' |
 | 플랫폼 | 개발 OS / 셸 | Windows / PowerShell |
 | 스택 | 언어·프레임워크 (버전까지) | Flutter 3.44.8 (stable) / Dart 3.12.2. Dart 패키지명 `todo_pet` |
-| 스택 | 패키지 매니저 / 고정 버전 | pub. flutter_riverpod 3.5.0, drift 2.35.4, drift_flutter 0.3.1, dev: drift_dev 2.35.3, build_runner 2.15.1, flutter_lints 6. SDK 포함: flutter_localizations |
+| 스택 | 패키지 매니저 / 고정 버전 | pub. flutter_riverpod 3.5.0, drift 2.35.4, drift_flutter 0.3.1, file_picker 13.4.1, dev: drift_dev 2.35.3, build_runner 2.15.1, flutter_lints 6. SDK 포함: flutter_localizations |
 | 구조 | 렌더링 방식 / 앱 구조 | Flutter 단일 앱, 하단 4탭(IndexedStack) + 온보딩 분기, 라우팅 패키지 없음 |
 | 구조 | 상태관리 | Riverpod, 코드 생성 없이 Provider 직접 작성 |
 | 구조 | API 방식 | 해당 없음 (Phase 1 로컬 전용, 서버 없음) |
@@ -43,6 +43,7 @@
 | 아이콘 | Material Icons (Flutter 기본) | 추가 패키지 불필요 | 2026-11-25 |
 | HTTP 클라이언트 | 해당 없음 (Phase 1 로컬 전용) | | |
 | 펫 그래픽 | 개발 시점 AI 생성(ChatGPT 이미지) 2D 픽셀아트. 펫은 동물을 참고한 오리지널 가상 캐릭터, 3/4 자세 1×6 시트(몸을 보는 사람 기준 왼쪽으로 살짝 돌림, 앱은 오른쪽으로 갈 때 반전, 표정 4 + 걷기 2, 칸 64×64, 굵은 진갈색 외곽선·부드러운 음영) + 코드 모션(`PetSprite`·`PetAvatar`), 감정 아이콘 도트 시트 1장, `docs/ART_PROMPTS.md`(참고 이미지 없이 쓰는 프롬프트, 공통 그림체 문장 + 원본 색 코드). 보정은 일회성 Pillow 스크립트(새 패키지 없음), 출처는 `ASSETS.md`. 앱 아이콘도 같은 방식, 플랫폼 아이콘 파일을 직접 교체(아이콘 생성 패키지 없음). 화면 UI는 부드러운 파스텔 테마(`app_theme.dart`) | 일러스트 시험 생성이 원하는 느낌이 아니어서 도트 유지, 넓은 방을 돌아다니려면 측면·걷기 칸이 필요 (사용자 결정) | 2026-11-30 |
+| 파일 내보내기·가져오기 | file_picker 13.4.1 (저장 창 `saveFile` + 파일 고르기 `pickFiles`), 내용은 내장 `dart:convert` JSON | 패키지 하나로 Android·iOS 저장 위치 고르기와 파일 열기를 모두 지원 (share_plus+file_selector, 직접 구현과 비교 후 사용자 선택) | 2026-12-03 |
 | 글꼴 | Jua(우아한형제들, OFL)를 `assets/fonts/`에 넣어 제목·버튼·숫자에만 사용, 본문은 기본 글꼴(패키지 없음). 라이선스는 앱 라이선스 화면에 등록, 출처는 `ASSETS.md` | 참고 디자인의 귀여운 느낌 (사용자 결정) | 2026-11-27 |
 
 ## 제품 수치·규칙
@@ -99,3 +100,4 @@
 - 2026-12-03 | 화면에서 계열·종류 이름 빼기(홈 상태 카드의 "고양이" 줄, 상점 자세히 보기의 "고양이 계열 · 냥이" → "냥이") | 사용자 피드백("계열"이 몬스터 같아 어색함) | lib/features/home/ui/home_screen.dart, lib/features/shop/ui/shop_screen.dart, docs/decisions.md
 - 2026-12-03 | 입양 카드에서 "입양·1단계부터" 문구와 탭 위 "새 펫은 1단계부터 시작해요" 빼기, 입양 자세히 보기는 1단계 → 2단계 → 3단계(2·3단계 실루엣)로 | 사용자 피드백 | lib/features/shop/ui/shop_screen.dart, docs/decisions.md, docs/PRD.md(3.3, 사용자 승인)
 - 2026-12-03 | 데이터 초기화(F13): 설정 '데이터' 칸에서 두 번 확인 후 모든 표를 비우고 빈 프로필 1행만 남겨 시작 화면부터. 다시 시작하면 홈 탭, 온보딩을 마치면 DB 연결을 새로 열어 지난 값이 남지 않게. 초기화 전 내보내기 권유는 내보내기 구현 때 넣음 | PRD 3.11 | lib/features/settings/, lib/features/onboarding/ui/onboarding_screen.dart, docs/decisions.md, docs/PRD.md(10장, 사용자 승인)
+- 2026-12-03 | 데이터 내보내기·가져오기(F13): file_picker 13.4.1 도입(패키지 비교 후 사용자 선택). 파일은 JSON 1개(`todopet_backup_yyyyMMdd.json`, app·format 1·schemaVersion·표별 행), 저장 창에서 위치 선택. 가져오기는 파일 검사 → 두 번 확인 → 한 트랜잭션으로 통째로 교체(실패하면 지금 데이터 유지) → 홈 탭. 다른 앱 파일·망가진 파일·더 새 버전 파일은 확인 전에 거절. 초기화 첫 확인 창에 '내보내기' 버튼 | PRD 3.11, 사용자 선택(패키지) | pubspec.yaml, lib/features/settings/, lib/core/error/app_exception.dart, docs/decisions.md, docs/PRD.md(8장·10장, 사용자 승인)
