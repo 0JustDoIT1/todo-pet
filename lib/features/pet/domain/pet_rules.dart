@@ -1,5 +1,6 @@
 import '../../../core/error/app_exception.dart';
 import 'foods.dart';
+import 'taste_rules.dart';
 
 /// 펫 표정 (PRD 3.5). 눈 감음은 화면에서 기본 표정과 교대로 쓴다.
 /// sad: 기분이 낮을 때(배고프지 않을 때만).
@@ -46,11 +47,13 @@ abstract final class PetRules {
   static const adoptionPrice = 300;
 
   /// 마지막 갱신 시각부터 지난 시간만큼 줄인 현재 수치.
+  /// [moodRate]는 시간당 기분 감소(좋아하는 배경이면 줄어든다, PRD 3.12).
   static PetStats decayed({
     required int hunger,
     required int mood,
     required DateTime lastUpdatedAt,
     required DateTime now,
+    double moodRate = moodPerHour,
   }) {
     final elapsed = now.difference(lastUpdatedAt);
     final hours = elapsed.isNegative
@@ -58,7 +61,7 @@ abstract final class PetRules {
         : elapsed.inSeconds / Duration.secondsPerHour;
     return PetStats(
       hunger: _clamp(hunger - hours * hungerPerHour),
-      mood: _clamp(mood - hours * moodPerHour),
+      mood: _clamp(mood - hours * moodRate),
     );
   }
 
@@ -68,11 +71,18 @@ abstract final class PetRules {
   /// 배고픔이 가득 차(100) 있으면 먹이를 살 수 없다 (PRD 3.3).
   static bool canFeed(PetStats stats) => stats.hungerValue < maxStat;
 
-  /// 먹이를 먹은 뒤 수치.
-  static PetStats afterFood(PetStats stats, FoodItem food) => PetStats(
-    hunger: _clamp(stats.hunger + food.hunger),
-    mood: _clamp(stats.mood + food.mood),
-  );
+  /// 먹이를 먹은 뒤 수치. 좋아하는 먹이면 기분이 더 오른다 (PRD 3.12).
+  static PetStats afterFood(
+    PetStats stats,
+    FoodItem food, {
+    bool favorite = false,
+  }) {
+    final effect = TasteRules.foodEffect(food, favorite: favorite);
+    return PetStats(
+      hunger: _clamp(stats.hunger + effect.hunger),
+      mood: _clamp(stats.mood + effect.mood),
+    );
+  }
 
   /// 탭으로 기분·애정도를 올릴 수 있는지. [tapDate]가 오늘이 아니면 횟수는 0부터.
   /// [lastGainAt]이 있으면 그 뒤 [tapCooldown]이 지나야 한다.

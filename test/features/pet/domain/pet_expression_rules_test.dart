@@ -19,6 +19,15 @@ void main() {
       expect(PetExpressionRules.available(3).length, 8);
     });
 
+    test('좋아하는 먹이는 단계와 상관없이 큰 하트 (PRD 3.12)', () {
+      for (final stage in [1, 2, 3]) {
+        expect(
+          PetExpressionRules.emoteFor(EmoteTrigger.fedFavorite, stage: stage),
+          Emote.bigHeart,
+        );
+      }
+    });
+
     test('탭·먹이는 하트, 3단계는 큰 하트. 수치가 안 오르는 탭도 하트', () {
       expect(
         PetExpressionRules.emoteFor(EmoteTrigger.tapGain, stage: 1),

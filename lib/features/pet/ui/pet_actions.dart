@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/error/app_exception.dart';
+import '../../../core/text/josa.dart';
 import '../../todo/ui/todo_providers.dart';
 import '../data/pet_service.dart';
 import '../domain/foods.dart';
@@ -26,10 +27,15 @@ Future<FeedResult?> feedPet(
     message = result.grewUp
         ? '$name -${food.price}P · 쑥 자랐어요!'
         : '$name -${food.price}P';
+    // 처음 좋아하는 먹이를 알게 되면 알려준다 (PRD 3.12).
+    if (result.discoveredFavorite) {
+      message += ' · ${Josa.topic(result.view.pet.name)} 이걸 정말 좋아해요!';
+    }
   } on AppException catch (e) {
     message = e.message;
   }
   ref.invalidate(activePetProvider);
+  ref.invalidate(ownedPetsProvider);
   ref.invalidate(balanceProvider);
   messenger
     ..hideCurrentSnackBar()

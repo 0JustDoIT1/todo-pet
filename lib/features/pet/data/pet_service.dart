@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,9 +10,11 @@ import '../../../core/db/database_provider.dart';
 import '../../../core/error/app_exception.dart';
 import '../../points/data/point_service.dart';
 import '../../points/domain/point_reason.dart';
+import '../../shop/domain/shop_items.dart';
 import '../domain/foods.dart';
 import '../domain/pet_rules.dart';
 import '../domain/species.dart';
+import '../domain/taste_rules.dart';
 
 /// 화면에 보여줄 펫 상태 (시간 경과 반영).
 class PetView {
@@ -27,23 +31,50 @@ class PetView {
 
 /// 먹이 결과.
 class FeedResult {
-  const FeedResult({required this.view, required this.grewUp});
+  const FeedResult({
+    required this.view,
+    required this.grewUp,
+    this.favorite = false,
+    this.discoveredFavorite = false,
+  });
 
   final PetView view;
 
   /// 이번 먹이로 단계가 올랐는지.
   final bool grewUp;
+
+  /// 좋아하는 먹이였는지 (PRD 3.12).
+  final bool favorite;
+
+  /// 이번에 처음 좋아하는 먹이인 걸 알게 됐는지.
+  final bool discoveredFavorite;
 }
 
-/// 펫 생성·먹이·탭·교체 (PRD 3.3).
+/// 새 펫의 취향 고르기. 테스트에서 바꿔 끼운다.
+typedef TastePicker = ({String foodId, String backgroundId}) Function();
+
+/// 무작위 취향 (PRD 3.12): 먹이 등급 하나, 기본 방 포함 배경 하나.
+TastePicker randomTaste([Random? random]) {
+  final r = random ?? Random();
+  return () => (
+    foodId: TasteRules.pickFood(r),
+    backgroundId: TasteRules.pickBackground(r, allBackgroundIds),
+  );
+}
+
+/// 펫 생성·먹이·탭·교체·취향 (PRD 3.3, 3.12).
 /// 배고픔·기분은 읽을 때 계산하고, 값이 바뀌는 동작에서만 저장한다.
+/// 기분 감소는 장착한 배경이 좋아하는 배경이면 줄어들므로, 배경을 바꾸기 전에
+/// [checkpointActive]로 지금 수치를 저장한다.
 /// pets.exp 컬럼은 애정도로 쓴다.
 class PetService {
-  PetService(this._db, this._points, this._now);
+  PetService(this._db, this._points, this._now, [TastePicker? pickTaste])
+    : _pickTaste = pickTaste ?? randomTaste();
 
   final AppDatabase _db;
   final PointService _points;
   final DateTime Function() _now;
+  final TastePicker _pickTaste;
 
   /// 펫을 만든다(온보딩 선택·입양). 활성 펫이 없으면 활성으로 정한다.
   Future<int> create({required String speciesId, required String name}) =>
@@ -55,6 +86,7 @@ class PetService {
         )..where((p) => p.speciesId.equals(speciesId))).getSingleOrNull();
         if (owned != null) throw const PetAlreadyOwned();
 
+        final taste = _pickTaste();
         final id = await _db
             .into(_db.pets)
             .insert(
@@ -64,6 +96,8 @@ class PetService {
                 mood: PetRules.initialStat,
                 hunger: PetRules.initialStat,
                 lastUpdatedAt: _now(),
+                favoriteFoodId: Value(taste.foodId),
+                favoriteBackgroundId: Value(taste.backgroundId),
               ),
             );
         final profile = await _profile();
@@ -95,7 +129,8 @@ class PetService {
 
   /// 보유한 모든 펫 (활성 펫이 아닌 펫은 수치가 멈춰 있다).
   Future<List<Pet>> allPets() async => [
-    for (final p in await _db.select(_db.pets).get()) await _withStage(p),
+    for (final p in await _db.select(_db.pets).get())
+      await _withStage(await _withTaste(p)),
   ];
 
   /// 먹이를 사서 바로 활성 펫에게 준다. 포인트 지출과 펫 갱신은 한 트랜잭션.
@@ -103,7 +138,7 @@ class PetService {
     final food = foodById(foodId);
     if (food == null) throw const FoodNotFound();
     final pet = await _activeOrThrow();
-    final stats = _current(pet);
+    final stats = await _current(pet);
     if (!PetRules.canFeed(stats)) throw const PetFull();
 
     await _points.spend(
@@ -112,13 +147,23 @@ class PetService {
       itemId: food.id,
     );
 
-    final after = PetRules.afterFood(stats, food);
-    final affection = pet.exp + food.affection;
+    final favorite = pet.favoriteFoodId == food.id;
+    final effect = TasteRules.foodEffect(food, favorite: favorite);
+    final after = PetRules.afterFood(stats, food, favorite: favorite);
+    final affection = pet.exp + effect.affection;
     final stage = PetRules.stageFor(stage: pet.stage, affection: affection);
     await _save(pet.id, after, exp: affection, stage: stage);
+    final discovered = favorite && !pet.favoriteFoodKnown;
+    if (discovered) {
+      await (_db.update(_db.pets)..where((p) => p.id.equals(pet.id))).write(
+        const PetsCompanion(favoriteFoodKnown: Value(true)),
+      );
+    }
     return FeedResult(
-      view: _view(await _getPet(pet.id)),
+      view: await _view(await _getPet(pet.id)),
       grewUp: stage > pet.stage,
+      favorite: favorite,
+      discoveredFavorite: discovered,
     );
   });
 
@@ -137,7 +182,7 @@ class PetService {
       return false;
     }
 
-    final stats = _current(pet);
+    final stats = await _current(pet);
     final after = PetStats(
       hunger: stats.hunger,
       mood: (stats.mood + PetRules.tapMood).clamp(0, 100).toDouble(),
@@ -163,20 +208,48 @@ class PetService {
 
   /// 활성 펫 교체. 이전 펫은 지금 수치로 저장해 멈추고,
   /// 새 펫은 갱신 시각만 지금으로 옮겨 비활성 기간을 감소에서 뺀다.
-  Future<void> setActive(int petId) => _db.transaction(() async {
+  /// 새 펫이 지금 방을 좋아하는 걸 이번에 알게 됐으면 true (PRD 3.12).
+  Future<bool> setActive(int petId) => _db.transaction(() async {
     final next = await _getPet(petId);
     final currentId = (await _profile()).activePetId;
-    if (currentId == petId) return;
+    if (currentId == petId) return false;
 
     if (currentId != null) {
       final current = await _getPet(currentId);
-      await _save(current.id, _current(current));
+      await _save(current.id, await _current(current));
     }
     await (_db.update(_db.pets)..where((p) => p.id.equals(next.id))).write(
       PetsCompanion(lastUpdatedAt: Value(_now())),
     );
     await _setProfileActive(next.id);
+    return await discoverFavoriteBackground() != null;
   });
+
+  /// 활성 펫의 지금 수치를 저장한다. 배경을 바꾸기 직전에 불러, 바꾸기 전까지의
+  /// 기분 감소를 그때 배경 기준으로 확정한다 (PRD 3.12).
+  Future<void> checkpointActive() async {
+    final id = (await _profile()).activePetId;
+    if (id == null) return;
+    final pet = await _getPet(id);
+    await _save(pet.id, await _current(pet));
+  }
+
+  /// 활성 펫이 지금 장착한 배경을 좋아하는데 아직 몰랐으면 알게 하고 펫 이름을 돌려준다.
+  /// 이미 알았거나 좋아하는 배경이 아니면 null.
+  Future<String?> discoverFavoriteBackground() async {
+    final profile = await _profile();
+    final id = profile.activePetId;
+    if (id == null) return null;
+    final pet = await _getPet(id);
+    final equipped = profile.equippedBackgroundId ?? defaultBackgroundId;
+    if (pet.favoriteBackgroundKnown || pet.favoriteBackgroundId != equipped) {
+      return null;
+    }
+    await (_db.update(_db.pets)..where((p) => p.id.equals(pet.id))).write(
+      const PetsCompanion(favoriteBackgroundKnown: Value(true)),
+    );
+    return pet.name;
+  }
 
   /// 이름 변경.
   Future<void> rename(int petId, String name) async {
@@ -187,14 +260,44 @@ class PetService {
     );
   }
 
-  PetStats _current(Pet pet) => PetRules.decayed(
-    hunger: pet.hunger,
-    mood: pet.mood,
-    lastUpdatedAt: pet.lastUpdatedAt,
-    now: _now(),
-  );
+  /// 지금 수치. 좋아하는 배경이 장착돼 있으면 기분이 덜 줄어든다 (PRD 3.12).
+  Future<PetStats> _current(Pet pet) async {
+    final equipped =
+        (await _profile()).equippedBackgroundId ?? defaultBackgroundId;
+    return PetRules.decayed(
+      hunger: pet.hunger,
+      mood: pet.mood,
+      lastUpdatedAt: pet.lastUpdatedAt,
+      now: _now(),
+      moodRate: TasteRules.moodPerHour(
+        favoriteBackgroundId: pet.favoriteBackgroundId,
+        equippedBackgroundId: equipped,
+      ),
+    );
+  }
 
-  PetView _view(Pet pet) => PetView(pet: pet, stats: _current(pet));
+  Future<PetView> _view(Pet pet) async =>
+      PetView(pet: pet, stats: await _current(pet));
+
+  /// 취향이 비어 있으면(v7 전에 입양한 펫) 무작위로 정해 저장한다 (PRD 3.12).
+  Future<Pet> _withTaste(Pet pet) async {
+    if (pet.favoriteFoodId != null && pet.favoriteBackgroundId != null) {
+      return pet;
+    }
+    final taste = _pickTaste();
+    final food = pet.favoriteFoodId ?? taste.foodId;
+    final background = pet.favoriteBackgroundId ?? taste.backgroundId;
+    await (_db.update(_db.pets)..where((p) => p.id.equals(pet.id))).write(
+      PetsCompanion(
+        favoriteFoodId: Value(food),
+        favoriteBackgroundId: Value(background),
+      ),
+    );
+    return pet.copyWith(
+      favoriteFoodId: Value(food),
+      favoriteBackgroundId: Value(background),
+    );
+  }
 
   /// 읽을 때도 애정도로 단계를 다시 계산해 오른 단계를 저장한다 (PRD 3.7).
   /// 수치·갱신 시각은 건드리지 않는다.
@@ -241,7 +344,7 @@ class PetService {
       _db.pets,
     )..where((p) => p.id.equals(id))).getSingleOrNull();
     if (pet == null) throw const PetNotFound();
-    return pet;
+    return _withTaste(pet);
   }
 
   Future<UserProfileData> _profile() => _db.select(_db.userProfile).getSingle();

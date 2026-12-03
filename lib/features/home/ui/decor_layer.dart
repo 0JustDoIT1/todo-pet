@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/db/app_database.dart';
+import '../../../core/text/josa.dart';
 import '../../../core/ui/app_theme.dart';
 import '../../shop/data/item_service.dart';
 import '../../shop/domain/shop_items.dart';
@@ -150,8 +151,11 @@ class DecoratePanel extends ConsumerWidget {
                     padding: const EdgeInsets.only(right: 8),
                     child: GestureDetector(
                       onTap: () => runItemAction(context, ref, () async {
-                        await service.equipBackground(id);
-                        return null;
+                        final fan = await service.equipBackground(id);
+                        // 처음 좋아하는 방을 알게 되면 알려준다 (PRD 3.12).
+                        return fan == null
+                            ? null
+                            : '${Josa.topic(fan)} 이 방을 정말 좋아해요!';
                       }),
                       child: Opacity(
                         opacity: id == equipped ? 1 : 0.55,

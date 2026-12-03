@@ -11,7 +11,7 @@ import 'data_reset_service.dart';
 /// 데이터 내보내기·가져오기 (PRD 3.11). 모든 표를 JSON 파일 하나로 만들고,
 /// 그 파일로 지금 데이터를 통째로 바꾼다.
 ///
-/// 파일 모양: `{"app": "todopet", "format": 1, "schemaVersion": 6, "exportedAt": …,
+/// 파일 모양: `{"app": "todopet", "format": 1, "schemaVersion": 7, "exportedAt": …,
 /// "tables": {"todos": [...], ...}}`. 행은 Drift 데이터 클래스의 toJson 그대로다.
 class BackupService {
   BackupService(this._db);
@@ -118,6 +118,16 @@ class BackupService {
           ..putIfAbsent('notifyHabit', () => true)
           ..putIfAbsent('notifyHabitMinute', () => 20 * 60)
           ..putIfAbsent('notificationAsked', () => false);
+      }
+    }
+    if (from < 7) {
+      // v7: 펫 취향. 비워 두면 앱이 처음 읽을 때 무작위로 정한다.
+      for (final row in tables['pets'] as List) {
+        (row as Map<String, dynamic>)
+          ..putIfAbsent('favoriteFoodId', () => null)
+          ..putIfAbsent('favoriteBackgroundId', () => null)
+          ..putIfAbsent('favoriteFoodKnown', () => false)
+          ..putIfAbsent('favoriteBackgroundKnown', () => false);
       }
     }
   }

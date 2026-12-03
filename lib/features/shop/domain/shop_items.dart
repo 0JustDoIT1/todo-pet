@@ -30,6 +30,13 @@ const shopItems = [
   ShopItem(id: 'prop_lamp', kind: ItemKind.prop, name: '스탠드 조명', price: 120),
 ];
 
+/// 기본 방을 포함한 모든 배경 id (취향 후보, PRD 3.12).
+List<String> get allBackgroundIds => [
+  defaultBackgroundId,
+  for (final i in shopItems)
+    if (i.kind == ItemKind.background) i.id,
+];
+
 ShopItem? shopItemById(String id) {
   for (final i in shopItems) {
     if (i.id == id) return i;

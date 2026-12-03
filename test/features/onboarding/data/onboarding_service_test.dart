@@ -7,6 +7,8 @@ import 'package:todo_pet/features/pet/data/pet_service.dart';
 import 'package:todo_pet/features/points/data/point_service.dart';
 import 'package:todo_pet/features/todo/data/todo_service.dart';
 
+import '../../../helpers/no_taste.dart';
+
 void main() {
   late AppDatabase db;
   late OnboardingService onboarding;
@@ -17,7 +19,7 @@ void main() {
     db = AppDatabase(NativeDatabase.memory());
     DateTime now() => DateTime(2026, 11, 25, 9);
     final points = PointService(db, now);
-    pets = PetService(db, points, now);
+    pets = PetService(db, points, now, noTaste);
     todos = TodoService(db, points, now);
     onboarding = OnboardingService(db, pets);
   });

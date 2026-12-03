@@ -17,13 +17,15 @@ import 'package:todo_pet/features/todo/data/todo_service.dart';
 import 'package:todo_pet/features/todo/domain/todo_enums.dart';
 import 'package:todo_pet/features/todo/domain/todo_rules.dart';
 
+import '../../../helpers/no_taste.dart';
+
 DateTime now() => DateTime(2026, 12, 3, 9);
 
 /// 모든 표를 채운다: 온보딩(펫·프로필), 체크리스트·반복 할일, 완료(회차·포인트),
 /// 아이템(놓은 소품 포함), 프리즈, 설정.
 Future<void> fill(AppDatabase db, {required String petName}) async {
   final points = PointService(db, now);
-  final pets = PetService(db, points, now);
+  final pets = PetService(db, points, now, noTaste);
   final todos = TodoService(db, points, now);
   await OnboardingService(db, pets).finish(speciesId: 'cat', petName: petName);
   await todos.add(
@@ -133,6 +135,7 @@ void main() {
         target,
         PointService(target, now),
         now,
+        noTaste,
       ).activePet())?.pet.name,
       '나비',
     );
@@ -141,8 +144,8 @@ void main() {
   group('이 앱 파일이 아니면 거절하고 지금 데이터를 그대로 둔다', () {
     for (final (name, text) in [
       ('JSON이 아님', 'hello'),
-      ('다른 앱 파일', '{"app": "other", "format": 1, "schemaVersion": 6}'),
-      ('표가 빠짐', '{"app": "todopet", "format": 1, "schemaVersion": 6}'),
+      ('다른 앱 파일', '{"app": "other", "format": 1, "schemaVersion": 7}'),
+      ('표가 빠짐', '{"app": "todopet", "format": 1, "schemaVersion": 7}'),
       ('목록이 아님', '[1, 2]'),
     ]) {
       test(name, () async {
@@ -191,6 +194,11 @@ void main() {
         ((json['tables'] as Map)['user_profile'] as List).single
             as Map<String, dynamic>;
     profile.removeWhere((k, _) => k.startsWith('notif'));
+    for (final pet in (json['tables'] as Map)['pets'] as List) {
+      (pet as Map<String, dynamic>).removeWhere(
+        (k, _) => k.startsWith('favorite'),
+      );
+    }
 
     final service = BackupService(target);
     await service.restore(service.parse(jsonEncode(json)));
@@ -203,6 +211,10 @@ void main() {
       [480, 1260, 1200],
     );
     expect(p.notificationAsked, isFalse);
+    // v7 취향은 비어 있다(앱이 처음 읽을 때 정함)
+    final pet = await target.select(target.pets).getSingle();
+    expect(pet.favoriteFoodId, isNull);
+    expect(pet.favoriteFoodKnown, isFalse);
   });
 
   test('v5보다 오래된 파일은 이 앱 파일로 보지 않는다', () async {

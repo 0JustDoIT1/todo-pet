@@ -12,6 +12,8 @@ import 'package:todo_pet/features/todo/data/todo_service.dart';
 import 'package:todo_pet/features/todo/domain/todo_enums.dart';
 import 'package:todo_pet/features/todo/domain/todo_rules.dart';
 
+import '../../../helpers/no_taste.dart';
+
 void main() {
   late AppDatabase db;
 
@@ -21,7 +23,7 @@ void main() {
   test('초기화하면 모든 사용자 데이터가 지워지고 처음 설치한 상태가 된다 (PRD 3.11)', () async {
     DateTime now() => DateTime(2026, 12, 3, 9);
     final points = PointService(db, now);
-    final pets = PetService(db, points, now);
+    final pets = PetService(db, points, now, noTaste);
     final todos = TodoService(db, points, now);
     final onboarding = OnboardingService(db, pets);
     final settings = SettingsService(db);
@@ -48,7 +50,7 @@ void main() {
     );
     await todos.complete(habit.todo.id);
     expect(await points.balance(), greaterThan(0));
-    await ItemService(db, points, now).buyFreeze().catchError((_) {});
+    await ItemService(db, points, pets, now).buyFreeze().catchError((_) {});
     await settings.setTheme(ThemeSetting.dark);
     expect(id, isPositive);
 

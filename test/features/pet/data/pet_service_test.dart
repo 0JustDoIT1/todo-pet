@@ -8,6 +8,8 @@ import 'package:todo_pet/features/pet/domain/pet_rules.dart';
 import 'package:todo_pet/features/points/data/point_service.dart';
 import 'package:todo_pet/features/points/domain/point_reason.dart';
 
+import '../../../helpers/no_taste.dart';
+
 void main() {
   late AppDatabase db;
   late PointService points;
@@ -18,7 +20,7 @@ void main() {
     db = AppDatabase(NativeDatabase.memory());
     now = DateTime(2026, 11, 25, 9);
     points = PointService(db, () => now);
-    pets = PetService(db, points, () => now);
+    pets = PetService(db, points, () => now, noTaste);
   });
   tearDown(() => db.close());
 

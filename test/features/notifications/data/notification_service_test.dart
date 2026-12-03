@@ -12,6 +12,8 @@ import 'package:todo_pet/features/todo/data/todo_service.dart';
 import 'package:todo_pet/features/todo/domain/todo_enums.dart';
 import 'package:todo_pet/features/todo/domain/todo_rules.dart';
 
+import '../../../helpers/no_taste.dart';
+
 /// 휴대폰 대신 예약·권한 요청을 기록한다.
 class FakeScheduler implements NotificationScheduler {
   final scheduled = <PlannedNotification>[];
@@ -71,7 +73,7 @@ void main() {
     scheduler = FakeScheduler();
     final points = PointService(db, now);
     todos = TodoService(db, points, now);
-    pets = PetService(db, points, now);
+    pets = PetService(db, points, now, noTaste);
     service = NotificationService(
       db,
       scheduler,

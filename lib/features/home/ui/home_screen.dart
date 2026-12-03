@@ -10,6 +10,7 @@ import '../../../core/error/app_exception.dart';
 import '../../../core/ui/app_theme.dart';
 import '../../../core/ui/main_tab.dart';
 import '../../../core/ui/point_pill.dart';
+import '../../../core/text/josa.dart';
 import '../../pet/data/pet_service.dart';
 import '../../pet/domain/pet_rules.dart';
 import '../../pet/domain/foods.dart';
@@ -51,9 +52,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   DateTime _lastInteraction = DateTime.fromMillisecondsSinceEpoch(0);
   static const _idleQuietAfterInteraction = Duration(seconds: 15);
 
+  bool _checkingRoom = false;
+
   @override
   void initState() {
     super.initState();
+    // 함께하는 펫이 지금 방을 좋아하는데 아직 몰랐으면 홈에서 알려준다 (PRD 3.12).
+    // 온보딩 직후·업데이트로 취향이 생긴 펫·펫 교체 뒤 모두 여기서 한 번에 처리한다.
+    ref.listenManual(activePetProvider, (_, next) {
+      final view = next.value;
+      if (view != null && !view.pet.favoriteBackgroundKnown) {
+        _announceFavoriteRoom();
+      }
+    }, fireImmediately: true);
     // 배고픔·기분은 시간에 따라 줄어서 1분마다 다시 계산한다.
     _ticker = Timer.periodic(
       const Duration(minutes: 1),
@@ -135,7 +146,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     _lastInteraction = DateTime.now();
     setState(() => _jump++);
     _showEmote(
-      result.grewUp ? EmoteTrigger.grewUp : EmoteTrigger.fed,
+      result.grewUp
+          ? EmoteTrigger.grewUp
+          : result.favorite
+          ? EmoteTrigger.fedFavorite
+          : EmoteTrigger.fed,
       stage: result.view.pet.stage,
     );
   }
@@ -152,6 +167,28 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
     ref.invalidate(activePetProvider);
     ref.invalidate(ownedPetsProvider);
+  }
+
+  Future<void> _announceFavoriteRoom() async {
+    if (_checkingRoom) return;
+    _checkingRoom = true;
+    try {
+      final name = await ref
+          .read(petServiceProvider)
+          .discoverFavoriteBackground();
+      if (name == null || !mounted) return;
+      ref.invalidate(activePetProvider);
+      ref.invalidate(ownedPetsProvider);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text('${Josa.topic(name)} 이 방을 정말 좋아해요!')),
+        );
+      final view = ref.read(activePetProvider).value;
+      _showEmote(EmoteTrigger.fedFavorite, stage: view?.pet.stage ?? 1);
+    } finally {
+      _checkingRoom = false;
+    }
   }
 
   @override

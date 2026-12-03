@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:todo_pet/core/db/app_database.dart';
 import 'package:todo_pet/core/error/app_exception.dart';
+import 'package:todo_pet/features/pet/data/pet_service.dart';
 import 'package:todo_pet/features/points/data/point_service.dart';
 import 'package:todo_pet/features/points/domain/point_reason.dart';
 import 'package:todo_pet/features/shop/data/item_service.dart';
@@ -11,6 +12,8 @@ import 'package:todo_pet/features/todo/data/habit_service.dart';
 import 'package:todo_pet/features/todo/data/todo_service.dart';
 import 'package:todo_pet/features/todo/domain/todo_enums.dart';
 import 'package:todo_pet/features/todo/domain/todo_rules.dart';
+
+import '../../../helpers/no_taste.dart';
 
 void main() {
   late AppDatabase db;
@@ -22,7 +25,12 @@ void main() {
     db = AppDatabase(NativeDatabase.memory());
     now = DateTime(2026, 11, 25, 9);
     points = PointService(db, () => now);
-    items = ItemService(db, points, () => now);
+    items = ItemService(
+      db,
+      points,
+      PetService(db, points, () => now, noTaste),
+      () => now,
+    );
   });
   tearDown(() => db.close());
 

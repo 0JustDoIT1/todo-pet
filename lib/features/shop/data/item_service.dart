@@ -5,6 +5,7 @@ import '../../../core/date/now_provider.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/db/database_provider.dart';
 import '../../../core/error/app_exception.dart';
+import '../../pet/data/pet_service.dart';
 import '../../points/data/point_service.dart';
 import '../../points/domain/point_reason.dart';
 import '../domain/shop_items.dart';
@@ -12,10 +13,11 @@ import '../domain/shop_items.dart';
 /// 배경·소품·프리즈 구매와 장착·배치 (PRD 3.6·3.8).
 /// 구매는 포인트 지출과 보유 기록을 한 트랜잭션으로 묶는다.
 class ItemService {
-  ItemService(this._db, this._points, this._now);
+  ItemService(this._db, this._points, this._pets, this._now);
 
   final AppDatabase _db;
   final PointService _points;
+  final PetService _pets;
   final DateTime Function() _now;
 
   /// 보유한 배경·소품.
@@ -48,13 +50,16 @@ class ItemService {
   });
 
   /// 배경 장착. [itemId]가 null이거나 기본 방이면 기본 방으로 되돌린다.
-  Future<void> equipBackground(String? itemId) async {
+  /// 활성 펫이 이 방을 좋아하는 걸 이번에 알게 됐으면 펫 이름을 돌려준다 (PRD 3.12).
+  Future<String?> equipBackground(String? itemId) => _db.transaction(() async {
     if (itemId != null && itemId != defaultBackgroundId) {
       final owned = await _find(itemId);
       if (owned == null || owned.kind != ItemKind.background) {
         throw const ItemNotOwned();
       }
     }
+    // 바꾸기 전까지의 기분 감소를 지금 배경 기준으로 확정한다.
+    await _pets.checkpointActive();
     await _db
         .update(_db.userProfile)
         .write(
@@ -64,7 +69,8 @@ class ItemService {
             ),
           ),
         );
-  }
+    return _pets.discoverFavoriteBackground();
+  });
 
   /// 소품을 맵 위 ([x], [y]) 비율 위치에 놓거나 옮긴다.
   Future<void> placeProp(String itemId, double x, double y) async {
@@ -126,6 +132,7 @@ final itemServiceProvider = Provider<ItemService>(
   (ref) => ItemService(
     ref.watch(appDatabaseProvider),
     ref.watch(pointServiceProvider),
+    ref.watch(petServiceProvider),
     ref.watch(nowProvider),
   ),
 );

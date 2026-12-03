@@ -15,6 +15,9 @@ enum EmoteTrigger {
   /// 먹이를 먹었다
   fed,
 
+  /// 좋아하는 먹이를 먹었다 (PRD 3.12)
+  fedFavorite,
+
   /// 단계가 올랐다
   grewUp,
 
@@ -83,6 +86,8 @@ abstract final class PetExpressionRules {
     EmoteTrigger.tapGain ||
     EmoteTrigger.tapNoGain ||
     EmoteTrigger.fed => stage >= 3 ? Emote.bigHeart : Emote.heart,
+    // 좋아하는 먹이는 단계와 상관없이 큰 하트 (PRD 3.12)
+    EmoteTrigger.fedFavorite => Emote.bigHeart,
     EmoteTrigger.grewUp =>
       stage >= 3
           ? Emote.sparkle

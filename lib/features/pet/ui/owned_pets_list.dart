@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/db/app_database.dart';
 import '../../../core/error/app_exception.dart';
+import '../../../core/text/josa.dart';
 import '../../../core/ui/app_theme.dart';
 import '../data/pet_service.dart';
+import '../../shop/domain/shop_items.dart';
+import '../domain/foods.dart';
 import '../domain/pet_rules.dart';
 import 'pet_providers.dart';
 import 'pet_sprite.dart';
@@ -51,6 +54,16 @@ class OwnedPetsList extends ConsumerWidget {
                           color: context.palette.inkSoft,
                         ),
                       ),
+                      // 알게 된 취향만 보여주고, 아직 모르면 '?' (PRD 3.12)
+                      Text(
+                        '좋아하는 것 · ${_favoriteFood(pet)} · '
+                        '${_favoriteRoom(pet)}',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: context.palette.inkSoft,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ],
                   ),
                 ),
@@ -71,12 +84,29 @@ class OwnedPetsList extends ConsumerWidget {
     );
   }
 
+  /// 좋아하는 먹이: 그 펫 단계의 메뉴 이름, 모르면 '?'.
+  static String _favoriteFood(Pet pet) {
+    final food = pet.favoriteFoodKnown && pet.favoriteFoodId != null
+        ? foodById(pet.favoriteFoodId!)
+        : null;
+    return food?.nameFor(pet.stage) ?? '?';
+  }
+
+  /// 좋아하는 방 이름, 모르면 '?'.
+  static String _favoriteRoom(Pet pet) {
+    final id = pet.favoriteBackgroundId;
+    if (!pet.favoriteBackgroundKnown || id == null) return '?';
+    return id == defaultBackgroundId ? '기본 방' : shopItemById(id)?.name ?? '?';
+  }
+
   Future<void> _switch(BuildContext context, WidgetRef ref, Pet pet) async {
     final messenger = ScaffoldMessenger.of(context);
     String message;
     try {
-      await ref.read(petServiceProvider).setActive(pet.id);
-      message = '함께하는 펫: ${pet.name}';
+      final likesRoom = await ref.read(petServiceProvider).setActive(pet.id);
+      message = likesRoom
+          ? '함께하는 펫: ${pet.name} · ${Josa.topic(pet.name)} 이 방을 정말 좋아해요!'
+          : '함께하는 펫: ${pet.name}';
     } on AppException catch (e) {
       message = e.message;
     }
