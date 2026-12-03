@@ -1,0 +1,216 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart' hide isNull;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:todo_pet/core/db/app_database.dart';
+import 'package:todo_pet/core/error/app_exception.dart';
+import 'package:todo_pet/features/onboarding/data/onboarding_service.dart';
+import 'package:todo_pet/features/pet/data/pet_service.dart';
+import 'package:todo_pet/features/points/data/point_service.dart';
+import 'package:todo_pet/features/points/domain/point_reason.dart';
+import 'package:todo_pet/features/settings/data/backup_service.dart';
+import 'package:todo_pet/features/settings/data/settings_service.dart';
+import 'package:todo_pet/features/settings/domain/display_settings.dart';
+import 'package:todo_pet/features/shop/domain/shop_items.dart';
+import 'package:todo_pet/features/todo/data/todo_service.dart';
+import 'package:todo_pet/features/todo/domain/todo_enums.dart';
+import 'package:todo_pet/features/todo/domain/todo_rules.dart';
+
+DateTime now() => DateTime(2026, 12, 3, 9);
+
+/// 모든 표를 채운다: 온보딩(펫·프로필), 체크리스트·반복 할일, 완료(회차·포인트),
+/// 아이템(놓은 소품 포함), 프리즈, 설정.
+Future<void> fill(AppDatabase db, {required String petName}) async {
+  final points = PointService(db, now);
+  final pets = PetService(db, points, now);
+  final todos = TodoService(db, points, now);
+  await OnboardingService(db, pets).finish(speciesId: 'cat', petName: petName);
+  await todos.add(
+    const TodoDraft(
+      type: TodoType.checklist,
+      title: '장보기',
+      date: '2026-12-03',
+      items: ['우유', '빵'],
+    ),
+  );
+  await todos.add(
+    const TodoDraft(
+      type: TodoType.repeat,
+      title: '물',
+      repeatWeekdays: TodoRules.everyDay,
+    ),
+  );
+  final habit = (await todos.todayList()).firstWhere(
+    (t) => t.todo.type == TodoType.repeat,
+  );
+  await todos.complete(habit.todo.id);
+  await db
+      .into(db.pointHistory)
+      .insert(
+        PointHistoryCompanion.insert(
+          amount: -60,
+          reason: PointReason.values.last,
+          date: '2026-12-03',
+          itemId: const Value('prop_cushion'),
+          createdAt: now(),
+        ),
+      );
+  await db
+      .into(db.ownedItems)
+      .insert(
+        OwnedItemsCompanion.insert(
+          itemId: 'prop_cushion',
+          kind: ItemKind.prop,
+          acquiredAt: now(),
+          placedX: const Value(0.25),
+          placedY: const Value(0.75),
+        ),
+      );
+  await db
+      .into(db.streakFreezes)
+      .insert(StreakFreezesCompanion.insert(date: '2026-12-02', usedAt: now()));
+  await SettingsService(db).setTheme(ThemeSetting.dark);
+}
+
+/// 표마다 모든 행.
+Future<List<List<DataClass>>> dump(AppDatabase db) async => [
+  await db.select(db.todos).get(),
+  await db.select(db.checklistItems).get(),
+  await db.select(db.todoOccurrences).get(),
+  await db.select(db.pointHistory).get(),
+  await db.select(db.pets).get(),
+  await db.select(db.userProfile).get(),
+  await db.select(db.ownedItems).get(),
+  await db.select(db.streakFreezes).get(),
+];
+
+void main() {
+  late AppDatabase source;
+  late AppDatabase target;
+
+  // 내보내는 DB와 받는 DB를 일부러 따로(메모리 DB 2개) 연다.
+  setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
+
+  setUp(() {
+    source = AppDatabase(NativeDatabase.memory());
+    target = AppDatabase(NativeDatabase.memory());
+  });
+  tearDown(() async {
+    await source.close();
+    await target.close();
+  });
+
+  test('파일 이름은 날짜를 담는다', () {
+    expect(
+      BackupService.fileName(DateTime(2026, 1, 5)),
+      'todopet_backup_20260105.json',
+    );
+  });
+
+  test('내보낸 파일을 가져오면 모든 표가 똑같아지고 원래 데이터는 사라진다 (PRD 3.11)', () async {
+    await fill(source, petName: '나비');
+    await fill(target, petName: '다른펫');
+    await target
+        .into(target.streakFreezes)
+        .insert(
+          StreakFreezesCompanion.insert(date: '2026-11-30', usedAt: now()),
+        );
+
+    final text = await BackupService(source).exportJson(now());
+    final json = jsonDecode(text) as Map<String, dynamic>;
+    expect(json['app'], 'todopet');
+    expect(json['schemaVersion'], source.schemaVersion);
+
+    final service = BackupService(target);
+    await service.restore(service.parse(text));
+
+    final expected = await dump(source);
+    expect(expected.every((rows) => rows.isNotEmpty), isTrue);
+    expect(await dump(target), expected);
+    expect(
+      (await PetService(
+        target,
+        PointService(target, now),
+        now,
+      ).activePet())?.pet.name,
+      '나비',
+    );
+  });
+
+  group('이 앱 파일이 아니면 거절하고 지금 데이터를 그대로 둔다', () {
+    for (final (name, text) in [
+      ('JSON이 아님', 'hello'),
+      ('다른 앱 파일', '{"app": "other", "format": 1, "schemaVersion": 5}'),
+      ('표가 빠짐', '{"app": "todopet", "format": 1, "schemaVersion": 5}'),
+      ('목록이 아님', '[1, 2]'),
+    ]) {
+      test(name, () async {
+        await fill(target, petName: '나비');
+        final before = await dump(target);
+        expect(
+          () => BackupService(target).parse(text),
+          throwsA(isA<InvalidBackupFile>()),
+        );
+        expect(await dump(target), before);
+      });
+    }
+
+    test('행의 값 타입이 다름', () async {
+      await fill(source, petName: '나비');
+      final json =
+          jsonDecode(await BackupService(source).exportJson(now()))
+              as Map<String, dynamic>;
+      ((json['tables'] as Map)['pets'] as List).first['stage'] = '일';
+      expect(
+        () => BackupService(target).parse(jsonEncode(json)),
+        throwsA(isA<InvalidBackupFile>()),
+      );
+    });
+
+    test('프로필이 1행이 아님', () async {
+      final json =
+          jsonDecode(await BackupService(source).exportJson(now()))
+              as Map<String, dynamic>;
+      (json['tables'] as Map)['user_profile'] = [];
+      expect(
+        () => BackupService(target).parse(jsonEncode(json)),
+        throwsA(isA<InvalidBackupFile>()),
+      );
+    });
+  });
+
+  test('더 새 버전 앱에서 만든 파일은 거절한다', () async {
+    final json =
+        jsonDecode(await BackupService(source).exportJson(now()))
+            as Map<String, dynamic>;
+    for (final key in ['schemaVersion', 'format']) {
+      final newer = Map<String, dynamic>.of(json)
+        ..[key] = (json[key] as int) + 1;
+      expect(
+        () => BackupService(target).parse(jsonEncode(newer)),
+        throwsA(isA<BackupFromNewerApp>()),
+      );
+    }
+  });
+
+  test('넣다가 실패하면 지금 데이터가 그대로 남는다', () async {
+    await fill(source, petName: '나비');
+    await fill(target, petName: '다른펫');
+    final before = await dump(target);
+    final json =
+        jsonDecode(await BackupService(source).exportJson(now()))
+            as Map<String, dynamic>;
+    // 같은 아이템을 두 번 (기본 키 중복)
+    final items = (json['tables'] as Map)['owned_items'] as List;
+    items.add(items.first);
+
+    final service = BackupService(target);
+    final backup = service.parse(jsonEncode(json));
+    await expectLater(
+      service.restore(backup),
+      throwsA(isA<InvalidBackupFile>()),
+    );
+    expect(await dump(target), before);
+  });
+}

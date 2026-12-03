@@ -12,18 +12,23 @@ class DataResetService {
   final AppDatabase _db;
 
   Future<void> resetAll() => _db.transaction(() async {
-    // 다른 표를 가리키는(외래 키) 표부터 지운다.
-    await _db.delete(_db.pointHistory).go();
-    await _db.delete(_db.checklistItems).go();
-    await _db.delete(_db.todoOccurrences).go();
-    await _db.delete(_db.todos).go();
-    await _db.delete(_db.ownedItems).go();
-    await _db.delete(_db.streakFreezes).go();
-    await _db.delete(_db.userProfile).go();
-    await _db.delete(_db.pets).go();
+    await deleteAllUserData(_db);
     // DB를 처음 만들 때와 같은 빈 프로필 1행 (온보딩 전, 설정은 기본값)
     await _db.into(_db.userProfile).insert(const UserProfileCompanion());
   });
+}
+
+/// 모든 표의 행을 지운다(프로필 포함). 초기화·가져오기가 트랜잭션 안에서 부른다.
+Future<void> deleteAllUserData(AppDatabase db) async {
+  // 다른 표를 가리키는(외래 키) 표부터 지운다.
+  await db.delete(db.pointHistory).go();
+  await db.delete(db.checklistItems).go();
+  await db.delete(db.todoOccurrences).go();
+  await db.delete(db.todos).go();
+  await db.delete(db.ownedItems).go();
+  await db.delete(db.streakFreezes).go();
+  await db.delete(db.userProfile).go();
+  await db.delete(db.pets).go();
 }
 
 final dataResetServiceProvider = Provider<DataResetService>(

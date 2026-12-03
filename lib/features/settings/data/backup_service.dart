@@ -1,0 +1,167 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/db/app_database.dart';
+import '../../../core/db/database_provider.dart';
+import '../../../core/error/app_exception.dart';
+import 'data_reset_service.dart';
+
+/// 데이터 내보내기·가져오기 (PRD 3.11). 모든 표를 JSON 파일 하나로 만들고,
+/// 그 파일로 지금 데이터를 통째로 바꾼다.
+///
+/// 파일 모양: `{"app": "todopet", "format": 1, "schemaVersion": 5, "exportedAt": …,
+/// "tables": {"todos": [...], ...}}`. 행은 Drift 데이터 클래스의 toJson 그대로다.
+class BackupService {
+  BackupService(this._db);
+
+  final AppDatabase _db;
+
+  static const appId = 'todopet';
+
+  /// 파일 형식 버전. 파일 모양(겉 구조)이 바뀌면 올린다.
+  static const formatVersion = 1;
+
+  /// 내보낸 파일 이름 (예: todopet_backup_20261203.json).
+  static String fileName(DateTime now) {
+    String two(int v) => v.toString().padLeft(2, '0');
+    return 'todopet_backup_${now.year}${two(now.month)}${two(now.day)}.json';
+  }
+
+  /// 모든 표를 JSON 문자열로 만든다.
+  Future<String> exportJson(DateTime now) async {
+    List<Map<String, dynamic>> rows(List<DataClass> list) => [
+      for (final r in list) r.toJson(),
+    ];
+    final tables = <String, Object>{
+      'todos': rows(await _db.select(_db.todos).get()),
+      'checklist_items': rows(await _db.select(_db.checklistItems).get()),
+      'todo_occurrences': rows(await _db.select(_db.todoOccurrences).get()),
+      'point_history': rows(await _db.select(_db.pointHistory).get()),
+      'pets': rows(await _db.select(_db.pets).get()),
+      'user_profile': rows(await _db.select(_db.userProfile).get()),
+      'owned_items': rows(await _db.select(_db.ownedItems).get()),
+      'streak_freezes': rows(await _db.select(_db.streakFreezes).get()),
+    };
+    return jsonEncode({
+      'app': appId,
+      'format': formatVersion,
+      'schemaVersion': _db.schemaVersion,
+      'exportedAt': now.toIso8601String(),
+      'tables': tables,
+    });
+  }
+
+  /// 파일 내용을 읽어 검사한다. DB는 건드리지 않는다.
+  /// 이 앱 파일이 아니면 [InvalidBackupFile], 더 새 버전 앱 파일이면 [BackupFromNewerApp].
+  Backup parse(String text) {
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(text);
+    } on FormatException {
+      throw const InvalidBackupFile();
+    }
+    if (decoded is! Map<String, dynamic> || decoded['app'] != appId) {
+      throw const InvalidBackupFile();
+    }
+    final format = decoded['format'];
+    final schema = decoded['schemaVersion'];
+    if (format is! int || schema is! int) throw const InvalidBackupFile();
+    if (format > formatVersion || schema > _db.schemaVersion) {
+      throw const BackupFromNewerApp();
+    }
+    // 스키마를 올리면 여기서 예전 버전 파일의 행을 새 모양으로 바꿔 받는다.
+    // 지금은 내보내기가 v5에서 처음 생겨 예전 버전 파일이 없다.
+    if (schema != _db.schemaVersion) throw const InvalidBackupFile();
+
+    try {
+      final tables = decoded['tables'] as Map<String, dynamic>;
+      List<T> read<T>(String key, T Function(Map<String, dynamic>) fromJson) =>
+          [
+            for (final r in tables[key] as List)
+              fromJson(r as Map<String, dynamic>),
+          ];
+      final backup = Backup(
+        todos: read('todos', Todo.fromJson),
+        checklistItems: read('checklist_items', ChecklistItem.fromJson),
+        todoOccurrences: read('todo_occurrences', TodoOccurrence.fromJson),
+        pointHistory: read('point_history', PointHistoryData.fromJson),
+        pets: read('pets', Pet.fromJson),
+        userProfile: read('user_profile', UserProfileData.fromJson),
+        ownedItems: read('owned_items', OwnedItem.fromJson),
+        streakFreezes: read('streak_freezes', StreakFreeze.fromJson),
+      );
+      // 프로필은 항상 1행(id = 1)
+      if (backup.userProfile.length != 1 || backup.userProfile.single.id != 1) {
+        throw const InvalidBackupFile();
+      }
+      return backup;
+    } on AppException {
+      rethrow;
+    } catch (_) {
+      // 키가 없거나 타입이 맞지 않음(TypeError 등)
+      throw const InvalidBackupFile();
+    }
+  }
+
+  /// 지금 데이터를 모두 지우고 [backup]으로 바꾼다. 한 트랜잭션이라 중간에 실패하면
+  /// 지금 데이터가 그대로 남고 [InvalidBackupFile]을 던진다.
+  Future<void> restore(Backup backup) async {
+    try {
+      await _db.transaction(() async {
+        await deleteAllUserData(_db);
+        Future<void> put<T extends Table, D>(
+          TableInfo<T, D> table,
+          List<Insertable<D>> rows,
+        ) async {
+          for (final r in rows) {
+            await _db.into(table).insert(r);
+          }
+        }
+
+        // 다른 표를 가리키는(외래 키) 표는 가리키는 대상 다음에 넣는다.
+        await put(_db.todos, backup.todos);
+        await put(_db.checklistItems, backup.checklistItems);
+        await put(_db.todoOccurrences, backup.todoOccurrences);
+        await put(_db.pointHistory, backup.pointHistory);
+        await put(_db.pets, backup.pets);
+        await put(_db.userProfile, backup.userProfile);
+        await put(_db.ownedItems, backup.ownedItems);
+        await put(_db.streakFreezes, backup.streakFreezes);
+      });
+    } on AppException {
+      rethrow;
+    } catch (_) {
+      // 같은 id가 두 번 있거나 가리키는 행이 없는 등 DB 규칙 위반
+      throw const InvalidBackupFile();
+    }
+  }
+}
+
+/// 검사를 마친 내보내기 파일 내용.
+class Backup {
+  const Backup({
+    required this.todos,
+    required this.checklistItems,
+    required this.todoOccurrences,
+    required this.pointHistory,
+    required this.pets,
+    required this.userProfile,
+    required this.ownedItems,
+    required this.streakFreezes,
+  });
+
+  final List<Todo> todos;
+  final List<ChecklistItem> checklistItems;
+  final List<TodoOccurrence> todoOccurrences;
+  final List<PointHistoryData> pointHistory;
+  final List<Pet> pets;
+  final List<UserProfileData> userProfile;
+  final List<OwnedItem> ownedItems;
+  final List<StreakFreeze> streakFreezes;
+}
+
+final backupServiceProvider = Provider<BackupService>(
+  (ref) => BackupService(ref.watch(appDatabaseProvider)),
+);

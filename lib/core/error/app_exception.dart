@@ -86,3 +86,14 @@ class ItemNotOwned extends AppException {
 class FreezeFull extends AppException {
   const FreezeFull() : super('프리즈는 2개까지만 가질 수 있어요.');
 }
+
+/// 가져오려는 파일이 이 앱이 내보낸 파일이 아니거나 내용이 망가짐 (PRD 3.11).
+class InvalidBackupFile extends AppException {
+  const InvalidBackupFile() : super('투두펫에서 내보낸 파일이 아니거나 내용이 망가졌어요.');
+}
+
+/// 더 새 버전 앱에서 내보낸 파일 (PRD 3.11).
+class BackupFromNewerApp extends AppException {
+  const BackupFromNewerApp()
+    : super('더 새 버전 앱에서 만든 파일이에요. 앱을 업데이트한 뒤 가져와 주세요.');
+}
