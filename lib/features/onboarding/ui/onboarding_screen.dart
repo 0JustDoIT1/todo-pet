@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/db/database_provider.dart';
 import '../../../core/error/app_exception.dart';
 import '../../pet/ui/pet_picker_sheet.dart';
 import '../data/onboarding_service.dart';
@@ -26,6 +27,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       await ref
           .read(onboardingServiceProvider)
           .finish(speciesId: pet.speciesId, petName: pet.name);
+      // DB 연결을 새로 열어 화면마다 들고 있던 값(초기화 전 값 포함)을 모두 버린다.
+      // 그래야 새 펫·포인트가 홈·상점에 바로 맞게 보인다.
+      ref.invalidate(appDatabaseProvider);
       ref.invalidate(onboardingDoneProvider);
     } on AppException catch (e) {
       if (mounted) {

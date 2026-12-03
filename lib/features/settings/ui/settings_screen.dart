@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/db/database_provider.dart';
+import '../../../core/ui/main_tab.dart';
+import '../data/data_reset_service.dart';
 import '../data/settings_service.dart';
 import '../domain/display_settings.dart';
 
-/// 설정 (PRD 3.11): 화면(글씨 크기·테마), 정보(오픈소스 라이선스·그림 출처).
+/// 설정 (PRD 3.11): 화면(글씨 크기·테마), 데이터(초기화), 정보(오픈소스 라이선스·그림 출처).
 /// 펫 교체·이름 변경은 상점 '펫' 탭으로 옮김(PRD 3.8).
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -40,6 +43,19 @@ class SettingsScreen extends ConsumerWidget {
             onChanged: service.setTheme,
           ),
           const Divider(height: 24),
+          ListTile(title: Text('데이터', style: theme.textTheme.titleMedium)),
+          ListTile(
+            leading: Icon(
+              Icons.delete_forever_outlined,
+              color: theme.colorScheme.error,
+            ),
+            title: Text(
+              '데이터 초기화',
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
+            onTap: () => _confirmReset(context, ref),
+          ),
+          const Divider(height: 24),
           ListTile(title: Text('정보', style: theme.textTheme.titleMedium)),
           ListTile(
             leading: const Icon(Icons.description_outlined),
@@ -55,6 +71,50 @@ class SettingsScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  /// 데이터 초기화: 두 번 확인한 뒤 모두 지우고 시작 화면부터 다시 (PRD 3.11).
+  Future<void> _confirmReset(BuildContext context, WidgetRef ref) async {
+    Future<bool> ask(String title, String body, String action) async =>
+        await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(title),
+            content: Text(body),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('취소'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(
+                  action,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+
+    if (!await ask(
+      '모든 데이터를 지울까요?',
+      '할일, 포인트, 펫, 아이템, 설정이 모두 지워지고 처음부터 시작해요.',
+      '지우기',
+    )) {
+      return;
+    }
+    if (!context.mounted) return;
+    if (!await ask('정말 지울까요?', '지운 데이터는 되돌릴 수 없어요.', '모두 지우기')) {
+      return;
+    }
+    await ref.read(dataResetServiceProvider).resetAll();
+    // 다시 시작하면 홈 탭부터
+    ref.read(mainTabProvider.notifier).select(MainTab.home);
+    // DB 연결을 새로 열어 화면마다 들고 있던 값을 모두 버린다. 온보딩 전 상태라
+    // 앱이 시작 화면으로 돌아간다.
+    ref.invalidate(appDatabaseProvider);
   }
 
   /// 그림 출처. ASSETS.md와 같은 내용을 유지한다.
