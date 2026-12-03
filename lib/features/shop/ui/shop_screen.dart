@@ -164,7 +164,8 @@ class _PetTab extends ConsumerWidget {
             spacing: 16,
             children: [
               Text(
-                '${species.name} 계열 · ${species.defaultName}',
+                // 종류(고양이 등)는 화면에 쓰지 않는다. 펫은 이름으로만 (2026-12-03)
+                species.defaultName,
                 style: text.titleLarge,
                 textAlign: TextAlign.center,
               ),

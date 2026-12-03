@@ -14,7 +14,6 @@ import '../../pet/data/pet_service.dart';
 import '../../pet/domain/pet_rules.dart';
 import '../../pet/domain/foods.dart';
 import '../../pet/domain/pet_expression_rules.dart';
-import '../../pet/domain/species.dart';
 import '../../pet/ui/feed_sheet.dart';
 import '../../pet/ui/pet_actions.dart';
 import '../../pet/ui/pet_picker_sheet.dart';
@@ -384,7 +383,6 @@ class _StatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final species = speciesById(view.pet.speciesId);
     // 다음 단계까지의 애정도. 마지막 단계면 숫자만 (PRD 3.7).
     final next = PetRules.nextStageAffection(view.pet.stage);
     return Container(
@@ -404,13 +402,6 @@ class _StatusCard extends StatelessWidget {
             style: Theme.of(context).textTheme.titleMedium,
             overflow: TextOverflow.ellipsis,
           ),
-          if (species != null)
-            Text(
-              species.name,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: context.palette.inkSoft),
-            ),
           _StatBar(
             icon: Icons.sentiment_satisfied_alt,
             label: '기분',
