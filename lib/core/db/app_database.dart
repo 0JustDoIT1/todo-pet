@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import '../../features/pet/domain/pet_event_kind.dart';
 import '../../features/points/domain/point_reason.dart';
 import '../../features/settings/domain/display_settings.dart';
 import '../../features/shop/domain/shop_items.dart';
@@ -20,6 +21,7 @@ part 'app_database.g.dart';
     UserProfile,
     OwnedItems,
     StreakFreezes,
+    PetEvents,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -29,7 +31,7 @@ class AppDatabase extends _$AppDatabase {
 
   // 스키마를 바꾸면 버전을 올리고 `dart run drift_dev make-migrations`를 실행한다.
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -78,6 +80,11 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(p, p.favoriteBackgroundId);
         await m.addColumn(p, p.favoriteFoodKnown);
         await m.addColumn(p, p.favoriteBackgroundKnown);
+      },
+      // v8: 펫 이벤트(일기장)
+      from7To8: (m, schema) async {
+        await m.createTable(schema.petEvents);
+        await m.createIndex(schema.petEventsPet);
       },
     ),
     beforeOpen: (details) async {

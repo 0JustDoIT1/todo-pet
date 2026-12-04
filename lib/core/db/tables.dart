@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../features/pet/domain/pet_event_kind.dart';
 import '../../features/points/domain/point_reason.dart';
 import '../../features/settings/domain/display_settings.dart';
 import '../../features/shop/domain/shop_items.dart';
@@ -98,6 +99,21 @@ class Pets extends Table {
       boolean().withDefault(const Constant(false))();
   BoolColumn get favoriteBackgroundKnown =>
       boolean().withDefault(const Constant(false))();
+}
+
+/// 펫 이벤트 (v8, PRD 3.13). 일기장에 쓴다. 추가만 하고 수정·삭제하지 않는다.
+@TableIndex(name: 'pet_events_pet', columns: {#petId})
+class PetEvents extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get petId => integer().references(Pets, #id)();
+  TextColumn get kind => textEnum<PetEventKind>()();
+
+  /// 종류마다 다름: 단계, 먹이 등급 id, 배경 id. 입양은 비어 있음.
+  TextColumn get value => text().nullable()();
+
+  /// 현지 'yyyy-MM-dd'.
+  TextColumn get date => text()();
+  DateTimeColumn get createdAt => dateTime()();
 }
 
 /// 항상 1행(id = 1).

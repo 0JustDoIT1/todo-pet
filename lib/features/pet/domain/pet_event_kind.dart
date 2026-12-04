@@ -1,0 +1,17 @@
+/// 펫 이벤트 종류 (PRD 3.13). 이름이 DB에 저장되므로 바꾸지 않는다.
+enum PetEventKind {
+  /// 함께하기 시작함(온보딩·입양). value 없음
+  adopted,
+
+  /// 단계가 오름. value = 오른 단계
+  grew,
+
+  /// 좋아하는 먹이를 알게 됨. value = 먹이 등급 id
+  foundFood,
+
+  /// 좋아하는 방을 알게 됨. value = 배경 id
+  foundBackground,
+
+  /// 먹이를 먹음. value = 먹이 등급 id (포인트 이력에는 어느 펫이 먹었는지 없어서 따로 남긴다)
+  fed,
+}

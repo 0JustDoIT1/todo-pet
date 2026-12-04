@@ -4206,6 +4206,412 @@ class StreakFreezesCompanion extends UpdateCompanion<StreakFreeze> {
   }
 }
 
+class $PetEventsTable extends PetEvents
+    with TableInfo<$PetEventsTable, PetEvent> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PetEventsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _petIdMeta = const VerificationMeta('petId');
+  @override
+  late final GeneratedColumn<int> petId = GeneratedColumn<int>(
+    'pet_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES pets (id)',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<PetEventKind, String> kind =
+      GeneratedColumn<String>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<PetEventKind>($PetEventsTable.$converterkind);
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<String> value = GeneratedColumn<String>(
+    'value',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<String> date = GeneratedColumn<String>(
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    petId,
+    kind,
+    value,
+    date,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pet_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PetEvent> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('pet_id')) {
+      context.handle(
+        _petIdMeta,
+        petId.isAcceptableOrUnknown(data['pet_id']!, _petIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_petIdMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
+      );
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PetEvent map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PetEvent(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      petId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pet_id'],
+      )!,
+      kind: $PetEventsTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value'],
+      ),
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}date'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PetEventsTable createAlias(String alias) {
+    return $PetEventsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<PetEventKind, String, String> $converterkind =
+      const EnumNameConverter<PetEventKind>(PetEventKind.values);
+}
+
+class PetEvent extends DataClass implements Insertable<PetEvent> {
+  final int id;
+  final int petId;
+  final PetEventKind kind;
+
+  /// 종류마다 다름: 단계, 먹이 등급 id, 배경 id. 입양은 비어 있음.
+  final String? value;
+
+  /// 현지 'yyyy-MM-dd'.
+  final String date;
+  final DateTime createdAt;
+  const PetEvent({
+    required this.id,
+    required this.petId,
+    required this.kind,
+    this.value,
+    required this.date,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['pet_id'] = Variable<int>(petId);
+    {
+      map['kind'] = Variable<String>(
+        $PetEventsTable.$converterkind.toSql(kind),
+      );
+    }
+    if (!nullToAbsent || value != null) {
+      map['value'] = Variable<String>(value);
+    }
+    map['date'] = Variable<String>(date);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  PetEventsCompanion toCompanion(bool nullToAbsent) {
+    return PetEventsCompanion(
+      id: Value(id),
+      petId: Value(petId),
+      kind: Value(kind),
+      value: value == null && nullToAbsent
+          ? const Value.absent()
+          : Value(value),
+      date: Value(date),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory PetEvent.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PetEvent(
+      id: serializer.fromJson<int>(json['id']),
+      petId: serializer.fromJson<int>(json['petId']),
+      kind: $PetEventsTable.$converterkind.fromJson(
+        serializer.fromJson<String>(json['kind']),
+      ),
+      value: serializer.fromJson<String?>(json['value']),
+      date: serializer.fromJson<String>(json['date']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'petId': serializer.toJson<int>(petId),
+      'kind': serializer.toJson<String>(
+        $PetEventsTable.$converterkind.toJson(kind),
+      ),
+      'value': serializer.toJson<String?>(value),
+      'date': serializer.toJson<String>(date),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  PetEvent copyWith({
+    int? id,
+    int? petId,
+    PetEventKind? kind,
+    Value<String?> value = const Value.absent(),
+    String? date,
+    DateTime? createdAt,
+  }) => PetEvent(
+    id: id ?? this.id,
+    petId: petId ?? this.petId,
+    kind: kind ?? this.kind,
+    value: value.present ? value.value : this.value,
+    date: date ?? this.date,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  PetEvent copyWithCompanion(PetEventsCompanion data) {
+    return PetEvent(
+      id: data.id.present ? data.id.value : this.id,
+      petId: data.petId.present ? data.petId.value : this.petId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      value: data.value.present ? data.value.value : this.value,
+      date: data.date.present ? data.date.value : this.date,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PetEvent(')
+          ..write('id: $id, ')
+          ..write('petId: $petId, ')
+          ..write('kind: $kind, ')
+          ..write('value: $value, ')
+          ..write('date: $date, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, petId, kind, value, date, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PetEvent &&
+          other.id == this.id &&
+          other.petId == this.petId &&
+          other.kind == this.kind &&
+          other.value == this.value &&
+          other.date == this.date &&
+          other.createdAt == this.createdAt);
+}
+
+class PetEventsCompanion extends UpdateCompanion<PetEvent> {
+  final Value<int> id;
+  final Value<int> petId;
+  final Value<PetEventKind> kind;
+  final Value<String?> value;
+  final Value<String> date;
+  final Value<DateTime> createdAt;
+  const PetEventsCompanion({
+    this.id = const Value.absent(),
+    this.petId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.value = const Value.absent(),
+    this.date = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  PetEventsCompanion.insert({
+    this.id = const Value.absent(),
+    required int petId,
+    required PetEventKind kind,
+    this.value = const Value.absent(),
+    required String date,
+    required DateTime createdAt,
+  }) : petId = Value(petId),
+       kind = Value(kind),
+       date = Value(date),
+       createdAt = Value(createdAt);
+  static Insertable<PetEvent> custom({
+    Expression<int>? id,
+    Expression<int>? petId,
+    Expression<String>? kind,
+    Expression<String>? value,
+    Expression<String>? date,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (petId != null) 'pet_id': petId,
+      if (kind != null) 'kind': kind,
+      if (value != null) 'value': value,
+      if (date != null) 'date': date,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  PetEventsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? petId,
+    Value<PetEventKind>? kind,
+    Value<String?>? value,
+    Value<String>? date,
+    Value<DateTime>? createdAt,
+  }) {
+    return PetEventsCompanion(
+      id: id ?? this.id,
+      petId: petId ?? this.petId,
+      kind: kind ?? this.kind,
+      value: value ?? this.value,
+      date: date ?? this.date,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (petId.present) {
+      map['pet_id'] = Variable<int>(petId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(
+        $PetEventsTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(value.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(date.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PetEventsCompanion(')
+          ..write('id: $id, ')
+          ..write('petId: $petId, ')
+          ..write('kind: $kind, ')
+          ..write('value: $value, ')
+          ..write('date: $date, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4219,6 +4625,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $UserProfileTable userProfile = $UserProfileTable(this);
   late final $OwnedItemsTable ownedItems = $OwnedItemsTable(this);
   late final $StreakFreezesTable streakFreezes = $StreakFreezesTable(this);
+  late final $PetEventsTable petEvents = $PetEventsTable(this);
   late final Index todosDate = Index(
     'todos_date',
     'CREATE INDEX todos_date ON todos (date)',
@@ -4230,6 +4637,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final Index pointHistoryDate = Index(
     'point_history_date',
     'CREATE INDEX point_history_date ON point_history (date)',
+  );
+  late final Index petEventsPet = Index(
+    'pet_events_pet',
+    'CREATE INDEX pet_events_pet ON pet_events (pet_id)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -4244,9 +4655,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     userProfile,
     ownedItems,
     streakFreezes,
+    petEvents,
     todosDate,
     todoOccurrencesDate,
     pointHistoryDate,
+    petEventsPet,
   ];
 }
 
@@ -5910,6 +6323,24 @@ final class $$PetsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$PetEventsTable, List<PetEvent>>
+  _petEventsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.petEvents,
+    aliasName: 'pets__id__pet_events__pet_id',
+  );
+
+  $$PetEventsTableProcessedTableManager get petEventsRefs {
+    final manager = $$PetEventsTableTableManager(
+      $_db,
+      $_db.petEvents,
+    ).filter((f) => f.petId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_petEventsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$PetsTableFilterComposer extends Composer<_$AppDatabase, $PetsTable> {
@@ -6011,6 +6442,31 @@ class $$PetsTableFilterComposer extends Composer<_$AppDatabase, $PetsTable> {
           }) => $$UserProfileTableFilterComposer(
             $db: $db,
             $table: $db.userProfile,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> petEventsRefs(
+    Expression<bool> Function($$PetEventsTableFilterComposer f) f,
+  ) {
+    final $$PetEventsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.petEvents,
+      getReferencedColumn: (t) => t.petId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PetEventsTableFilterComposer(
+            $db: $db,
+            $table: $db.petEvents,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -6195,6 +6651,31 @@ class $$PetsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> petEventsRefs<T extends Object>(
+    Expression<T> Function($$PetEventsTableAnnotationComposer a) f,
+  ) {
+    final $$PetEventsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.petEvents,
+      getReferencedColumn: (t) => t.petId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PetEventsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.petEvents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$PetsTableTableManager
@@ -6210,7 +6691,7 @@ class $$PetsTableTableManager
           $$PetsTableUpdateCompanionBuilder,
           (Pet, $$PetsTableReferences),
           Pet,
-          PrefetchHooks Function({bool userProfileRefs})
+          PrefetchHooks Function({bool userProfileRefs, bool petEventsRefs})
         > {
   $$PetsTableTableManager(_$AppDatabase db, $PetsTable table)
     : super(
@@ -6299,33 +6780,59 @@ class $$PetsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({userProfileRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (userProfileRefs) db.userProfile],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (userProfileRefs)
-                    await $_getPrefetchedDataByColumns<
-                      Pet,
-                      $PetsTable,
-                      UserProfileData,
-                      $UserProfileTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$PetsTableReferences
-                          ._userProfileRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$PetsTableReferences(db, table, p0).userProfileRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'active_pet_id',
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({userProfileRefs = false, petEventsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (userProfileRefs) db.userProfile,
+                    if (petEventsRefs) db.petEvents,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (userProfileRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Pet,
+                          $PetsTable,
+                          UserProfileData,
+                          $UserProfileTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PetsTableReferences
+                              ._userProfileRefsTable(db),
+                          managerFromTypedResult: (p0) => $$PetsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).userProfileRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'active_pet_id',
+                          typedResults: items,
+                        ),
+                      if (petEventsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Pet,
+                          $PetsTable,
+                          PetEvent,
+                          $PetEventsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$PetsTableReferences
+                              ._petEventsRefsTable(db),
+                          managerFromTypedResult: (p0) => $$PetsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).petEventsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'pet_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -6342,7 +6849,7 @@ typedef $$PetsTableProcessedTableManager =
       $$PetsTableUpdateCompanionBuilder,
       (Pet, $$PetsTableReferences),
       Pet,
-      PrefetchHooks Function({bool userProfileRefs})
+      PrefetchHooks Function({bool userProfileRefs, bool petEventsRefs})
     >;
 typedef $$UserProfileTableCreateCompanionBuilder =
     UserProfileCompanion Function({
@@ -7209,6 +7716,337 @@ typedef $$StreakFreezesTableProcessedTableManager =
       StreakFreeze,
       PrefetchHooks Function()
     >;
+typedef $$PetEventsTableCreateCompanionBuilder =
+    PetEventsCompanion Function({
+      Value<int> id,
+      required int petId,
+      required PetEventKind kind,
+      Value<String?> value,
+      required String date,
+      required DateTime createdAt,
+    });
+typedef $$PetEventsTableUpdateCompanionBuilder =
+    PetEventsCompanion Function({
+      Value<int> id,
+      Value<int> petId,
+      Value<PetEventKind> kind,
+      Value<String?> value,
+      Value<String> date,
+      Value<DateTime> createdAt,
+    });
+
+final class $$PetEventsTableReferences
+    extends BaseReferences<_$AppDatabase, $PetEventsTable, PetEvent> {
+  $$PetEventsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $PetsTable _petIdTable(_$AppDatabase db) =>
+      db.pets.createAlias('pet_events__pet_id__pets__id');
+
+  $$PetsTableProcessedTableManager get petId {
+    final $_column = $_itemColumn<int>('pet_id')!;
+
+    final manager = $$PetsTableTableManager(
+      $_db,
+      $_db.pets,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_petIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$PetEventsTableFilterComposer
+    extends Composer<_$AppDatabase, $PetEventsTable> {
+  $$PetEventsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<PetEventKind, PetEventKind, String> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$PetsTableFilterComposer get petId {
+    final $$PetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.petId,
+      referencedTable: $db.pets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PetsTableFilterComposer(
+            $db: $db,
+            $table: $db.pets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PetEventsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PetEventsTable> {
+  $$PetEventsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$PetsTableOrderingComposer get petId {
+    final $$PetsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.petId,
+      referencedTable: $db.pets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PetsTableOrderingComposer(
+            $db: $db,
+            $table: $db.pets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PetEventsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PetEventsTable> {
+  $$PetEventsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<PetEventKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+
+  GeneratedColumn<String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$PetsTableAnnotationComposer get petId {
+    final $$PetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.petId,
+      referencedTable: $db.pets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.pets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PetEventsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PetEventsTable,
+          PetEvent,
+          $$PetEventsTableFilterComposer,
+          $$PetEventsTableOrderingComposer,
+          $$PetEventsTableAnnotationComposer,
+          $$PetEventsTableCreateCompanionBuilder,
+          $$PetEventsTableUpdateCompanionBuilder,
+          (PetEvent, $$PetEventsTableReferences),
+          PetEvent,
+          PrefetchHooks Function({bool petId})
+        > {
+  $$PetEventsTableTableManager(_$AppDatabase db, $PetEventsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PetEventsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PetEventsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PetEventsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> petId = const Value.absent(),
+                Value<PetEventKind> kind = const Value.absent(),
+                Value<String?> value = const Value.absent(),
+                Value<String> date = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => PetEventsCompanion(
+                id: id,
+                petId: petId,
+                kind: kind,
+                value: value,
+                date: date,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int petId,
+                required PetEventKind kind,
+                Value<String?> value = const Value.absent(),
+                required String date,
+                required DateTime createdAt,
+              }) => PetEventsCompanion.insert(
+                id: id,
+                petId: petId,
+                kind: kind,
+                value: value,
+                date: date,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PetEventsTable, PetEvent>(table),
+                  $$PetEventsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({petId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (petId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.petId,
+                                referencedTable: $$PetEventsTableReferences
+                                    ._petIdTable(db),
+                                referencedColumn: $$PetEventsTableReferences
+                                    ._petIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PetEventsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PetEventsTable,
+      PetEvent,
+      $$PetEventsTableFilterComposer,
+      $$PetEventsTableOrderingComposer,
+      $$PetEventsTableAnnotationComposer,
+      $$PetEventsTableCreateCompanionBuilder,
+      $$PetEventsTableUpdateCompanionBuilder,
+      (PetEvent, $$PetEventsTableReferences),
+      PetEvent,
+      PrefetchHooks Function({bool petId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -7228,4 +8066,6 @@ class $AppDatabaseManager {
       $$OwnedItemsTableTableManager(_db, _db.ownedItems);
   $$StreakFreezesTableTableManager get streakFreezes =>
       $$StreakFreezesTableTableManager(_db, _db.streakFreezes);
+  $$PetEventsTableTableManager get petEvents =>
+      $$PetEventsTableTableManager(_db, _db.petEvents);
 }

@@ -11,6 +11,7 @@ import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
 import 'generated/schema_v7.dart' as v7;
+import 'generated/schema_v8.dart' as v8;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -248,6 +249,58 @@ void main() {
             favoriteBackgroundKnown: 0,
           ),
         ]);
+      },
+    );
+  });
+
+  // v7 펫이 v8로 올라가도 그대로 남고, 펫 이벤트 표는 비어 있다.
+  test('v7 → v8: 펫을 유지하고 펫 이벤트는 비어 있음', () async {
+    final updated = DateTime(2026, 12, 4, 9);
+    final pet = v7.PetsData(
+      id: 1,
+      speciesId: 'cat',
+      name: '나비',
+      stage: 2,
+      exp: 70,
+      mood: 60,
+      hunger: 50,
+      lastUpdatedAt: updated.millisecondsSinceEpoch ~/ 1000,
+      tapCount: 0,
+      tapDate: null,
+      lastTapGainAt: null,
+      favoriteFoodId: 'snack',
+      favoriteBackgroundId: 'bg_default',
+      favoriteFoodKnown: 1,
+      favoriteBackgroundKnown: 0,
+    );
+    await verifier.testWithDataIntegrity(
+      oldVersion: 7,
+      newVersion: 8,
+      createOld: v7.DatabaseAtV7.new,
+      createNew: v8.DatabaseAtV8.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) => batch.insert(oldDb.pets, pet),
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.pets).get(), [
+          v8.PetsData(
+            id: 1,
+            speciesId: 'cat',
+            name: '나비',
+            stage: 2,
+            exp: 70,
+            mood: 60,
+            hunger: 50,
+            lastUpdatedAt: updated.millisecondsSinceEpoch ~/ 1000,
+            tapCount: 0,
+            tapDate: null,
+            lastTapGainAt: null,
+            favoriteFoodId: 'snack',
+            favoriteBackgroundId: 'bg_default',
+            favoriteFoodKnown: 1,
+            favoriteBackgroundKnown: 0,
+          ),
+        ]);
+        expect(await newDb.select(newDb.petEvents).get(), isEmpty);
       },
     );
   });
