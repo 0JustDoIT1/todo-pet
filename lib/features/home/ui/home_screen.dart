@@ -16,6 +16,8 @@ import '../../pet/domain/pet_rules.dart';
 import '../../pet/domain/foods.dart';
 import '../../pet/domain/pet_expression_rules.dart';
 import '../../pet/ui/diary_screen.dart';
+import '../domain/day_phase.dart';
+import 'day_tint.dart';
 import '../../pet/ui/feed_sheet.dart';
 import '../../pet/ui/my_pets_screen.dart';
 import '../../pet/ui/pet_actions.dart';
@@ -200,6 +202,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final balance = ref.watch(balanceProvider).value;
     final background =
         ref.watch(equippedBackgroundProvider).value ?? defaultBackgroundId;
+    // 낮밤 (PRD 3.14). 1분마다 펫을 다시 읽을 때 함께 다시 그려 시간대가 바뀐다.
+    final tint = dayTint(DayPhaseRules.at(ref.watch(nowProvider)()));
 
     return Scaffold(
       body: SafeArea(
@@ -215,6 +219,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   Positioned.fill(
                     child: RoomBackground(backgroundId: background),
                   ),
+                  if (tint != null)
+                    Positioned.fill(child: DayTintLayer(color: tint)),
                   // 꾸미기 패널은 방 위에 겹쳐 띄운다. 바닥 영역 크기가 그대로여야
                   // 끌어 놓은 소품 위치(바닥 크기 비율)가 완료 뒤에도 같은 자리에 보인다.
                   // 소품은 패널보다 위에 그려 패널에 가려져도 끌어 옮길 수 있다.
@@ -241,7 +247,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     Center(child: Text('펫을 불러오지 못했어요: $e')),
                                 data: (view) => view == null
                                     ? _NoPet(onPick: _pickPet)
-                                    : _petStage(view),
+                                    : _petStage(view, tint),
                               ),
                             ),
                             // 돌보기·꾸미기는 방을 덜 가리게 오른쪽 아래 작은 동그라미로 둔다.
@@ -302,7 +308,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   /// 방 위의 상태 카드와 펫. 펫은 바닥(영역 아래쪽 약 60%)을 돌아다닌다.
-  Widget _petStage(PetView view) => LayoutBuilder(
+  /// [tint]는 낮밤 색. 소품·펫에도 방과 같은 색을 덮고, 상태 카드는 덮지 않는다.
+  Widget _petStage(PetView view, Color? tint) => LayoutBuilder(
     builder: (context, constraints) => Stack(
       children: [
         Positioned(
@@ -322,7 +329,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           right: 8,
           top: constraints.maxHeight * 0.38,
           bottom: 0,
-          child: PlacedPropsLayer(editing: _decorating),
+          child: DayTinted(
+            color: tint,
+            child: PlacedPropsLayer(editing: _decorating),
+          ),
         ),
         Positioned(
           left: 8,
@@ -332,14 +342,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           // 꾸미는 동안에는 펫이 패널 위를 걷지 않게 숨긴다(위치·상태는 유지).
           child: _HiddenWhile(
             hidden: _decorating,
-            child: PetRoamer(
-              speciesId: view.pet.speciesId,
-              stage: view.pet.stage,
-              expression: view.expression,
-              jumpSignal: _jump,
-              emote: _emote,
-              emoteSignal: _emoteSignal,
-              onTap: () => _tap(view),
+            child: DayTinted(
+              color: tint,
+              child: PetRoamer(
+                speciesId: view.pet.speciesId,
+                stage: view.pet.stage,
+                expression: view.expression,
+                jumpSignal: _jump,
+                emote: _emote,
+                emoteSignal: _emoteSignal,
+                onTap: () => _tap(view),
+              ),
             ),
           ),
         ),
