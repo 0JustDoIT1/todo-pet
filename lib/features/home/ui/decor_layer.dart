@@ -10,11 +10,19 @@ import '../../shop/ui/item_images.dart';
 import '../../shop/ui/shop_providers.dart';
 
 /// 방 바닥에 놓은 소품 (PRD 3.8). 위치는 영역 크기에 대한 비율로 저장한다.
-/// [editing]이면 끌어서 옮길 수 있고, 손을 떼면 저장한다.
+/// [editing]이면 소품을 눌러 고르고([onSelect]), 고른 소품([selectedId])만
+/// 끌어서 옮길 수 있다(손을 떼면 저장). 고르는 동안 다른 소품은 흐리게 보인다.
 class PlacedPropsLayer extends ConsumerStatefulWidget {
-  const PlacedPropsLayer({super.key, required this.editing});
+  const PlacedPropsLayer({
+    super.key,
+    required this.editing,
+    this.selectedId,
+    this.onSelect,
+  });
 
   final bool editing;
+  final String? selectedId;
+  final ValueChanged<String>? onSelect;
 
   static const propSize = 72.0;
 
@@ -38,13 +46,17 @@ class _PlacedPropsLayerState extends ConsumerState<PlacedPropsLayer> {
           (constraints.maxWidth - size).clamp(1, double.infinity).toDouble(),
           (constraints.maxHeight - size).clamp(1, double.infinity).toDouble(),
         );
-        // 아래쪽(앞)에 있는 소품을 나중에 그려 위에 보이게 한다.
+        // 아래쪽(앞)에 있는 소품을 나중에 그려 위에 보이게 한다. 고른 소품은 맨 위.
         final sorted = placed.toList()
           ..sort((a, b) => a.placedY!.compareTo(b.placedY!));
+        final selected = sorted.where((i) => i.itemId == widget.selectedId);
         return Stack(
           clipBehavior: Clip.none,
           children: [
-            for (final item in sorted)
+            for (final item in [
+              ...sorted.where((i) => i.itemId != widget.selectedId),
+              ...selected,
+            ])
               _prop(
                 item,
                 area,
@@ -59,48 +71,68 @@ class _PlacedPropsLayerState extends ConsumerState<PlacedPropsLayer> {
   Widget _prop(OwnedItem item, Size area, Offset pos) {
     const size = PlacedPropsLayer.propSize;
     final image = PropImage(item.itemId, size: size);
+    final selectedId = widget.selectedId;
+    final Widget child;
+    if (!widget.editing) {
+      child = image;
+    } else if (selectedId == null) {
+      // 고르기: 눌러서 옮길 소품을 고른다.
+      child = GestureDetector(
+        onTap: () => widget.onSelect?.call(item.itemId),
+        child: image,
+      );
+    } else if (selectedId != item.itemId) {
+      child = IgnorePointer(child: Opacity(opacity: 0.4, child: image));
+    } else {
+      child = GestureDetector(
+        onPanUpdate: (d) => setState(() {
+          final p = _dragging[item.itemId] ?? pos;
+          _dragging[item.itemId] = Offset(
+            (p.dx + d.delta.dx / area.width).clamp(0, 1),
+            (p.dy + d.delta.dy / area.height).clamp(0, 1),
+          );
+        }),
+        onPanEnd: (_) async {
+          final p = _dragging[item.itemId];
+          if (p == null) return;
+          await ref
+              .read(itemServiceProvider)
+              .placeProp(item.itemId, p.dx, p.dy);
+          ref.invalidate(ownedItemsProvider);
+          if (mounted) setState(() => _dragging.remove(item.itemId));
+        },
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.35),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: context.palette.pink, width: 3),
+          ),
+          child: image,
+        ),
+      );
+    }
     return Positioned(
       left: pos.dx * area.width,
       top: pos.dy * area.height,
       width: size,
       height: size,
-      child: !widget.editing
-          ? image
-          : GestureDetector(
-              onPanUpdate: (d) => setState(() {
-                final p = _dragging[item.itemId] ?? pos;
-                _dragging[item.itemId] = Offset(
-                  (p.dx + d.delta.dx / area.width).clamp(0, 1),
-                  (p.dy + d.delta.dy / area.height).clamp(0, 1),
-                );
-              }),
-              onPanEnd: (_) async {
-                final p = _dragging[item.itemId];
-                if (p == null) return;
-                await ref
-                    .read(itemServiceProvider)
-                    .placeProp(item.itemId, p.dx, p.dy);
-                ref.invalidate(ownedItemsProvider);
-                if (mounted) setState(() => _dragging.remove(item.itemId));
-              },
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.35),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: context.palette.pink, width: 2),
-                ),
-                child: image,
-              ),
-            ),
+      child: child,
     );
   }
 }
 
 /// 꾸미기 패널: 배경 바꾸기, 소품 놓기·치우기 (PRD 3.8).
 class DecoratePanel extends ConsumerWidget {
-  const DecoratePanel({super.key, required this.onDone});
+  const DecoratePanel({
+    super.key,
+    required this.onDone,
+    required this.onSelectProp,
+  });
 
   final VoidCallback onDone;
+
+  /// 소품 칸을 눌렀을 때 (홈이 패널을 숨기고 그 소품만 옮기게 한다).
+  final ValueChanged<String> onSelectProp;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -128,28 +160,20 @@ class DecoratePanel extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 8,
         children: [
-          Row(
-            children: [
-              Text('꾸미기', style: textTheme.titleLarge),
-              const Spacer(),
-              Text(
-                '소품은 끌어서 옮겨요',
-                style: textTheme.bodySmall?.copyWith(
-                  color: context.palette.inkSoft,
-                ),
-              ),
-            ],
-          ),
+          Text('꾸미기', style: textTheme.titleLarge),
           Text('배경', style: textTheme.titleSmall),
           SizedBox(
-            height: 64,
+            height: 60,
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
+                // 누르면 장착. 장착한 배경은 분홍 테두리.
                 for (final id in backgrounds)
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
-                    child: GestureDetector(
+                    child: _ItemTile(
+                      label: backgroundName(id) ?? id,
+                      selected: id == equipped,
                       onTap: () => runItemAction(context, ref, () async {
                         final fan = await service.equipBackground(id);
                         // 처음 좋아하는 방을 알게 되면 알려준다 (PRD 3.12).
@@ -157,20 +181,7 @@ class DecoratePanel extends ConsumerWidget {
                             ? null
                             : '${Josa.topic(fan)} 이 방을 정말 좋아해요!';
                       }),
-                      child: Opacity(
-                        opacity: id == equipped ? 1 : 0.55,
-                        child: Column(
-                          children: [
-                            BackgroundPreview(id, size: 40),
-                            Text(
-                              id == defaultBackgroundId
-                                  ? '기본 방'
-                                  : shopItemById(id)?.name ?? id,
-                              style: textTheme.labelSmall,
-                            ),
-                          ],
-                        ),
-                      ),
+                      child: BackgroundPreview(id, size: 44),
                     ),
                   ),
               ],
@@ -181,40 +192,26 @@ class DecoratePanel extends ConsumerWidget {
             Text('상점 소품 탭에서 소품을 사면 여기서 놓을 수 있어요', style: textTheme.bodySmall)
           else
             SizedBox(
-              height: 72,
+              height: 60,
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 children: [
+                  // 누르면 (안 놓았으면 가운데에 놓고) 그 소품을 옮기러 간다.
+                  // 놓은 소품은 분홍 테두리.
                   for (final p in props)
                     Padding(
                       padding: const EdgeInsets.only(right: 8),
-                      child: Column(
-                        children: [
-                          PropImage(p.itemId, size: 36),
-                          SizedBox(
-                            height: 28,
-                            child: TextButton(
-                              style: TextButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                ),
-                                minimumSize: Size.zero,
-                              ),
-                              onPressed: () =>
-                                  runItemAction(context, ref, () async {
-                                    p.placedX == null
-                                        ? await service.placeProp(
-                                            p.itemId,
-                                            0.5,
-                                            0.5,
-                                          )
-                                        : await service.removeProp(p.itemId);
-                                    return null;
-                                  }),
-                              child: Text(p.placedX == null ? '놓기' : '치우기'),
-                            ),
-                          ),
-                        ],
+                      child: _ItemTile(
+                        label: shopItemById(p.itemId)?.name ?? p.itemId,
+                        selected: p.placedX != null,
+                        onTap: p.placedX != null
+                            ? () => onSelectProp(p.itemId)
+                            : () => runItemAction(context, ref, () async {
+                                await service.placeProp(p.itemId, 0.5, 0.5);
+                                onSelectProp(p.itemId);
+                                return null;
+                              }),
+                        child: PropImage(p.itemId, size: 40),
                       ),
                     ),
                 ],
@@ -225,4 +222,43 @@ class DecoratePanel extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// 꾸미기 패널의 배경·소품 한 칸. 고른(장착·놓은) 것은 분홍 테두리와 옅은 분홍 바탕.
+class _ItemTile extends StatelessWidget {
+  const _ItemTile({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    required this.child,
+  });
+
+  /// 화면 읽기용 이름 (화면에는 글씨를 쓰지 않는다).
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: selected,
+    label: label,
+    excludeSemantics: true,
+    child: Material(
+      color: selected ? context.palette.pinkSoft : context.palette.cream,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(
+          color: selected ? context.palette.pink : context.palette.line,
+          width: selected ? 3 : 1.5,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: SizedBox.square(dimension: 56, child: Center(child: child)),
+      ),
+    ),
+  );
 }

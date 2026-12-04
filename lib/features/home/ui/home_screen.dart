@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/date/date_key.dart';
 import '../../../core/date/now_provider.dart';
+import '../../../core/db/app_database.dart';
 import '../../../core/error/app_exception.dart';
 import '../../../core/ui/app_theme.dart';
 import '../../../core/ui/main_tab.dart';
@@ -26,6 +27,7 @@ import '../../pet/ui/pet_providers.dart';
 import '../../pet/ui/pet_roamer.dart';
 import '../../pet/ui/pet_sprite.dart';
 import '../../pet/ui/stat_bar.dart';
+import '../../shop/data/item_service.dart';
 import '../../shop/domain/shop_items.dart';
 import '../../shop/ui/shop_providers.dart';
 import '../../todo/ui/todo_providers.dart';
@@ -35,7 +37,7 @@ import 'decor_layer.dart';
 import 'room_background.dart';
 
 /// 홈 (PRD 7장): 화면을 채우는 넓은 방 위에 돌아다니는 활성 펫(감정 아이콘), 상태 카드,
-/// 돌보기·꾸미기(오른쪽 아래 동그라미), 오늘 할일 요약.
+/// 오늘 할일 요약과 그 오른쪽 돌보기·꾸미기 동그라미.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -49,6 +51,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   final _random = math.Random();
   int _jump = 0;
   bool _decorating = false;
+
+  /// 꾸미는 중 옮기고 있는 소품. 있으면 패널을 숨기고 그 소품만 끌 수 있다.
+  String? _movingPropId;
   Emote? _emote;
   int _emoteSignal = 0;
 
@@ -221,18 +226,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                   if (tint != null)
                     Positioned.fill(child: DayTintLayer(color: tint)),
-                  // 꾸미기 패널은 방 위에 겹쳐 띄운다. 바닥 영역 크기가 그대로여야
-                  // 끌어 놓은 소품 위치(바닥 크기 비율)가 완료 뒤에도 같은 자리에 보인다.
-                  // 소품은 패널보다 위에 그려 패널에 가려져도 끌어 옮길 수 있다.
-                  if (_decorating)
-                    Positioned(
-                      left: 12,
-                      right: 12,
-                      bottom: 12,
-                      child: DecoratePanel(
-                        onDone: () => setState(() => _decorating = false),
-                      ),
-                    ),
                   Column(
                     children: [
                       Expanded(
@@ -250,54 +243,68 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     : _petStage(view, tint),
                               ),
                             ),
-                            // 돌보기·꾸미기는 방을 덜 가리게 오른쪽 아래 작은 동그라미로 둔다.
-                            // 펫이 돌아다니는 바닥 크기는 그대로다.
-                            if (pet.value != null)
-                              Positioned(
-                                right: 16,
-                                bottom: 12,
-                                child: _HiddenWhile(
-                                  hidden: _decorating,
-                                  child: Column(
-                                    spacing: 10,
-                                    children: [
-                                      _RoundButton(
-                                        label: '돌보기',
-                                        color: context.palette.butter,
-                                        icon: FoodIcon(
-                                          foods.first,
-                                          stage: pet.value!.pet.stage,
-                                          size: 30,
-                                        ),
-                                        onTap: () => _feed(pet.value!),
-                                      ),
-                                      _RoundButton(
-                                        label: '꾸미기',
-                                        color: context.palette.pinkSoft,
-                                        icon: Icon(
-                                          Icons.checkroom,
-                                          size: 28,
-                                          color: context.palette.ink,
-                                        ),
-                                        onTap: () =>
-                                            setState(() => _decorating = true),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
                           ],
                         ),
                       ),
+                      // 오늘 할 일 줄 오른쪽에 돌보기·꾸미기. 바닥(펫·소품 영역) 밖이라
+                      // 방을 가리지 않고, 소품도 이 줄에는 놓이지 않는다.
                       _HiddenWhile(
                         hidden: _decorating,
-                        child: const Padding(
-                          padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
-                          child: _TodaySummary(),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                          child: Row(
+                            spacing: 8,
+                            children: [
+                              const Expanded(child: _TodaySummary()),
+                              if (pet.value != null) ...[
+                                _RoundButton(
+                                  label: '돌보기',
+                                  color: context.palette.butter,
+                                  icon: FoodIcon(
+                                    foods.first,
+                                    stage: pet.value!.pet.stage,
+                                    size: 30,
+                                  ),
+                                  onTap: () => _feed(pet.value!),
+                                ),
+                                _RoundButton(
+                                  label: '꾸미기',
+                                  color: context.palette.pinkSoft,
+                                  icon: Icon(
+                                    Icons.checkroom,
+                                    size: 28,
+                                    color: context.palette.ink,
+                                  ),
+                                  onTap: () =>
+                                      setState(() => _decorating = true),
+                                ),
+                              ],
+                            ],
+                          ),
                         ),
                       ),
                     ],
                   ),
+                  // 꾸미기 패널은 방 위에 겹쳐 띄운다 (바닥 영역 크기가 그대로여야
+                  // 끌어 놓은 소품 위치(바닥 크기 비율)가 완료 뒤에도 같은 자리에 보인다).
+                  // 소품을 고르면 패널 대신 치우기·완료 줄만 보이고, 완료하면 패널로 돌아온다.
+                  if (_decorating)
+                    Positioned(
+                      left: 12,
+                      right: 12,
+                      bottom: 12,
+                      child: _movingPropId == null
+                          ? DecoratePanel(
+                              onDone: () => setState(() => _decorating = false),
+                              onSelectProp: (id) =>
+                                  setState(() => _movingPropId = id),
+                            )
+                          : _MovePropBar(
+                              onRemove: () => _removeMovingProp(),
+                              onDone: () =>
+                                  setState(() => _movingPropId = null),
+                            ),
+                    ),
                 ],
               ),
             ),
@@ -308,6 +315,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   /// 방 위의 상태 카드와 펫. 펫은 바닥(영역 아래쪽 약 60%)을 돌아다닌다.
+  /// 옮기던 소품을 방에서 치우고 꾸미기 패널로 돌아간다.
+  Future<void> _removeMovingProp() async {
+    final id = _movingPropId;
+    if (id == null) return;
+    await runItemAction(context, ref, () async {
+      await ref.read(itemServiceProvider).removeProp(id);
+      return null;
+    });
+    if (mounted) setState(() => _movingPropId = null);
+  }
+
   /// [tint]는 낮밤 색. 소품·펫에도 방과 같은 색을 덮고, 상태 카드는 덮지 않는다.
   Widget _petStage(PetView view, Color? tint) => LayoutBuilder(
     builder: (context, constraints) => Stack(
@@ -331,7 +349,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           bottom: 0,
           child: DayTinted(
             color: tint,
-            child: PlacedPropsLayer(editing: _decorating),
+            child: PlacedPropsLayer(
+              editing: _decorating,
+              selectedId: _movingPropId,
+              onSelect: (id) => setState(() => _movingPropId = id),
+            ),
           ),
         ),
         Positioned(
@@ -352,6 +374,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 emote: _emote,
                 emoteSignal: _emoteSignal,
                 onTap: () => _tap(view),
+                // 놓은 소품에 가끔 가서 논다 (PRD 3.15)
+                props: [
+                  for (final i
+                      in ref.watch(ownedItemsProvider).value ??
+                          const <OwnedItem>[])
+                    if (i.placedX != null && i.placedY != null)
+                      (id: i.itemId, pos: Offset(i.placedX!, i.placedY!)),
+                ],
+                propSize: PlacedPropsLayer.propSize,
               ),
             ),
           ),
@@ -530,7 +561,7 @@ class _StatusCard extends StatelessWidget {
   }
 }
 
-/// 돌보기·꾸미기 같은 작은 동그라미 버튼과 아래 이름.
+/// 돌보기·꾸미기 동그라미 버튼. 글씨 없이 그림만, 길게 누르면 이름이 보인다.
 class _RoundButton extends StatelessWidget {
   const _RoundButton({
     required this.label,
@@ -545,35 +576,46 @@ class _RoundButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: label,
-    excludeSemantics: true,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 2,
-      children: [
-        Material(
-          color: color,
-          shape: CircleBorder(
-            side: BorderSide(color: context.palette.ink, width: 2),
-          ),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onTap,
-            child: SizedBox.square(dimension: 56, child: Center(child: icon)),
-          ),
-        ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
-          decoration: BoxDecoration(
-            color: context.palette.paper.withValues(alpha: 0.9),
-            borderRadius: BorderRadius.circular(99),
-          ),
-          child: Text(label, style: Theme.of(context).textTheme.labelLarge),
-        ),
-      ],
+  Widget build(BuildContext context) => Tooltip(
+    message: label,
+    child: Material(
+      color: color,
+      shape: CircleBorder(
+        side: BorderSide(color: context.palette.ink, width: 2),
+      ),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox.square(dimension: 52, child: Center(child: icon)),
+      ),
     ),
+  );
+}
+
+/// 소품을 옮기는 동안 아래에 보이는 줄: 치우기(휴지통)와 완료.
+class _MovePropBar extends StatelessWidget {
+  const _MovePropBar({required this.onRemove, required this.onDone});
+
+  final VoidCallback onRemove;
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: 12,
+    children: [
+      _RoundButton(
+        label: '치우기',
+        color: context.palette.paper,
+        icon: Icon(Icons.delete_outline, size: 28, color: context.palette.ink),
+        onTap: onRemove,
+      ),
+      Expanded(
+        child: SizedBox(
+          height: 52,
+          child: FilledButton(onPressed: onDone, child: const Text('완료')),
+        ),
+      ),
+    ],
   );
 }
 
