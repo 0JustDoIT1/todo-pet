@@ -12,6 +12,7 @@ import '../../points/data/point_service.dart';
 import '../../points/domain/point_reason.dart';
 import '../../shop/domain/shop_items.dart';
 import '../domain/foods.dart';
+import '../domain/pet_event_kind.dart';
 import '../domain/pet_rules.dart';
 import '../domain/species.dart';
 import '../domain/taste_rules.dart';
@@ -63,6 +64,7 @@ TastePicker randomTaste([Random? random]) {
 }
 
 /// 펫 생성·먹이·탭·교체·취향 (PRD 3.3, 3.12).
+/// 입양·성장·취향 발견·먹이는 일기장용 펫 이벤트로 남긴다 (PRD 3.13).
 /// 배고픔·기분은 읽을 때 계산하고, 값이 바뀌는 동작에서만 저장한다.
 /// 기분 감소는 장착한 배경이 좋아하는 배경이면 줄어들므로, 배경을 바꾸기 전에
 /// [checkpointActive]로 지금 수치를 저장한다.
@@ -100,6 +102,7 @@ class PetService {
                 favoriteBackgroundId: Value(taste.backgroundId),
               ),
             );
+        await _event(id, PetEventKind.adopted);
         final profile = await _profile();
         if (profile.activePetId == null) {
           await _setProfileActive(id);
@@ -153,11 +156,14 @@ class PetService {
     final affection = pet.exp + effect.affection;
     final stage = PetRules.stageFor(stage: pet.stage, affection: affection);
     await _save(pet.id, after, exp: affection, stage: stage);
+    await _event(pet.id, PetEventKind.fed, food.id);
+    await _recordGrowth(pet.id, from: pet.stage, to: stage);
     final discovered = favorite && !pet.favoriteFoodKnown;
     if (discovered) {
       await (_db.update(_db.pets)..where((p) => p.id.equals(pet.id))).write(
         const PetsCompanion(favoriteFoodKnown: Value(true)),
       );
+      await _event(pet.id, PetEventKind.foundFood, food.id);
     }
     return FeedResult(
       view: await _view(await _getPet(pet.id)),
@@ -188,11 +194,12 @@ class PetService {
       mood: (stats.mood + PetRules.tapMood).clamp(0, 100).toDouble(),
     );
     final affection = pet.exp + PetRules.tapAffection;
+    final stage = PetRules.stageFor(stage: pet.stage, affection: affection);
     await _save(
       pet.id,
       after,
       exp: affection,
-      stage: PetRules.stageFor(stage: pet.stage, affection: affection),
+      stage: stage,
       tapCount:
           PetRules.tapsToday(
             tapCount: pet.tapCount,
@@ -203,6 +210,7 @@ class PetService {
       tapDate: today,
       lastTapGainAt: _now(),
     );
+    await _recordGrowth(pet.id, from: pet.stage, to: stage);
     return true;
   });
 
@@ -248,6 +256,7 @@ class PetService {
     await (_db.update(_db.pets)..where((p) => p.id.equals(pet.id))).write(
       const PetsCompanion(favoriteBackgroundKnown: Value(true)),
     );
+    await _event(pet.id, PetEventKind.foundBackground, equipped);
     return pet.name;
   }
 
@@ -307,7 +316,32 @@ class PetService {
     await (_db.update(_db.pets)..where((p) => p.id.equals(pet.id))).write(
       PetsCompanion(stage: Value(stage)),
     );
+    await _recordGrowth(pet.id, from: pet.stage, to: stage);
     return pet.copyWith(stage: stage);
+  }
+
+  /// 펫 이벤트 1건 (PRD 3.13).
+  Future<void> _event(int petId, PetEventKind kind, [String? value]) => _db
+      .into(_db.petEvents)
+      .insert(
+        PetEventsCompanion.insert(
+          petId: petId,
+          kind: kind,
+          value: Value(value),
+          date: dateKey(_now()),
+          createdAt: _now(),
+        ),
+      );
+
+  /// [from]에서 [to]로 오른 단계마다 성장 이벤트를 남긴다.
+  Future<void> _recordGrowth(
+    int petId, {
+    required int from,
+    required int to,
+  }) async {
+    for (var s = from + 1; s <= to; s++) {
+      await _event(petId, PetEventKind.grew, '$s');
+    }
   }
 
   Future<void> _save(

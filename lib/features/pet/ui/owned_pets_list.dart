@@ -96,7 +96,7 @@ class OwnedPetsList extends ConsumerWidget {
   static String _favoriteRoom(Pet pet) {
     final id = pet.favoriteBackgroundId;
     if (!pet.favoriteBackgroundKnown || id == null) return '?';
-    return id == defaultBackgroundId ? '기본 방' : shopItemById(id)?.name ?? '?';
+    return backgroundName(id) ?? '?';
   }
 
   Future<void> _switch(BuildContext context, WidgetRef ref, Pet pet) async {

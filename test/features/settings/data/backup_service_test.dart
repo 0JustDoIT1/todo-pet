@@ -85,6 +85,7 @@ Future<List<List<DataClass>>> dump(AppDatabase db) async => [
   await db.select(db.userProfile).get(),
   await db.select(db.ownedItems).get(),
   await db.select(db.streakFreezes).get(),
+  await db.select(db.petEvents).get(),
 ];
 
 void main() {
@@ -188,8 +189,9 @@ void main() {
     final json =
         jsonDecode(await BackupService(source).exportJson(now()))
             as Map<String, dynamic>;
-    // v5 파일 모양: 알림 설정 키가 없다
+    // v5 파일 모양: 알림 설정·취향 키와 펫 이벤트 표가 없다
     json['schemaVersion'] = 5;
+    (json['tables'] as Map).remove('pet_events');
     final profile =
         ((json['tables'] as Map)['user_profile'] as List).single
             as Map<String, dynamic>;
@@ -215,6 +217,8 @@ void main() {
     final pet = await target.select(target.pets).getSingle();
     expect(pet.favoriteFoodId, isNull);
     expect(pet.favoriteFoodKnown, isFalse);
+    // v8 펫 이벤트는 빈 표로 받는다
+    expect(await target.select(target.petEvents).get(), isEmpty);
   });
 
   test('v5보다 오래된 파일은 이 앱 파일로 보지 않는다', () async {

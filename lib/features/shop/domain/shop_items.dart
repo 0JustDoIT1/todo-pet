@@ -54,3 +54,7 @@ abstract final class FreezeRules {
 
   static bool canBuy({required int owned}) => owned < maxOwned;
 }
+
+/// 배경 이름. 기본 방도 포함한다.
+String? backgroundName(String id) =>
+    id == defaultBackgroundId ? '기본 방' : shopItemById(id)?.name;

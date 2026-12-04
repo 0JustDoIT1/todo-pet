@@ -15,6 +15,7 @@ import '../../pet/data/pet_service.dart';
 import '../../pet/domain/pet_rules.dart';
 import '../../pet/domain/foods.dart';
 import '../../pet/domain/pet_expression_rules.dart';
+import '../../pet/ui/diary_screen.dart';
 import '../../pet/ui/feed_sheet.dart';
 import '../../pet/ui/pet_actions.dart';
 import '../../pet/ui/pet_picker_sheet.dart';
@@ -297,7 +298,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _petStage(PetView view) => LayoutBuilder(
     builder: (context, constraints) => Stack(
       children: [
-        Positioned(left: 16, top: 12, child: _StatusCard(view: view)),
+        Positioned(
+          left: 16,
+          top: 12,
+          child: _StatusCard(
+            view: view,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const DiaryScreen()),
+            ),
+          ),
+        ),
         Positioned(
           left: 8,
           right: 8,
@@ -412,17 +422,18 @@ class _AttendancePill extends ConsumerWidget {
   }
 }
 
-/// 이름·단계와 기분·배고픔·애정도 게이지.
+/// 이름·단계와 기분·배고픔·애정도 게이지. 누르면 펫 일기장 (PRD 3.13).
 class _StatusCard extends StatelessWidget {
-  const _StatusCard({required this.view});
+  const _StatusCard({required this.view, required this.onTap});
 
   final PetView view;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     // 다음 단계까지의 애정도. 마지막 단계면 숫자만 (PRD 3.7).
     final next = PetRules.nextStageAffection(view.pet.stage);
-    return Container(
+    final card = Container(
       width: 210,
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
       decoration: BoxDecoration(
@@ -434,10 +445,22 @@ class _StatusCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 6,
         children: [
-          Text(
-            '${view.pet.name} · ${view.pet.stage}단계',
-            style: Theme.of(context).textTheme.titleMedium,
-            overflow: TextOverflow.ellipsis,
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${view.pet.name} · ${view.pet.stage}단계',
+                  style: Theme.of(context).textTheme.titleMedium,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Icon(
+                Icons.menu_book_rounded,
+                size: 18,
+                color: context.palette.inkSoft,
+                semanticLabel: '일기장',
+              ),
+            ],
           ),
           _StatBar(
             icon: Icons.sentiment_satisfied_alt,
@@ -463,6 +486,14 @@ class _StatusCard extends StatelessWidget {
                 : '${view.affection}/$next',
           ),
         ],
+      ),
+    );
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: card,
       ),
     );
   }

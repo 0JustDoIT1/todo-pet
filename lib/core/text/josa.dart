@@ -11,4 +11,8 @@ abstract final class Josa {
   /// '은/는': 냥이는, 콩은.
   static String topic(String word) =>
       '$word${hasFinalConsonant(word) ? '은' : '는'}';
+
+  /// '을/를': 쿠키를, 사료를.
+  static String object(String word) =>
+      '$word${hasFinalConsonant(word) ? '을' : '를'}';
 }

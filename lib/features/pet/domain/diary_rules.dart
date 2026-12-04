@@ -1,0 +1,112 @@
+import '../../../core/date/date_key.dart';
+import '../../../core/text/josa.dart';
+
+/// 일기 하루치를 만드는 재료 (PRD 3.13). 이름은 화면에 보일 글자로 미리 바꿔 넣는다.
+class DiaryDayInput {
+  const DiaryDayInput({
+    required this.date,
+    this.adopted = false,
+    this.grewTo,
+    this.foundFoodName,
+    this.foundRoomName,
+    this.attendanceStreak,
+    this.completed = 0,
+    this.bestFoodName,
+    this.fedCount = 0,
+  });
+
+  /// 'yyyy-MM-dd'
+  final String date;
+
+  /// 이날 함께하기 시작했는지.
+  final bool adopted;
+
+  /// 이날 오른 가장 높은 단계.
+  final int? grewTo;
+
+  /// 이날 알게 된 좋아하는 먹이·방 이름.
+  final String? foundFoodName;
+  final String? foundRoomName;
+
+  /// 이날 기준 출석 스트릭 (완료한 날만). 기념일(3·7·30)일 때만 문장이 된다.
+  final int? attendanceStreak;
+
+  /// 이날 완료한 할일 수.
+  final int completed;
+
+  /// 이날 먹은 가장 좋은 먹이 이름과 먹은 횟수.
+  final String? bestFoodName;
+  final int fedCount;
+}
+
+/// 일기 하루치.
+class DiaryDay {
+  const DiaryDay({required this.date, required this.lines});
+
+  final String date;
+  final List<String> lines;
+}
+
+/// 펫 일기 문장 규칙 (PRD 3.13). 할일 제목은 쓰지 않는다.
+abstract final class DiaryRules {
+  /// 하루 최대 문장 수.
+  static const maxLines = 3;
+
+  /// 출석 스트릭 기념일.
+  static const streakMilestones = {3, 7, 30};
+
+  /// 하루치 문장. 특별한 일(입양·성장·취향 발견·스트릭 기념) → 완료 → 먹이 순으로
+  /// [maxLines]개까지. 쓸 것이 없으면 빈 목록.
+  static List<String> lines(DiaryDayInput d) {
+    final streak = d.attendanceStreak;
+    final grewTo = d.grewTo;
+    final foundFood = d.foundFoodName;
+    final foundRoom = d.foundRoomName;
+    final bestFood = d.bestFoodName;
+    final lines = <String>[
+      if (d.adopted) '오늘부터 함께하게 됐어! 앞으로 잘 부탁해.',
+      if (grewTo != null) '오늘 $grewTo단계로 쑥 자랐어!',
+      if (foundFood != null) '내가 ${Josa.object(foundFood)} 제일 좋아하는 걸 들켰어!',
+      if (foundRoom != null) '$foundRoom에 있으면 기분이 정말 좋아!',
+      if (streak != null && streakMilestones.contains(streak))
+        '벌써 $streak일 연속으로 함께 해냈어!',
+      if (d.completed >= 5)
+        '오늘 할 일을 ${d.completed}개나 같이 끝냈어. 정말 대단해!'
+      else if (d.completed > 0)
+        '오늘 할 일 ${d.completed}개를 같이 끝냈어!',
+      if (bestFood != null)
+        d.fedCount > 1
+            ? '맛있는 ${Josa.object(bestFood)} 먹었어. 오늘은 ${d.fedCount}번이나 먹었어!'
+            : '맛있는 ${Josa.object(bestFood)} 먹었어!',
+    ];
+    return lines.take(maxLines).toList();
+  }
+
+  /// 날짜마다 일기를 만들고 최근 날짜부터 돌려준다. 문장이 없는 날은 뺀다.
+  static List<DiaryDay> days(Iterable<DiaryDayInput> inputs) {
+    final result = [
+      for (final d in inputs)
+        if (lines(d) case final l when l.isNotEmpty)
+          DiaryDay(date: d.date, lines: l),
+    ];
+    result.sort((a, b) => b.date.compareTo(a.date));
+    return result;
+  }
+
+  /// 날짜 제목: '오늘 · 12월 4일 금요일', '어제 · …', 그 전은 '12월 2일 수요일'.
+  /// 올해가 아니면 연도도 붙인다.
+  static String dateLabel(String date, String today) {
+    const weekdays = ['월', '화', '수', '목', '금', '토', '일'];
+    final p = date.split('-').map(int.parse).toList();
+    final weekday = weekdays[DateTime.utc(p[0], p[1], p[2]).weekday - 1];
+    final year = date.substring(0, 4) == today.substring(0, 4)
+        ? ''
+        : '${p[0]}년 ';
+    final label = '$year${p[1]}월 ${p[2]}일 $weekday요일';
+    return switch (daysBetween(date, today)) {
+      0 => '오늘 · $label',
+      1 => '어제 · $label',
+      _ => label,
+    };
+  }
+}

@@ -21,6 +21,7 @@ class DataResetService {
 /// 모든 표의 행을 지운다(프로필 포함). 초기화·가져오기가 트랜잭션 안에서 부른다.
 Future<void> deleteAllUserData(AppDatabase db) async {
   // 다른 표를 가리키는(외래 키) 표부터 지운다.
+  await db.delete(db.petEvents).go();
   await db.delete(db.pointHistory).go();
   await db.delete(db.checklistItems).go();
   await db.delete(db.todoOccurrences).go();
