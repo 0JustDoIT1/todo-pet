@@ -7,6 +7,7 @@ import 'package:flutter/scheduler.dart';
 import '../../../core/ui/app_theme.dart';
 import '../domain/pet_expression_rules.dart';
 import '../domain/pet_rules.dart';
+import '../domain/prop_play_rules.dart';
 import 'pet_sprite.dart';
 
 /// 홈 방 바닥을 돌아다니는 펫 (PRD 3.5). 부모가 정한 영역(바닥) 안에서 움직인다.
@@ -14,6 +15,7 @@ import 'pet_sprite.dart';
 ///   가는 방향에 따라 좌우 반전한다. 단계가 오를수록 크고 빠르다.
 /// - [jumpSignal]이 바뀌면(탭·먹이) 그 자리에서 기쁨 칸 + 점프.
 /// - [emoteSignal]이 바뀌면 머리 위에 [emote]를 잠깐 띄운다.
+/// - 멈춰 있다가 가끔 [props] 중 하나에 걸어가 소품마다 정한 행동을 한다 (PRD 3.15).
 class PetRoamer extends StatefulWidget {
   const PetRoamer({
     super.key,
@@ -24,6 +26,8 @@ class PetRoamer extends StatefulWidget {
     this.jumpSignal = 0,
     this.emote,
     this.emoteSignal = 0,
+    this.props = const [],
+    this.propSize = 72,
   });
 
   final String speciesId;
@@ -34,9 +38,19 @@ class PetRoamer extends StatefulWidget {
   final Emote? emote;
   final int emoteSignal;
 
+  /// 방에 놓인 소품. 펫과 같은 영역 기준이다.
+  final List<PropSpot> props;
+
+  /// 소품 그림 크기(dp). 소품 위치 비율을 화면 좌표로 바꿀 때 쓴다.
+  final double propSize;
+
   @override
   State<PetRoamer> createState() => _PetRoamerState();
 }
+
+/// 방에 놓인 소품 하나. [pos]는 영역에서 (영역 − 소품 크기)에 대한 소품 왼쪽 위 비율
+/// (PlacedPropsLayer와 같은 방식).
+typedef PropSpot = ({String id, Offset pos});
 
 class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
   final _random = math.Random();
@@ -68,6 +82,20 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
   Timer? _cheerTimer;
   Size _area = Size.zero;
 
+  // 소품 상호작용 (PRD 3.15)
+  /// 걸어가는 중인 소품.
+  PropSpot? _goingTo;
+
+  /// 지금 하고 있는 행동. 끝나면 null.
+  PropAction? _playing;
+  Duration _playUntil = Duration.zero;
+
+  /// 행동 중 다음 동작(공: 콩콩 뛰기, 방석: Zzz 다시 띄우기) 시각.
+  Duration _nextBeat = Duration.zero;
+
+  /// 소품 행동이 띄운 감정 아이콘. 부모가 감정 아이콘을 보내면 그쪽이 우선.
+  Emote? _ownEmote;
+
   PetMotion get _motion =>
       PetExpressionRules.motionFor(widget.stage, widget.expression);
 
@@ -89,7 +117,10 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
   void didUpdateWidget(PetRoamer old) {
     super.didUpdateWidget(old);
     if (old.jumpSignal != widget.jumpSignal) {
+      // 행동 중에도 탭하면 바로 반응한다.
       _walking = false;
+      _goingTo = null;
+      _playing = null;
       _pauseUntil = _last + const Duration(milliseconds: 1500);
       _jump.forward(from: 0);
       _cheerTimer?.cancel();
@@ -99,6 +130,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
       });
     }
     if (old.emoteSignal != widget.emoteSignal && widget.emote != null) {
+      _ownEmote = null;
       // 걷는 중에 Zzz는 어색해서 띄우지 않는다.
       if (!(widget.emote == Emote.sleep && _walking)) {
         _emotePop.forward(from: 0);
@@ -125,7 +157,15 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
 
     if (!m.roams) {
       // 배고프면 그 자리에 멈춰서 기다린다(먹이를 주면 다시 돌아다닌다).
-      if (_walking) setState(() => _walking = false);
+      _goingTo = null;
+      if (_walking || _playing != null) {
+        setState(() {
+          _walking = false;
+          _playing = null;
+        });
+      }
+    } else if (_playing != null) {
+      _tickPlay(elapsed);
     } else if (_walking) {
       // 영역 너비 기준 속도로 목표까지 걷는다(세로도 같은 실제 속도).
       final delta = _target - _pos;
@@ -134,6 +174,10 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
       if (px.distance <= step) {
         _pos = _target;
         _walking = false;
+        if (_startPlay(elapsed)) {
+          setState(() {});
+          return;
+        }
         _pauseUntil =
             elapsed +
             Duration(
@@ -154,6 +198,29 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
       }
       setState(() {});
     } else if (elapsed >= _pauseUntil && !_jump.isAnimating) {
+      // 가끔 소품에 간다. 배고프거나 우울하면 가지 않는다.
+      if (_random.nextDouble() < PropPlayRules.chance &&
+          PropPlayRules.canPlay(widget.expression)) {
+        final spots = [
+          for (final p in widget.props)
+            if (PropPlayRules.actionFor(p.id) != null) p,
+        ];
+        if (spots.isNotEmpty) {
+          final spot = spots[_random.nextInt(spots.length)];
+          final target = _standPoint(spot, PropPlayRules.actionFor(spot.id)!);
+          _goingTo = spot;
+          _target = target;
+          if ((_target - _pos).distance > 0.01) {
+            _facingLeft = _target.dx < _pos.dx;
+            _walking = true;
+            _walkClockMs = 0;
+          } else {
+            _startPlay(elapsed);
+          }
+          setState(() {});
+          return;
+        }
+      }
       _target = Offset(
         (_pos.dx + (_random.nextDouble() * 2 - 1) * m.maxStep).clamp(0, 1),
         (_pos.dy + (_random.nextDouble() * 2 - 1) * m.maxStep).clamp(0, 1),
@@ -168,8 +235,105 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     }
   }
 
+  /// 소품에 도착했으면 행동을 시작한다. 시작했으면 true.
+  bool _startPlay(Duration elapsed) {
+    final spot = _goingTo;
+    _goingTo = null;
+    // 걸어가는 사이 소품을 치웠으면 하지 않는다.
+    if (spot == null || !widget.props.any((p) => p.id == spot.id)) {
+      return false;
+    }
+    final action = PropPlayRules.actionFor(spot.id);
+    if (action == null) return false;
+    _playing = action;
+    _playUntil =
+        elapsed + Duration(milliseconds: PropPlayRules.durationMs(action));
+    _nextBeat = elapsed + const Duration(milliseconds: 600);
+    // 소품 쪽을 본다.
+    final propCenter = _propRect(spot).center.dx;
+    final petCenter = _pos.dx * _area.width + _motion.size / 2;
+    _facingLeft = propCenter < petCenter;
+    _popOwnEmote(PropPlayRules.emoteFor(action, widget.stage));
+    return true;
+  }
+
+  void _tickPlay(Duration elapsed) {
+    final action = _playing!;
+    if (elapsed >= _playUntil) {
+      setState(() => _playing = null);
+      _pauseUntil = elapsed + const Duration(milliseconds: 800);
+      return;
+    }
+    if (elapsed < _nextBeat) return;
+    switch (action) {
+      // 공을 밀듯 콩콩 뛴다.
+      case PropAction.push:
+        _jump.forward(from: 0);
+        _nextBeat = elapsed + const Duration(milliseconds: 900);
+      // 쉬는 동안 Zzz를 다시 띄운다.
+      case PropAction.rest:
+        if (!_emotePop.isAnimating) {
+          _popOwnEmote(PropPlayRules.emoteFor(action, widget.stage));
+        }
+        _nextBeat = elapsed + const Duration(milliseconds: 2400);
+      case PropAction.sniff || PropAction.cozy:
+        _nextBeat = _playUntil;
+    }
+  }
+
+  void _popOwnEmote(Emote emote) {
+    _ownEmote = emote;
+    _emotePop.forward(from: 0);
+  }
+
+  /// 소품 그림의 화면 위치(영역 안 좌표).
+  Rect _propRect(PropSpot spot) {
+    final full = Size(_area.width + _motion.size, _area.height + _motion.size);
+    final s = widget.propSize;
+    return Rect.fromLTWH(
+      spot.pos.dx * math.max(1, full.width - s),
+      spot.pos.dy * math.max(1, full.height - s),
+      s,
+      s,
+    );
+  }
+
+  /// 소품에서 행동할 때 펫이 설 자리(위치 비율). 방석은 위에 앉고, 나머지는 옆에 선다.
+  Offset _standPoint(PropSpot spot, PropAction action) {
+    final size = _motion.size;
+    final prop = _propRect(spot);
+    // 펫 칸 안에서 발은 맨 아래에서 조금 위(그림자 자리), 칸 위로는 감정 아이콘 자리 44dp
+    double topForFeet(double feetY) => feetY - size - 44 + size * 0.04;
+    double left;
+    double top;
+    if (action == PropAction.rest) {
+      left = prop.center.dx - size / 2;
+      top = topForFeet(prop.top + prop.height * 0.75);
+    } else {
+      final leftSide = prop.left - size * 0.8;
+      final rightSide = prop.right - size * 0.2;
+      final petCenter = _pos.dx * _area.width + size / 2;
+      final preferLeft = petCenter < prop.center.dx;
+      final fitsLeft = leftSide >= 0;
+      final fitsRight = rightSide <= _area.width;
+      left = (preferLeft && fitsLeft) || !fitsRight ? leftSide : rightSide;
+      top = topForFeet(prop.bottom - prop.height * 0.05);
+    }
+    return Offset(
+      _area.width <= 0 ? 0 : (left / _area.width).clamp(0, 1),
+      _area.height <= 0 ? 0 : (top / _area.height).clamp(0, 1),
+    );
+  }
+
   SpriteCell get _cell {
     if (_cheering) return SpriteCell.happy;
+    if (_playing != null && !_walking) {
+      return switch (_playing!) {
+        PropAction.rest => SpriteCell.blink,
+        PropAction.push || PropAction.cozy => SpriteCell.happy,
+        PropAction.sniff => SpriteCell.neutral,
+      };
+    }
     if (_walking) {
       return (_walkClockMs ~/ _motion.stepMs).isEven
           ? SpriteCell.walk1
@@ -229,7 +393,8 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     // 몸이 뜰수록 그림자가 작아진다.
     final lift = ((hop + jump).abs() / (size * 0.35)).clamp(0.0, 1.0);
     final emoteT = _emotePop.value;
-    final showEmote = widget.emote != null && _emotePop.isAnimating;
+    final emote = _ownEmote ?? widget.emote;
+    final showEmote = emote != null && _emotePop.isAnimating;
 
     return Stack(
       clipBehavior: Clip.none,
@@ -280,7 +445,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
               opacity: emoteT < 0.8 ? 1 : (1 - emoteT) / 0.2,
               child: Transform.scale(
                 scale: emoteT < 0.15 ? emoteT / 0.15 : 1,
-                child: EmoteIcon(widget.emote!),
+                child: EmoteIcon(emote),
               ),
             ),
           ),
