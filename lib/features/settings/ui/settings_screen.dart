@@ -16,7 +16,7 @@ import '../data/data_reset_service.dart';
 import '../data/settings_service.dart';
 import '../domain/display_settings.dart';
 
-/// 설정 (PRD 3.11): 알림(종류별 켜기·시각), 화면(글씨 크기·테마), 데이터(내보내기·가져오기·초기화), 정보(오픈소스 라이선스·그림 출처).
+/// 설정 (PRD 3.11): 알림(전체·할 일·습관 켜기와 시각), 화면(글씨 크기·테마), 데이터(내보내기·가져오기·초기화), 정보(오픈소스 라이선스·그림 출처).
 /// 펫 교체·이름 변경은 상점 '펫' 탭으로 옮김(PRD 3.8).
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -33,6 +33,7 @@ class SettingsScreen extends ConsumerWidget {
         children: [
           ListTile(title: Text('알림', style: theme.textTheme.titleMedium)),
           const _PermissionTile(),
+          const _AllNotificationsTile(),
           for (final kind in NotificationKind.values) _NotificationTile(kind),
           const Divider(height: 24),
           ListTile(title: Text('화면', style: theme.textTheme.titleMedium)),
@@ -308,6 +309,24 @@ class _PermissionTile extends ConsumerWidget {
   }
 }
 
+/// 전체 '알림 받기'. 끄면 할 일·습관 알림이 모두 꺼지고, 켜면 모두 켜진다.
+class _AllNotificationsTile extends ConsumerWidget {
+  const _AllNotificationsTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings =
+        ref.watch(notificationSettingsProvider).value ??
+        const NotificationSettings();
+    return SwitchListTile(
+      secondary: const Icon(Icons.notifications_outlined),
+      title: const Text('알림 받기'),
+      value: settings.anyOn,
+      onChanged: ref.read(notificationServiceProvider).setAll,
+    );
+  }
+}
+
 /// 알림 한 종류: 켜기·끄기와 시각. 줄을 누르면 시각을 고른다.
 class _NotificationTile extends ConsumerWidget {
   const _NotificationTile(this.kind);
@@ -324,14 +343,9 @@ class _NotificationTile extends ConsumerWidget {
     final minute = settings.minute(kind);
     final time = TimeOfDay(hour: minute ~/ 60, minute: minute % 60);
     final (icon, title, condition) = switch (kind) {
-      NotificationKind.morning => (
-        Icons.wb_sunny_outlined,
-        '아침 알림',
-        '오늘 할 일 정하기',
-      ),
-      NotificationKind.evening => (
-        Icons.nightlight_outlined,
-        '저녁 알림',
+      NotificationKind.todo => (
+        Icons.checklist_rounded,
+        '할 일 알림',
         '남은 할 일이 있을 때',
       ),
       NotificationKind.habit => (

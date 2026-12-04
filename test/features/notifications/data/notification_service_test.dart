@@ -85,7 +85,7 @@ void main() {
   });
   tearDown(() => db.close());
 
-  test('처음 설정은 모두 켜짐, 08:00·21:00·20:00', () async {
+  test('처음 설정은 모두 켜짐, 할 일 21:00·습관 20:00', () async {
     expect(await service.settings(), const NotificationSettings());
   });
 
@@ -93,8 +93,8 @@ void main() {
     scheduler.scheduled.add(
       PlannedNotification(
         id: 1,
-        kind: NotificationKind.morning,
-        at: DateTime(2026, 12, 3, 8),
+        kind: NotificationKind.todo,
+        at: DateTime(2026, 12, 3, 21),
         title: '',
         body: '',
       ),
@@ -110,25 +110,25 @@ void main() {
       const TodoDraft(type: TodoType.oneTime, title: '청소', date: '2026-12-03'),
     );
     await service.sync();
-    // 습관 스트릭이 없어 아침·저녁만: 7일 × 2
-    expect(scheduler.scheduled, hasLength(14));
+    // 습관 스트릭이 없어 할 일 알림만: 7일 × 1
+    expect(scheduler.scheduled, hasLength(7));
     expect(scheduler.scheduled.first.title, '나비');
-    final todayEvening = scheduler.scheduled.firstWhere(
-      (n) => n.kind == NotificationKind.evening && n.at.day == 3,
+    final todayTodo = scheduler.scheduled.firstWhere(
+      (n) => n.kind == NotificationKind.todo && n.at.day == 3,
     );
-    expect(todayEvening.body, contains('1개'));
+    expect(todayTodo.body, contains('1개'));
 
-    // 오늘 할일을 끝내면 오늘 저녁 알림은 빠진다
+    // 오늘 할일을 끝내면 오늘 할 일 알림은 빠진다
     final item = (await todos.todayList()).single;
     await todos.complete(item.todo.id);
     await service.sync();
     expect(
       scheduler.scheduled.where(
-        (n) => n.kind == NotificationKind.evening && n.at.day == 3,
+        (n) => n.kind == NotificationKind.todo && n.at.day == 3,
       ),
       isEmpty,
     );
-    expect(scheduler.scheduled, hasLength(13));
+    expect(scheduler.scheduled, hasLength(6));
   });
 
   test('반복 할일을 오늘 완료했는지 오늘 상태에 담는다', () async {
@@ -150,16 +150,29 @@ void main() {
 
   test('설정을 바꾸면 저장하고 예약을 다시 짠다', () async {
     await OnboardingService(db, pets).finish(speciesId: 'cat', petName: '나비');
-    await service.setEnabled(NotificationKind.morning, false);
-    await service.setMinute(NotificationKind.evening, 22 * 60);
+    await service.setEnabled(NotificationKind.habit, false);
+    await service.setMinute(NotificationKind.todo, 22 * 60);
     expect(
       await service.settings(),
-      const NotificationSettings(morning: false, eveningMinute: 22 * 60),
+      const NotificationSettings(habit: false, todoMinute: 22 * 60),
     );
     expect(scheduler.cancelAllCount, 2);
-    // 아침 끔, 오늘 남은 할일 없음 → 내일부터 저녁 6건
+    // 오늘 남은 할일 없음 → 내일부터 할 일 알림 6건
     expect(scheduler.scheduled, hasLength(6));
     expect(scheduler.scheduled.every((n) => n.at.hour == 22), isTrue);
+  });
+
+  test('알림 받기를 끄면 모두 꺼지고 예약도 없다, 켜면 모두 켜진다', () async {
+    await OnboardingService(db, pets).finish(speciesId: 'cat', petName: '나비');
+    await service.setAll(false);
+    expect(
+      await service.settings(),
+      const NotificationSettings(todo: false, habit: false),
+    );
+    expect(scheduler.scheduled, isEmpty);
+    await service.setAll(true);
+    expect((await service.settings()).anyOn, isTrue);
+    expect(await service.settings(), const NotificationSettings());
   });
 
   test('알람 및 리마인더를 허용하면 정확한 시각으로 다시 예약한다', () async {

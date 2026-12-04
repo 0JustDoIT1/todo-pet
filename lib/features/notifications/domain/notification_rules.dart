@@ -1,10 +1,7 @@
-/// 알림 종류 (PRD 3.9). 하루에 종류마다 최대 1건이라 하루 최대 3건이다.
+/// 알림 종류 (PRD 3.9). 하루에 종류마다 최대 1건이라 하루 최대 2건이다.
 enum NotificationKind {
-  /// 아침: 오늘 할일 등록 유도
-  morning,
-
-  /// 저녁: 미완료 할일이 있을 때 리마인드
-  evening,
+  /// 할 일: 남은 할일이 있을 때 리마인드
+  todo,
 
   /// 습관 위기: 출석 스트릭 3일 이상인데 오늘 완료한 반복 할일이 없을 때
   habit,
@@ -13,52 +10,40 @@ enum NotificationKind {
 /// 알림 설정. 시각은 자정부터 지난 분.
 class NotificationSettings {
   const NotificationSettings({
-    this.morning = true,
-    this.morningMinute = 8 * 60,
-    this.evening = true,
-    this.eveningMinute = 21 * 60,
+    this.todo = true,
+    this.todoMinute = 21 * 60,
     this.habit = true,
     this.habitMinute = 20 * 60,
   });
 
-  final bool morning;
-  final int morningMinute;
-  final bool evening;
-  final int eveningMinute;
+  final bool todo;
+  final int todoMinute;
   final bool habit;
   final int habitMinute;
 
+  /// 전체 '알림 받기'. 하나라도 켜져 있으면 켜짐으로 보인다.
+  bool get anyOn => todo || habit;
+
   bool enabled(NotificationKind kind) => switch (kind) {
-    NotificationKind.morning => morning,
-    NotificationKind.evening => evening,
+    NotificationKind.todo => todo,
     NotificationKind.habit => habit,
   };
 
   int minute(NotificationKind kind) => switch (kind) {
-    NotificationKind.morning => morningMinute,
-    NotificationKind.evening => eveningMinute,
+    NotificationKind.todo => todoMinute,
     NotificationKind.habit => habitMinute,
   };
 
   @override
   bool operator ==(Object other) =>
       other is NotificationSettings &&
-      other.morning == morning &&
-      other.morningMinute == morningMinute &&
-      other.evening == evening &&
-      other.eveningMinute == eveningMinute &&
+      other.todo == todo &&
+      other.todoMinute == todoMinute &&
       other.habit == habit &&
       other.habitMinute == habitMinute;
 
   @override
-  int get hashCode => Object.hash(
-    morning,
-    morningMinute,
-    evening,
-    eveningMinute,
-    habit,
-    habitMinute,
-  );
+  int get hashCode => Object.hash(todo, todoMinute, habit, habitMinute);
 }
 
 /// 알림 조건을 판단할 오늘 상태.
@@ -115,8 +100,7 @@ abstract final class NotificationRules {
 
   /// 오늘부터 [days]일치 알림. 오늘 것은 지금 조건을 보고, 이미 지난 시각은 뺀다.
   /// 내일부터는 그날 상태를 알 수 없으니 앱을 다시 열거나 할일이 바뀔 때 새로 짠다.
-  /// - 아침: 매일
-  /// - 저녁: 오늘은 남은 할일이 있을 때만, 내일부터는 매일(문구는 묻는 말투)
+  /// - 할 일: 오늘은 남은 할일이 있을 때만, 내일부터는 매일(문구는 묻는 말투)
   /// - 습관 위기: 출석 스트릭이 3일 이상일 때. 오늘은 습관을 아직 안 했을 때만
   static List<PlannedNotification> plan({
     required NotificationSettings settings,
@@ -143,12 +127,11 @@ abstract final class NotificationRules {
         if (isToday && !at.isAfter(now)) continue;
 
         final String? body = switch (kind) {
-          NotificationKind.morning => '좋은 아침이야! 오늘 할 일을 같이 정해 볼까?',
-          NotificationKind.evening when !isToday =>
+          NotificationKind.todo when !isToday =>
             '오늘 하루 어땠어? 남은 할 일이 있으면 같이 끝내자!',
-          NotificationKind.evening when state.remainingToday > 0 =>
+          NotificationKind.todo when state.remainingToday > 0 =>
             '오늘 남은 할 일이 ${state.remainingToday}개 있어. 하나만 같이 끝내 볼까?',
-          NotificationKind.evening => null,
+          NotificationKind.todo => null,
           NotificationKind.habit when !streakAlive => null,
           NotificationKind.habit when !isToday =>
             '연속 기록이 이어지고 있어! 오늘도 습관 하나 같이 해 볼까?',

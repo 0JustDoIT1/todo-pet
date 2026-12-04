@@ -43,7 +43,7 @@ class LocalNotificationScheduler implements NotificationScheduler {
     android: AndroidNotificationDetails(
       'reminders',
       '할 일 알림',
-      channelDescription: '아침 할 일, 저녁 남은 할 일, 습관 연속 기록 알림',
+      channelDescription: '남은 할 일, 습관 연속 기록 알림',
     ),
     iOS: DarwinNotificationDetails(),
   );

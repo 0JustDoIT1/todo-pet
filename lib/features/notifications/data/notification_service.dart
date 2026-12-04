@@ -32,10 +32,9 @@ class NotificationService {
 
   static NotificationSettings _fromRow(UserProfileData p) =>
       NotificationSettings(
-        morning: p.notifyMorning,
-        morningMinute: p.notifyMorningMinute,
-        evening: p.notifyEvening,
-        eveningMinute: p.notifyEveningMinute,
+        // 할 일 알림은 v6의 저녁 알림 칸을 쓴다. 아침 알림 칸은 쓰지 않는다 (2026-12-04).
+        todo: p.notifyEvening,
+        todoMinute: p.notifyEveningMinute,
         habit: p.notifyHabit,
         habitMinute: p.notifyHabitMinute,
       );
@@ -48,23 +47,28 @@ class NotificationService {
 
   Future<void> setEnabled(NotificationKind kind, bool on) async {
     await _db.update(_db.userProfile).write(switch (kind) {
-      NotificationKind.morning => UserProfileCompanion(
-        notifyMorning: Value(on),
-      ),
-      NotificationKind.evening => UserProfileCompanion(
-        notifyEvening: Value(on),
-      ),
+      NotificationKind.todo => UserProfileCompanion(notifyEvening: Value(on)),
       NotificationKind.habit => UserProfileCompanion(notifyHabit: Value(on)),
     });
     await sync();
   }
 
+  /// 전체 '알림 받기': 할 일·습관 알림을 함께 켜거나 끈다.
+  Future<void> setAll(bool on) async {
+    await _db
+        .update(_db.userProfile)
+        .write(
+          UserProfileCompanion(
+            notifyEvening: Value(on),
+            notifyHabit: Value(on),
+          ),
+        );
+    await sync();
+  }
+
   Future<void> setMinute(NotificationKind kind, int minute) async {
     await _db.update(_db.userProfile).write(switch (kind) {
-      NotificationKind.morning => UserProfileCompanion(
-        notifyMorningMinute: Value(minute),
-      ),
-      NotificationKind.evening => UserProfileCompanion(
+      NotificationKind.todo => UserProfileCompanion(
         notifyEveningMinute: Value(minute),
       ),
       NotificationKind.habit => UserProfileCompanion(

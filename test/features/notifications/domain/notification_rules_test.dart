@@ -36,36 +36,32 @@ void main() {
     );
   });
 
-  test('오늘부터 7일치, 하루 최대 3건, 기본 시각 08:00·21:00·20:00 (PRD 3.9)', () {
+  test('오늘부터 7일치, 하루 최대 2건, 기본 시각 할 일 21:00·습관 20:00 (PRD 3.9)', () {
     final p = plan();
-    expect(p, hasLength(21));
+    expect(p, hasLength(14));
     for (var day = 3; day <= 9; day++) {
       final times = {
         for (final n in on(p, day)) n.kind: (n.at.hour, n.at.minute),
       };
       expect(times, {
-        NotificationKind.morning: (8, 0),
-        NotificationKind.evening: (21, 0),
+        NotificationKind.todo: (21, 0),
         NotificationKind.habit: (20, 0),
       });
     }
-    expect(p.map((n) => n.id).toSet(), hasLength(21));
+    expect(p.map((n) => n.id).toSet(), hasLength(14));
     expect(p.every((n) => n.title == '냥이'), isTrue);
   });
 
   test('오늘 이미 지난 시각은 빼고 내일부터는 그대로', () {
     final p = plan(now: DateTime(2026, 12, 3, 20, 30));
-    expect(on(p, 3).map((n) => n.kind), [NotificationKind.evening]);
-    expect(on(p, 4), hasLength(3));
+    expect(on(p, 3).map((n) => n.kind), [NotificationKind.todo]);
+    expect(on(p, 4), hasLength(2));
     // 정각과 같으면 지난 것으로 본다
-    final atEight = plan(now: DateTime(2026, 12, 3, 8));
-    expect(
-      on(atEight, 3).map((n) => n.kind),
-      isNot(contains(NotificationKind.morning)),
-    );
+    final atEight = plan(now: DateTime(2026, 12, 3, 20));
+    expect(on(atEight, 3).map((n) => n.kind), [NotificationKind.todo]);
   });
 
-  test('저녁: 오늘 남은 할일이 없으면 오늘 것만 뺀다', () {
+  test('할 일: 오늘 남은 할일이 없으면 오늘 것만 뺀다', () {
     final p = plan(
       s: const TodayNotificationState(
         petName: '냥이',
@@ -74,10 +70,10 @@ void main() {
         habitDoneToday: false,
       ),
     );
-    expect(on(p, 3).map((n) => n.kind), [NotificationKind.morning]);
-    expect(on(p, 4).map((n) => n.kind), contains(NotificationKind.evening));
+    expect(on(p, 3), isEmpty);
+    expect(on(p, 4).map((n) => n.kind), [NotificationKind.todo]);
     expect(
-      on(plan(), 3).firstWhere((n) => n.kind == NotificationKind.evening).body,
+      on(plan(), 3).firstWhere((n) => n.kind == NotificationKind.todo).body,
       contains('2개'),
     );
   });
@@ -117,14 +113,13 @@ void main() {
   test('끈 종류는 빼고, 바꾼 시각을 쓴다', () {
     final p = plan(
       settings: const NotificationSettings(
-        morning: false,
-        evening: true,
-        eveningMinute: 22 * 60 + 30,
+        todo: true,
+        todoMinute: 22 * 60 + 30,
         habit: false,
       ),
     );
     expect(p, hasLength(7));
-    expect(p.every((n) => n.kind == NotificationKind.evening), isTrue);
+    expect(p.every((n) => n.kind == NotificationKind.todo), isTrue);
     expect(p.every((n) => n.at.hour == 22 && n.at.minute == 30), isTrue);
   });
 
@@ -135,5 +130,14 @@ void main() {
         .toSet();
     expect(days, hasLength(7));
     expect(days.last, DateTime(2027, 1, 5));
+  });
+
+  test('전체 알림: 하나라도 켜져 있으면 켜짐', () {
+    expect(const NotificationSettings().anyOn, isTrue);
+    expect(const NotificationSettings(todo: false).anyOn, isTrue);
+    expect(
+      const NotificationSettings(todo: false, habit: false).anyOn,
+      isFalse,
+    );
   });
 }
