@@ -5,30 +5,28 @@ import '../../../core/date/date_key.dart';
 import '../../../core/date/now_provider.dart';
 import '../../../core/ui/app_theme.dart';
 import '../data/diary_service.dart';
-import '../data/pet_service.dart';
+import '../../../core/db/app_database.dart';
 import '../domain/diary_rules.dart';
-import 'pet_providers.dart';
 import 'pet_sprite.dart';
 
-/// 지금 함께하는 펫의 일기 (PRD 3.13). 열 때마다 기록으로 새로 만든다.
-final diaryProvider = FutureProvider.autoDispose<List<DiaryDay>>((ref) async {
-  final pet = await ref.watch(activePetProvider.future);
-  if (pet == null) return const [];
-  return ref.watch(diaryServiceProvider).forPet(pet.pet.id);
-});
+/// 펫 한 마리의 일기 (PRD 3.13). 열 때마다 기록으로 새로 만든다.
+final diaryProvider = FutureProvider.autoDispose.family<List<DiaryDay>, int>(
+  (ref, petId) => ref.watch(diaryServiceProvider).forPet(petId),
+);
 
-/// 펫 일기장. 홈 상태 카드를 눌러 연다.
+/// 펫 일기장. 홈 상태 카드(함께하는 펫)나 내 펫 화면(펫마다)에서 연다.
 class DiaryScreen extends ConsumerWidget {
-  const DiaryScreen({super.key});
+  const DiaryScreen({super.key, required this.pet});
+
+  final Pet pet;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final pet = ref.watch(activePetProvider).value;
     final today = dateKey(ref.watch(nowProvider)());
     return Scaffold(
-      appBar: AppBar(title: Text(pet == null ? '일기장' : '${pet.pet.name}의 일기')),
+      appBar: AppBar(title: Text('${pet.name}의 일기')),
       body: ref
-          .watch(diaryProvider)
+          .watch(diaryProvider(pet.id))
           .when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => Center(child: Text('일기를 불러오지 못했어요: $e')),
@@ -80,11 +78,10 @@ class _DayCard extends StatelessWidget {
 class _Empty extends StatelessWidget {
   const _Empty({required this.pet});
 
-  final PetView? pet;
+  final Pet pet;
 
   @override
   Widget build(BuildContext context) {
-    final p = pet;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -92,12 +89,7 @@ class _Empty extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 16,
           children: [
-            if (p != null)
-              PetSprite(
-                speciesId: p.pet.speciesId,
-                stage: p.pet.stage,
-                size: 96,
-              ),
+            PetSprite(speciesId: pet.speciesId, stage: pet.stage, size: 96),
             Text(
               '아직 일기가 없어요.\n할 일을 끝내거나 밥을 주면 일기가 생겨요.',
               textAlign: TextAlign.center,

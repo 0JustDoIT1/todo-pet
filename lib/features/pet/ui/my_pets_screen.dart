@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -5,92 +7,223 @@ import '../../../core/db/app_database.dart';
 import '../../../core/error/app_exception.dart';
 import '../../../core/text/josa.dart';
 import '../../../core/ui/app_theme.dart';
+import '../../../core/ui/main_tab.dart';
 import '../data/pet_service.dart';
 import '../../shop/domain/shop_items.dart';
 import '../domain/foods.dart';
 import '../domain/pet_rules.dart';
 import 'pet_providers.dart';
+import 'diary_screen.dart';
 import 'pet_sprite.dart';
+import 'stat_bar.dart';
 
-/// 보유 펫 목록: 활성 펫 교체·이름 변경 (PRD 3.3, 상점 '펫' 탭).
-class OwnedPetsList extends ConsumerWidget {
-  const OwnedPetsList({super.key});
+/// 내 펫 (PRD 3.3·3.13): 보유 펫마다 그림·이름·단계·애정도, 펼치면 기분·배고픔·
+/// 좋아하는 먹이·방과 함께하기·이름 바꾸기·일기.
+/// 홈 맨 위 줄 '내 펫' 버튼으로 연다. 입양은 상점 '펫' 탭에서 한다.
+class MyPetsScreen extends ConsumerWidget {
+  const MyPetsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final pets = ref.watch(ownedPetsProvider).value ?? const <Pet>[];
     final activeId = ref.watch(activePetProvider).value?.pet.id;
-    if (pets.isEmpty) return const SizedBox.shrink();
-    final textTheme = Theme.of(context).textTheme;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
-        Text('함께하는 펫', style: textTheme.titleMedium),
-        for (final pet in pets)
-          Container(
-            padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-            decoration: BoxDecoration(
-              color: pet.id == activeId
-                  ? context.palette.pinkSoft
-                  : context.palette.paper,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: context.palette.line, width: 1.5),
+    // 함께하는 펫을 맨 위에
+    final sorted = [
+      ...pets.where((p) => p.id == activeId),
+      ...pets.where((p) => p.id != activeId),
+    ];
+    return Scaffold(
+      appBar: AppBar(title: const Text('내 펫')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        children: [
+          for (final pet in sorted) ...[
+            _PetCard(pet: pet, active: pet.id == activeId),
+            const SizedBox(height: 12),
+          ],
+          // 입양은 상점 '펫' 탭에서
+          Center(
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.add),
+              label: const Text('입양하러 가기'),
+              onPressed: () {
+                ref.read(mainTabProvider.notifier).select(MainTab.shop);
+                Navigator.of(context).pop();
+              },
             ),
-            child: Row(
-              spacing: 8,
-              children: [
-                PetSprite(speciesId: pet.speciesId, stage: pet.stage, size: 48),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(pet.name, style: textTheme.titleMedium),
-                      Text(
-                        '${pet.stage}단계'
-                        '${pet.id == activeId ? ' · 함께하는 중' : ''}',
-                        style: textTheme.bodySmall?.copyWith(
-                          color: context.palette.inkSoft,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 펫 카드: 그림·이름·단계·애정도·함께하는지. 함께하는 펫은 기분·배고픔과 버튼이
+/// 늘 보이고, 다른 펫은 눌러서 펼치면 보인다. 다른 펫의 수치는 함께하지 않는 동안
+/// 멈춰 있으므로 저장된 값 그대로다 (PRD 3.3).
+class _PetCard extends ConsumerStatefulWidget {
+  const _PetCard({required this.pet, required this.active});
+
+  final Pet pet;
+  final bool active;
+
+  @override
+  ConsumerState<_PetCard> createState() => _PetCardState();
+}
+
+class _PetCardState extends ConsumerState<_PetCard> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final pet = widget.pet;
+    final active = widget.active;
+    final open = active || _open;
+    final text = Theme.of(context).textTheme;
+    final soft = text.bodySmall?.copyWith(color: context.palette.inkSoft);
+    // 함께하는 펫은 지금 시각까지 줄어든 값, 다른 펫은 멈춘 값
+    final view = active ? ref.watch(activePetProvider).value : null;
+    final mood = view?.mood ?? pet.mood;
+    final hunger = view?.hunger ?? pet.hunger;
+    final next = PetRules.nextStageAffection(pet.stage);
+    final food = _favoriteFoodItem(pet);
+
+    final card = Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: active ? context.palette.pinkSoft : context.palette.paper,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: context.palette.line, width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          Row(
+            spacing: 12,
+            children: [
+              PetSprite(speciesId: pet.speciesId, stage: pet.stage, size: 64),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 4,
+                  children: [
+                    Row(
+                      spacing: 6,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            pet.name,
+                            style: text.titleMedium,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                      ),
-                      // 알게 된 취향만 보여주고, 아직 모르면 '?' (PRD 3.12)
-                      Text(
-                        '좋아하는 것 · ${_favoriteFood(pet)} · '
-                        '${_favoriteRoom(pet)}',
-                        style: textTheme.bodySmall?.copyWith(
-                          color: context.palette.inkSoft,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
+                        Text('${pet.stage}단계', style: soft),
+                        if (active) const _ActiveBadge(),
+                      ],
+                    ),
+                    StatBar(
+                      icon: Icons.favorite,
+                      label: '애정도',
+                      value: pet.exp,
+                      // 마지막 단계는 게이지를 가득 채운다.
+                      max: next ?? math.max(pet.exp, 1),
+                      color: context.palette.affection,
+                      caption: next == null ? '${pet.exp}' : '${pet.exp}/$next',
+                    ),
+                  ],
                 ),
-                IconButton(
-                  tooltip: '이름 바꾸기',
-                  icon: const Icon(Icons.edit_outlined),
+              ),
+              if (!active)
+                Icon(
+                  open ? Icons.expand_less : Icons.expand_more,
+                  color: context.palette.inkSoft,
+                ),
+            ],
+          ),
+          if (open) ...[
+            StatBar(
+              icon: Icons.sentiment_satisfied_alt,
+              label: '기분',
+              value: mood,
+              color: context.palette.mood,
+            ),
+            StatBar(
+              icon: Icons.restaurant,
+              label: '배고픔',
+              value: hunger,
+              color: context.palette.hunger,
+            ),
+            // 좋아하는 먹이·방: 하트 + 칸 2개. 알게 된 것만, 모르면 '?' (PRD 3.12)
+            Row(
+              spacing: 6,
+              children: [
+                Icon(Icons.favorite, size: 18, color: context.palette.pink),
+                _TasteChip(
+                  icon: food != null
+                      ? FoodIcon(food, stage: pet.stage, size: 20)
+                      : Icon(
+                          Icons.restaurant,
+                          size: 18,
+                          color: context.palette.inkSoft,
+                        ),
+                  label: food?.nameFor(pet.stage) ?? '?',
+                ),
+                _TasteChip(
+                  icon: Icon(
+                    Icons.home_outlined,
+                    size: 18,
+                    color: context.palette.inkSoft,
+                  ),
+                  label: _favoriteRoom(pet),
+                ),
+              ],
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton.icon(
+                  icon: const Icon(Icons.edit_outlined, size: 18),
+                  label: const Text('이름'),
                   onPressed: () => _rename(context, ref, pet),
                 ),
-                if (pet.id != activeId)
+                TextButton.icon(
+                  icon: const Icon(Icons.menu_book_rounded, size: 18),
+                  label: const Text('일기'),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => DiaryScreen(pet: pet),
+                    ),
+                  ),
+                ),
+                if (!active)
                   FilledButton.tonal(
                     onPressed: () => _switch(context, ref, pet),
                     child: const Text('함께하기'),
                   ),
               ],
             ),
-          ),
-      ],
+          ],
+        ],
+      ),
+    );
+    if (active) return card;
+    return Semantics(
+      button: true,
+      expanded: _open,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => setState(() => _open = !_open),
+        child: card,
+      ),
     );
   }
 
-  /// 좋아하는 먹이: 그 펫 단계의 메뉴 이름, 모르면 '?'.
-  static String _favoriteFood(Pet pet) {
-    final food = pet.favoriteFoodKnown && pet.favoriteFoodId != null
-        ? foodById(pet.favoriteFoodId!)
-        : null;
-    return food?.nameFor(pet.stage) ?? '?';
-  }
+  /// 알게 된 좋아하는 먹이. 모르면 null.
+  static FoodItem? _favoriteFoodItem(Pet pet) =>
+      pet.favoriteFoodKnown && pet.favoriteFoodId != null
+      ? foodById(pet.favoriteFoodId!)
+      : null;
 
   /// 좋아하는 방 이름, 모르면 '?'.
   static String _favoriteRoom(Pet pet) {
@@ -137,6 +270,60 @@ class OwnedPetsList extends ConsumerWidget {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
   }
+}
+
+/// 좋아하는 먹이·방 한 칸.
+class _TasteChip extends StatelessWidget {
+  const _TasteChip({required this.icon, required this.label});
+
+  final Widget icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Flexible(
+    child: Container(
+      padding: const EdgeInsets.fromLTRB(6, 3, 10, 3),
+      decoration: BoxDecoration(
+        color: context.palette.cream,
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: context.palette.line, width: 1.5),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 4,
+        children: [
+          icon,
+          Flexible(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.labelLarge,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// '함께하는 중' 표시.
+class _ActiveBadge extends StatelessWidget {
+  const _ActiveBadge();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+    decoration: BoxDecoration(
+      color: context.palette.pink,
+      borderRadius: BorderRadius.circular(99),
+    ),
+    child: Text(
+      '함께하는 중',
+      style: Theme.of(
+        context,
+      ).textTheme.labelSmall?.copyWith(color: Colors.white),
+    ),
+  );
 }
 
 class _RenameDialog extends StatefulWidget {

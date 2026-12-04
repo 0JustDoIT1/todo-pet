@@ -10,7 +10,6 @@ import '../../pet/data/pet_service.dart';
 import '../../pet/domain/foods.dart';
 import '../../pet/domain/pet_rules.dart';
 import '../../pet/domain/species.dart';
-import '../../pet/ui/owned_pets_list.dart';
 import '../../pet/ui/pet_actions.dart';
 import '../../pet/ui/pet_picker_sheet.dart';
 import '../../pet/ui/pet_providers.dart';
@@ -21,7 +20,7 @@ import '../domain/shop_items.dart';
 import 'item_images.dart';
 import 'shop_providers.dart';
 
-/// 상점 (PRD 3.8): 먹이(사면 바로 급여) / 배경 / 소품 / 프리즈 / 펫(입양·교체·이름 변경).
+/// 상점 (PRD 3.8): 먹이(사면 바로 급여) / 배경 / 소품 / 프리즈 / 펫(입양. 교체·이름 변경은 내 펫 화면).
 /// 배경 장착과 소품 배치는 홈 '꾸미기'에서 한다.
 class ShopScreen extends ConsumerWidget {
   const ShopScreen({super.key});
@@ -112,8 +111,6 @@ class _PetTab extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
-        const OwnedPetsList(),
-        const SizedBox(height: 16),
         Text('입양', style: Theme.of(context).textTheme.titleMedium),
         // 시작 계열을 모두 입양하면 안내만 보여준다 (PRD 3.3).
         if (adoptable.isEmpty)

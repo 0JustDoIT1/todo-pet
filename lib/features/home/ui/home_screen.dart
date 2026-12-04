@@ -17,11 +17,13 @@ import '../../pet/domain/foods.dart';
 import '../../pet/domain/pet_expression_rules.dart';
 import '../../pet/ui/diary_screen.dart';
 import '../../pet/ui/feed_sheet.dart';
+import '../../pet/ui/my_pets_screen.dart';
 import '../../pet/ui/pet_actions.dart';
 import '../../pet/ui/pet_picker_sheet.dart';
 import '../../pet/ui/pet_providers.dart';
 import '../../pet/ui/pet_roamer.dart';
 import '../../pet/ui/pet_sprite.dart';
+import '../../pet/ui/stat_bar.dart';
 import '../../shop/domain/shop_items.dart';
 import '../../shop/ui/shop_providers.dart';
 import '../../todo/ui/todo_providers.dart';
@@ -31,7 +33,7 @@ import 'decor_layer.dart';
 import 'room_background.dart';
 
 /// 홈 (PRD 7장): 화면을 채우는 넓은 방 위에 돌아다니는 활성 펫(감정 아이콘), 상태 카드,
-/// 돌보기·꾸미기, 오늘 할일 요약.
+/// 돌보기·꾸미기(오른쪽 아래 동그라미), 오늘 할일 요약.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -228,54 +230,59 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   Column(
                     children: [
                       Expanded(
-                        child: pet.when(
-                          loading: () =>
-                              const Center(child: CircularProgressIndicator()),
-                          error: (e, _) =>
-                              Center(child: Text('펫을 불러오지 못했어요: $e')),
-                          data: (view) => view == null
-                              ? _NoPet(onPick: _pickPet)
-                              : _petStage(view),
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: pet.when(
+                                loading: () => const Center(
+                                  child: CircularProgressIndicator(),
+                                ),
+                                error: (e, _) =>
+                                    Center(child: Text('펫을 불러오지 못했어요: $e')),
+                                data: (view) => view == null
+                                    ? _NoPet(onPick: _pickPet)
+                                    : _petStage(view),
+                              ),
+                            ),
+                            // 돌보기·꾸미기는 방을 덜 가리게 오른쪽 아래 작은 동그라미로 둔다.
+                            // 펫이 돌아다니는 바닥 크기는 그대로다.
+                            if (pet.value != null)
+                              Positioned(
+                                right: 16,
+                                bottom: 12,
+                                child: _HiddenWhile(
+                                  hidden: _decorating,
+                                  child: Column(
+                                    spacing: 10,
+                                    children: [
+                                      _RoundButton(
+                                        label: '돌보기',
+                                        color: context.palette.butter,
+                                        icon: FoodIcon(
+                                          foods.first,
+                                          stage: pet.value!.pet.stage,
+                                          size: 30,
+                                        ),
+                                        onTap: () => _feed(pet.value!),
+                                      ),
+                                      _RoundButton(
+                                        label: '꾸미기',
+                                        color: context.palette.pinkSoft,
+                                        icon: Icon(
+                                          Icons.checkroom,
+                                          size: 28,
+                                          color: context.palette.ink,
+                                        ),
+                                        onTap: () =>
+                                            setState(() => _decorating = true),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                       ),
-                      // 꾸미는 동안에도 자리는 차지해서 바닥 영역 크기를 유지한다.
-                      if (pet.value != null)
-                        _HiddenWhile(
-                          hidden: _decorating,
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                            child: Row(
-                              spacing: 12,
-                              children: [
-                                Expanded(
-                                  child: _BigButton(
-                                    label: '돌보기',
-                                    color: context.palette.butter,
-                                    icon: FoodIcon(
-                                      foods.first,
-                                      stage: pet.value!.pet.stage,
-                                      size: 36,
-                                    ),
-                                    onTap: () => _feed(pet.value!),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: _BigButton(
-                                    label: '꾸미기',
-                                    color: context.palette.pinkSoft,
-                                    icon: Icon(
-                                      Icons.checkroom,
-                                      size: 32,
-                                      color: context.palette.ink,
-                                    ),
-                                    onTap: () =>
-                                        setState(() => _decorating = true),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
                       _HiddenWhile(
                         hidden: _decorating,
                         child: const Padding(
@@ -304,7 +311,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: _StatusCard(
             view: view,
             onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const DiaryScreen()),
+              MaterialPageRoute<void>(
+                builder: (_) => DiaryScreen(pet: view.pet),
+              ),
             ),
           ),
         ),
@@ -377,6 +386,15 @@ class _TopBar extends StatelessWidget {
         const Spacer(),
         const _AttendancePill(),
         if (balance != null) PointPill(balance!),
+        // 내 펫: 보유 펫 함께하기·이름·좋아하는 것·일기
+        IconButton(
+          tooltip: '내 펫',
+          visualDensity: VisualDensity.compact,
+          icon: Icon(Icons.pets_outlined, color: context.palette.ink),
+          onPressed: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute<void>(builder: (_) => const MyPetsScreen())),
+        ),
         // 통계 (PRD 3.10: 홈에서 들어간다)
         IconButton(
           tooltip: '통계',
@@ -462,19 +480,19 @@ class _StatusCard extends StatelessWidget {
               ),
             ],
           ),
-          _StatBar(
+          StatBar(
             icon: Icons.sentiment_satisfied_alt,
             label: '기분',
             value: view.mood,
             color: context.palette.mood,
           ),
-          _StatBar(
+          StatBar(
             icon: Icons.restaurant,
             label: '배고픔',
             value: view.hunger,
             color: context.palette.hunger,
           ),
-          _StatBar(
+          StatBar(
             icon: Icons.favorite,
             label: '애정도',
             value: view.affection,
@@ -499,62 +517,9 @@ class _StatusCard extends StatelessWidget {
   }
 }
 
-class _StatBar extends StatelessWidget {
-  const _StatBar({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.color,
-    this.max = 100,
-    this.caption,
-  });
-
-  final IconData icon;
-  final String label;
-  final int value;
-  final int max;
-  final Color color;
-
-  /// 막대 오른쪽 숫자. 없으면 막대만.
-  final String? caption;
-
-  @override
-  Widget build(BuildContext context) {
-    final small = Theme.of(context).textTheme.labelLarge;
-    return Row(
-      spacing: 6,
-      children: [
-        Icon(icon, size: 18, color: context.palette.ink),
-        SizedBox(width: 42, child: Text(label, style: small)),
-        Expanded(
-          child: Container(
-            height: 12,
-            decoration: BoxDecoration(
-              color: context.palette.cream,
-              borderRadius: BorderRadius.circular(99),
-              border: Border.all(color: context.palette.line, width: 1.5),
-            ),
-            alignment: Alignment.centerLeft,
-            child: FractionallySizedBox(
-              widthFactor: (value / max).clamp(0, 1).toDouble(),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: color,
-                  borderRadius: BorderRadius.circular(99),
-                ),
-              ),
-            ),
-          ),
-        ),
-        if (caption != null) Text(caption!, style: small),
-      ],
-    );
-  }
-}
-
-/// 돌보기·꾸미기 같은 큰 알약 버튼.
-class _BigButton extends StatelessWidget {
-  const _BigButton({
+/// 돌보기·꾸미기 같은 작은 동그라미 버튼과 아래 이름.
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({
     required this.label,
     required this.color,
     required this.icon,
@@ -567,25 +532,34 @@ class _BigButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: color,
-    shape: StadiumBorder(
-      side: BorderSide(color: context.palette.ink, width: 2),
-    ),
-    child: InkWell(
-      customBorder: const StadiumBorder(),
-      onTap: onTap,
-      child: SizedBox(
-        height: 64,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 10,
-          children: [
-            icon,
-            Text(label, style: Theme.of(context).textTheme.headlineSmall),
-          ],
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: label,
+    excludeSemantics: true,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 2,
+      children: [
+        Material(
+          color: color,
+          shape: CircleBorder(
+            side: BorderSide(color: context.palette.ink, width: 2),
+          ),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: SizedBox.square(dimension: 56, child: Center(child: icon)),
+          ),
         ),
-      ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+          decoration: BoxDecoration(
+            color: context.palette.paper.withValues(alpha: 0.9),
+            borderRadius: BorderRadius.circular(99),
+          ),
+          child: Text(label, style: Theme.of(context).textTheme.labelLarge),
+        ),
+      ],
     ),
   );
 }
