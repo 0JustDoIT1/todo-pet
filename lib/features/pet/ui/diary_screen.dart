@@ -89,7 +89,12 @@ class _Empty extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 16,
           children: [
-            PetSprite(speciesId: pet.speciesId, stage: pet.stage, size: 96),
+            PetSprite(
+              speciesId: pet.speciesId,
+              stage: pet.stage,
+              skinId: pet.skinId,
+              size: 96,
+            ),
             Text(
               '아직 일기가 없어요.\n할 일을 끝내거나 밥을 주면 일기가 생겨요.',
               textAlign: TextAlign.center,

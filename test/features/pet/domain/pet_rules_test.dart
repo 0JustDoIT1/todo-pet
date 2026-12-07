@@ -127,4 +127,25 @@ void main() {
       expect(() => PetRules.validateName('  '), throwsA(isA<InvalidPetName>()));
     });
   });
+
+  group('단짝 보상 (PRD 3.7)', () {
+    test('애정도 300 친한 친구, 500 단짝', () {
+      expect(PetRules.bondLevel(299), 0);
+      expect(PetRules.bondLevel(300), 1);
+      expect(PetRules.bondLevel(499), 1);
+      expect(PetRules.bondLevel(500), 2);
+    });
+
+    test('게이지 목표: 단계 → 친한 친구 → 단짝 → 없음', () {
+      expect(PetRules.nextAffectionGoal(stage: 1, affection: 10), 50);
+      expect(PetRules.nextAffectionGoal(stage: 2, affection: 60), 150);
+      expect(PetRules.nextAffectionGoal(stage: 3, affection: 160), 300);
+      expect(PetRules.nextAffectionGoal(stage: 3, affection: 300), 500);
+      expect(PetRules.nextAffectionGoal(stage: 3, affection: 500), isNull);
+    });
+
+    test('애정도가 아무리 높아도 3단계가 마지막이다', () {
+      expect(PetRules.stageFor(stage: 3, affection: 900), 3);
+    });
+  });
 }

@@ -85,4 +85,17 @@ void main() {
     expect(Josa.object('쿠키'), '쿠키를');
     expect(Josa.object('정식'), '정식을');
   });
+
+  test('친한 친구·단짝이 된 날은 성장 다음에 한 줄 (PRD 3.7)', () {
+    expect(
+      DiaryRules.lines(const DiaryDayInput(date: '2026-12-07', bondTo: 1)),
+      ['우리 이제 친한 친구야! 더 많이 놀아 줄게.'],
+    );
+    expect(
+      DiaryRules.lines(
+        const DiaryDayInput(date: '2026-12-07', bondTo: 2, completed: 1),
+      ),
+      ['오늘부터 우린 단짝이야! 언제나 함께할게.', '오늘 할 일 1개를 같이 끝냈어!'],
+    );
+  });
 }

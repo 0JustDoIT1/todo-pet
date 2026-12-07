@@ -1,5 +1,5 @@
 /// 상점 아이템 종류 (PRD 3.8). DB `owned_items.kind`에 문자열로 저장한다.
-enum ItemKind { background, prop }
+enum ItemKind { background, prop, skin }
 
 /// 배경·소품 (PRD 3.8). id는 DB(보유 아이템·포인트 이력)에 저장되므로 바꾸지 않는다.
 /// 가격은 초기값(조정 가능).

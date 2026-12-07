@@ -92,7 +92,10 @@ class DiaryService {
     String? foodName(String? id) =>
         id == null ? null : foodById(id)?.nameFor(stage);
 
-    final grew = of(PetEventKind.grew).map((e) => int.tryParse(e.value ?? ''));
+    int? highest(PetEventKind kind) => of(kind)
+        .map((e) => int.tryParse(e.value ?? ''))
+        .nonNulls
+        .fold<int?>(null, (a, b) => a == null || b > a ? b : a);
     final fed = [
       for (final e in of(PetEventKind.fed)) ?foodById(e.value ?? ''),
     ];
@@ -103,10 +106,8 @@ class DiaryService {
     return DiaryDayInput(
       date: date,
       adopted: of(PetEventKind.adopted).isNotEmpty,
-      grewTo: grew.nonNulls.fold<int?>(
-        null,
-        (a, b) => a == null || b > a ? b : a,
-      ),
+      grewTo: highest(PetEventKind.grew),
+      bondTo: highest(PetEventKind.bonded),
       foundFoodName: foodName(of(PetEventKind.foundFood).firstOrNull?.value),
       foundRoomName: room == null ? null : backgroundName(room),
       attendanceStreak: streak,

@@ -14,6 +14,7 @@ import '../../shop/domain/shop_items.dart';
 import '../domain/foods.dart';
 import '../domain/pet_event_kind.dart';
 import '../domain/pet_rules.dart';
+import '../domain/pet_skins.dart';
 import '../domain/species.dart';
 import '../domain/taste_rules.dart';
 
@@ -158,6 +159,7 @@ class PetService {
     await _save(pet.id, after, exp: affection, stage: stage);
     await _event(pet.id, PetEventKind.fed, food.id);
     await _recordGrowth(pet.id, from: pet.stage, to: stage);
+    await _recordBond(pet.id, from: pet.exp, to: affection);
     final discovered = favorite && !pet.favoriteFoodKnown;
     if (discovered) {
       await (_db.update(_db.pets)..where((p) => p.id.equals(pet.id))).write(
@@ -211,6 +213,7 @@ class PetService {
       lastTapGainAt: _now(),
     );
     await _recordGrowth(pet.id, from: pet.stage, to: stage);
+    await _recordBond(pet.id, from: pet.exp, to: affection);
     return true;
   });
 
@@ -258,6 +261,24 @@ class PetService {
     );
     await _event(pet.id, PetEventKind.foundBackground, equipped);
     return pet.name;
+  }
+
+  /// 색상 입히기 (PRD 3.8). [skinId]가 null이면 기본색. 산 색상만, 그 펫 계열 색상만 입는다.
+  Future<void> wearSkin(int petId, String? skinId) async {
+    final pet = await _getPet(petId);
+    if (skinId != null) {
+      final skin = skinById(skinId);
+      if (skin == null || skin.speciesId != pet.speciesId) {
+        throw const ItemNotFound();
+      }
+      final owned = await (_db.select(
+        _db.ownedItems,
+      )..where((i) => i.itemId.equals(skinId))).getSingleOrNull();
+      if (owned == null) throw const ItemNotOwned();
+    }
+    await (_db.update(_db.pets)..where((p) => p.id.equals(petId))).write(
+      PetsCompanion(skinId: Value(skinId)),
+    );
   }
 
   /// 이름 변경.
@@ -341,6 +362,21 @@ class PetService {
   }) async {
     for (var s = from + 1; s <= to; s++) {
       await _event(petId, PetEventKind.grew, '$s');
+    }
+  }
+
+  /// 애정도가 [from]에서 [to]로 오르며 새로 된 단짝 단계마다 이벤트를 남긴다 (PRD 3.7).
+  Future<void> _recordBond(
+    int petId, {
+    required int from,
+    required int to,
+  }) async {
+    for (
+      var l = PetRules.bondLevel(from) + 1;
+      l <= PetRules.bondLevel(to);
+      l++
+    ) {
+      await _event(petId, PetEventKind.bonded, '$l');
     }
   }
 

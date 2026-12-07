@@ -110,6 +110,7 @@ class _PetComment extends ConsumerWidget {
             PetSprite(
               speciesId: pet.pet.speciesId,
               stage: pet.pet.stage,
+              skinId: pet.pet.skinId,
               size: 56,
               cell: switch (weekRate) {
                 null => SpriteCell.neutral,

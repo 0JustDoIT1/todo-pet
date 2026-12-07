@@ -369,6 +369,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: PetRoamer(
                 speciesId: view.pet.speciesId,
                 stage: view.pet.stage,
+                skinId: view.pet.skinId,
+                bondLevel: PetRules.bondLevel(view.pet.exp),
                 expression: view.expression,
                 jumpSignal: _jump,
                 emote: _emote,
@@ -493,8 +495,11 @@ class _StatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 다음 단계까지의 애정도. 마지막 단계면 숫자만 (PRD 3.7).
-    final next = PetRules.nextStageAffection(view.pet.stage);
+    // 다음 단계(3단계 뒤에는 친한 친구·단짝)까지의 애정도. 단짝이면 숫자만 (PRD 3.7).
+    final next = PetRules.nextAffectionGoal(
+      stage: view.pet.stage,
+      affection: view.pet.exp,
+    );
     final card = Container(
       width: 210,
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),

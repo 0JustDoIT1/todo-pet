@@ -136,6 +136,12 @@ class BackupService {
       // v8: 펫 이벤트(일기장). 예전 파일에는 없어서 빈 표로 받는다.
       tables.putIfAbsent('pet_events', () => <Object>[]);
     }
+    if (from < 9) {
+      // v9: 펫 색상. 비워 두면 기본색.
+      for (final row in tables['pets'] as List) {
+        (row as Map<String, dynamic>).putIfAbsent('skinId', () => null);
+      }
+    }
   }
 
   /// 지금 데이터를 모두 지우고 [backup]으로 바꾼다. 한 트랜잭션이라 중간에 실패하면

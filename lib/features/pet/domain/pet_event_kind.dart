@@ -14,4 +14,7 @@ enum PetEventKind {
 
   /// 먹이를 먹음. value = 먹이 등급 id (포인트 이력에는 어느 펫이 먹었는지 없어서 따로 남긴다)
   fed,
+
+  /// 단짝 보상 단계에 오름 (Phase 3). value = 1 친한 친구, 2 단짝
+  bonded,
 }

@@ -41,6 +41,10 @@ abstract final class PetRules {
   static const stage3Affection = 150;
   static const maxStage = 3;
 
+  /// 단짝 보상 (PRD 3.7, Phase 3): 애정도 300 '친한 친구', 500 '단짝'. 모습은 그대로.
+  static const friendAffection = 300;
+  static const bestieAffection = 500;
+
   static const nameMaxLength = 10;
 
   /// 시작 종 추가 입양 가격 (PRD 3.3 초기값).
@@ -125,6 +129,22 @@ abstract final class PetRules {
     2 => stage3Affection,
     _ => null,
   };
+
+  /// 단짝 단계: 0 없음, 1 친한 친구, 2 단짝.
+  static int bondLevel(int affection) => affection >= bestieAffection
+      ? 2
+      : affection >= friendAffection
+      ? 1
+      : 0;
+
+  /// 애정도 게이지의 다음 목표 (PRD 3.7). 3단계 뒤에는 친한 친구·단짝, 단짝이면 null.
+  static int? nextAffectionGoal({required int stage, required int affection}) =>
+      nextStageAffection(stage) ??
+      switch (bondLevel(affection)) {
+        0 => friendAffection,
+        1 => bestieAffection,
+        _ => null,
+      };
 
   /// 배고픔 이 값 이하면 배고픈 표정, 기분 이 값 이하면 우울한 표정. 초기값.
   static const hungryAt = 30;

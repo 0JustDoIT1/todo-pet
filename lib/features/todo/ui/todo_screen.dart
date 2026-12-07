@@ -175,6 +175,7 @@ class _ProgressCard extends ConsumerWidget {
               PetSprite(
                 speciesId: pet.pet.speciesId,
                 stage: pet.pet.stage,
+                skinId: pet.pet.skinId,
                 cell: done == total && total > 0
                     ? SpriteCell.happy
                     : SpriteCell.neutral,

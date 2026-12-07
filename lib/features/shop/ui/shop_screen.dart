@@ -7,6 +7,7 @@ import '../../../core/ui/app_theme.dart';
 import '../../../core/ui/pill_tab_bar.dart';
 import '../../../core/ui/point_pill.dart';
 import '../../pet/data/pet_service.dart';
+import '../../pet/domain/pet_skins.dart';
 import '../../pet/domain/foods.dart';
 import '../../pet/domain/pet_rules.dart';
 import '../../pet/domain/species.dart';
@@ -103,9 +104,10 @@ class _PetTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final owned = <String>{
-      for (final p in ref.watch(ownedPetsProvider).value ?? const <Pet>[])
-        p.speciesId,
+    final pets = ref.watch(ownedPetsProvider).value ?? const <Pet>[];
+    final owned = <String>{for (final p in pets) p.speciesId};
+    final ownedItems = {
+      for (final i in ref.watch(ownedItemsProvider).value ?? const []) i.itemId,
     };
     final adoptable = starterSpecies.where((s) => !owned.contains(s.id));
     return ListView(
@@ -129,6 +131,40 @@ class _PetTab extends ConsumerWidget {
                   // 자세히 보기에서 자라는 모습(2·3단계 실루엣)을 보고 입양한다 (PRD 3.3).
                   onBuy: () => _showDetail(context, ref, s, owned),
                 ),
+            ],
+          ),
+        ],
+        // 색상 (PRD 3.8): 함께하고 있는 펫 계열의 색상만. 지금 단계 그림으로 보여준다.
+        if (pets.any((p) => skinsFor(p.speciesId).isNotEmpty)) ...[
+          const SizedBox(height: 16),
+          Text('색상', style: Theme.of(context).textTheme.titleMedium),
+          const _Notice("산 색상은 '내 펫'에서 바꿔 입혀요."),
+          _Grid(
+            children: [
+              for (final pet in pets)
+                for (final skin in skinsFor(pet.speciesId))
+                  _ItemCard(
+                    image: PetSprite(
+                      speciesId: pet.speciesId,
+                      stage: pet.stage,
+                      skinId: skin.id,
+                      size: 72,
+                    ),
+                    name: skin.name,
+                    detail: pet.name,
+                    price: PetSkinRules.price,
+                    buttonLabel: ownedItems.contains(skin.id) ? '보유 중' : '구매',
+                    onBuy:
+                        ownedItems.contains(skin.id) ||
+                            balance < PetSkinRules.price
+                        ? null
+                        : () => runItemAction(context, ref, () async {
+                            await ref
+                                .read(itemServiceProvider)
+                                .buySkin(skin.id);
+                            return '${skin.name} -${PetSkinRules.price}P';
+                          }),
+                  ),
             ],
           ),
         ],

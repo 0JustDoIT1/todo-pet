@@ -16,6 +16,8 @@ import 'pet_sprite.dart';
 /// - [jumpSignal]이 바뀌면(탭·먹이) 그 자리에서 기쁨 칸 + 점프.
 /// - [emoteSignal]이 바뀌면 머리 위에 [emote]를 잠깐 띄운다.
 /// - 멈춰 있다가 가끔 [props] 중 하나에 걸어가 소품마다 정한 행동을 한다 (PRD 3.15).
+/// - 단짝 보상 (PRD 3.7): [bondLevel] 1(친한 친구)부터 탭하면 가끔 빙글,
+///   2(단짝)는 가끔 혼자 기쁨 춤(점프 + 빙글 + 반짝임).
 class PetRoamer extends StatefulWidget {
   const PetRoamer({
     super.key,
@@ -28,9 +30,13 @@ class PetRoamer extends StatefulWidget {
     this.emoteSignal = 0,
     this.props = const [],
     this.propSize = 72,
+    this.skinId,
+    this.bondLevel = 0,
   });
 
   final String speciesId;
+  final String? skinId;
+  final int bondLevel;
   final int stage;
   final PetExpression expression;
   final VoidCallback onTap;
@@ -123,11 +129,11 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
       _playing = null;
       _pauseUntil = _last + const Duration(milliseconds: 1500);
       _jump.forward(from: 0);
-      _cheerTimer?.cancel();
-      setState(() => _cheering = true);
-      _cheerTimer = Timer(const Duration(milliseconds: 700), () {
-        if (mounted) setState(() => _cheering = false);
-      });
+      // 친한 친구부터는 가끔 빙글 돈다.
+      if (widget.bondLevel >= 1 && _random.nextDouble() < _bondSpinChance) {
+        _spin.forward(from: 0);
+      }
+      _cheer(const Duration(milliseconds: 700));
     }
     if (old.emoteSignal != widget.emoteSignal && widget.emote != null) {
       _ownEmote = null;
@@ -147,6 +153,19 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     _blinkTimer.cancel();
     _cheerTimer?.cancel();
     super.dispose();
+  }
+
+  /// 친한 친구가 탭에 빙글 도는 확률, 단짝이 멈춘 뒤 혼자 춤추는 확률 (초기값).
+  static const _bondSpinChance = 0.35;
+  static const _bestieDanceChance = 0.12;
+
+  /// 잠깐 기쁨 칸을 보여준다.
+  void _cheer(Duration d) {
+    _cheerTimer?.cancel();
+    setState(() => _cheering = true);
+    _cheerTimer = Timer(d, () {
+      if (mounted) setState(() => _cheering = false);
+    });
   }
 
   void _tick(Duration elapsed) {
@@ -198,6 +217,17 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
       }
       setState(() {});
     } else if (elapsed >= _pauseUntil && !_jump.isAnimating) {
+      // 단짝은 가끔 그 자리에서 기쁨 춤을 춘다. 배고프거나 우울하면 안 한다.
+      if (widget.bondLevel >= 2 &&
+          PropPlayRules.canPlay(widget.expression) &&
+          _random.nextDouble() < _bestieDanceChance) {
+        _jump.forward(from: 0);
+        _spin.forward(from: 0);
+        _popOwnEmote(Emote.sparkle);
+        _cheer(const Duration(milliseconds: 900));
+        _pauseUntil = elapsed + const Duration(milliseconds: 1600);
+        return;
+      }
       // 가끔 소품에 간다. 배고프거나 우울하면 가지 않는다.
       if (_random.nextDouble() < PropPlayRules.chance &&
           PropPlayRules.canPlay(widget.expression)) {
@@ -430,6 +460,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
                   child: PetSprite(
                     speciesId: widget.speciesId,
                     stage: widget.stage,
+                    skinId: widget.skinId,
                     cell: _cell,
                     size: size,
                   ),

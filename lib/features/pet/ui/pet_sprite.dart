@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/ui/app_theme.dart';
 import '../domain/foods.dart';
 import '../domain/pet_expression_rules.dart';
+import '../domain/pet_skins.dart';
 
 /// 펫 시트의 칸 (PRD 3.5): 기본 | 눈 감음 | 기쁨 | 배고픔 | 걷기1 | 걷기2 | 우울.
 enum SpriteCell { neutral, blink, happy, hungry, walk1, walk2, sad }
@@ -30,9 +31,13 @@ class PetSprite extends StatelessWidget {
     this.cell = SpriteCell.neutral,
     this.size = 64,
     this.silhouette = false,
+    this.skinId,
   });
 
   final String speciesId;
+
+  /// 입은 색상 (PRD 3.8). null이거나 이 계열 색상이 아니면 기본색.
+  final String? skinId;
   final int stage;
   final SpriteCell cell;
   final double size;
@@ -41,8 +46,12 @@ class PetSprite extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = stage.clamp(1, petArtMaxStage);
+    final skin = skinById(skinId);
+    final suffix = skin != null && skin.speciesId == speciesId
+        ? '_${skin.variant}'
+        : '';
     Widget image = SheetCell(
-      'assets/pets/$speciesId/stage$s.png',
+      'assets/pets/$speciesId/stage$s$suffix.png',
       cells: petSheetCells,
       index: cell == SpriteCell.sad && !petSheetHasSad
           ? SpriteCell.neutral.index

@@ -99,6 +99,9 @@ class Pets extends Table {
       boolean().withDefault(const Constant(false))();
   BoolColumn get favoriteBackgroundKnown =>
       boolean().withDefault(const Constant(false))();
+
+  /// 입은 색상 id (v9, PRD 3.8). 비어 있으면 기본색.
+  TextColumn get skinId => text().nullable()();
 }
 
 /// 펫 이벤트 (v8, PRD 3.13). 일기장에 쓴다. 추가만 하고 수정·삭제하지 않는다.

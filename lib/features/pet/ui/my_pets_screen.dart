@@ -12,6 +12,8 @@ import '../data/pet_service.dart';
 import '../../shop/domain/shop_items.dart';
 import '../domain/foods.dart';
 import '../domain/pet_rules.dart';
+import '../domain/pet_skins.dart';
+import '../../shop/ui/shop_providers.dart';
 import 'pet_providers.dart';
 import 'diary_screen.dart';
 import 'pet_sprite.dart';
@@ -85,8 +87,20 @@ class _PetCardState extends ConsumerState<_PetCard> {
     final view = active ? ref.watch(activePetProvider).value : null;
     final mood = view?.mood ?? pet.mood;
     final hunger = view?.hunger ?? pet.hunger;
-    final next = PetRules.nextStageAffection(pet.stage);
+    final next = PetRules.nextAffectionGoal(
+      stage: pet.stage,
+      affection: pet.exp,
+    );
     final food = _favoriteFoodItem(pet);
+    final ownedIds = {
+      for (final i
+          in ref.watch(ownedItemsProvider).value ?? const <OwnedItem>[])
+        i.itemId,
+    };
+    final ownedSkins = [
+      for (final s in skinsFor(pet.speciesId))
+        if (ownedIds.contains(s.id)) s,
+    ];
 
     final card = Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
@@ -102,7 +116,12 @@ class _PetCardState extends ConsumerState<_PetCard> {
           Row(
             spacing: 12,
             children: [
-              PetSprite(speciesId: pet.speciesId, stage: pet.stage, size: 64),
+              PetSprite(
+                speciesId: pet.speciesId,
+                stage: pet.stage,
+                skinId: pet.skinId,
+                size: 64,
+              ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -119,6 +138,8 @@ class _PetCardState extends ConsumerState<_PetCard> {
                           ),
                         ),
                         Text('${pet.stage}단계', style: soft),
+                        if (PetRules.bondLevel(pet.exp) > 0)
+                          _BondBadge(level: PetRules.bondLevel(pet.exp)),
                         if (active) const _ActiveBadge(),
                       ],
                     ),
@@ -179,6 +200,25 @@ class _PetCardState extends ConsumerState<_PetCard> {
                 ),
               ],
             ),
+            // 색상: 기본색 + 산 색상. 고른 것은 분홍 테두리 (PRD 3.8)
+            if (ownedSkins.isNotEmpty)
+              Row(
+                spacing: 6,
+                children: [
+                  Icon(
+                    Icons.palette_outlined,
+                    size: 18,
+                    color: context.palette.ink,
+                  ),
+                  for (final skin in <PetSkin?>[null, ...ownedSkins])
+                    _SkinTile(
+                      pet: pet,
+                      skin: skin,
+                      selected: skin?.id == skinById(pet.skinId)?.id,
+                      onTap: () => _wear(context, ref, pet, skin?.id),
+                    ),
+                ],
+              ),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
@@ -250,6 +290,24 @@ class _PetCardState extends ConsumerState<_PetCard> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<void> _wear(
+    BuildContext context,
+    WidgetRef ref,
+    Pet pet,
+    String? skinId,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(petServiceProvider).wearSkin(pet.id, skinId);
+    } on AppException catch (e) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(e.message)));
+    }
+    ref.invalidate(activePetProvider);
+    ref.invalidate(ownedPetsProvider);
+  }
+
   Future<void> _rename(BuildContext context, WidgetRef ref, Pet pet) async {
     final name = await showDialog<String>(
       context: context,
@@ -301,6 +359,76 @@ class _TasteChip extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    ),
+  );
+}
+
+/// 단짝 보상 하트 배지 (PRD 3.7): 친한 친구 1개, 단짝 2개.
+class _BondBadge extends StatelessWidget {
+  const _BondBadge({required this.level});
+
+  final int level;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: level >= 2 ? '단짝' : '친한 친구',
+    excludeSemantics: true,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < level; i++)
+          Icon(Icons.favorite, size: 16, color: context.palette.pink),
+      ],
+    ),
+  );
+}
+
+/// 색상 한 칸: 그 색 1단계… 지금 단계 그림. 고른 것은 분홍 테두리.
+class _SkinTile extends StatelessWidget {
+  const _SkinTile({
+    required this.pet,
+    required this.skin,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final Pet pet;
+
+  /// null이면 기본색.
+  final PetSkin? skin;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: selected,
+    label: skin?.name ?? '기본색',
+    excludeSemantics: true,
+    child: Material(
+      color: selected ? context.palette.pinkSoft : context.palette.cream,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: selected ? context.palette.pink : context.palette.line,
+          width: selected ? 3 : 1.5,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: SizedBox.square(
+          dimension: 44,
+          child: Center(
+            child: PetSprite(
+              speciesId: pet.speciesId,
+              stage: pet.stage,
+              skinId: skin?.id,
+              size: 36,
+            ),
+          ),
+        ),
       ),
     ),
   );

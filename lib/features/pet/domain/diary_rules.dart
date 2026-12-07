@@ -7,6 +7,7 @@ class DiaryDayInput {
     required this.date,
     this.adopted = false,
     this.grewTo,
+    this.bondTo,
     this.foundFoodName,
     this.foundRoomName,
     this.attendanceStreak,
@@ -23,6 +24,9 @@ class DiaryDayInput {
 
   /// 이날 오른 가장 높은 단계.
   final int? grewTo;
+
+  /// 이날 오른 가장 높은 단짝 단계 (1 친한 친구, 2 단짝).
+  final int? bondTo;
 
   /// 이날 알게 된 좋아하는 먹이·방 이름.
   final String? foundFoodName;
@@ -55,17 +59,20 @@ abstract final class DiaryRules {
   /// 출석 스트릭 기념일.
   static const streakMilestones = {3, 7, 30};
 
-  /// 하루치 문장. 특별한 일(입양·성장·취향 발견·스트릭 기념) → 완료 → 먹이 순으로
+  /// 하루치 문장. 특별한 일(입양·성장·단짝·취향 발견·스트릭 기념) → 완료 → 먹이 순으로
   /// [maxLines]개까지. 쓸 것이 없으면 빈 목록.
   static List<String> lines(DiaryDayInput d) {
     final streak = d.attendanceStreak;
     final grewTo = d.grewTo;
+    final bondTo = d.bondTo;
     final foundFood = d.foundFoodName;
     final foundRoom = d.foundRoomName;
     final bestFood = d.bestFoodName;
     final lines = <String>[
       if (d.adopted) '오늘부터 함께하게 됐어! 앞으로 잘 부탁해.',
       if (grewTo != null) '오늘 $grewTo단계로 쑥 자랐어!',
+      if (bondTo == 1) '우리 이제 친한 친구야! 더 많이 놀아 줄게.',
+      if (bondTo != null && bondTo >= 2) '오늘부터 우린 단짝이야! 언제나 함께할게.',
       if (foundFood != null) '내가 ${Josa.object(foundFood)} 제일 좋아하는 걸 들켰어!',
       if (foundRoom != null) '$foundRoom에 있으면 기분이 정말 좋아!',
       if (streak != null && streakMilestones.contains(streak))

@@ -6,6 +6,7 @@ import '../../../core/db/app_database.dart';
 import '../../../core/db/database_provider.dart';
 import '../../../core/error/app_exception.dart';
 import '../../pet/data/pet_service.dart';
+import '../../pet/domain/pet_skins.dart';
 import '../../points/data/point_service.dart';
 import '../../points/domain/point_reason.dart';
 import '../domain/shop_items.dart';
@@ -20,7 +21,7 @@ class ItemService {
   final PetService _pets;
   final DateTime Function() _now;
 
-  /// 보유한 배경·소품.
+  /// 보유한 배경·소품·색상.
   Future<List<OwnedItem>> owned() => _db.select(_db.ownedItems).get();
 
   /// 장착한 배경 id. 장착하지 않았으면 기본 방.
@@ -44,6 +45,31 @@ class ItemService {
           OwnedItemsCompanion.insert(
             itemId: item.id,
             kind: item.kind,
+            acquiredAt: _now(),
+          ),
+        );
+  });
+
+  /// 펫 색상 구매 (PRD 3.8). 함께하고 있는(보유한) 펫 계열의 색상만, 한 번만 산다.
+  Future<void> buySkin(String skinId) => _db.transaction(() async {
+    final skin = skinById(skinId);
+    if (skin == null) throw const ItemNotFound();
+    final pet = await (_db.select(
+      _db.pets,
+    )..where((p) => p.speciesId.equals(skin.speciesId))).getSingleOrNull();
+    if (pet == null) throw const PetNotFound();
+    if (await _find(skinId) != null) throw const ItemAlreadyOwned();
+    await _points.spend(
+      price: PetSkinRules.price,
+      reason: PointReason.item,
+      itemId: skin.id,
+    );
+    await _db
+        .into(_db.ownedItems)
+        .insert(
+          OwnedItemsCompanion.insert(
+            itemId: skin.id,
+            kind: ItemKind.skin,
             acquiredAt: _now(),
           ),
         );
