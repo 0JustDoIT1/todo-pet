@@ -69,6 +69,8 @@ flutter:
     - assets/pets/cat/
     - assets/pets/dog/
     - assets/pets/rabbit/
+    - assets/pets/hamster/
+    - assets/pets/penguin/
     - assets/food/
     - assets/emotes/
     - assets/props/

@@ -27,6 +27,9 @@ abstract final class PropPlayRules {
     'prop_plant': PropAction.sniff,
     'prop_ball': PropAction.push,
     'prop_lamp': PropAction.cozy,
+    'prop_tent': PropAction.rest,
+    'prop_aquarium': PropAction.sniff,
+    'prop_musicbox': PropAction.push,
   };
 
   static PropAction? actionFor(String propId) => actions[propId];

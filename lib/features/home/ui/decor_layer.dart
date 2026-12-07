@@ -18,9 +18,13 @@ class PlacedPropsLayer extends ConsumerStatefulWidget {
     required this.editing,
     this.selectedId,
     this.onSelect,
+    this.previewPropId,
   });
 
   final bool editing;
+
+  /// 상점 미리 보기: 이 소품을 가운데에 놓은 것처럼 보여준다(저장하지 않음, PRD 3.8).
+  final String? previewPropId;
   final String? selectedId;
   final ValueChanged<String>? onSelect;
 
@@ -50,6 +54,7 @@ class _PlacedPropsLayerState extends ConsumerState<PlacedPropsLayer> {
         final sorted = placed.toList()
           ..sort((a, b) => a.placedY!.compareTo(b.placedY!));
         final selected = sorted.where((i) => i.itemId == widget.selectedId);
+        final preview = widget.previewPropId;
         return Stack(
           clipBehavior: Clip.none,
           children: [
@@ -61,6 +66,14 @@ class _PlacedPropsLayerState extends ConsumerState<PlacedPropsLayer> {
                 item,
                 area,
                 _dragging[item.itemId] ?? Offset(item.placedX!, item.placedY!),
+              ),
+            if (preview != null && !sorted.any((i) => i.itemId == preview))
+              Positioned(
+                left: 0.5 * area.width,
+                top: 0.5 * area.height,
+                width: size,
+                height: size,
+                child: PropImage(preview, size: size),
               ),
           ],
         );

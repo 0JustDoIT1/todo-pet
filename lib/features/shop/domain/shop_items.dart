@@ -1,6 +1,9 @@
 /// 상점 아이템 종류 (PRD 3.8). DB `owned_items.kind`에 문자열로 저장한다.
 enum ItemKind { background, prop, skin }
 
+/// 아이템 등급 (PRD 3.8, Phase 3). 모양과 가격만 다르고 효과는 같다.
+enum ItemRarity { common, rare, epic }
+
 /// 배경·소품 (PRD 3.8). id는 DB(보유 아이템·포인트 이력)에 저장되므로 바꾸지 않는다.
 /// 가격은 초기값(조정 가능).
 class ShopItem {
@@ -9,12 +12,14 @@ class ShopItem {
     required this.kind,
     required this.name,
     required this.price,
+    this.rarity = ItemRarity.common,
   });
 
   final String id;
   final ItemKind kind;
   final String name;
   final int price;
+  final ItemRarity rarity;
 }
 
 /// 처음부터 장착된 무료 배경. 보유 목록에 넣지 않는다.
@@ -28,6 +33,49 @@ const shopItems = [
   ShopItem(id: 'prop_plant', kind: ItemKind.prop, name: '화분', price: 80),
   ShopItem(id: 'prop_ball', kind: ItemKind.prop, name: '장난감 공', price: 100),
   ShopItem(id: 'prop_lamp', kind: ItemKind.prop, name: '스탠드 조명', price: 120),
+  // 희귀·에픽 (Phase 3)
+  ShopItem(
+    id: 'bg_sakura',
+    kind: ItemKind.background,
+    name: '벚꽃 방',
+    price: 500,
+    rarity: ItemRarity.rare,
+  ),
+  ShopItem(
+    id: 'bg_beach',
+    kind: ItemKind.background,
+    name: '바닷가 테라스',
+    price: 500,
+    rarity: ItemRarity.rare,
+  ),
+  ShopItem(
+    id: 'bg_cloud',
+    kind: ItemKind.background,
+    name: '구름 위 방',
+    price: 1000,
+    rarity: ItemRarity.epic,
+  ),
+  ShopItem(
+    id: 'prop_tent',
+    kind: ItemKind.prop,
+    name: '작은 텐트',
+    price: 300,
+    rarity: ItemRarity.rare,
+  ),
+  ShopItem(
+    id: 'prop_aquarium',
+    kind: ItemKind.prop,
+    name: '어항',
+    price: 250,
+    rarity: ItemRarity.rare,
+  ),
+  ShopItem(
+    id: 'prop_musicbox',
+    kind: ItemKind.prop,
+    name: '오르골',
+    price: 200,
+    rarity: ItemRarity.rare,
+  ),
 ];
 
 /// 기본 방을 포함한 모든 배경 id (취향 후보, PRD 3.12).

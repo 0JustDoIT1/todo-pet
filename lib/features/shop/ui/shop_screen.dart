@@ -18,6 +18,7 @@ import '../../pet/ui/pet_sprite.dart';
 import '../../todo/ui/todo_providers.dart';
 import '../data/item_service.dart';
 import '../domain/shop_items.dart';
+import 'item_preview_screen.dart';
 import 'item_images.dart';
 import 'shop_providers.dart';
 
@@ -109,7 +110,7 @@ class _PetTab extends ConsumerWidget {
     final ownedItems = {
       for (final i in ref.watch(ownedItemsProvider).value ?? const []) i.itemId,
     };
-    final adoptable = starterSpecies.where((s) => !owned.contains(s.id));
+    final adoptable = allSpecies.where((s) => !owned.contains(s.id));
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
@@ -302,6 +303,13 @@ class _ItemTab extends ConsumerWidget {
                     : PropImage(item.id),
                 name: item.name,
                 detail: kind == ItemKind.background ? '배경' : '소품',
+                rarity: item.rarity,
+                // 사기 전에 내 방에 놓아 본다 (PRD 3.8)
+                onPreview: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ItemPreviewScreen(item: item),
+                  ),
+                ),
                 price: item.price,
                 buttonLabel: owned.contains(item.id) ? '보유 중' : '구매',
                 onBuy: owned.contains(item.id) || balance < item.price
@@ -393,6 +401,32 @@ class _Notice extends StatelessWidget {
 }
 
 /// 상품 카드 3열.
+/// 희귀·에픽 표시 (PRD 3.8). 등급은 모양·가격만 다르다.
+class _RarityBadge extends StatelessWidget {
+  const _RarityBadge(this.rarity);
+
+  final ItemRarity rarity;
+
+  @override
+  Widget build(BuildContext context) {
+    final epic = rarity == ItemRarity.epic;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+        color: epic ? context.palette.coin : context.palette.mood,
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Text(
+        epic ? '에픽' : '희귀',
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: AppPalette.light.ink,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
+
 class _Grid extends StatelessWidget {
   const _Grid({required this.children});
 
@@ -419,7 +453,15 @@ class _ItemCard extends StatelessWidget {
     required this.price,
     required this.onBuy,
     this.buttonLabel = '구매',
+    this.rarity = ItemRarity.common,
+    this.onPreview,
   });
+
+  /// 등급 (희귀·에픽이면 카드 위에 표시).
+  final ItemRarity rarity;
+
+  /// 미리 보기. 있으면 그림을 눌러도 열린다.
+  final VoidCallback? onPreview;
 
   final Widget image;
   final String name;
@@ -442,7 +484,35 @@ class _ItemCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Expanded(child: Center(child: image)),
+          Expanded(
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: GestureDetector(
+                    onTap: onPreview,
+                    child: Center(child: image),
+                  ),
+                ),
+                if (rarity != ItemRarity.common)
+                  Positioned(left: 0, top: 0, child: _RarityBadge(rarity)),
+                if (onPreview != null)
+                  Positioned(
+                    right: -6,
+                    top: -6,
+                    child: IconButton(
+                      onPressed: onPreview,
+                      tooltip: '미리 보기',
+                      visualDensity: VisualDensity.compact,
+                      icon: Icon(
+                        Icons.visibility_outlined,
+                        size: 20,
+                        color: context.palette.inkSoft,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
           Text(name, style: textTheme.titleMedium),
           if (detail != null) ...[
             const SizedBox(height: 2),

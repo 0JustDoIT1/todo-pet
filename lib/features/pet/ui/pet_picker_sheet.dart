@@ -88,7 +88,7 @@ class _PetPickerFormState extends State<PetPickerForm> {
   void _select(PetSpecies s) {
     final current = _name.text.trim();
     final isDefault =
-        current.isEmpty || starterSpecies.any((x) => x.defaultName == current);
+        current.isEmpty || allSpecies.any((x) => x.defaultName == current);
     setState(() {
       _speciesId = s.id;
       _speciesError = null;
@@ -97,6 +97,15 @@ class _PetPickerFormState extends State<PetPickerForm> {
         _nameError = null;
       }
     });
+  }
+
+  /// 고를 수 있는 펫: 시작 계열, 상점에서 새 펫을 입양할 때는 그 펫도.
+  List<PetSpecies> get _choices {
+    final initial = speciesById(widget.initialSpecies ?? '');
+    return [
+      ...starterSpecies,
+      if (initial != null && initial.shopOnly) initial,
+    ];
   }
 
   void _done() {
@@ -143,7 +152,7 @@ class _PetPickerFormState extends State<PetPickerForm> {
         Row(
           spacing: 10,
           children: [
-            for (final s in starterSpecies)
+            for (final s in _choices)
               Expanded(
                 child: _PetCard(
                   species: s,

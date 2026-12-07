@@ -32,4 +32,7 @@ const _bottomColor = {
   'bg_mint': Color(0xFFFABB87),
   'bg_night': Color(0xFFB88BBD),
   'bg_garden': Color(0xFFB9DF66),
+  'bg_sakura': Color(0xFFFCBA7C),
+  'bg_beach': Color(0xFFEBBBA3),
+  'bg_cloud': Color(0xFFF2ECF6),
 };
