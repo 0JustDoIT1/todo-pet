@@ -524,7 +524,7 @@ F19 새 펫(햄스터·펭귄)과 F20 희귀·에픽 아이템에 쓰는 그림 
 
 - **단계는 3단계까지 (PRD v0.14)**: 4·5단계 그림은 만들지 않는다. 3단계가 마지막 모습이고, 애정도 300·500은 그림 없는 단짝 보상이다.
 - **색상은 그리지 않는다**: 펫 색상(F18)은 Claude가 완성된 시트의 털색만 스크립트로 바꿔 만든다(외곽선·눈·볼·귀 속은 그대로). 그래서 새 펫도 기본색 한 벌만 만든다.
-- **새 펫 (사용자 결정)**: 햄스터 '햄찌'(꿀색 등 + 크림 배, 볼주머니, 작은 둥근 귀), 펭귄 '펭이'(파스텔 하늘색 등 + 흰 배, 노란 부리·발, 머리 위 깃털). 상점에서만 입양한다. 걷기 칸은 햄스터 종종걸음(앞발 번갈아), 펭귄 뒤뚱걸음(좌우로 기울며 발 들기). 펭귄은 입 대신 부리 밑에 작은 `w` 웃음선, 우울·배고픔 때 귀 대신 머리 깃털이 처진다. 털색 코드는 원본에서 뽑은 값이 아니라 정한 값이다.
+- **새 펫 (사용자 결정)**: 햄스터 '햄찌'(꿀색 등 + 크림 배, 볼주머니, 작은 둥근 귀), 펭귄 '펭이'(페리윙클(보라 섞인 파랑) 등 + 크림빛 흰 배, 노란 부리·발, 머리 위 깃털). 상점에서만 입양한다. 걷기 칸은 햄스터 종종걸음(앞발 번갈아), 펭귄 뒤뚱걸음(좌우로 기울며 발 들기). 펭귄은 입 대신 부리 밑에 작은 `w` 웃음선, 우울·배고픔 때 귀 대신 머리 깃털이 처진다. 털색 코드는 원본에서 뽑은 값이 아니라 정한 값이다.
 - **희귀·에픽 (사용자 결정)**: 희귀 배경 벚꽃 방·바닷가 테라스, 에픽 배경 구름 위 방, 희귀 소품 작은 텐트·어항·오르골. 등급이 높을수록 그림을 조금 더 꾸미지만 그림체·외곽선 굵기는 같다. 빛 번짐은 넣지 않는다.
 
 ### 10-1. 새 펫 시트 6장 (햄스터·펭귄 × 1~3단계)
@@ -569,7 +569,7 @@ Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gen
 Landscape image 1536x1024 with 3 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
 Top row: 1) neutral, 2) eyes closed peacefully, 3) happy: eyes curved shut, mouth open smiling. Bottom row: 4) hungry: worried eyebrows, small "o" beak, head tuft drooping, a small blue sweat drop on the head, 5) waddling: body tilted to the viewer's left, one foot lifted, flippers held out, 6) waddling: body tilted to the viewer's right, the other foot lifted, flippers held out.
 Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
-The character: a baby penguin chick shaped like a soft round bun, wider than tall, head and body almost one shape, covered in soft fluffy pale sky-blue down (#bfdcf3) with a white face, tiny stub flippers and tiny yellow feet, a tiny yellow beak (#f7c35a) with a small "w"-shaped smile line under it, a little fluffy tuft on top of the head. No fish, no crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+The character: a baby penguin chick shaped like a soft round bun, wider than tall, head and body almost one shape, covered in soft fluffy periwinkle-blue down (#8a8fd0) with a white face, tiny stub flippers and tiny yellow feet, a tiny yellow beak (#f7c35a) with a small "w"-shaped smile line under it, a little fluffy tuft on top of the head. No fish, no crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
 ```
 
 ### [ ] 펭귄 2단계 — 원본 파일 이름 `penguin_stage2.png`
@@ -579,17 +579,17 @@ Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gen
 Landscape image 1536x1024 with 3 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
 Top row: 1) neutral, 2) eyes closed peacefully, 3) happy: eyes curved shut, mouth open smiling. Bottom row: 4) hungry: worried eyebrows, small "o" beak, head tuft drooping, a small blue sweat drop on the head, 5) waddling: body tilted to the viewer's left, one foot lifted, flippers held out, 6) waddling: body tilted to the viewer's right, the other foot lifted, flippers held out.
 Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
-The character: a small chibi baby penguin standing upright, a little taller than a round baby, big round head and small round body, fluffy down still on the head. Pastel sky-blue feathers (#9ccbee) on the head, back and flippers, a white face and belly (#fdf8f2), a tiny yellow beak (#f7c35a) with a small "w"-shaped smile line under it, small yellow feet, a tiny tail, short little flippers, a small fluffy tuft on top of the head. No fish. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+The character: a small chibi baby penguin standing upright, a little taller than a round baby, big round head and small round body, fluffy down still on the head. Soft periwinkle-blue feathers (#8a8fd0) on the head, back and flippers, a creamy white face and belly (#f8e8e2), a tiny yellow beak (#f7c35a) with a small "w"-shaped smile line under it, small yellow feet, a tiny tail, short little flippers, a small fluffy tuft on top of the head. No fish. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
 ```
 
-### [ ] 펭귄 3단계 — 원본 파일 이름 `penguin_stage3.png`
+### [ ] 펭귄 3단계 — 원본 파일 이름 `penguin_stage3.png` (2026-12-07 다시 만들기: 첫 생성은 기본·걷기 칸이 윙크·날개 든 자세)
 ```
 Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
 Landscape image 1536x1024 with 3 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
-Top row: 1) neutral, 2) eyes closed peacefully, 3) happy: eyes curved shut, mouth open smiling. Bottom row: 4) hungry: worried eyebrows, small "o" beak, head tuft drooping, a small blue sweat drop on the head, 5) waddling: body tilted to the viewer's left, one foot lifted, flippers held out, 6) waddling: body tilted to the viewer's right, the other foot lifted, flippers held out.
+Top row: 1) neutral, 2) eyes closed peacefully, 3) happy: eyes curved shut, mouth open smiling. Bottom row: 4) hungry: worried eyebrows, small "o" beak, head tuft drooping, a small blue sweat drop on the head, 5) waddling: body tilted to the viewer's left, one foot lifted, flippers held out, 6) waddling: body tilted to the viewer's right, the other foot lifted, flippers held out. In cells 1, 4, 5 and 6 both eyes are fully open (no winking). In cells 1-4 both flippers hang down at the sides (no waving); only in cells 5 and 6 are the flippers held slightly out for balance.
 Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
-The character: a grown chibi penguin standing upright, still cute and round-faced, smooth feathers with a soft fluffy white chest. Pastel sky-blue feathers (#9ccbee) on the head, back and flippers, a white face and belly (#fdf8f2), a tiny yellow beak (#f7c35a) with a small "w"-shaped smile line under it, small yellow feet, a tiny tail, longer flippers, a tuft of three small feathers on top of the head. No fish. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+The character: a grown chibi penguin standing upright, still cute and round-faced, smooth feathers with a soft fluffy white chest. Soft periwinkle-blue feathers (#8a8fd0) on the head, back and flippers, a creamy white face and belly (#f8e8e2), a tiny yellow beak (#f7c35a) with a small "w"-shaped smile line under it, small yellow feet, a tiny tail, longer flippers, a tuft of three small feathers on top of the head. No fish. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
 ```
 
 ### 10-2. 새 펫 우울 칸 6장
@@ -631,7 +631,7 @@ Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gen
 Square image 1024x1024, one single full-body character centered, face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
 Pose: sad and gloomy, standing still: eyes half-closed and looking down, eyebrows slanted sadly, a small downturned beak, head tuft drooping, flippers hanging down, body slightly slumped. No sweat drop, no tears, no rain cloud, no symbols.
 Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
-The character: a baby penguin chick shaped like a soft round bun, wider than tall, head and body almost one shape, covered in soft fluffy pale sky-blue down (#bfdcf3) with a white face, tiny stub flippers and tiny yellow feet, a tiny yellow beak (#f7c35a) with a small "w"-shaped smile line under it, a little fluffy tuft on top of the head. No fish, no crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+The character: a baby penguin chick shaped like a soft round bun, wider than tall, head and body almost one shape, covered in soft fluffy periwinkle-blue down (#8a8fd0) with a white face, tiny stub flippers and tiny yellow feet, a tiny yellow beak (#f7c35a) with a small "w"-shaped smile line under it, a little fluffy tuft on top of the head. No fish, no crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
 ```
 
 ### [ ] 펭귄 2단계 우울 — 원본 파일 이름 `penguin_stage2_sad.png`
@@ -641,7 +641,7 @@ Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gen
 Square image 1024x1024, one single full-body character centered, face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
 Pose: sad and gloomy, standing still: eyes half-closed and looking down, eyebrows slanted sadly, a small downturned beak, head tuft drooping, flippers hanging down, body slightly slumped. No sweat drop, no tears, no rain cloud, no symbols.
 Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
-The character: a small chibi baby penguin standing upright, a little taller than a round baby, big round head and small round body, fluffy down still on the head. Pastel sky-blue feathers (#9ccbee) on the head, back and flippers, a white face and belly (#fdf8f2), a tiny yellow beak (#f7c35a) with a small "w"-shaped smile line under it, small yellow feet, a tiny tail, short little flippers, a small fluffy tuft on top of the head. No fish. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+The character: a small chibi baby penguin standing upright, a little taller than a round baby, big round head and small round body, fluffy down still on the head. Soft periwinkle-blue feathers (#8a8fd0) on the head, back and flippers, a creamy white face and belly (#f8e8e2), a tiny yellow beak (#f7c35a) with a small "w"-shaped smile line under it, small yellow feet, a tiny tail, short little flippers, a small fluffy tuft on top of the head. No fish. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
 ```
 
 ### [ ] 펭귄 3단계 우울 — 원본 파일 이름 `penguin_stage3_sad.png`
@@ -651,7 +651,7 @@ Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gen
 Square image 1024x1024, one single full-body character centered, face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
 Pose: sad and gloomy, standing still: eyes half-closed and looking down, eyebrows slanted sadly, a small downturned beak, head tuft drooping, flippers hanging down, body slightly slumped. No sweat drop, no tears, no rain cloud, no symbols.
 Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
-The character: a grown chibi penguin standing upright, still cute and round-faced, smooth feathers with a soft fluffy white chest. Pastel sky-blue feathers (#9ccbee) on the head, back and flippers, a white face and belly (#fdf8f2), a tiny yellow beak (#f7c35a) with a small "w"-shaped smile line under it, small yellow feet, a tiny tail, longer flippers, a tuft of three small feathers on top of the head. No fish. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+The character: a grown chibi penguin standing upright, still cute and round-faced, smooth feathers with a soft fluffy white chest. Soft periwinkle-blue feathers (#8a8fd0) on the head, back and flippers, a creamy white face and belly (#f8e8e2), a tiny yellow beak (#f7c35a) with a small "w"-shaped smile line under it, small yellow feet, a tiny tail, longer flippers, a tuft of three small feathers on top of the head. No fish. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
 ```
 
 ### 10-3. 희귀·에픽 배경 3장
