@@ -21,6 +21,20 @@ const petSheetCells = petSheetHasSad ? 7 : 6;
 /// (docs/ART_PROMPTS.md 1장). 오른쪽으로 갈 때 좌우 반전한다.
 const petArtFacesLeft = true;
 
+/// 펫 시트 파일 경로. 단계는 그림이 있는 단계로 맞추고, [skinId]가 이 계열 색상이면 그 색 시트.
+String petSheetPath({
+  required String speciesId,
+  required int stage,
+  String? skinId,
+}) {
+  final s = stage.clamp(1, petArtMaxStage);
+  final skin = skinById(skinId);
+  final suffix = skin != null && skin.speciesId == speciesId
+      ? '_${skin.variant}'
+      : '';
+  return 'assets/pets/$speciesId/stage$s$suffix.png';
+}
+
 /// 펫 시트(1행)에서 한 칸만 보여준다. 픽셀이 흐려지지 않게 FilterQuality.none.
 /// [silhouette]이면 검은 그림자로 보여준다(펫 고르기의 3단계 미리보기).
 class PetSprite extends StatelessWidget {
@@ -45,13 +59,8 @@ class PetSprite extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = stage.clamp(1, petArtMaxStage);
-    final skin = skinById(skinId);
-    final suffix = skin != null && skin.speciesId == speciesId
-        ? '_${skin.variant}'
-        : '';
     Widget image = SheetCell(
-      'assets/pets/$speciesId/stage$s$suffix.png',
+      petSheetPath(speciesId: speciesId, stage: stage, skinId: skinId),
       cells: petSheetCells,
       index: cell == SpriteCell.sad && !petSheetHasSad
           ? SpriteCell.neutral.index

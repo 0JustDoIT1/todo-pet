@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/error/app_exception.dart';
 import '../../../core/ui/day_change_watcher.dart';
 import '../../../core/ui/main_tab.dart';
+import '../../home_widget/data/home_widget_service.dart';
 import '../../notifications/data/notification_service.dart';
 import '../../notifications/ui/exact_alarm_prompt.dart';
 import '../../points/data/point_service.dart';
@@ -101,6 +102,8 @@ Future<void> runTodoAction(
   ref.invalidate(balanceProvider);
   // 오늘 남은 할일·습관 완료가 바뀌었으니 알림 예약을 다시 짠다 (PRD 3.9).
   unawaited(ref.read(notificationServiceProvider).sync());
+  // 홈 위젯의 오늘 완료 수·남은 할일도 바뀐다 (PRD 3.16).
+  unawaited(ref.read(homeWidgetServiceProvider).sync());
   if (message != null) {
     messenger
       ..hideCurrentSnackBar()

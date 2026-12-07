@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- 휴대폰을 껐다 켜도 예약한 알림을 다시 걸기 위함 (사용자에게 묻는 권한 아님).
+    <!-- 휴대폰을 껐다 켜도 예약한 알림·홈 위젯 자정 새로 고침을 다시 걸기 위함 (사용자에게 묻는 권한 아님).
          알림 권한(POST_NOTIFICATIONS)은 flutter_local_notifications가 넣는다.
          정확한 시각 알람(SCHEDULE_EXACT_ALARM)은 사용자가 '알람 및 리마인더'에서 허용했을 때만
          쓰고, 아니면 늦어도 되는 방식으로 예약한다 (PRD 3.9). -->
@@ -39,6 +39,23 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
+        <!-- 홈 위젯 (PRD 3.16, home_widget) -->
+        <receiver android:name=".TodoPetWidgetProvider" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/todopet_widget_info" />
+        </receiver>
+        <!-- 홈 위젯 자정 새로 고침 예약. 휴대폰을 껐다 켜거나 앱을 업데이트하면 예약을 다시 건다 -->
+        <receiver android:name="es.antonborri.home_widget.HomeWidgetScheduledUpdateReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
         <!-- Don't delete the meta-data below.

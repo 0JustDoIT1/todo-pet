@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/home_widget/data/home_widget_service.dart';
 import '../../features/notifications/data/notification_service.dart';
 import '../../features/todo/data/day_rollover_service.dart';
 import '../date/now_provider.dart';
@@ -20,8 +21,15 @@ final notificationSyncProvider = FutureProvider<void>((ref) async {
   await ref.watch(notificationServiceProvider).sync();
 });
 
-/// 앱을 다시 열 때와 켜 둔 채 자정을 넘길 때 날짜 넘김을 다시 처리하고 알림 예약을 맞춘다
-/// (PRD 3.4, 3.9).
+/// 날짜 넘김 처리 뒤 홈 위젯 내용을 맞춘다 (PRD 3.16). 다시 계산되는 때는 알림과 같다.
+final homeWidgetSyncProvider = FutureProvider<void>((ref) async {
+  await ref.watch(dayRolloverProvider.future);
+  await ref.watch(homeWidgetServiceProvider).sync();
+});
+
+/// 앱을 다시 열 때와 켜 둔 채 자정을 넘길 때 날짜 넘김을 다시 처리하고 알림 예약·홈 위젯을
+/// 맞춘다 (PRD 3.4, 3.9, 3.16). 앱에서 나갈 때도 홈 위젯을 맞춘다(펫 이름·단계·색상이나
+/// 함께하는 펫이 바뀌었을 수 있어서).
 class DayChangeWatcher extends ConsumerStatefulWidget {
   const DayChangeWatcher({super.key, required this.child});
 
@@ -38,7 +46,10 @@ class _DayChangeWatcherState extends ConsumerState<DayChangeWatcher> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onResume: _refresh);
+    _lifecycle = AppLifecycleListener(
+      onResume: _refresh,
+      onHide: () => unawaited(ref.read(homeWidgetServiceProvider).sync()),
+    );
     _scheduleMidnight();
   }
 
@@ -68,6 +79,7 @@ class _DayChangeWatcherState extends ConsumerState<DayChangeWatcher> {
   @override
   Widget build(BuildContext context) {
     ref.watch(notificationSyncProvider);
+    ref.watch(homeWidgetSyncProvider);
     return widget.child;
   }
 }
