@@ -722,5 +722,8 @@ Item: a small cream and pink wooden music box with its lid open, a tiny golden c
 | 강아지 | `#e99d68` → `#fbd0b1` (털 hue 18~40°, 진초콜릿 귀는 그대로) | 흰둥이 `dog_white` / 초코 `dog_choco` / 까망 `dog_black` | `#e6ddd2`→`#fffcf7` / `#8f5d45`→`#d8b296` / `#544b4b`→`#a99c92` |
 | 토끼 | `#dbc9d2` → `#fdf5f3` (채도 0.2 미만·밝기 0.55 초과) | 회색 `rabbit_gray` / 갈색 `rabbit_brown` / 까망 `rabbit_black` | `#9d99a8`→`#d6d3dd` / `#b98a66`→`#ecd2b8` / `#57515e`→`#857d8c` |
 
-새 펫(햄스터·펭귄)은 그림이 들어온 뒤 같은 방식으로 3색씩 만든다(지금 생각한 색: 햄스터 회색·흰색·크림, 펭귄 연분홍·민트·라벤더).
+| 햄스터 | `#fcb974` → `#fdddc1` (털 hue 20~40°, 볼터치·귀 속·외곽선은 그대로, 크림 배도 새 밝은털로) | 회색 `hamster_gray` / 초코 `hamster_choco` / 하양 `hamster_white` | `#aaa4b0`→`#efebf1` / `#a26b4c`→`#e6c7ab` / `#ebe2d8`→`#fffbf5` |
+| 펭귄 | 등 `#8a8fd0` (hue 215~300°·채도 0.12 초과, 크림 배·노란 부리·발은 그대로) | 까망 `penguin_black` / 하늘 `penguin_sky` / 분홍 `penguin_pink` | 등 색조를 `#5a5c70` / `#7cc1ea` / `#f2a5bf`로 바꾸고 원본 대비 채도·밝기 비율 유지(까망은 그늘이 외곽선과 섞이지 않게 밝기 비율을 0.7제곱으로 덜 어둡게) |
+
+햄스터·펭귄 색상은 2026-12-07에 만들었다.
 

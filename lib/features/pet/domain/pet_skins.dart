@@ -23,7 +23,7 @@ abstract final class PetSkinRules {
   static const price = 200;
 }
 
-/// 계열마다 기본색 + 3색. 새 펫(햄스터·펭귄)은 그림이 들어온 뒤 더한다.
+/// 계열마다 기본색 + 3색.
 const petSkins = [
   PetSkin(id: 'cat_gray', speciesId: 'cat', variant: 'gray', name: '회색 줄무늬'),
   PetSkin(id: 'cat_black', speciesId: 'cat', variant: 'black', name: '까망'),
@@ -43,6 +43,37 @@ const petSkins = [
     speciesId: 'rabbit',
     variant: 'black',
     name: '까망',
+  ),
+  PetSkin(
+    id: 'hamster_gray',
+    speciesId: 'hamster',
+    variant: 'gray',
+    name: '회색',
+  ),
+  PetSkin(
+    id: 'hamster_choco',
+    speciesId: 'hamster',
+    variant: 'choco',
+    name: '초코',
+  ),
+  PetSkin(
+    id: 'hamster_white',
+    speciesId: 'hamster',
+    variant: 'white',
+    name: '하양',
+  ),
+  PetSkin(
+    id: 'penguin_black',
+    speciesId: 'penguin',
+    variant: 'black',
+    name: '까망',
+  ),
+  PetSkin(id: 'penguin_sky', speciesId: 'penguin', variant: 'sky', name: '하늘'),
+  PetSkin(
+    id: 'penguin_pink',
+    speciesId: 'penguin',
+    variant: 'pink',
+    name: '분홍',
   ),
 ];
 
