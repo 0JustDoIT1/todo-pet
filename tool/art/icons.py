@@ -1,0 +1,107 @@
+"""먹이·소품·프리즈·감정 아이콘 원본 → 앱 규격 (docs/ART_PROMPTS.md 1장).
+
+아이콘: 그림 영역 자르기 → 정사각형 맞춤(가운데) → 면적 평균 축소 → 투명도 이진화.
+감정 아이콘: 4x2 칸마다 위와 같이 32x32 → 1x8 시트.
+배경은 backgrounds.py.
+사용: python tool/art/icons.py <원본 폴더> assets <미리보기 폴더>
+"""
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+
+SRC, DST, PV = sys.argv[1:4]
+
+
+def fit_icon(im, size, margin=0.04):
+    im = im.convert('RGBA')
+    a = np.array(im)[:, :, 3]
+    ys, xs = np.nonzero(a >= 40)
+    x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    side = int(max(x1 - x0, y1 - y0) * (1 + margin * 2))
+    cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+    sq = im.crop((cx - side // 2, cy - side // 2, cx - side // 2 + side, cy - side // 2 + side))
+    small = sq.convert('RGBa').resize((size, size), Image.BOX).convert('RGBA')
+    arr = np.array(small)
+    arr[:, :, 3] = np.where(arr[:, :, 3] >= 128, 255, 0)
+    arr[arr[:, :, 3] == 0] = 0
+    return Image.fromarray(arr)
+
+
+def save(img, rel):
+    path = os.path.join(DST, rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    img.save(path, optimize=True)
+    return img
+
+
+def src(name):
+    return Image.open(os.path.join(SRC, name + '.png'))
+
+
+icons = []
+for grade in ('basic', 'snack', 'special'):
+    icons.append(save(fit_icon(src(f'food_{grade}'), 32), f'food/{grade}.png'))
+    icons.append(save(fit_icon(src(f'food_{grade}_s1'), 32), f'food/{grade}_s1.png'))
+    icons.append(save(fit_icon(src(f'food_{grade}_s3'), 32), f'food/{grade}_s3.png'))
+icons.append(save(fit_icon(src('item_freeze'), 32), 'items/freeze.png'))
+props = [save(fit_icon(src(p), 64), f'props/{p}.png')
+         for p in ('prop_cushion', 'prop_plant', 'prop_ball', 'prop_lamp',
+                   'prop_tent', 'prop_aquarium', 'prop_musicbox')]
+
+def drop_edge_bits(cell):
+    """칸 경계에 닿은 조각(옆 칸에서 넘어온 그림)을 지운다."""
+    from collections import deque
+    a = np.array(cell.convert('RGBA'))
+    mask = a[:, :, 3] >= 40
+    h, w = mask.shape
+    seen = np.zeros_like(mask)
+    comps = []
+    for y0, x0 in zip(*np.nonzero(mask)):
+        if seen[y0, x0]:
+            continue
+        q = deque([(y0, x0)])
+        seen[y0, x0] = True
+        pts = []
+        while q:
+            y, x = q.popleft()
+            pts.append((y, x))
+            for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                if 0 <= ny < h and 0 <= nx < w and mask[ny, nx] and not seen[ny, nx]:
+                    seen[ny, nx] = True
+                    q.append((ny, nx))
+        comps.append(pts)
+    biggest = max(comps, key=len)
+    for pts in comps:
+        if pts is biggest:
+            continue
+        ys = [p[0] for p in pts]
+        xs = [p[1] for p in pts]
+        if min(xs) == 0 or max(xs) == w - 1 or min(ys) == 0 or max(ys) == h - 1:
+            for y, x in pts:
+                a[y, x] = 0
+    return Image.fromarray(a)
+
+
+# 감정 아이콘 4x2 → 1x8
+em = src('emotes').convert('RGBA')
+cw, ch = em.width // 4, em.height // 2
+sheet = Image.new('RGBA', (32 * 8, 32), (0, 0, 0, 0))
+for i in range(8):
+    r, c = divmod(i, 4)
+    cell = drop_edge_bits(em.crop((c * cw, r * ch, (c + 1) * cw, (r + 1) * ch)))
+    sheet.paste(fit_icon(cell, 32, 0.06), (i * 32, 0))
+save(sheet, 'emotes/emotes.png')
+
+# 미리보기 (4배 확대, 연한 바탕)
+def board(imgs, cell):
+    out = Image.new('RGBA', (cell * len(imgs), cell), (238, 232, 222, 255))
+    for i, im in enumerate(imgs):
+        out.alpha_composite(im.convert('RGBA'), (i * cell + (cell - im.width) // 2, (cell - im.height) // 2))
+    return out.resize((out.width * 4, out.height * 4), Image.NEAREST)
+
+board(icons, 32).save(os.path.join(PV, 'pv_icons.png'))
+board(props, 64).save(os.path.join(PV, 'pv_props.png'))
+board([sheet], 256).save(os.path.join(PV, 'pv_emotes.png'))
+print('ok')

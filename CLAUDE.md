@@ -120,6 +120,7 @@ assets/onboarding/: 시작·펫 고르기·스플래시 배경 위·아래 장�
 assets/fonts/: Jua 글꼴(제목·버튼·숫자용)과 라이선스 OFL.txt
 assets/icon/app_icon.png: 앱 아이콘 원본 1024×1024 (플랫폼 아이콘 파일은 android/·ios/에 크기별로 저장)
 docs/: 기획(PRD)·결정 기록·그림 프롬프트(ART_PROMPTS.md)·모듈 규칙
+tool/art/: 그림 보정 Pillow 스크립트(원본 → 앱 규격, 색상 시트 만들기). 앱 빌드와 무관, 사용법은 tool/art/README.md
 ASSETS.md: 에셋 출처·라이선스
 .claude/: 개발 명령 템플릿·권한 설정
 ```

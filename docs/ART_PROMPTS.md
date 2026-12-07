@@ -714,7 +714,7 @@ Item: a small cream and pink wooden music box with its lid open, a tiny golden c
 
 ## 11. 펫 색상 (그리지 않음, 2026-12-07)
 
-펫 색상(PRD 3.8)은 그림을 새로 생성하지 않고, Claude가 완성된 기본색 시트(`assets/pets/<species>/stage<N>.png`)의 털색만 Pillow 스크립트로 바꿔 `stage<N>_<색>.png`로 저장한다. 외곽선·눈·볼터치·귀 속·땀방울은 그대로라 같은 펫으로 보인다. 무늬가 따로 있는 색(삼색이·흑백 얼룩 등)은 이 방식으로 만들 수 없어 쓰지 않는다.
+펫 색상(PRD 3.8)은 그림을 새로 생성하지 않고, Claude가 완성된 기본색 시트(`assets/pets/<species>/stage<N>.png`)의 털색만 Pillow 스크립트(`tool/art/pet_skins.py`)로 바꿔 `stage<N>_<색>.png`로 저장한다. 외곽선·눈·볼터치·귀 속·땀방울은 그대로라 같은 펫으로 보인다. 무늬가 따로 있는 색(삼색이·흑백 얼룩 등)은 이 방식으로 만들 수 없어 쓰지 않는다.
 
 | 계열 | 원본 진한털 → 밝은털 | 색상 (id) | 바꿀 진한털 → 밝은털 |
 | --- | --- | --- | --- |

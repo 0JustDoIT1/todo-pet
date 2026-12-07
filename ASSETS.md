@@ -8,7 +8,7 @@
 | `assets/pets/dog/stage1~3.png` | 같음, 원본 `dog_stage1~3.png` | 같음(1단계 움직임 칸의 바닥 효과선 제거) | 같음 |
 | `assets/pets/rabbit/stage1~3.png` | 같음, 원본 `rabbit_stage1~3.png` | 같음(1단계 움직임 칸의 효과선 제거) | 같음 |
 | `assets/pets/hamster·penguin/stage1~3.png` (2026-12-07) | ChatGPT 이미지 생성(OpenAI), 2026-12, 원본 `hamster_stage1~3.png`·`penguin_stage1~3.png`와 우울 칸 `_sad.png` | 고양이·강아지·토끼와 같은 방식(3×2 칸 분리 → 발 맞춤 → 64×64 축소 → 투명도 이진화, 우울 칸을 7번째로) | 같음 |
-| `assets/pets/<species>/stage1~3_<색>.png` (색상 45장: 고양이·강아지·토끼 27장, 햄스터·펭귄 18장, 2026-12-07) | 위 기본색 시트에서 만듦(새로 생성하지 않음) | 일회성 Pillow 스크립트로 털색만 바꿈: 털 픽셀(고양이·강아지는 털 hue 범위와 채도 높은 줄무늬, 토끼는 채도 낮고 밝은 흰 털, 햄스터는 털 hue 범위)을 원본 진한털·밝은털 사이 위치로 새 진한털·밝은털 색에 옮기고 밝기 비율을 유지. 외곽선·눈·볼터치·귀 속·땀방울·투명도는 그대로. 펭귄은 등 깃털(페리윙클 hue 범위)의 색조만 바꾸고 채도·밝기 비율을 유지(크림 배·부리·발은 그대로). 색 코드는 `docs/ART_PROMPTS.md` 11장 | 같음 |
+| `assets/pets/<species>/stage1~3_<색>.png` (색상 45장: 고양이·강아지·토끼 27장, 햄스터·펭귄 18장, 2026-12-07) | 위 기본색 시트에서 만듦(새로 생성하지 않음) | Pillow 스크립트(`tool/art/`)로 털색만 바꿈: 털 픽셀(고양이·강아지는 털 hue 범위와 채도 높은 줄무늬, 토끼는 채도 낮고 밝은 흰 털, 햄스터는 털 hue 범위)을 원본 진한털·밝은털 사이 위치로 새 진한털·밝은털 색에 옮기고 밝기 비율을 유지. 외곽선·눈·볼터치·귀 속·땀방울·투명도는 그대로. 펭귄은 등 깃털(페리윙클 hue 범위)의 색조만 바꾸고 채도·밝기 비율을 유지(크림 배·부리·발은 그대로). 색 코드는 `docs/ART_PROMPTS.md` 11장 | 같음 |
 | `assets/food/basic·snack·special.png`, 같은 이름 `_s1`·`_s3` (9장) | ChatGPT 이미지 생성(OpenAI), 2026-12, 원본 `food_<등급>.png`·`_s1`·`_s3`(1254×1254, 투명) | 그림 영역 자르기 → 정사각형 맞춤(여백 4%) → 32×32 축소(면적 평균) → 투명도 이진화 | 같음 |
 | `assets/emotes/emotes.png` | 같음, 원본 `emotes.png`(1536×1024, 4×2) | 칸 분리 → 옆 칸에서 넘어온 조각 제거 → 칸마다 위와 같이 32×32 → 256×32 시트(1×8) | 같음 |
 | `assets/props/prop_cushion·plant·ball·lamp.png` | 같음, 원본 같은 이름(1254×1254, 투명) | 먹이와 같은 방식으로 64×64 | 같음 |
@@ -27,4 +27,4 @@
 
 | `assets/fonts/Jua-Regular.ttf` | Jua, Copyright 2018 The Jua Project Authors (Woowahan Brothers). Google Fonts 저장소(github.com/google/fonts, ofl/jua)에서 받음, 2026-11-27 | 없음 | SIL Open Font License 1.1 (`assets/fonts/OFL.txt`, 앱 라이선스 화면에 표시) |
 
-- 원본은 저장소 밖(사용자 기획 폴더 `D:\Project\01. 기획용\todopet_이미지\픽셀아트\`, 앱 아이콘 제외)에 있다. 보정은 일회성 Pillow 스크립트로 했고, 같은 그림을 다시 넣을 때는 위 보정 순서를 따른다.
+- 원본은 저장소 밖(사용자 기획 폴더 `D:\Project\01. 기획용\todopet_이미지\픽셀아트\`, 앱 아이콘 제외)에 있다. 보정은 Pillow 스크립트(`tool/art/`, 사용법은 `tool/art/README.md`)로 했고, 같은 그림을 다시 넣을 때는 위 보정 순서를 따른다.
