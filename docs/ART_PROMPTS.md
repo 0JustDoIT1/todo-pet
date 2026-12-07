@@ -532,7 +532,7 @@ F19 새 펫(햄스터·펭귄)과 F20 희귀·에픽 아이템에 쓰는 그림 
 성장 흐름은 기존 계열과 같다: 1단계 엎드린 찐빵 모양 아기, 2단계 앉은(펭귄은 선) 아기, 3단계 특징이 완성된 모습.
 
 
-### [ ] 햄스터 1단계 — 원본 파일 이름 `hamster_stage1.png`
+### [x] 햄스터 1단계 — 원본 파일 이름 `hamster_stage1.png`
 ```
 Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
@@ -542,7 +542,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a baby hamster shaped like a soft round bun, wider than tall, head and body almost one shape, lying low with only tiny stub paws showing. Honey-gold fur (#f4b55f) on the head and back, cream face, cheeks and belly (#fde8c8), small round ears with pink insides, round puffy cheek pouches, tiny pink paws, a tiny tail nub, short tiny ears. No seeds, no food, no crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
 ```
 
-### [ ] 햄스터 2단계 — 원본 파일 이름 `hamster_stage2.png`
+### [x] 햄스터 2단계 — 원본 파일 이름 `hamster_stage2.png`
 ```
 Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
@@ -552,7 +552,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a small chibi baby hamster sitting upright, a little taller than a round baby, big round head and small round body, tiny front paws held together in front of the chest. Honey-gold fur (#f4b55f) on the head and back, cream face, cheeks and belly (#fde8c8), small round ears with pink insides, round puffy cheek pouches, tiny pink paws, a tiny tail nub. No seeds, no food. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
 ```
 
-### [ ] 햄스터 3단계 — 원본 파일 이름 `hamster_stage3.png`
+### [x] 햄스터 3단계 — 원본 파일 이름 `hamster_stage3.png`
 ```
 Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
@@ -562,7 +562,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a grown, fluffier chibi hamster sitting upright, still cute and round-faced, chubby body. Honey-gold fur (#f4b55f) on the head and back, cream face, cheeks and belly (#fde8c8), small round ears with pink insides, round puffy cheek pouches, tiny pink paws, a tiny tail nub, extra-puffy cheek pouches, fluffy cream chest fur and small fur tufts on the cheeks, slightly larger round ears. No seeds, no food. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
 ```
 
-### [ ] 펭귄 1단계 — 원본 파일 이름 `penguin_stage1.png`
+### [x] 펭귄 1단계 — 원본 파일 이름 `penguin_stage1.png`
 ```
 Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
@@ -572,7 +572,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a baby penguin chick shaped like a soft round bun, wider than tall, head and body almost one shape, covered in soft fluffy periwinkle-blue down (#8a8fd0) with a white face, tiny stub flippers and tiny yellow feet, a tiny yellow beak (#f7c35a) with a small "w"-shaped smile line under it, a little fluffy tuft on top of the head. No fish, no crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
 ```
 
-### [ ] 펭귄 2단계 — 원본 파일 이름 `penguin_stage2.png`
+### [x] 펭귄 2단계 — 원본 파일 이름 `penguin_stage2.png`
 ```
 Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
@@ -582,7 +582,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a small chibi baby penguin standing upright, a little taller than a round baby, big round head and small round body, fluffy down still on the head. Soft periwinkle-blue feathers (#8a8fd0) on the head, back and flippers, a creamy white face and belly (#f8e8e2), a tiny yellow beak (#f7c35a) with a small "w"-shaped smile line under it, small yellow feet, a tiny tail, short little flippers, a small fluffy tuft on top of the head. No fish. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
 ```
 
-### [ ] 펭귄 3단계 — 원본 파일 이름 `penguin_stage3.png` (2026-12-07 다시 만들기: 첫 생성은 기본·걷기 칸이 윙크·날개 든 자세)
+### [x] 펭귄 3단계 — 원본 파일 이름 `penguin_stage3.png` (2026-12-07 다시 만들기: 첫 생성은 기본·걷기 칸이 윙크·날개 든 자세)
 ```
 Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
@@ -594,7 +594,7 @@ The character: a grown chibi penguin standing upright, still cute and round-face
 
 ### 10-2. 새 펫 우울 칸 6장
 
-### [ ] 햄스터 1단계 우울 — 원본 파일 이름 `hamster_stage1_sad.png`
+### [x] 햄스터 1단계 우울 — 원본 파일 이름 `hamster_stage1_sad.png`
 ```
 Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
@@ -604,7 +604,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a baby hamster shaped like a soft round bun, wider than tall, head and body almost one shape, lying low with only tiny stub paws showing. Honey-gold fur (#f4b55f) on the head and back, cream face, cheeks and belly (#fde8c8), small round ears with pink insides, round puffy cheek pouches, tiny pink paws, a tiny tail nub, short tiny ears. No seeds, no food, no crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
 ```
 
-### [ ] 햄스터 2단계 우울 — 원본 파일 이름 `hamster_stage2_sad.png`
+### [x] 햄스터 2단계 우울 — 원본 파일 이름 `hamster_stage2_sad.png`
 ```
 Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
@@ -614,7 +614,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a small chibi baby hamster sitting upright, a little taller than a round baby, big round head and small round body, tiny front paws held together in front of the chest. Honey-gold fur (#f4b55f) on the head and back, cream face, cheeks and belly (#fde8c8), small round ears with pink insides, round puffy cheek pouches, tiny pink paws, a tiny tail nub. No seeds, no food. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
 ```
 
-### [ ] 햄스터 3단계 우울 — 원본 파일 이름 `hamster_stage3_sad.png`
+### [x] 햄스터 3단계 우울 — 원본 파일 이름 `hamster_stage3_sad.png`
 ```
 Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
@@ -624,7 +624,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a grown, fluffier chibi hamster sitting upright, still cute and round-faced, chubby body. Honey-gold fur (#f4b55f) on the head and back, cream face, cheeks and belly (#fde8c8), small round ears with pink insides, round puffy cheek pouches, tiny pink paws, a tiny tail nub, extra-puffy cheek pouches, fluffy cream chest fur and small fur tufts on the cheeks, slightly larger round ears. No seeds, no food. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
 ```
 
-### [ ] 펭귄 1단계 우울 — 원본 파일 이름 `penguin_stage1_sad.png`
+### [x] 펭귄 1단계 우울 — 원본 파일 이름 `penguin_stage1_sad.png`
 ```
 Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
@@ -634,7 +634,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a baby penguin chick shaped like a soft round bun, wider than tall, head and body almost one shape, covered in soft fluffy periwinkle-blue down (#8a8fd0) with a white face, tiny stub flippers and tiny yellow feet, a tiny yellow beak (#f7c35a) with a small "w"-shaped smile line under it, a little fluffy tuft on top of the head. No fish, no crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
 ```
 
-### [ ] 펭귄 2단계 우울 — 원본 파일 이름 `penguin_stage2_sad.png`
+### [x] 펭귄 2단계 우울 — 원본 파일 이름 `penguin_stage2_sad.png`
 ```
 Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
@@ -644,7 +644,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a small chibi baby penguin standing upright, a little taller than a round baby, big round head and small round body, fluffy down still on the head. Soft periwinkle-blue feathers (#8a8fd0) on the head, back and flippers, a creamy white face and belly (#f8e8e2), a tiny yellow beak (#f7c35a) with a small "w"-shaped smile line under it, small yellow feet, a tiny tail, short little flippers, a small fluffy tuft on top of the head. No fish. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
 ```
 
-### [ ] 펭귄 3단계 우울 — 원본 파일 이름 `penguin_stage3_sad.png`
+### [x] 펭귄 3단계 우울 — 원본 파일 이름 `penguin_stage3_sad.png`
 ```
 Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
@@ -659,7 +659,7 @@ The character: a grown chibi penguin standing upright, still cute and round-face
 5장 배경과 같은 구도다. 바닥은 비워 둔다.
 
 
-### [ ] 벚꽃 방 (희귀) — 상점 id `sakura` — 원본 파일 이름 `bg_sakura.png`
+### [x] 벚꽃 방 (희귀) — 상점 id `bg_sakura` — 원본 파일 이름 `bg_sakura.png`
 ```
 Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
 Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty room for a virtual pet home screen, seen from slightly above at a three-quarter angle.
@@ -668,7 +668,7 @@ Keep the floor completely empty and plain so small pets can walk around: no furn
 Room: soft pink wall with a large window showing cherry blossom trees in full bloom under a pale blue sky, a few small pink petals drawn on the wall near the window, warm light wooden floor boards.
 ```
 
-### [ ] 바닷가 테라스 (희귀) — 상점 id `beach` — 원본 파일 이름 `bg_beach.png`
+### [x] 바닷가 테라스 (희귀) — 상점 id `bg_beach` — 원본 파일 이름 `bg_beach.png`
 ```
 Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
 Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty room for a virtual pet home screen, seen from slightly above at a three-quarter angle.
@@ -677,7 +677,7 @@ Keep the floor completely empty and plain so small pets can walk around: no furn
 Room: pale sandy-cream wall with a wide open window showing a turquoise sea, a soft sandy shore and a bright sky with fluffy clouds, light-blue and white striped short curtains, pale weathered wooden deck floor.
 ```
 
-### [ ] 구름 위 방 (에픽) — 상점 id `cloud` — 원본 파일 이름 `bg_cloud.png`
+### [x] 구름 위 방 (에픽) — 상점 id `bg_cloud` — 원본 파일 이름 `bg_cloud.png`
 ```
 Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
 Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty room for a virtual pet home screen, seen from slightly above at a three-quarter angle.
@@ -691,21 +691,21 @@ Room: a dreamy room floating above the clouds: pastel lavender-pink wall with sm
 6장 소품과 같은 크기·각도다. 펫이 옆에 서서 행동한다(텐트 쉬기, 어항 구경, 오르골 음표 + 콩콩).
 
 
-### [ ] 작은 텐트 (희귀) — 상점 id `tent` — 원본 파일 이름 `prop_tent.png`
+### [x] 작은 텐트 (희귀) — 상점 id `prop_tent` — 원본 파일 이름 `prop_tent.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small cozy pet teepee tent of cream canvas with a pink triangle pattern along the bottom, light wooden poles crossing at the top, the front flaps tied open showing a dark inside, big enough for a small pet.
 ```
 
-### [ ] 어항 (희귀) — 상점 id `aquarium` — 원본 파일 이름 `prop_aquarium.png`
+### [x] 어항 (희귀) — 상점 id `prop_aquarium` — 원본 파일 이름 `prop_aquarium.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small round glass fish bowl on a little light-wood stand, light-blue water with a few bubbles, green water plants and two tiny simple orange fish with no faces.
 ```
 
-### [ ] 오르골 (희귀) — 상점 id `musicbox` — 원본 파일 이름 `prop_musicbox.png`
+### [x] 오르골 (희귀) — 상점 id `prop_musicbox` — 원본 파일 이름 `prop_musicbox.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
