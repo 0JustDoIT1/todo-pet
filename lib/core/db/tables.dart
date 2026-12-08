@@ -160,6 +160,17 @@ class UserProfile extends Table {
   BoolColumn get notificationAsked =>
       boolean().withDefault(const Constant(false))();
 
+  /// 처음 쓴 날 'yyyy-MM-dd' (v11, PRD 3.17). 비어 있으면 앱을 열 때 오늘로 채운다.
+  /// 쓴 지 3일째 로그인 안내의 기준.
+  TextColumn get firstUsedDate => text().nullable()();
+
+  /// 마지막으로 클라우드에 백업한 시각 (v11). 자동 백업을 하루 한 번만 하는 기준.
+  DateTimeColumn get cloudBackupAt => dateTime().nullable()();
+
+  /// 3일째 로그인 안내를 보였는지 (v11). 한 번 보이면 다시 띄우지 않는다.
+  BoolColumn get loginPromptShown =>
+      boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {id};
 }

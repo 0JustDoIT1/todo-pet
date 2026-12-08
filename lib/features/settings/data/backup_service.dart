@@ -148,6 +148,15 @@ class BackupService {
         (row as Map<String, dynamic>).putIfAbsent('timeMinute', () => null);
       }
     }
+    if (from < 11) {
+      // v11: 계정·클라우드 백업. 처음 쓴 날은 앱을 열 때 채운다.
+      for (final row in tables['user_profile'] as List) {
+        (row as Map<String, dynamic>)
+          ..putIfAbsent('firstUsedDate', () => null)
+          ..putIfAbsent('cloudBackupAt', () => null)
+          ..putIfAbsent('loginPromptShown', () => false);
+      }
+    }
   }
 
   /// 지금 데이터를 모두 지우고 [backup]으로 바꾼다. 한 트랜잭션이라 중간에 실패하면

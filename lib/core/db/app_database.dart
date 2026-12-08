@@ -31,7 +31,7 @@ class AppDatabase extends _$AppDatabase {
 
   // 스키마를 바꾸면 버전을 올리고 `dart run drift_dev make-migrations`를 실행한다.
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -93,6 +93,13 @@ class AppDatabase extends _$AppDatabase {
       // v10: 할일 시각
       from9To10: (m, schema) async {
         await m.addColumn(schema.todos, schema.todos.timeMinute);
+      },
+      // v11: 계정·클라우드 백업(처음 쓴 날, 마지막 백업 시각, 로그인 안내)
+      from10To11: (m, schema) async {
+        final p = schema.userProfile;
+        await m.addColumn(p, p.firstUsedDate);
+        await m.addColumn(p, p.cloudBackupAt);
+        await m.addColumn(p, p.loginPromptShown);
       },
     ),
     beforeOpen: (details) async {

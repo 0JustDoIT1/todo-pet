@@ -14,6 +14,7 @@ import 'generated/schema_v7.dart' as v7;
 import 'generated/schema_v8.dart' as v8;
 import 'generated/schema_v9.dart' as v9;
 import 'generated/schema_v10.dart' as v10;
+import 'generated/schema_v11.dart' as v11;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -397,6 +398,59 @@ void main() {
             startDate: '2026-12-08',
             createdAt: created,
             deletedAt: null,
+          ),
+        ]);
+      },
+    );
+  });
+
+  // v10 프로필이 v11로 올라가도 그대로 남고, 계정·백업 칸은 비어 있다.
+  test('v10 → v11: 프로필을 유지하고 처음 쓴 날·백업 시각은 비어 있음', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 10,
+      newVersion: 11,
+      createOld: v10.DatabaseAtV10.new,
+      createNew: v11.DatabaseAtV11.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) => batch.insert(
+        oldDb.userProfile,
+        const v10.UserProfileData(
+          id: 1,
+          activePetId: null,
+          lastProcessedDate: '2026-12-08',
+          onboardingDone: 1,
+          equippedBackgroundId: 'bg_mint',
+          textSize: 'large',
+          themeMode: 'dark',
+          notifyMorning: 1,
+          notifyMorningMinute: 480,
+          notifyEvening: 0,
+          notifyEveningMinute: 1260,
+          notifyHabit: 1,
+          notifyHabitMinute: 1200,
+          notificationAsked: 1,
+        ),
+      ),
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.userProfile).get(), [
+          const v11.UserProfileData(
+            id: 1,
+            activePetId: null,
+            lastProcessedDate: '2026-12-08',
+            onboardingDone: 1,
+            equippedBackgroundId: 'bg_mint',
+            textSize: 'large',
+            themeMode: 'dark',
+            notifyMorning: 1,
+            notifyMorningMinute: 480,
+            notifyEvening: 0,
+            notifyEveningMinute: 1260,
+            notifyHabit: 1,
+            notifyHabitMinute: 1200,
+            notificationAsked: 1,
+            firstUsedDate: null,
+            cloudBackupAt: null,
+            loginPromptShown: 0,
           ),
         ]);
       },

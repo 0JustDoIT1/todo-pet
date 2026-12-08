@@ -3023,6 +3023,44 @@ class $UserProfileTable extends UserProfile
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _firstUsedDateMeta = const VerificationMeta(
+    'firstUsedDate',
+  );
+  @override
+  late final GeneratedColumn<String> firstUsedDate = GeneratedColumn<String>(
+    'first_used_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cloudBackupAtMeta = const VerificationMeta(
+    'cloudBackupAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> cloudBackupAt =
+      GeneratedColumn<DateTime>(
+        'cloud_backup_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _loginPromptShownMeta = const VerificationMeta(
+    'loginPromptShown',
+  );
+  @override
+  late final GeneratedColumn<bool> loginPromptShown = GeneratedColumn<bool>(
+    'login_prompt_shown',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("login_prompt_shown" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3039,6 +3077,9 @@ class $UserProfileTable extends UserProfile
     notifyHabit,
     notifyHabitMinute,
     notificationAsked,
+    firstUsedDate,
+    cloudBackupAt,
+    loginPromptShown,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3154,6 +3195,33 @@ class $UserProfileTable extends UserProfile
         ),
       );
     }
+    if (data.containsKey('first_used_date')) {
+      context.handle(
+        _firstUsedDateMeta,
+        firstUsedDate.isAcceptableOrUnknown(
+          data['first_used_date']!,
+          _firstUsedDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cloud_backup_at')) {
+      context.handle(
+        _cloudBackupAtMeta,
+        cloudBackupAt.isAcceptableOrUnknown(
+          data['cloud_backup_at']!,
+          _cloudBackupAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('login_prompt_shown')) {
+      context.handle(
+        _loginPromptShownMeta,
+        loginPromptShown.isAcceptableOrUnknown(
+          data['login_prompt_shown']!,
+          _loginPromptShownMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -3223,6 +3291,18 @@ class $UserProfileTable extends UserProfile
         DriftSqlType.bool,
         data['${effectivePrefix}notification_asked'],
       )!,
+      firstUsedDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}first_used_date'],
+      ),
+      cloudBackupAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}cloud_backup_at'],
+      ),
+      loginPromptShown: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}login_prompt_shown'],
+      )!,
     );
   }
 
@@ -3262,6 +3342,16 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
 
   /// 알림 권한을 한 번 물었는지 (v6). 첫 완료 보상 안내 직후 1회만 묻는다.
   final bool notificationAsked;
+
+  /// 처음 쓴 날 'yyyy-MM-dd' (v11, PRD 3.17). 비어 있으면 앱을 열 때 오늘로 채운다.
+  /// 쓴 지 3일째 로그인 안내의 기준.
+  final String? firstUsedDate;
+
+  /// 마지막으로 클라우드에 백업한 시각 (v11). 자동 백업을 하루 한 번만 하는 기준.
+  final DateTime? cloudBackupAt;
+
+  /// 3일째 로그인 안내를 보였는지 (v11). 한 번 보이면 다시 띄우지 않는다.
+  final bool loginPromptShown;
   const UserProfileData({
     required this.id,
     this.activePetId,
@@ -3277,6 +3367,9 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     required this.notifyHabit,
     required this.notifyHabitMinute,
     required this.notificationAsked,
+    this.firstUsedDate,
+    this.cloudBackupAt,
+    required this.loginPromptShown,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3309,6 +3402,13 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     map['notify_habit'] = Variable<bool>(notifyHabit);
     map['notify_habit_minute'] = Variable<int>(notifyHabitMinute);
     map['notification_asked'] = Variable<bool>(notificationAsked);
+    if (!nullToAbsent || firstUsedDate != null) {
+      map['first_used_date'] = Variable<String>(firstUsedDate);
+    }
+    if (!nullToAbsent || cloudBackupAt != null) {
+      map['cloud_backup_at'] = Variable<DateTime>(cloudBackupAt);
+    }
+    map['login_prompt_shown'] = Variable<bool>(loginPromptShown);
     return map;
   }
 
@@ -3334,6 +3434,13 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       notifyHabit: Value(notifyHabit),
       notifyHabitMinute: Value(notifyHabitMinute),
       notificationAsked: Value(notificationAsked),
+      firstUsedDate: firstUsedDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(firstUsedDate),
+      cloudBackupAt: cloudBackupAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cloudBackupAt),
+      loginPromptShown: Value(loginPromptShown),
     );
   }
 
@@ -3369,6 +3476,9 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       notifyHabit: serializer.fromJson<bool>(json['notifyHabit']),
       notifyHabitMinute: serializer.fromJson<int>(json['notifyHabitMinute']),
       notificationAsked: serializer.fromJson<bool>(json['notificationAsked']),
+      firstUsedDate: serializer.fromJson<String?>(json['firstUsedDate']),
+      cloudBackupAt: serializer.fromJson<DateTime?>(json['cloudBackupAt']),
+      loginPromptShown: serializer.fromJson<bool>(json['loginPromptShown']),
     );
   }
   @override
@@ -3393,6 +3503,9 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       'notifyHabit': serializer.toJson<bool>(notifyHabit),
       'notifyHabitMinute': serializer.toJson<int>(notifyHabitMinute),
       'notificationAsked': serializer.toJson<bool>(notificationAsked),
+      'firstUsedDate': serializer.toJson<String?>(firstUsedDate),
+      'cloudBackupAt': serializer.toJson<DateTime?>(cloudBackupAt),
+      'loginPromptShown': serializer.toJson<bool>(loginPromptShown),
     };
   }
 
@@ -3411,6 +3524,9 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     bool? notifyHabit,
     int? notifyHabitMinute,
     bool? notificationAsked,
+    Value<String?> firstUsedDate = const Value.absent(),
+    Value<DateTime?> cloudBackupAt = const Value.absent(),
+    bool? loginPromptShown,
   }) => UserProfileData(
     id: id ?? this.id,
     activePetId: activePetId.present ? activePetId.value : this.activePetId,
@@ -3430,6 +3546,13 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     notifyHabit: notifyHabit ?? this.notifyHabit,
     notifyHabitMinute: notifyHabitMinute ?? this.notifyHabitMinute,
     notificationAsked: notificationAsked ?? this.notificationAsked,
+    firstUsedDate: firstUsedDate.present
+        ? firstUsedDate.value
+        : this.firstUsedDate,
+    cloudBackupAt: cloudBackupAt.present
+        ? cloudBackupAt.value
+        : this.cloudBackupAt,
+    loginPromptShown: loginPromptShown ?? this.loginPromptShown,
   );
   UserProfileData copyWithCompanion(UserProfileCompanion data) {
     return UserProfileData(
@@ -3469,6 +3592,15 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       notificationAsked: data.notificationAsked.present
           ? data.notificationAsked.value
           : this.notificationAsked,
+      firstUsedDate: data.firstUsedDate.present
+          ? data.firstUsedDate.value
+          : this.firstUsedDate,
+      cloudBackupAt: data.cloudBackupAt.present
+          ? data.cloudBackupAt.value
+          : this.cloudBackupAt,
+      loginPromptShown: data.loginPromptShown.present
+          ? data.loginPromptShown.value
+          : this.loginPromptShown,
     );
   }
 
@@ -3488,7 +3620,10 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
           ..write('notifyEveningMinute: $notifyEveningMinute, ')
           ..write('notifyHabit: $notifyHabit, ')
           ..write('notifyHabitMinute: $notifyHabitMinute, ')
-          ..write('notificationAsked: $notificationAsked')
+          ..write('notificationAsked: $notificationAsked, ')
+          ..write('firstUsedDate: $firstUsedDate, ')
+          ..write('cloudBackupAt: $cloudBackupAt, ')
+          ..write('loginPromptShown: $loginPromptShown')
           ..write(')'))
         .toString();
   }
@@ -3509,6 +3644,9 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     notifyHabit,
     notifyHabitMinute,
     notificationAsked,
+    firstUsedDate,
+    cloudBackupAt,
+    loginPromptShown,
   );
   @override
   bool operator ==(Object other) =>
@@ -3527,7 +3665,10 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
           other.notifyEveningMinute == this.notifyEveningMinute &&
           other.notifyHabit == this.notifyHabit &&
           other.notifyHabitMinute == this.notifyHabitMinute &&
-          other.notificationAsked == this.notificationAsked);
+          other.notificationAsked == this.notificationAsked &&
+          other.firstUsedDate == this.firstUsedDate &&
+          other.cloudBackupAt == this.cloudBackupAt &&
+          other.loginPromptShown == this.loginPromptShown);
 }
 
 class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
@@ -3545,6 +3686,9 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
   final Value<bool> notifyHabit;
   final Value<int> notifyHabitMinute;
   final Value<bool> notificationAsked;
+  final Value<String?> firstUsedDate;
+  final Value<DateTime?> cloudBackupAt;
+  final Value<bool> loginPromptShown;
   const UserProfileCompanion({
     this.id = const Value.absent(),
     this.activePetId = const Value.absent(),
@@ -3560,6 +3704,9 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     this.notifyHabit = const Value.absent(),
     this.notifyHabitMinute = const Value.absent(),
     this.notificationAsked = const Value.absent(),
+    this.firstUsedDate = const Value.absent(),
+    this.cloudBackupAt = const Value.absent(),
+    this.loginPromptShown = const Value.absent(),
   });
   UserProfileCompanion.insert({
     this.id = const Value.absent(),
@@ -3576,6 +3723,9 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     this.notifyHabit = const Value.absent(),
     this.notifyHabitMinute = const Value.absent(),
     this.notificationAsked = const Value.absent(),
+    this.firstUsedDate = const Value.absent(),
+    this.cloudBackupAt = const Value.absent(),
+    this.loginPromptShown = const Value.absent(),
   });
   static Insertable<UserProfileData> custom({
     Expression<int>? id,
@@ -3592,6 +3742,9 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     Expression<bool>? notifyHabit,
     Expression<int>? notifyHabitMinute,
     Expression<bool>? notificationAsked,
+    Expression<String>? firstUsedDate,
+    Expression<DateTime>? cloudBackupAt,
+    Expression<bool>? loginPromptShown,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3611,6 +3764,9 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
       if (notifyHabit != null) 'notify_habit': notifyHabit,
       if (notifyHabitMinute != null) 'notify_habit_minute': notifyHabitMinute,
       if (notificationAsked != null) 'notification_asked': notificationAsked,
+      if (firstUsedDate != null) 'first_used_date': firstUsedDate,
+      if (cloudBackupAt != null) 'cloud_backup_at': cloudBackupAt,
+      if (loginPromptShown != null) 'login_prompt_shown': loginPromptShown,
     });
   }
 
@@ -3629,6 +3785,9 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     Value<bool>? notifyHabit,
     Value<int>? notifyHabitMinute,
     Value<bool>? notificationAsked,
+    Value<String?>? firstUsedDate,
+    Value<DateTime?>? cloudBackupAt,
+    Value<bool>? loginPromptShown,
   }) {
     return UserProfileCompanion(
       id: id ?? this.id,
@@ -3645,6 +3804,9 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
       notifyHabit: notifyHabit ?? this.notifyHabit,
       notifyHabitMinute: notifyHabitMinute ?? this.notifyHabitMinute,
       notificationAsked: notificationAsked ?? this.notificationAsked,
+      firstUsedDate: firstUsedDate ?? this.firstUsedDate,
+      cloudBackupAt: cloudBackupAt ?? this.cloudBackupAt,
+      loginPromptShown: loginPromptShown ?? this.loginPromptShown,
     );
   }
 
@@ -3699,6 +3861,15 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     if (notificationAsked.present) {
       map['notification_asked'] = Variable<bool>(notificationAsked.value);
     }
+    if (firstUsedDate.present) {
+      map['first_used_date'] = Variable<String>(firstUsedDate.value);
+    }
+    if (cloudBackupAt.present) {
+      map['cloud_backup_at'] = Variable<DateTime>(cloudBackupAt.value);
+    }
+    if (loginPromptShown.present) {
+      map['login_prompt_shown'] = Variable<bool>(loginPromptShown.value);
+    }
     return map;
   }
 
@@ -3718,7 +3889,10 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
           ..write('notifyEveningMinute: $notifyEveningMinute, ')
           ..write('notifyHabit: $notifyHabit, ')
           ..write('notifyHabitMinute: $notifyHabitMinute, ')
-          ..write('notificationAsked: $notificationAsked')
+          ..write('notificationAsked: $notificationAsked, ')
+          ..write('firstUsedDate: $firstUsedDate, ')
+          ..write('cloudBackupAt: $cloudBackupAt, ')
+          ..write('loginPromptShown: $loginPromptShown')
           ..write(')'))
         .toString();
   }
@@ -7009,6 +7183,9 @@ typedef $$UserProfileTableCreateCompanionBuilder =
       Value<bool> notifyHabit,
       Value<int> notifyHabitMinute,
       Value<bool> notificationAsked,
+      Value<String?> firstUsedDate,
+      Value<DateTime?> cloudBackupAt,
+      Value<bool> loginPromptShown,
     });
 typedef $$UserProfileTableUpdateCompanionBuilder =
     UserProfileCompanion Function({
@@ -7026,6 +7203,9 @@ typedef $$UserProfileTableUpdateCompanionBuilder =
       Value<bool> notifyHabit,
       Value<int> notifyHabitMinute,
       Value<bool> notificationAsked,
+      Value<String?> firstUsedDate,
+      Value<DateTime?> cloudBackupAt,
+      Value<bool> loginPromptShown,
     });
 
 final class $$UserProfileTableReferences
@@ -7123,6 +7303,21 @@ class $$UserProfileTableFilterComposer
 
   ColumnFilters<bool> get notificationAsked => $composableBuilder(
     column: $table.notificationAsked,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get firstUsedDate => $composableBuilder(
+    column: $table.firstUsedDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get cloudBackupAt => $composableBuilder(
+    column: $table.cloudBackupAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get loginPromptShown => $composableBuilder(
+    column: $table.loginPromptShown,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7224,6 +7419,21 @@ class $$UserProfileTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get firstUsedDate => $composableBuilder(
+    column: $table.firstUsedDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get cloudBackupAt => $composableBuilder(
+    column: $table.cloudBackupAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get loginPromptShown => $composableBuilder(
+    column: $table.loginPromptShown,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$PetsTableOrderingComposer get activePetId {
     final $$PetsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -7316,6 +7526,21 @@ class $$UserProfileTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get firstUsedDate => $composableBuilder(
+    column: $table.firstUsedDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get cloudBackupAt => $composableBuilder(
+    column: $table.cloudBackupAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get loginPromptShown => $composableBuilder(
+    column: $table.loginPromptShown,
+    builder: (column) => column,
+  );
+
   $$PetsTableAnnotationComposer get activePetId {
     final $$PetsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -7382,6 +7607,9 @@ class $$UserProfileTableTableManager
                 Value<bool> notifyHabit = const Value.absent(),
                 Value<int> notifyHabitMinute = const Value.absent(),
                 Value<bool> notificationAsked = const Value.absent(),
+                Value<String?> firstUsedDate = const Value.absent(),
+                Value<DateTime?> cloudBackupAt = const Value.absent(),
+                Value<bool> loginPromptShown = const Value.absent(),
               }) => UserProfileCompanion(
                 id: id,
                 activePetId: activePetId,
@@ -7397,6 +7625,9 @@ class $$UserProfileTableTableManager
                 notifyHabit: notifyHabit,
                 notifyHabitMinute: notifyHabitMinute,
                 notificationAsked: notificationAsked,
+                firstUsedDate: firstUsedDate,
+                cloudBackupAt: cloudBackupAt,
+                loginPromptShown: loginPromptShown,
               ),
           createCompanionCallback:
               ({
@@ -7414,6 +7645,9 @@ class $$UserProfileTableTableManager
                 Value<bool> notifyHabit = const Value.absent(),
                 Value<int> notifyHabitMinute = const Value.absent(),
                 Value<bool> notificationAsked = const Value.absent(),
+                Value<String?> firstUsedDate = const Value.absent(),
+                Value<DateTime?> cloudBackupAt = const Value.absent(),
+                Value<bool> loginPromptShown = const Value.absent(),
               }) => UserProfileCompanion.insert(
                 id: id,
                 activePetId: activePetId,
@@ -7429,6 +7663,9 @@ class $$UserProfileTableTableManager
                 notifyHabit: notifyHabit,
                 notifyHabitMinute: notifyHabitMinute,
                 notificationAsked: notificationAsked,
+                firstUsedDate: firstUsedDate,
+                cloudBackupAt: cloudBackupAt,
+                loginPromptShown: loginPromptShown,
               ),
           withReferenceMapper: (p0) => p0
               .map(
