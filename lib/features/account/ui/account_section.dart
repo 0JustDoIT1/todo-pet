@@ -124,15 +124,7 @@ Future<void> signInFlow(BuildContext context, WidgetRef ref) async {
     return;
   }
 
-  final answer = await _ask(
-    context,
-    '백업이 있어요',
-    '${backupTimeLabel(remote.remote!.createdAt)}에 만든 백업이 있어요. '
-        '이 백업으로 되살릴까요?',
-    '되살리기',
-    extra: '이 기기 데이터 쓰기',
-    cancel: '나중에',
-  );
+  final answer = await _askBackupChoice(context, remote.remote!.createdAt);
   if (!context.mounted) return;
   switch (answer) {
     case _Answer.yes:
@@ -305,6 +297,43 @@ Future<({T value})?> _run<T>(
   }
   return null;
 }
+
+/// 로그인했는데 서버에 백업이 있을 때: 큰 버튼 두 개(되살리기 / 이 기기 데이터로 백업)를
+/// 세로로 놓고, '나중에'는 아래 오른쪽에 둔다.
+Future<_Answer> _askBackupChoice(
+  BuildContext context,
+  DateTime createdAt,
+) async =>
+    await showDialog<_Answer>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('백업이 있어요'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('${backupTimeLabel(createdAt)}에 만든 백업이 있어요.'),
+            const SizedBox(height: 20),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, _Answer.yes),
+              child: const Text('백업으로 되살리기'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => Navigator.pop(context, _Answer.extra),
+              child: const Text('이 기기 데이터로 백업'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, _Answer.cancel),
+            child: const Text('나중에'),
+          ),
+        ],
+      ),
+    ) ??
+    _Answer.cancel;
 
 void _say(BuildContext context, String text) =>
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));

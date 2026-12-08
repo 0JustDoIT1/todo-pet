@@ -98,4 +98,25 @@ void main() {
       ['오늘부터 우린 단짝이야! 언제나 함께할게.', '오늘 할 일 1개를 같이 끝냈어!'],
     );
   });
+
+  test('문장마다 종류가 붙고, 특별한 일이 있는 날만 special (일기 아이콘·도장)', () {
+    const input = DiaryDayInput(
+      date: '2026-12-04',
+      grewTo: 2,
+      completed: 2,
+      bestFoodName: '기본 사료',
+    );
+    expect(DiaryRules.entries(input).map((e) => e.kind), [
+      DiaryKind.grew,
+      DiaryKind.completed,
+      DiaryKind.ate,
+    ]);
+    expect(DiaryRules.days([input]).single.special, isTrue);
+    expect(
+      DiaryRules.days([
+        const DiaryDayInput(date: '2026-12-05', completed: 6),
+      ]).single.special,
+      isFalse,
+    );
+  });
 }

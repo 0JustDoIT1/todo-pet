@@ -16,6 +16,8 @@ import '../domain/pet_skins.dart';
 import '../../shop/ui/shop_providers.dart';
 import 'pet_providers.dart';
 import 'diary_screen.dart';
+import '../../home/ui/room_background.dart';
+import '../domain/pet_expression_rules.dart';
 import 'pet_sprite.dart';
 import 'stat_bar.dart';
 
@@ -144,7 +146,7 @@ class _PetCardState extends ConsumerState<_PetCard> {
                       ],
                     ),
                     StatBar(
-                      icon: Icons.favorite,
+                      leading: const EmoteIcon(Emote.heart, size: 24),
                       label: '애정도',
                       value: pet.exp,
                       // 마지막 단계는 게이지를 가득 채운다.
@@ -164,39 +166,52 @@ class _PetCardState extends ConsumerState<_PetCard> {
           ),
           if (open) ...[
             StatBar(
-              icon: Icons.sentiment_satisfied_alt,
+              leading: const EmoteIcon(Emote.note, size: 24),
               label: '기분',
               value: mood,
               color: context.palette.mood,
             ),
             StatBar(
-              icon: Icons.restaurant,
+              leading: const EmoteIcon(Emote.food, size: 24),
               label: '배고픔',
               value: hunger,
               color: context.palette.hunger,
             ),
-            // 좋아하는 먹이·방: 하트 + 칸 2개. 알게 된 것만, 모르면 '?' (PRD 3.12)
+            // 좋아하는 먹이·방: 그림 칸 2개. 모르면 도트 '?'이고 누르면 알아내는 방법 (PRD 3.12)
             Row(
-              spacing: 6,
+              spacing: 8,
               children: [
-                Icon(Icons.favorite, size: 18, color: context.palette.pink),
-                _TasteChip(
-                  icon: food != null
-                      ? FoodIcon(food, stage: pet.stage, size: 20)
-                      : Icon(
-                          Icons.restaurant,
-                          size: 18,
-                          color: context.palette.inkSoft,
-                        ),
-                  label: food?.nameFor(pet.stage) ?? '?',
-                ),
-                _TasteChip(
-                  icon: Icon(
-                    Icons.home_outlined,
-                    size: 18,
-                    color: context.palette.inkSoft,
+                Expanded(
+                  child: _TasteTile(
+                    caption: '좋아하는 먹이',
+                    image: food != null
+                        ? FoodIcon(food, stage: pet.stage, size: 32)
+                        : null,
+                    name: food?.nameFor(pet.stage),
+                    hint: '먹이를 주다 보면 좋아하는 먹이를 알게 돼요',
                   ),
-                  label: _favoriteRoom(pet),
+                ),
+                Expanded(
+                  child: _TasteTile(
+                    caption: '좋아하는 방',
+                    image: _favoriteRoomId(pet) == null
+                        ? null
+                        : ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: Image.asset(
+                              roomBackgroundAsset(_favoriteRoomId(pet)!),
+                              width: 32,
+                              height: 32,
+                              fit: BoxFit.cover,
+                              alignment: Alignment.topCenter,
+                              filterQuality: FilterQuality.none,
+                            ),
+                          ),
+                    name: _favoriteRoomId(pet) == null
+                        ? null
+                        : backgroundName(_favoriteRoomId(pet)!),
+                    hint: '방을 바꿔 보면 좋아하는 방을 알게 돼요',
+                  ),
                 ),
               ],
             ),
@@ -265,12 +280,9 @@ class _PetCardState extends ConsumerState<_PetCard> {
       ? foodById(pet.favoriteFoodId!)
       : null;
 
-  /// 좋아하는 방 이름, 모르면 '?'.
-  static String _favoriteRoom(Pet pet) {
-    final id = pet.favoriteBackgroundId;
-    if (!pet.favoriteBackgroundKnown || id == null) return '?';
-    return backgroundName(id) ?? '?';
-  }
+  /// 알게 된 좋아하는 방 id. 모르면 null.
+  static String? _favoriteRoomId(Pet pet) =>
+      pet.favoriteBackgroundKnown ? pet.favoriteBackgroundId : null;
 
   Future<void> _switch(BuildContext context, WidgetRef ref, Pet pet) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -331,37 +343,67 @@ class _PetCardState extends ConsumerState<_PetCard> {
 }
 
 /// 좋아하는 먹이·방 한 칸.
-class _TasteChip extends StatelessWidget {
-  const _TasteChip({required this.icon, required this.label});
+/// 좋아하는 먹이·방 칸: 왼쪽 그림(모르면 도트 '?'), 오른쪽 작은 제목과 이름.
+/// 모를 때 누르면 알아내는 방법을 잠깐 보여준다.
+class _TasteTile extends StatelessWidget {
+  const _TasteTile({
+    required this.caption,
+    required this.image,
+    required this.name,
+    required this.hint,
+  });
 
-  final Widget icon;
-  final String label;
+  final String caption;
+  final Widget? image;
+  final String? name;
+  final String hint;
 
   @override
-  Widget build(BuildContext context) => Flexible(
-    child: Container(
-      padding: const EdgeInsets.fromLTRB(6, 3, 10, 3),
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final known = image != null && name != null;
+    final tile = Container(
+      padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
       decoration: BoxDecoration(
         color: context.palette.cream,
-        borderRadius: BorderRadius.circular(99),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: context.palette.line, width: 1.5),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 4,
+        spacing: 8,
         children: [
-          icon,
-          Flexible(
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.labelLarge,
-              overflow: TextOverflow.ellipsis,
+          known ? image! : const EmoteIcon(Emote.question, size: 32),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  caption,
+                  style: text.labelSmall?.copyWith(
+                    color: context.palette.inkSoft,
+                  ),
+                ),
+                Text(
+                  known ? name! : '아직 몰라요',
+                  style: text.labelLarge?.copyWith(
+                    color: known ? null : context.palette.inkSoft,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
           ),
         ],
       ),
-    ),
-  );
+    );
+    if (known) return tile;
+    return GestureDetector(
+      onTap: () => ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(hint))),
+      child: tile,
+    );
+  }
 }
 
 /// 단짝 보상 하트 배지 (PRD 3.7): 친한 친구 1개, 단짝 2개.

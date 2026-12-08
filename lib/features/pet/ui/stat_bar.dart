@@ -6,7 +6,8 @@ import '../../../core/ui/app_theme.dart';
 class StatBar extends StatelessWidget {
   const StatBar({
     super.key,
-    required this.icon,
+    this.icon,
+    this.leading,
     required this.label,
     required this.value,
     required this.color,
@@ -14,7 +15,10 @@ class StatBar extends StatelessWidget {
     this.caption,
   });
 
-  final IconData icon;
+  final IconData? icon;
+
+  /// [icon] 대신 앞에 둘 위젯 (내 펫 카드의 도트 감정 아이콘).
+  final Widget? leading;
   final String label;
   final int value;
   final int max;
@@ -29,7 +33,7 @@ class StatBar extends StatelessWidget {
     return Row(
       spacing: 6,
       children: [
-        Icon(icon, size: 18, color: context.palette.ink),
+        leading ?? Icon(icon, size: 18, color: context.palette.ink),
         SizedBox(width: 42, child: Text(label, style: small)),
         Expanded(
           child: Container(
