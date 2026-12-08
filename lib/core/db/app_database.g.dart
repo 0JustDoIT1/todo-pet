@@ -91,6 +91,17 @@ class $TodosTable extends Todos with TableInfo<$TodosTable, Todo> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _timeMinuteMeta = const VerificationMeta(
+    'timeMinute',
+  );
+  @override
+  late final GeneratedColumn<int> timeMinute = GeneratedColumn<int>(
+    'time_minute',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _startDateMeta = const VerificationMeta(
     'startDate',
   );
@@ -134,6 +145,7 @@ class $TodosTable extends Todos with TableInfo<$TodosTable, Todo> {
     date,
     originalDate,
     repeatWeekdays,
+    timeMinute,
     startDate,
     createdAt,
     deletedAt,
@@ -189,6 +201,12 @@ class $TodosTable extends Todos with TableInfo<$TodosTable, Todo> {
           data['repeat_weekdays']!,
           _repeatWeekdaysMeta,
         ),
+      );
+    }
+    if (data.containsKey('time_minute')) {
+      context.handle(
+        _timeMinuteMeta,
+        timeMinute.isAcceptableOrUnknown(data['time_minute']!, _timeMinuteMeta),
       );
     }
     if (data.containsKey('start_date')) {
@@ -258,6 +276,10 @@ class $TodosTable extends Todos with TableInfo<$TodosTable, Todo> {
         DriftSqlType.int,
         data['${effectivePrefix}repeat_weekdays'],
       ),
+      timeMinute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}time_minute'],
+      ),
       startDate: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}start_date'],
@@ -300,6 +322,9 @@ class Todo extends DataClass implements Insertable<Todo> {
   /// 반복 요일 비트마스크 (월=1, 화=2, … 일=64). 매일은 127.
   final int? repeatWeekdays;
 
+  /// 알림 시각 (하루 중 몇 분째, 0~1439). 비면 시각 없음 (v10, PRD 3.1).
+  final int? timeMinute;
+
   /// 만든 날. 반복 할일은 이 날부터 결석을 기록한다.
   final String startDate;
   final DateTime createdAt;
@@ -315,6 +340,7 @@ class Todo extends DataClass implements Insertable<Todo> {
     this.date,
     this.originalDate,
     this.repeatWeekdays,
+    this.timeMinute,
     required this.startDate,
     required this.createdAt,
     this.deletedAt,
@@ -344,6 +370,9 @@ class Todo extends DataClass implements Insertable<Todo> {
     if (!nullToAbsent || repeatWeekdays != null) {
       map['repeat_weekdays'] = Variable<int>(repeatWeekdays);
     }
+    if (!nullToAbsent || timeMinute != null) {
+      map['time_minute'] = Variable<int>(timeMinute);
+    }
     map['start_date'] = Variable<String>(startDate);
     map['created_at'] = Variable<DateTime>(createdAt);
     if (!nullToAbsent || deletedAt != null) {
@@ -368,6 +397,9 @@ class Todo extends DataClass implements Insertable<Todo> {
       repeatWeekdays: repeatWeekdays == null && nullToAbsent
           ? const Value.absent()
           : Value(repeatWeekdays),
+      timeMinute: timeMinute == null && nullToAbsent
+          ? const Value.absent()
+          : Value(timeMinute),
       startDate: Value(startDate),
       createdAt: Value(createdAt),
       deletedAt: deletedAt == null && nullToAbsent
@@ -394,6 +426,7 @@ class Todo extends DataClass implements Insertable<Todo> {
       date: serializer.fromJson<String?>(json['date']),
       originalDate: serializer.fromJson<String?>(json['originalDate']),
       repeatWeekdays: serializer.fromJson<int?>(json['repeatWeekdays']),
+      timeMinute: serializer.fromJson<int?>(json['timeMinute']),
       startDate: serializer.fromJson<String>(json['startDate']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
@@ -415,6 +448,7 @@ class Todo extends DataClass implements Insertable<Todo> {
       'date': serializer.toJson<String?>(date),
       'originalDate': serializer.toJson<String?>(originalDate),
       'repeatWeekdays': serializer.toJson<int?>(repeatWeekdays),
+      'timeMinute': serializer.toJson<int?>(timeMinute),
       'startDate': serializer.toJson<String>(startDate),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
@@ -430,6 +464,7 @@ class Todo extends DataClass implements Insertable<Todo> {
     Value<String?> date = const Value.absent(),
     Value<String?> originalDate = const Value.absent(),
     Value<int?> repeatWeekdays = const Value.absent(),
+    Value<int?> timeMinute = const Value.absent(),
     String? startDate,
     DateTime? createdAt,
     Value<DateTime?> deletedAt = const Value.absent(),
@@ -444,6 +479,7 @@ class Todo extends DataClass implements Insertable<Todo> {
     repeatWeekdays: repeatWeekdays.present
         ? repeatWeekdays.value
         : this.repeatWeekdays,
+    timeMinute: timeMinute.present ? timeMinute.value : this.timeMinute,
     startDate: startDate ?? this.startDate,
     createdAt: createdAt ?? this.createdAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -466,6 +502,9 @@ class Todo extends DataClass implements Insertable<Todo> {
       repeatWeekdays: data.repeatWeekdays.present
           ? data.repeatWeekdays.value
           : this.repeatWeekdays,
+      timeMinute: data.timeMinute.present
+          ? data.timeMinute.value
+          : this.timeMinute,
       startDate: data.startDate.present ? data.startDate.value : this.startDate,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
@@ -483,6 +522,7 @@ class Todo extends DataClass implements Insertable<Todo> {
           ..write('date: $date, ')
           ..write('originalDate: $originalDate, ')
           ..write('repeatWeekdays: $repeatWeekdays, ')
+          ..write('timeMinute: $timeMinute, ')
           ..write('startDate: $startDate, ')
           ..write('createdAt: $createdAt, ')
           ..write('deletedAt: $deletedAt')
@@ -500,6 +540,7 @@ class Todo extends DataClass implements Insertable<Todo> {
     date,
     originalDate,
     repeatWeekdays,
+    timeMinute,
     startDate,
     createdAt,
     deletedAt,
@@ -516,6 +557,7 @@ class Todo extends DataClass implements Insertable<Todo> {
           other.date == this.date &&
           other.originalDate == this.originalDate &&
           other.repeatWeekdays == this.repeatWeekdays &&
+          other.timeMinute == this.timeMinute &&
           other.startDate == this.startDate &&
           other.createdAt == this.createdAt &&
           other.deletedAt == this.deletedAt);
@@ -530,6 +572,7 @@ class TodosCompanion extends UpdateCompanion<Todo> {
   final Value<String?> date;
   final Value<String?> originalDate;
   final Value<int?> repeatWeekdays;
+  final Value<int?> timeMinute;
   final Value<String> startDate;
   final Value<DateTime> createdAt;
   final Value<DateTime?> deletedAt;
@@ -542,6 +585,7 @@ class TodosCompanion extends UpdateCompanion<Todo> {
     this.date = const Value.absent(),
     this.originalDate = const Value.absent(),
     this.repeatWeekdays = const Value.absent(),
+    this.timeMinute = const Value.absent(),
     this.startDate = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
@@ -555,6 +599,7 @@ class TodosCompanion extends UpdateCompanion<Todo> {
     this.date = const Value.absent(),
     this.originalDate = const Value.absent(),
     this.repeatWeekdays = const Value.absent(),
+    this.timeMinute = const Value.absent(),
     required String startDate,
     required DateTime createdAt,
     this.deletedAt = const Value.absent(),
@@ -572,6 +617,7 @@ class TodosCompanion extends UpdateCompanion<Todo> {
     Expression<String>? date,
     Expression<String>? originalDate,
     Expression<int>? repeatWeekdays,
+    Expression<int>? timeMinute,
     Expression<String>? startDate,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? deletedAt,
@@ -585,6 +631,7 @@ class TodosCompanion extends UpdateCompanion<Todo> {
       if (date != null) 'date': date,
       if (originalDate != null) 'original_date': originalDate,
       if (repeatWeekdays != null) 'repeat_weekdays': repeatWeekdays,
+      if (timeMinute != null) 'time_minute': timeMinute,
       if (startDate != null) 'start_date': startDate,
       if (createdAt != null) 'created_at': createdAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
@@ -600,6 +647,7 @@ class TodosCompanion extends UpdateCompanion<Todo> {
     Value<String?>? date,
     Value<String?>? originalDate,
     Value<int?>? repeatWeekdays,
+    Value<int?>? timeMinute,
     Value<String>? startDate,
     Value<DateTime>? createdAt,
     Value<DateTime?>? deletedAt,
@@ -613,6 +661,7 @@ class TodosCompanion extends UpdateCompanion<Todo> {
       date: date ?? this.date,
       originalDate: originalDate ?? this.originalDate,
       repeatWeekdays: repeatWeekdays ?? this.repeatWeekdays,
+      timeMinute: timeMinute ?? this.timeMinute,
       startDate: startDate ?? this.startDate,
       createdAt: createdAt ?? this.createdAt,
       deletedAt: deletedAt ?? this.deletedAt,
@@ -650,6 +699,9 @@ class TodosCompanion extends UpdateCompanion<Todo> {
     if (repeatWeekdays.present) {
       map['repeat_weekdays'] = Variable<int>(repeatWeekdays.value);
     }
+    if (timeMinute.present) {
+      map['time_minute'] = Variable<int>(timeMinute.value);
+    }
     if (startDate.present) {
       map['start_date'] = Variable<String>(startDate.value);
     }
@@ -673,6 +725,7 @@ class TodosCompanion extends UpdateCompanion<Todo> {
           ..write('date: $date, ')
           ..write('originalDate: $originalDate, ')
           ..write('repeatWeekdays: $repeatWeekdays, ')
+          ..write('timeMinute: $timeMinute, ')
           ..write('startDate: $startDate, ')
           ..write('createdAt: $createdAt, ')
           ..write('deletedAt: $deletedAt')
@@ -4722,6 +4775,7 @@ typedef $$TodosTableCreateCompanionBuilder =
       Value<String?> date,
       Value<String?> originalDate,
       Value<int?> repeatWeekdays,
+      Value<int?> timeMinute,
       required String startDate,
       required DateTime createdAt,
       Value<DateTime?> deletedAt,
@@ -4736,6 +4790,7 @@ typedef $$TodosTableUpdateCompanionBuilder =
       Value<String?> date,
       Value<String?> originalDate,
       Value<int?> repeatWeekdays,
+      Value<int?> timeMinute,
       Value<String> startDate,
       Value<DateTime> createdAt,
       Value<DateTime?> deletedAt,
@@ -4831,6 +4886,11 @@ class $$TodosTableFilterComposer extends Composer<_$AppDatabase, $TodosTable> {
 
   ColumnFilters<int> get repeatWeekdays => $composableBuilder(
     column: $table.repeatWeekdays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get timeMinute => $composableBuilder(
+    column: $table.timeMinute,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4949,6 +5009,11 @@ class $$TodosTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get timeMinute => $composableBuilder(
+    column: $table.timeMinute,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get startDate => $composableBuilder(
     column: $table.startDate,
     builder: (column) => ColumnOrderings(column),
@@ -5004,6 +5069,11 @@ class $$TodosTableAnnotationComposer
 
   GeneratedColumn<int> get repeatWeekdays => $composableBuilder(
     column: $table.repeatWeekdays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get timeMinute => $composableBuilder(
+    column: $table.timeMinute,
     builder: (column) => column,
   );
 
@@ -5106,6 +5176,7 @@ class $$TodosTableTableManager
                 Value<String?> date = const Value.absent(),
                 Value<String?> originalDate = const Value.absent(),
                 Value<int?> repeatWeekdays = const Value.absent(),
+                Value<int?> timeMinute = const Value.absent(),
                 Value<String> startDate = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -5118,6 +5189,7 @@ class $$TodosTableTableManager
                 date: date,
                 originalDate: originalDate,
                 repeatWeekdays: repeatWeekdays,
+                timeMinute: timeMinute,
                 startDate: startDate,
                 createdAt: createdAt,
                 deletedAt: deletedAt,
@@ -5132,6 +5204,7 @@ class $$TodosTableTableManager
                 Value<String?> date = const Value.absent(),
                 Value<String?> originalDate = const Value.absent(),
                 Value<int?> repeatWeekdays = const Value.absent(),
+                Value<int?> timeMinute = const Value.absent(),
                 required String startDate,
                 required DateTime createdAt,
                 Value<DateTime?> deletedAt = const Value.absent(),
@@ -5144,6 +5217,7 @@ class $$TodosTableTableManager
                 date: date,
                 originalDate: originalDate,
                 repeatWeekdays: repeatWeekdays,
+                timeMinute: timeMinute,
                 startDate: startDate,
                 createdAt: createdAt,
                 deletedAt: deletedAt,

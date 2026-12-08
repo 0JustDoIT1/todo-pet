@@ -13,6 +13,7 @@ import 'generated/schema_v6.dart' as v6;
 import 'generated/schema_v7.dart' as v7;
 import 'generated/schema_v8.dart' as v8;
 import 'generated/schema_v9.dart' as v9;
+import 'generated/schema_v10.dart' as v10;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -352,6 +353,50 @@ void main() {
             favoriteFoodKnown: 0,
             favoriteBackgroundKnown: 1,
             skinId: null,
+          ),
+        ]);
+      },
+    );
+  });
+
+  // v9 할일이 v10으로 올라가도 그대로 남고, 시각은 비어 있다(시각 없음).
+  test('v9 → v10: 할일을 유지하고 시각은 비어 있음', () async {
+    final created = DateTime(2026, 12, 8, 9).millisecondsSinceEpoch ~/ 1000;
+    final todo = v9.TodosData(
+      id: 1,
+      type: 'oneTime',
+      title: '보고서 쓰기',
+      difficulty: 'high',
+      categoryId: 'work',
+      date: '2026-12-08',
+      originalDate: '2026-12-08',
+      repeatWeekdays: null,
+      startDate: '2026-12-08',
+      createdAt: created,
+      deletedAt: null,
+    );
+    await verifier.testWithDataIntegrity(
+      oldVersion: 9,
+      newVersion: 10,
+      createOld: v9.DatabaseAtV9.new,
+      createNew: v10.DatabaseAtV10.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) => batch.insert(oldDb.todos, todo),
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.todos).get(), [
+          v10.TodosData(
+            id: 1,
+            type: 'oneTime',
+            title: '보고서 쓰기',
+            difficulty: 'high',
+            categoryId: 'work',
+            date: '2026-12-08',
+            originalDate: '2026-12-08',
+            repeatWeekdays: null,
+            timeMinute: null,
+            startDate: '2026-12-08',
+            createdAt: created,
+            deletedAt: null,
           ),
         ]);
       },

@@ -26,6 +26,9 @@ class Todos extends Table {
   /// 반복 요일 비트마스크 (월=1, 화=2, … 일=64). 매일은 127.
   IntColumn get repeatWeekdays => integer().nullable()();
 
+  /// 알림 시각 (하루 중 몇 분째, 0~1439). 비면 시각 없음 (v10, PRD 3.1).
+  IntColumn get timeMinute => integer().nullable()();
+
   /// 만든 날. 반복 할일은 이 날부터 결석을 기록한다.
   TextColumn get startDate => text()();
   DateTimeColumn get createdAt => dateTime()();
@@ -141,6 +144,8 @@ class UserProfile extends Table {
   )();
 
   // 알림 설정 (v6, PRD 3.9). 종류별 켜짐과 시각(자정부터 지난 분). 기본은 모두 켜짐.
+  // notifyMorning은 할 일 시각 알림 켜짐으로 쓴다(2026-12-08), notifyMorningMinute은 쓰지 않는다.
+  // notifyEvening은 남은 할 일 알림이다.
   BoolColumn get notifyMorning => boolean().withDefault(const Constant(true))();
   IntColumn get notifyMorningMinute =>
       integer().withDefault(const Constant(8 * 60))();
