@@ -12,6 +12,7 @@ import 'package:todo_pet/features/shop/data/item_service.dart';
 import 'package:todo_pet/features/shop/domain/shop_items.dart';
 
 import '../../../helpers/no_taste.dart';
+import '../../../helpers/feed.dart';
 
 /// 단짝 보상(PRD 3.7)과 펫 색상(PRD 3.8).
 void main() {
@@ -63,9 +64,9 @@ void main() {
           hunger: Value(10),
         ),
       );
-      await pets.feed('basic'); // 애정도 +5 → 300
+      await pets.buyThenFeed('basic'); // 애정도 +5 → 300
       expect(await bondEvents(), ['1']);
-      await pets.feed('basic'); // 305: 새 단계 아님
+      await pets.buyThenFeed('basic'); // 305: 새 단계 아님
       expect(await bondEvents(), ['1']);
     });
 
@@ -87,9 +88,9 @@ void main() {
           hunger: Value(10),
         ),
       );
-      await pets.feed('basic');
+      await pets.buyThenFeed('basic');
       await setPet(id, const PetsCompanion(exp: Value(498)));
-      await pets.feed('basic');
+      await pets.buyThenFeed('basic');
       expect(await bondEvents(), ['1', '2']);
     });
   });

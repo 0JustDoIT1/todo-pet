@@ -22,7 +22,7 @@ import 'item_preview_screen.dart';
 import 'item_images.dart';
 import 'shop_providers.dart';
 
-/// 상점 (PRD 3.8): 먹이(사면 바로 급여) / 배경 / 소품 / 프리즈 / 펫(입양. 교체·이름 변경은 내 펫 화면).
+/// 상점 (PRD 3.8): 먹이(사서 보관, 홈 돌보기에서 줌) / 배경 / 소품 / 프리즈 / 펫(입양. 교체·이름 변경은 내 펫 화면).
 /// 배경 장착과 소품 배치는 홈 '꾸미기'에서 한다.
 class ShopScreen extends ConsumerWidget {
   const ShopScreen({super.key});
@@ -44,17 +44,42 @@ class ShopScreen extends ConsumerWidget {
           ],
           bottom: const PillTabBar(labels: ['먹이', '배경', '소품', '프리즈', '펫']),
         ),
-        body: TabBarView(
-          children: [
-            _FoodTab(balance: balance),
-            _ItemTab(kind: ItemKind.background, balance: balance),
-            _ItemTab(kind: ItemKind.prop, balance: balance),
-            _FreezeTab(balance: balance),
-            _PetTab(balance: balance),
-          ],
+        body: _TabRequestListener(
+          child: TabBarView(
+            children: [
+              _FoodTab(balance: balance),
+              _ItemTab(kind: ItemKind.background, balance: balance),
+              _ItemTab(kind: ItemKind.prop, balance: balance),
+              _FreezeTab(balance: balance),
+              _PetTab(balance: balance),
+            ],
+          ),
         ),
       ),
     );
+  }
+}
+
+/// 다른 화면에서 상점의 특정 탭을 열어 달라고 하면([shopTabRequestProvider]) 그 탭으로 옮긴다.
+class _TabRequestListener extends ConsumerWidget {
+  const _TabRequestListener({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    void go(int? tab) {
+      if (tab == null) return;
+      DefaultTabController.of(context).animateTo(tab);
+      ref.read(shopTabRequestProvider.notifier).done();
+    }
+
+    ref.listen(shopTabRequestProvider, (_, tab) => go(tab));
+    final pending = ref.read(shopTabRequestProvider);
+    if (pending != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => go(pending));
+    }
+    return child;
   }
 }
 
@@ -66,19 +91,13 @@ class _FoodTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final pet = ref.watch(activePetProvider).value;
-    final full = pet != null && !PetRules.canFeed(pet.stats);
+    final stock = ref.watch(foodStockProvider).value ?? const <String, int>{};
     // 메뉴는 함께하는 펫의 단계를 따른다 (PRD 3.3). 펫이 없으면 1단계 메뉴.
     final stage = pet?.pet.stage ?? 1;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
-        _Notice(
-          pet == null
-              ? '함께하는 펫이 없어요'
-              : full
-              ? '배가 불러서 지금은 먹을 수 없어요'
-              : '사면 바로 ${pet.pet.name}에게 줘요',
-        ),
+        const _Notice('사면 보관해요. 홈 돌보기에서 줄 수 있어요'),
         _Grid(
           children: [
             for (final f in foods)
@@ -86,10 +105,11 @@ class _FoodTab extends ConsumerWidget {
                 image: FoodIcon(f, stage: stage, size: 64),
                 name: f.nameFor(stage),
                 detail: '배고픔 +${f.hunger}\n기분 +${f.mood}',
+                owned: stock[f.id] ?? 0,
                 price: f.price,
-                onBuy: pet == null || full || balance < f.price
+                onBuy: balance < f.price
                     ? null
-                    : () => feedPet(context, ref, f),
+                    : () => buyFood(context, ref, f, stage: stage),
               ),
           ],
         ),
@@ -460,7 +480,11 @@ class _ItemCard extends StatelessWidget {
     this.buttonLabel = '구매',
     this.rarity = ItemRarity.common,
     this.onPreview,
+    this.owned,
   });
+
+  /// 가진 개수 (먹이). 있으면 그림 오른쪽 위에 '×N'.
+  final int? owned;
 
   /// 등급 (희귀·에픽이면 카드 위에 표시).
   final ItemRarity rarity;
@@ -500,6 +524,33 @@ class _ItemCard extends StatelessWidget {
                 ),
                 if (rarity != ItemRarity.common)
                   Positioned(left: 0, top: 0, child: _RarityBadge(rarity)),
+                if (owned case final n?)
+                  Positioned(
+                    right: 0,
+                    top: 0,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: n > 0
+                            ? context.palette.butter
+                            : context.palette.cream,
+                        borderRadius: BorderRadius.circular(99),
+                        border: Border.all(
+                          color: context.palette.line,
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Text(
+                        '×$n',
+                        style: textTheme.labelMedium?.copyWith(
+                          color: n > 0 ? null : context.palette.inkSoft,
+                        ),
+                      ),
+                    ),
+                  ),
                 if (onPreview != null)
                   Positioned(
                     right: -6,

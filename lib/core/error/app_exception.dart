@@ -55,6 +55,10 @@ class PetAlreadyOwned extends AppException {
   const PetAlreadyOwned() : super('이미 함께하고 있는 펫이에요.');
 }
 
+class NoFoodInStock extends AppException {
+  const NoFoodInStock() : super('가진 먹이가 없어요. 상점에서 사 주세요.');
+}
+
 class PetFull extends AppException {
   const PetFull() : super('배가 불러서 더 먹을 수 없어요.');
 }

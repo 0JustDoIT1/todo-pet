@@ -9,6 +9,7 @@ import 'package:todo_pet/features/points/data/point_service.dart';
 import 'package:todo_pet/features/points/domain/point_reason.dart';
 
 import '../../../helpers/no_taste.dart';
+import '../../../helpers/feed.dart';
 
 void main() {
   late AppDatabase db;
@@ -66,33 +67,66 @@ void main() {
     expect((await petRow(id)).hunger, 80);
   });
 
-  test('먹이를 사면 포인트를 쓰고 수치·애정도가 오른다', () async {
-    await givePoints(10);
-    final id = await pets.create(speciesId: 'cat', name: '나비');
+  test('먹이를 사면 포인트를 쓰고 보관한다 (PRD 3.5)', () async {
+    await givePoints(20);
+    await pets.create(speciesId: 'cat', name: '나비');
 
-    final result = await pets.feed('basic');
-    expect(result.view.hunger, 100);
-    expect(result.view.mood, 85);
-    expect(result.view.affection, 5);
+    expect(await pets.buyFood('basic'), 1);
+    expect(await pets.buyFood('basic'), 2);
+    expect(await pets.foodStock(), {'basic': 2});
     expect(await points.balance(), 0);
-    expect((await petRow(id)).hunger, 100);
+    // 사기만 하고 주지 않았으니 펫은 그대로
+    expect((await pets.activePet())!.affection, 0);
   });
 
-  test('포인트가 모자라면 먹일 수 없고 펫도 그대로다', () async {
+  test('가진 먹이를 주면 개수가 줄고 수치·애정도가 오른다', () async {
+    await givePoints(20);
+    final id = await pets.create(speciesId: 'cat', name: '나비');
+    await pets.buyFood('basic');
+    await pets.buyFood('basic');
+    await (db.update(db.pets)..where((p) => p.id.equals(id))).write(
+      const PetsCompanion(hunger: Value(50)),
+    );
+
+    final result = await pets.feed('basic');
+    expect(result.view.hunger, 70);
+    expect(result.view.mood, 85);
+    expect(result.view.affection, 5);
+    expect(await pets.foodStock(), {'basic': 1});
+    await pets.feed('basic');
+    // 0개가 되면 보관함에서 빠진다
+    expect(await pets.foodStock(), isEmpty);
+    expect(await points.balance(), 0);
+  });
+
+  test('가진 먹이가 없으면 줄 수 없고 펫도 그대로다', () async {
+    await pets.create(speciesId: 'cat', name: '나비');
+    await expectLater(pets.feed('basic'), throwsA(isA<NoFoodInStock>()));
+    expect((await pets.activePet())!.affection, 0);
+  });
+
+  test('포인트가 모자라면 살 수 없고 보관함도 그대로다', () async {
     await givePoints(5);
     await pets.create(speciesId: 'cat', name: '나비');
 
-    await expectLater(pets.feed('basic'), throwsA(isA<InsufficientPoints>()));
-    expect((await pets.activePet())!.affection, 0);
+    await expectLater(
+      pets.buyFood('basic'),
+      throwsA(isA<InsufficientPoints>()),
+    );
+    expect(await pets.foodStock(), isEmpty);
     expect(await points.balance(), 5);
   });
 
-  test('배고픔이 100이면 먹일 수 없고 포인트도 쓰지 않는다', () async {
+  test('배가 불러도 살 수는 있지만 줄 수는 없고 먹이는 남는다', () async {
     await givePoints(20);
-    await pets.create(speciesId: 'cat', name: '나비');
-    await pets.feed('basic'); // 80 → 100
+    final id = await pets.create(speciesId: 'cat', name: '나비');
+    await (db.update(db.pets)..where((p) => p.id.equals(id))).write(
+      const PetsCompanion(hunger: Value(100)),
+    );
 
+    await pets.buyFood('basic');
     await expectLater(pets.feed('basic'), throwsA(isA<PetFull>()));
+    expect(await pets.foodStock(), {'basic': 1});
     expect(await points.balance(), 10);
   });
 
@@ -103,7 +137,7 @@ void main() {
       const PetsCompanion(exp: Value(45), hunger: Value(10)),
     );
 
-    final result = await pets.feed('basic');
+    final result = await pets.buyThenFeed('basic');
     expect(result.grewUp, isTrue);
     expect(result.view.pet.stage, 2);
   });
@@ -115,7 +149,7 @@ void main() {
       const PetsCompanion(exp: Value(145), stage: Value(2), hunger: Value(10)),
     );
 
-    final result = await pets.feed('basic');
+    final result = await pets.buyThenFeed('basic');
     expect(result.grewUp, isTrue);
     expect(result.view.pet.stage, 3);
   });

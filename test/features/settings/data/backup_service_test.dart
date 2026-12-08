@@ -73,6 +73,9 @@ Future<void> fill(AppDatabase db, {required String petName}) async {
   await db
       .into(db.streakFreezes)
       .insert(StreakFreezesCompanion.insert(date: '2026-12-02', usedAt: now()));
+  await db
+      .into(db.foodStock)
+      .insert(FoodStockCompanion.insert(foodId: 'snack', count: 3));
   await SettingsService(db).setTheme(ThemeSetting.dark);
 }
 
@@ -87,6 +90,7 @@ Future<List<List<DataClass>>> dump(AppDatabase db) async => [
   await db.select(db.ownedItems).get(),
   await db.select(db.streakFreezes).get(),
   await db.select(db.petEvents).get(),
+  await db.select(db.foodStock).get(),
 ];
 
 void main() {
@@ -239,6 +243,22 @@ void main() {
     final todos = await target.select(target.todos).get();
     expect(todos, hasLength(2));
     expect(todos.map((t) => t.timeMinute), everyElement(isNull));
+  });
+
+  test('v11 앱에서 내보낸 파일도 받고, 가진 먹이는 없이 시작한다', () async {
+    await fill(source, petName: '나비');
+    final json =
+        jsonDecode(await BackupService(source).exportJson(now()))
+            as Map<String, dynamic>;
+    // v11 파일 모양: 먹이 보관함 표가 없다
+    json['schemaVersion'] = 11;
+    (json['tables'] as Map).remove('food_stock');
+
+    final service = BackupService(target);
+    await service.restore(service.parse(jsonEncode(json)));
+
+    expect(await target.select(target.foodStock).get(), isEmpty);
+    expect(await target.select(target.pets).get(), hasLength(1));
   });
 
   test('v5보다 오래된 파일은 이 앱 파일로 보지 않는다', () async {

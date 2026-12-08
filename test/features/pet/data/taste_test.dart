@@ -12,6 +12,7 @@ import 'package:todo_pet/features/points/data/point_service.dart';
 import 'package:todo_pet/features/points/domain/point_reason.dart';
 import 'package:todo_pet/features/shop/data/item_service.dart';
 import 'package:todo_pet/features/shop/domain/shop_items.dart';
+import '../../../helpers/feed.dart';
 
 void main() {
   group('TasteRules (PRD 3.12)', () {
@@ -134,19 +135,19 @@ void main() {
       final id = await pets.create(speciesId: 'cat', name: '나비');
       await setTaste(id, food: 'snack', background: 'bg_night');
 
-      final first = await pets.feed('snack');
+      final first = await pets.buyThenFeed('snack');
       expect(first.favorite, isTrue);
       expect(first.discoveredFavorite, isTrue);
       expect(first.view.affection, 7); // 5 × 1.5 내림
       expect(first.view.pet.favoriteFoodKnown, isTrue);
 
       now = now.add(const Duration(hours: 12));
-      final second = await pets.feed('snack');
+      final second = await pets.buyThenFeed('snack');
       expect(second.favorite, isTrue);
       expect(second.discoveredFavorite, isFalse);
 
       now = now.add(const Duration(hours: 12));
-      final other = await pets.feed('basic');
+      final other = await pets.buyThenFeed('basic');
       expect(other.favorite, isFalse);
       expect(other.view.affection, 7 + 7 + 5);
     });

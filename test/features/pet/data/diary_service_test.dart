@@ -10,6 +10,7 @@ import 'package:todo_pet/features/points/domain/point_reason.dart';
 import 'package:todo_pet/features/todo/domain/todo_enums.dart';
 
 import '../../../helpers/no_taste.dart';
+import '../../../helpers/feed.dart';
 
 void main() {
   late AppDatabase db;
@@ -73,7 +74,7 @@ void main() {
       await (db.update(db.pets)..where((p) => p.id.equals(id))).write(
         const PetsCompanion(exp: Value(48), favoriteFoodId: Value('basic')),
       );
-      await pets.feed('basic'); // 애정도 48 + 7 → 2단계
+      await pets.buyThenFeed('basic'); // 애정도 48 + 7 → 2단계
       expect(await kinds(id), [
         PetEventKind.adopted,
         PetEventKind.fed,
@@ -108,12 +109,12 @@ void main() {
 
       final cat = await pets.create(speciesId: 'cat', name: '나비');
       final dog = await pets.create(speciesId: 'dog', name: '멍이');
-      await pets.feed('snack'); // 나비가 먹음 (1단계 메뉴)
+      await pets.buyThenFeed('snack'); // 나비가 먹음 (1단계 메뉴)
 
       now = DateTime(2026, 12, 2, 9);
       await complete(once2, '2026-12-02');
       await pets.setActive(dog);
-      await pets.feed('special'); // 멍이가 먹음: 나비 일기에는 없다
+      await pets.buyThenFeed('special'); // 멍이가 먹음: 나비 일기에는 없다
 
       final days = await diary.forPet(cat);
       expect([for (final d in days) d.date], ['2026-12-02', '2026-12-01']);
@@ -142,9 +143,9 @@ void main() {
       await (db.update(db.pets)..where((p) => p.id.equals(cat))).write(
         const PetsCompanion(exp: Value(49)),
       );
-      await pets.feed('basic'); // 1단계 때 먹고 2단계로
+      await pets.buyThenFeed('basic'); // 1단계 때 먹고 2단계로
       now = DateTime(2026, 12, 2, 9);
-      await pets.feed('basic'); // 2단계 메뉴
+      await pets.buyThenFeed('basic'); // 2단계 메뉴
       final days = await diary.forPet(cat);
       expect(days.first.lines, ['맛있는 기본 사료를 먹었어!']);
       expect(days.last.lines, contains('오늘 2단계로 쑥 자랐어!'));

@@ -213,14 +213,25 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
   }
 
   Future<void> _feed(PetView pet) async {
-    final balance = ref.read(balanceProvider).value ?? 0;
-    final food = await showFeedSheet(
+    final stock = await ref.read(foodStockProvider.future);
+    if (!mounted) return;
+    final choice = await showFeedSheet(
       context,
-      balance: balance,
+      stock: stock,
       full: !PetRules.canFeed(pet.stats),
       stage: pet.pet.stage,
     );
-    if (food == null || !mounted) return;
+    if (choice == null || !mounted) return;
+    final FoodItem food;
+    switch (choice) {
+      case GoBuyFood():
+        // 가진 먹이가 없으면 상점 먹이 탭으로 (PRD 3.5)
+        ref.read(shopTabRequestProvider.notifier).open(0);
+        ref.read(mainTabProvider.notifier).select(MainTab.shop);
+        return;
+      case FeedFood(food: final f):
+        food = f;
+    }
     final result = await feedPet(context, ref, food);
     if (result == null || !mounted) return;
     _lastInteraction = DateTime.now();
@@ -335,6 +346,12 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
                                     stage: pet.value!.pet.stage,
                                     size: 30,
                                   ),
+                                  // 가진 먹이 개수 합 (PRD 3.5)
+                                  badge: ref
+                                      .watch(foodStockProvider)
+                                      .value
+                                      ?.values
+                                      .fold<int>(0, (a, b) => a + b),
                                   onTap: () => _feed(pet.value!),
                                 ),
                                 _RoundButton(
@@ -635,6 +652,7 @@ class _RoundButton extends StatelessWidget {
     required this.color,
     required this.icon,
     required this.onTap,
+    this.badge,
   });
 
   final String label;
@@ -642,8 +660,26 @@ class _RoundButton extends StatelessWidget {
   final Widget icon;
   final VoidCallback onTap;
 
+  /// 오른쪽 위 작은 숫자 (돌보기: 가진 먹이 개수). null이면 없음.
+  final int? badge;
+
   @override
-  Widget build(BuildContext context) => Tooltip(
+  Widget build(BuildContext context) {
+    final button = _circle(context);
+    final count = badge;
+    if (count == null) return button;
+    return Badge(
+      label: Text('$count'),
+      backgroundColor: count > 0
+          ? context.palette.pink
+          : context.palette.inkSoft,
+      textColor: Colors.white,
+      offset: const Offset(-2, 0),
+      child: button,
+    );
+  }
+
+  Widget _circle(BuildContext context) => Tooltip(
     message: label,
     child: Material(
       color: color,

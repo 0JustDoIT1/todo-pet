@@ -44,6 +44,7 @@ class BackupService {
       'owned_items': rows(await _db.select(_db.ownedItems).get()),
       'streak_freezes': rows(await _db.select(_db.streakFreezes).get()),
       'pet_events': rows(await _db.select(_db.petEvents).get()),
+      'food_stock': rows(await _db.select(_db.foodStock).get()),
     };
     return jsonEncode({
       'app': appId,
@@ -93,6 +94,7 @@ class BackupService {
         ownedItems: read('owned_items', OwnedItem.fromJson),
         streakFreezes: read('streak_freezes', StreakFreeze.fromJson),
         petEvents: read('pet_events', PetEvent.fromJson),
+        foodStock: read('food_stock', FoodStockData.fromJson),
       );
       // 프로필은 항상 1행(id = 1)
       if (backup.userProfile.length != 1 || backup.userProfile.single.id != 1) {
@@ -157,6 +159,10 @@ class BackupService {
           ..putIfAbsent('loginPromptShown', () => false);
       }
     }
+    if (from < 12) {
+      // v12: 먹이 보관. 예전 파일은 가진 먹이 없이 시작한다.
+      tables.putIfAbsent('food_stock', () => <Object>[]);
+    }
   }
 
   /// 지금 데이터를 모두 지우고 [backup]으로 바꾼다. 한 트랜잭션이라 중간에 실패하면
@@ -184,6 +190,7 @@ class BackupService {
         await put(_db.ownedItems, backup.ownedItems);
         await put(_db.streakFreezes, backup.streakFreezes);
         await put(_db.petEvents, backup.petEvents);
+        await put(_db.foodStock, backup.foodStock);
       });
     } on AppException {
       rethrow;
@@ -206,6 +213,7 @@ class Backup {
     required this.ownedItems,
     required this.streakFreezes,
     required this.petEvents,
+    required this.foodStock,
   });
 
   final List<Todo> todos;
@@ -217,6 +225,7 @@ class Backup {
   final List<OwnedItem> ownedItems;
   final List<StreakFreeze> streakFreezes;
   final List<PetEvent> petEvents;
+  final List<FoodStockData> foodStock;
 }
 
 final backupServiceProvider = Provider<BackupService>(

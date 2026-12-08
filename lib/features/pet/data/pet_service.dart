@@ -137,7 +137,32 @@ class PetService {
       await _withStage(await _withTaste(p)),
   ];
 
-  /// 먹이를 사서 바로 활성 펫에게 준다. 포인트 지출과 펫 갱신은 한 트랜잭션.
+  /// 가진 먹이 개수 (등급 id → 개수). 없는 등급은 빠져 있다 (PRD 3.5).
+  Future<Map<String, int>> foodStock() async => {
+    for (final r in await _db.select(_db.foodStock).get()) r.foodId: r.count,
+  };
+
+  /// 먹이를 사서 보관한다. 배가 불러도 살 수 있다. 포인트 지출과 개수 증가는 한 트랜잭션.
+  /// 산 뒤 그 먹이 개수를 돌려준다.
+  Future<int> buyFood(String foodId) => _db.transaction(() async {
+    final food = foodById(foodId);
+    if (food == null) throw const FoodNotFound();
+    await _points.spend(
+      price: food.price,
+      reason: PointReason.food,
+      itemId: food.id,
+    );
+    final count = ((await foodStock())[food.id] ?? 0) + 1;
+    await _db
+        .into(_db.foodStock)
+        .insertOnConflictUpdate(
+          FoodStockCompanion.insert(foodId: food.id, count: count),
+        );
+    return count;
+  });
+
+  /// 가진 먹이 하나를 활성 펫에게 준다. 없으면 [NoFoodInStock], 배가 부르면 [PetFull].
+  /// 개수 감소와 펫 갱신은 한 트랜잭션.
   Future<FeedResult> feed(String foodId) => _db.transaction(() async {
     final food = foodById(foodId);
     if (food == null) throw const FoodNotFound();
@@ -145,11 +170,16 @@ class PetService {
     final stats = await _current(pet);
     if (!PetRules.canFeed(stats)) throw const PetFull();
 
-    await _points.spend(
-      price: food.price,
-      reason: PointReason.food,
-      itemId: food.id,
-    );
+    final have = (await foodStock())[food.id] ?? 0;
+    if (have <= 0) throw const NoFoodInStock();
+    if (have == 1) {
+      await (_db.delete(
+        _db.foodStock,
+      )..where((f) => f.foodId.equals(food.id))).go();
+    } else {
+      await (_db.update(_db.foodStock)..where((f) => f.foodId.equals(food.id)))
+          .write(FoodStockCompanion(count: Value(have - 1)));
+    }
 
     final favorite = pet.favoriteFoodId == food.id;
     final effect = TasteRules.foodEffect(food, favorite: favorite);

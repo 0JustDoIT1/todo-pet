@@ -15,3 +15,23 @@ final activePetProvider = FutureProvider<PetView?>((ref) async {
 final ownedPetsProvider = FutureProvider<List<Pet>>(
   (ref) => ref.watch(petServiceProvider).allPets(),
 );
+
+/// 가진 먹이 개수 (등급 id → 개수, PRD 3.5). 사거나 주면 invalidate한다.
+final foodStockProvider = FutureProvider<Map<String, int>>((ref) async {
+  await ref.watch(dayRolloverProvider.future);
+  return ref.watch(petServiceProvider).foodStock();
+});
+
+/// 상점에서 열 탭 (0 먹이 · 1 배경 · 2 소품 · 3 프리즈 · 4 펫). 다른 화면에서 상점의 특정 탭으로
+/// 보낼 때 정하고, 상점이 그 탭으로 옮긴 뒤 null로 되돌린다.
+class ShopTabRequest extends Notifier<int?> {
+  @override
+  int? build() => null;
+
+  void open(int tab) => state = tab;
+  void done() => state = null;
+}
+
+final shopTabRequestProvider = NotifierProvider<ShopTabRequest, int?>(
+  ShopTabRequest.new,
+);
