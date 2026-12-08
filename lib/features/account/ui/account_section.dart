@@ -13,9 +13,10 @@ final lastCloudBackupProvider = FutureProvider<DateTime?>(
   (ref) => ref.watch(cloudBackupServiceProvider).lastBackupAt(),
 );
 
-/// 설정의 '계정·백업' 칸 (PRD 3.17). Firebase를 쓸 수 없으면 아무것도 그리지 않는다.
-class AccountSection extends ConsumerWidget {
-  const AccountSection({super.key});
+/// '백업·데이터' 화면의 클라우드 백업 묶음 (PRD 3.17): 로그인 전에는 Google 로그인,
+/// 로그인하면 계정·지금 백업·백업에서 되살리기. Firebase를 쓸 수 없으면 그리지 않는다.
+class CloudBackupGroup extends ConsumerWidget {
+  const CloudBackupGroup({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -26,7 +27,7 @@ class AccountSection extends ConsumerWidget {
 
     return Column(
       children: [
-        ListTile(title: Text('계정·백업', style: theme.textTheme.titleMedium)),
+        ListTile(title: Text('클라우드 백업', style: theme.textTheme.titleMedium)),
         if (user == null)
           ListTile(
             leading: const Icon(Icons.login),
@@ -50,28 +51,58 @@ class AccountSection extends ConsumerWidget {
             title: const Text('백업에서 되살리기'),
             onTap: () => _restore(context, ref),
           ),
-          ListTile(
-            leading: const Icon(Icons.logout),
-            title: const Text('로그아웃'),
-            onTap: () => _signOut(context, ref),
-          ),
-          ListTile(
-            leading: Icon(
-              Icons.person_remove_outlined,
-              color: theme.colorScheme.error,
-            ),
-            title: Text(
-              '계정 삭제',
-              style: TextStyle(color: theme.colorScheme.error),
-            ),
-            onTap: () => _deleteAccount(context, ref),
-          ),
         ],
         const Divider(height: 24),
       ],
     );
   }
 }
+
+/// '백업·데이터' 화면의 계정 묶음: 로그아웃·계정 삭제. 로그인했을 때만 그린다.
+class AccountGroup extends ConsumerWidget {
+  const AccountGroup({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(cloudAvailableProvider)) return const SizedBox.shrink();
+    if (ref.watch(cloudUserProvider).value == null) {
+      return const SizedBox.shrink();
+    }
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        ListTile(title: Text('계정', style: theme.textTheme.titleMedium)),
+        ListTile(
+          leading: const Icon(Icons.logout),
+          title: const Text('로그아웃'),
+          onTap: () => _signOut(context, ref),
+        ),
+        ListTile(
+          leading: Icon(
+            Icons.person_remove_outlined,
+            color: theme.colorScheme.error,
+          ),
+          title: Text(
+            '계정 삭제',
+            style: TextStyle(color: theme.colorScheme.error),
+          ),
+          onTap: () => _deleteAccount(context, ref),
+        ),
+        const Divider(height: 24),
+      ],
+    );
+  }
+}
+
+/// 설정 첫 화면 '백업·데이터' 줄의 요약: 로그인했으면 '이메일 · 12월 8일 백업'.
+final backupSummaryProvider = Provider<String?>((ref) {
+  if (!ref.watch(cloudAvailableProvider)) return null;
+  final user = ref.watch(cloudUserProvider).value;
+  if (user == null) return null;
+  final last = ref.watch(lastCloudBackupProvider).value;
+  final when = last == null ? '백업 전' : '${last.month}월 ${last.day}일 백업';
+  return '${user.email ?? 'Google 계정'} · $when';
+});
 
 /// 백업 시각 → '12월 8일 21:40'.
 String backupTimeLabel(DateTime t) =>
@@ -192,12 +223,16 @@ Future<void> _restoreFrom(
     return;
   }
   if (!context.mounted) return;
+  final messenger = ScaffoldMessenger.of(context);
+  final navigator = Navigator.of(context);
   final done = await _run(context, () => service.restore(backup));
   if (done == null) return;
+  // '백업·데이터' 화면에서 되살렸으면 첫 화면으로 돌아간다.
+  navigator.popUntil((route) => route.isFirst);
   ref.read(mainTabProvider.notifier).select(MainTab.home);
   // DB 연결을 새로 열어 화면마다 들고 있던 값을 모두 버린다.
   ref.invalidate(appDatabaseProvider);
-  if (context.mounted) _say(context, '백업에서 되살렸어요');
+  messenger.showSnackBar(const SnackBar(content: Text('백업에서 되살렸어요')));
 }
 
 Future<void> _signOut(BuildContext context, WidgetRef ref) async {
