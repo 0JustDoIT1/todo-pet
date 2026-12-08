@@ -17,6 +17,7 @@ import 'category_style.dart';
 import 'date_label.dart';
 import 'habit_detail_screen.dart';
 import 'habit_widgets.dart';
+import 'month_calendar.dart';
 import 'todo_form_sheet.dart';
 import 'todo_providers.dart';
 
@@ -245,11 +246,10 @@ class _CalendarTabState extends ConsumerState<_CalendarTab> {
       padding: const EdgeInsets.only(top: 4, bottom: 24),
       children: [
         Card(
-          child: CalendarDatePicker(
-            initialDate: DateTime(p[0], p[1], p[2]),
-            firstDate: DateTime(2020),
-            lastDate: DateTime(2100),
-            onDateChanged: (d) =>
+          child: MonthCalendar(
+            selected: DateTime(p[0], p[1], p[2]),
+            today: _localDate(widget.today),
+            onSelected: (d) =>
                 ref.read(calendarDateProvider.notifier).select(keyFromDate(d)),
           ),
         ),
@@ -655,4 +655,10 @@ class _PointTag extends StatelessWidget {
     ),
     child: Text('$points P', style: Theme.of(context).textTheme.titleSmall),
   );
+}
+
+/// 'yyyy-MM-dd' → 현지 DateTime(자정).
+DateTime _localDate(String key) {
+  final p = key.split('-').map(int.parse).toList();
+  return DateTime(p[0], p[1], p[2]);
 }

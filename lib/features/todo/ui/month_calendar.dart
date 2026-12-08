@@ -1,0 +1,153 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/ui/app_theme.dart';
+
+/// 할일 캘린더 탭의 달력. 일요일부터 한 주를 그리고, 토요일은 파랑·일요일은 빨강 글자.
+/// 고른 날은 분홍 동그라미, 오늘은 분홍 테두리. 화살표나 옆으로 밀어서 달을 넘긴다.
+class MonthCalendar extends StatefulWidget {
+  const MonthCalendar({
+    super.key,
+    required this.selected,
+    required this.today,
+    required this.onSelected,
+  });
+
+  final DateTime selected;
+  final DateTime today;
+  final ValueChanged<DateTime> onSelected;
+
+  @override
+  State<MonthCalendar> createState() => _MonthCalendarState();
+}
+
+class _MonthCalendarState extends State<MonthCalendar> {
+  late DateTime _month = DateTime(widget.selected.year, widget.selected.month);
+
+  static const _weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+
+  void _move(int delta) =>
+      setState(() => _month = DateTime(_month.year, _month.month + delta));
+
+  bool _same(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
+  Color? _weekdayColor(BuildContext context, int column) => switch (column) {
+    0 => context.palette.sunday,
+    6 => context.palette.saturday,
+    _ => null,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final palette = context.palette;
+    // 이 달 1일이 몇 번째 칸인지 (일요일 = 0)
+    final lead = DateTime(_month.year, _month.month).weekday % 7;
+    final days = DateUtils.getDaysInMonth(_month.year, _month.month);
+    final rows = ((lead + days) / 7).ceil();
+
+    return GestureDetector(
+      onHorizontalDragEnd: (d) {
+        final v = d.primaryVelocity ?? 0;
+        if (v.abs() < 200) return;
+        _move(v < 0 ? 1 : -1);
+      },
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 4, 8, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                IconButton(
+                  tooltip: '지난달',
+                  icon: const Icon(Icons.chevron_left),
+                  onPressed: () => _move(-1),
+                ),
+                Expanded(
+                  child: Text(
+                    '${_month.year}년 ${_month.month}월',
+                    textAlign: TextAlign.center,
+                    style: text.titleMedium,
+                  ),
+                ),
+                IconButton(
+                  tooltip: '다음 달',
+                  icon: const Icon(Icons.chevron_right),
+                  onPressed: () => _move(1),
+                ),
+              ],
+            ),
+            Row(
+              children: [
+                for (var c = 0; c < 7; c++)
+                  Expanded(
+                    child: Center(
+                      child: Text(
+                        _weekdays[c],
+                        style: text.labelMedium?.copyWith(
+                          color: _weekdayColor(context, c) ?? palette.inkSoft,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            for (var r = 0; r < rows; r++)
+              Row(
+                children: [
+                  for (var c = 0; c < 7; c++)
+                    Expanded(child: _cell(context, r * 7 + c - lead + 1, c)),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _cell(BuildContext context, int day, int column) {
+    final days = DateUtils.getDaysInMonth(_month.year, _month.month);
+    if (day < 1 || day > days) return const SizedBox(height: 44);
+    final date = DateTime(_month.year, _month.month, day);
+    final palette = context.palette;
+    final selected = _same(date, widget.selected);
+    final today = _same(date, widget.today);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '${date.month}월 $day일',
+      child: InkResponse(
+        onTap: () => widget.onSelected(date),
+        radius: 22,
+        child: SizedBox(
+          height: 44,
+          child: Center(
+            child: Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: selected ? palette.pink : null,
+                border: today && !selected
+                    ? Border.all(color: palette.pink, width: 1.5)
+                    : null,
+              ),
+              child: Text(
+                '$day',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: selected
+                      ? Colors.white
+                      : _weekdayColor(context, column) ?? palette.ink,
+                  fontWeight: selected || today ? FontWeight.w700 : null,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

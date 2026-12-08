@@ -21,6 +21,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.affection,
     required this.cardHigh,
     required this.cardHighest,
+    required this.saturday,
+    required this.sunday,
   });
 
   /// 화면 바탕
@@ -59,6 +61,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color cardHigh;
   final Color cardHighest;
 
+  /// 달력 토요일(파랑 계열)·일요일(빨강 계열) 글자
+  final Color saturday;
+  final Color sunday;
+
   static const light = AppPalette(
     cream: Color(0xFFFFF8EF),
     paper: Color(0xFFFFFDF8),
@@ -74,6 +80,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     affection: Color(0xFFE57373),
     cardHigh: Color(0xFFFFF3E6),
     cardHighest: Color(0xFFF8E8DA),
+    saturday: Color(0xFF4A7BD0),
+    sunday: Color(0xFFE0555A),
   );
 
   /// 어두운 테마 (초기값). 바탕은 짙은 갈색, 글자는 크림, 강조 분홍은 그대로.
@@ -92,6 +100,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     affection: Color(0xFFE57373),
     cardHigh: Color(0xFF3A2D26),
     cardHighest: Color(0xFF44352D),
+    saturday: Color(0xFF8FB3F0),
+    sunday: Color(0xFFF4898C),
   );
 
   @override
@@ -116,6 +126,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
       affection: l(affection, other.affection),
       cardHigh: l(cardHigh, other.cardHigh),
       cardHighest: l(cardHighest, other.cardHighest),
+      saturday: l(saturday, other.saturday),
+      sunday: l(sunday, other.sunday),
     );
   }
 }
