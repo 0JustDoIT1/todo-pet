@@ -29,3 +29,11 @@ String weekdayName(int index) => _weekdays[index];
 
 /// 날짜 선택 창 결과를 DB 형식으로.
 String keyFromDate(DateTime date) => dateKey(date);
+
+/// 하루 중 몇 분째 → '오전 7:05'·'오후 3:00' (자정은 '오전 12:00', 정오는 '오후 12:00').
+String timeLabel(int minute) {
+  final h = minute ~/ 60;
+  final m = (minute % 60).toString().padLeft(2, '0');
+  final h12 = h % 12 == 0 ? 12 : h % 12;
+  return '${h < 12 ? '오전' : '오후'} $h12:$m';
+}

@@ -142,6 +142,12 @@ class BackupService {
         (row as Map<String, dynamic>).putIfAbsent('skinId', () => null);
       }
     }
+    if (from < 10) {
+      // v10: 할일 시각. 비워 두면 시각 없음.
+      for (final row in tables['todos'] as List) {
+        (row as Map<String, dynamic>).putIfAbsent('timeMinute', () => null);
+      }
+    }
   }
 
   /// 지금 데이터를 모두 지우고 [backup]으로 바꾼다. 한 트랜잭션이라 중간에 실패하면

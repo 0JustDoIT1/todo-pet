@@ -79,6 +79,7 @@ class TodoService {
             date: Value(isRepeat ? null : draft.date),
             originalDate: Value(isRepeat ? null : draft.date),
             repeatWeekdays: Value(isRepeat ? draft.repeatWeekdays : null),
+            timeMinute: Value(draft.timeMinute),
             startDate: _today,
             createdAt: _now(),
           ),
@@ -108,6 +109,7 @@ class TodoService {
         // 사용자가 날짜를 직접 바꾸면 지연 기준도 새 날짜로 한다.
         originalDate: dateChanged ? Value(draft.date) : const Value.absent(),
         repeatWeekdays: Value(isRepeat ? draft.repeatWeekdays : null),
+        timeMinute: Value(draft.timeMinute),
       ),
     );
 
@@ -168,6 +170,32 @@ class TodoService {
   /// 할일을 한 번이라도 만든 적이 있는지(지운 할일 포함). 홈의 첫 할일 안내 기준.
   Future<bool> hasAnyTodo() async =>
       (await (_db.select(_db.todos)..limit(1)).get()).isNotEmpty;
+
+  /// 시각을 정한 할일 (지운 것은 빼고)과 완료 여부. 시각 알림 예약에 쓴다 (PRD 3.9).
+  /// [completed]는 원타임·체크리스트를 완료했는지, [completedToday]는 오늘 회차를 완료했는지.
+  Future<List<({Todo todo, bool completed, bool completedToday})>>
+  timedTodos() async {
+    final today = _today;
+    final todos = await (_db.select(
+      _db.todos,
+    )..where((t) => t.deletedAt.isNull() & t.timeMinute.isNotNull())).get();
+    final result = <({Todo todo, bool completed, bool completedToday})>[];
+    for (final todo in todos) {
+      final done =
+          await (_db.select(_db.todoOccurrences)..where(
+                (o) =>
+                    o.todoId.equals(todo.id) &
+                    o.status.equalsValue(OccurrenceStatus.completed),
+              ))
+              .get();
+      result.add((
+        todo: todo,
+        completed: done.isNotEmpty,
+        completedToday: done.any((o) => o.date == today),
+      ));
+    }
+    return result;
+  }
 
   Future<List<TodayTodo>> todayList() async {
     final today = _today;

@@ -65,6 +65,9 @@ class _TodoFormSheetState extends State<_TodoFormSheet> {
   String? _categoryId;
   late String _date;
   late int _weekdays;
+
+  /// 알림 시각 (하루 중 몇 분째). 비면 시각 없음 (PRD 3.1).
+  int? _timeMinute;
   late final List<TextEditingController> _items;
 
   /// 입력 문제: 칸을 알면 그 칸에, 모르면 저장 버튼 위에 보여준다.
@@ -94,6 +97,7 @@ class _TodoFormSheetState extends State<_TodoFormSheet> {
     _categoryId = t?.categoryId;
     _date = t?.date ?? widget.defaultDate;
     _weekdays = t?.repeatWeekdays ?? TodoRules.everyDay;
+    _timeMinute = t?.timeMinute;
     _items = [
       for (final i in widget.initialItems) TextEditingController(text: i.title),
       if (widget.initialItems.isEmpty) TextEditingController(),
@@ -116,6 +120,7 @@ class _TodoFormSheetState extends State<_TodoFormSheet> {
     categoryId: _categoryId,
     date: _type == TodoType.repeat ? null : _date,
     repeatWeekdays: _type == TodoType.repeat ? _weekdays : null,
+    timeMinute: _timeMinute,
     items: _type == TodoType.checklist ? [for (final c in _items) c.text] : [],
   );
 
@@ -165,6 +170,23 @@ class _TodoFormSheetState extends State<_TodoFormSheet> {
       lastDate: DateTime(2100),
     );
     if (picked != null) setState(() => _date = keyFromDate(picked));
+  }
+
+  Future<void> _pickTime() async {
+    // 제목 칸 포커스를 먼저 푼다. 안 그러면 고르는 창이 닫힐 때 제목 칸에 포커스가 돌아와
+    // 키보드가 다시 올라온다.
+    FocusManager.instance.primaryFocus?.unfocus();
+    final now = TimeOfDay.now();
+    final m = _timeMinute;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: m == null
+          ? TimeOfDay(hour: now.hour, minute: 0)
+          : TimeOfDay(hour: m ~/ 60, minute: m % 60),
+    );
+    if (picked != null) {
+      setState(() => _timeMinute = picked.hour * 60 + picked.minute);
+    }
   }
 
   @override
@@ -265,6 +287,28 @@ class _TodoFormSheetState extends State<_TodoFormSheet> {
                 icon: const Icon(Icons.event),
                 label: Text(dateLabel(_date)),
               ),
+            // 시각은 선택: 정하면 그 시각에 알림, 비우면 그날 안에만 하면 된다.
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _pickTime,
+                    icon: const Icon(Icons.schedule),
+                    label: Text(
+                      _timeMinute == null
+                          ? '시각 (선택)'
+                          : '${timeLabel(_timeMinute!)}에 알림',
+                    ),
+                  ),
+                ),
+                if (_timeMinute != null)
+                  IconButton(
+                    tooltip: '시각 지우기',
+                    onPressed: () => setState(() => _timeMinute = null),
+                    icon: const Icon(Icons.close),
+                  ),
+              ],
+            ),
             DropdownButtonFormField<String?>(
               initialValue: _categoryId,
               decoration: const InputDecoration(labelText: '카테고리 (선택)'),

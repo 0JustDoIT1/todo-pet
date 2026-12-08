@@ -1,9 +1,9 @@
 import 'dart:io';
-import 'dart:ui' as ui;
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
+
+import '../../pet/ui/pet_cell_image.dart';
 
 /// 휴대폰 홈 위젯과 주고받기. 테스트에서는 가짜로 바꾼다.
 abstract interface class WidgetBridge {
@@ -28,10 +28,6 @@ class HomeWidgetBridge implements WidgetBridge {
   /// Android 위젯 클래스 (android/app/src/main/kotlin/.../TodoPetWidgetProvider.kt).
   static const _provider = 'com.justdoit.todopet.TodoPetWidgetProvider';
 
-  /// 시트 한 칸 크기와 위젯에 넘길 배율. 위젯이 늘려 그려도 덜 흐리게 미리 크게 만든다.
-  static const _cell = 64;
-  static const _scale = 4;
-
   @override
   bool get supported => Platform.isAndroid;
 
@@ -42,22 +38,9 @@ class HomeWidgetBridge implements WidgetBridge {
 
   @override
   Future<void> savePetImage(String key, String assetPath) async {
-    final data = await rootBundle.load(assetPath);
-    final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
-    final sheet = (await codec.getNextFrame()).image;
-    const out = _cell * _scale;
-    final recorder = ui.PictureRecorder();
-    ui.Canvas(recorder).drawImageRect(
-      sheet,
-      const ui.Rect.fromLTWH(0, 0, _cell * 1.0, _cell * 1.0),
-      const ui.Rect.fromLTWH(0, 0, out * 1.0, out * 1.0),
-      ui.Paint()..filterQuality = ui.FilterQuality.none,
-    );
-    final image = await recorder.endRecording().toImage(out, out);
-    final png = await image.toByteData(format: ui.ImageByteFormat.png);
-    sheet.dispose();
-    image.dispose();
-    await HomeWidget.saveFile(key, png!.buffer.asUint8List(), extension: 'png');
+    // 위젯이 늘려 그려도 덜 흐리게 4배로 넘긴다.
+    final png = await petFirstCellPng(assetPath);
+    await HomeWidget.saveFile(key, png, extension: 'png');
   }
 
   @override

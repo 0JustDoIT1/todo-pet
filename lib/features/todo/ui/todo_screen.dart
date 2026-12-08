@@ -486,6 +486,8 @@ class _TodoTile extends ConsumerWidget {
       spacing: 6,
       runSpacing: 4,
       children: [
+        if (todo.timeMinute case final minute?)
+          _Chip(Icons.alarm, timeLabel(minute)),
         if (categoryById(todo.categoryId) case final c?)
           // 카테고리 칩 바탕은 테마와 상관없이 연한 색이라 글자도 늘 밝은 테마의 진한 색
           _Chip(

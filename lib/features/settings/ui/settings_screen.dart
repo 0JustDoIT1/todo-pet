@@ -35,7 +35,11 @@ class SettingsScreen extends ConsumerWidget {
           ListTile(title: Text('알림', style: theme.textTheme.titleMedium)),
           const _PermissionTile(),
           const _AllNotificationsTile(),
-          for (final kind in NotificationKind.values) _NotificationTile(kind),
+          for (final kind in [
+            NotificationKind.timed,
+            ...NotificationKind.daily,
+          ])
+            _NotificationTile(kind),
           const Divider(height: 24),
           ListTile(title: Text('화면', style: theme.textTheme.titleMedium)),
           _Choice<TextSizeSetting>(
@@ -318,7 +322,7 @@ class _PermissionTile extends ConsumerWidget {
   }
 }
 
-/// 전체 '알림 받기'. 끄면 할 일·습관 알림이 모두 꺼지고, 켜면 모두 켜진다.
+/// 전체 '알림 받기'. 끄면 할 일 시각·남은 할 일·습관 알림이 모두 꺼지고, 켜면 모두 켜진다.
 class _AllNotificationsTile extends ConsumerWidget {
   const _AllNotificationsTile();
 
@@ -336,7 +340,8 @@ class _AllNotificationsTile extends ConsumerWidget {
   }
 }
 
-/// 알림 한 종류: 켜기·끄기와 시각. 줄을 누르면 시각을 고른다.
+/// 알림 한 종류: 켜기·끄기. 하루 한 번 알림은 줄을 누르면 시각을 고른다
+/// (설명 줄 없이 이름만, 2026-12-08). 시각 알림은 할일마다 시각을 정해 켜기·끄기만.
 class _NotificationTile extends ConsumerWidget {
   const _NotificationTile(this.kind);
 
@@ -349,33 +354,26 @@ class _NotificationTile extends ConsumerWidget {
         const NotificationSettings();
     final service = ref.read(notificationServiceProvider);
     final on = settings.enabled(kind);
-    final minute = settings.minute(kind);
-    final time = TimeOfDay(hour: minute ~/ 60, minute: minute % 60);
-    final (icon, title, condition) = switch (kind) {
-      NotificationKind.todo => (
-        Icons.checklist_rounded,
-        '할 일 알림',
-        '남은 할 일이 있을 때',
-      ),
-      NotificationKind.habit => (
-        Icons.local_fire_department_outlined,
-        '습관 알림',
-        '연속 기록을 지킬 때',
-      ),
+    final (icon, title) = switch (kind) {
+      NotificationKind.timed => (Icons.alarm, '할 일 시각 알림'),
+      NotificationKind.todo => (Icons.checklist_rounded, '남은 할 일 알림'),
+      NotificationKind.habit => (Icons.local_fire_department_outlined, '습관 알림'),
     };
     return ListTile(
       leading: Icon(icon),
       title: Text(title),
-      subtitle: Text('${time.format(context)} · $condition'),
-      onTap: () async {
-        final picked = await showTimePicker(
-          context: context,
-          initialTime: time,
-        );
-        if (picked == null) return;
-        await service.setMinute(kind, picked.hour * 60 + picked.minute);
-        if (!on) await service.setEnabled(kind, true);
-      },
+      onTap: kind == NotificationKind.timed
+          ? null
+          : () async {
+              final minute = settings.minute(kind);
+              final picked = await showTimePicker(
+                context: context,
+                initialTime: TimeOfDay(hour: minute ~/ 60, minute: minute % 60),
+              );
+              if (picked == null) return;
+              await service.setMinute(kind, picked.hour * 60 + picked.minute);
+              if (!on) await service.setEnabled(kind, true);
+            },
       trailing: Switch(
         value: on,
         onChanged: (v) => service.setEnabled(kind, v),

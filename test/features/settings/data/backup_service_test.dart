@@ -41,6 +41,7 @@ Future<void> fill(AppDatabase db, {required String petName}) async {
       type: TodoType.repeat,
       title: '물',
       repeatWeekdays: TodoRules.everyDay,
+      timeMinute: 7 * 60,
     ),
   );
   final habit = (await todos.todayList()).firstWhere(
@@ -219,6 +220,25 @@ void main() {
     expect(pet.favoriteFoodKnown, isFalse);
     // v8 펫 이벤트는 빈 표로 받는다
     expect(await target.select(target.petEvents).get(), isEmpty);
+  });
+
+  test('v9 앱에서 내보낸 파일도 받고, 할일 시각은 비어 있다', () async {
+    await fill(source, petName: '나비');
+    final json =
+        jsonDecode(await BackupService(source).exportJson(now()))
+            as Map<String, dynamic>;
+    // v9 파일 모양: 할일에 시각 키가 없다
+    json['schemaVersion'] = 9;
+    for (final todo in (json['tables'] as Map)['todos'] as List) {
+      (todo as Map<String, dynamic>).remove('timeMinute');
+    }
+
+    final service = BackupService(target);
+    await service.restore(service.parse(jsonEncode(json)));
+
+    final todos = await target.select(target.todos).get();
+    expect(todos, hasLength(2));
+    expect(todos.map((t) => t.timeMinute), everyElement(isNull));
   });
 
   test('v5보다 오래된 파일은 이 앱 파일로 보지 않는다', () async {

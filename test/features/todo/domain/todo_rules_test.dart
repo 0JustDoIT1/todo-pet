@@ -53,6 +53,29 @@ void main() {
       );
     });
 
+    test('시각은 비워도 되고, 하루 안(0~1439분)만 받는다 (PRD 3.1)', () {
+      for (final minute in [null, 0, 15 * 60, 1439]) {
+        TodoRules.validate(
+          TodoDraft(
+            type: TodoType.oneTime,
+            title: '보고서',
+            date: wed,
+            timeMinute: minute,
+          ),
+        );
+      }
+      for (final minute in [-1, 1440]) {
+        expectInvalid(
+          TodoDraft(
+            type: TodoType.oneTime,
+            title: '보고서',
+            date: wed,
+            timeMinute: minute,
+          ),
+        );
+      }
+    });
+
     test('제목이 비면 거부', () {
       expectInvalid(
         const TodoDraft(type: TodoType.oneTime, title: '  ', date: wed),

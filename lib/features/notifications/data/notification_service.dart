@@ -6,6 +6,7 @@ import '../../../core/date/now_provider.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/db/database_provider.dart';
 import '../../pet/data/pet_service.dart';
+import '../../pet/ui/pet_sprite.dart' show petSheetPath;
 import '../../todo/data/habit_service.dart';
 import '../../todo/data/todo_service.dart';
 import '../../todo/domain/todo_enums.dart';
@@ -37,6 +38,8 @@ class NotificationService {
         todoMinute: p.notifyEveningMinute,
         habit: p.notifyHabit,
         habitMinute: p.notifyHabitMinute,
+        // 할 일 시각 알림은 쓰지 않던 v6 아침 알림 칸을 쓴다 (2026-12-08, 스키마 그대로).
+        timed: p.notifyMorning,
       );
 
   Stream<NotificationSettings> watchSettings() =>
@@ -49,11 +52,12 @@ class NotificationService {
     await _db.update(_db.userProfile).write(switch (kind) {
       NotificationKind.todo => UserProfileCompanion(notifyEvening: Value(on)),
       NotificationKind.habit => UserProfileCompanion(notifyHabit: Value(on)),
+      NotificationKind.timed => UserProfileCompanion(notifyMorning: Value(on)),
     });
     await sync();
   }
 
-  /// 전체 '알림 받기': 할 일·습관 알림을 함께 켜거나 끈다.
+  /// 전체 '알림 받기': 할 일 시각·남은 할 일·습관 알림을 함께 켜거나 끈다.
   Future<void> setAll(bool on) async {
     await _db
         .update(_db.userProfile)
@@ -61,6 +65,7 @@ class NotificationService {
           UserProfileCompanion(
             notifyEvening: Value(on),
             notifyHabit: Value(on),
+            notifyMorning: Value(on),
           ),
         );
     await sync();
@@ -74,6 +79,7 @@ class NotificationService {
       NotificationKind.habit => UserProfileCompanion(
         notifyHabitMinute: Value(minute),
       ),
+      NotificationKind.timed => throw ArgumentError.value(kind),
     });
     await sync();
   }
@@ -115,6 +121,27 @@ class NotificationService {
             t.todo.type == TodoType.repeat &&
             t.status == OccurrenceStatus.completed,
       ),
+      petSheet: pet == null
+          ? null
+          : petSheetPath(
+              speciesId: pet.pet.speciesId,
+              stage: pet.pet.stage,
+              skinId: pet.pet.skinId,
+            ),
+      timedTodos: [
+        for (final r in await _todos.timedTodos())
+          TimedTodo(
+            id: r.todo.id,
+            title: r.todo.title,
+            minute: r.todo.timeMinute!,
+            type: r.todo.type,
+            date: r.todo.date,
+            repeatWeekdays: r.todo.repeatWeekdays,
+            startDate: r.todo.startDate,
+            completed: r.completed,
+            completedToday: r.completedToday,
+          ),
+      ],
     );
   }
 

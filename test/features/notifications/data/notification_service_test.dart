@@ -167,12 +167,40 @@ void main() {
     await service.setAll(false);
     expect(
       await service.settings(),
-      const NotificationSettings(todo: false, habit: false),
+      const NotificationSettings(todo: false, habit: false, timed: false),
     );
     expect(scheduler.scheduled, isEmpty);
     await service.setAll(true);
     expect((await service.settings()).anyOn, isTrue);
     expect(await service.settings(), const NotificationSettings());
+  });
+
+  test('시각을 정한 할일은 그 시각에 예약하고, 완료하면 오늘 것이 빠진다 (PRD 3.9)', () async {
+    await OnboardingService(db, pets).finish(speciesId: 'cat', petName: '나비');
+    final id = await todos.add(
+      const TodoDraft(
+        type: TodoType.oneTime,
+        title: '보고서 쓰기',
+        date: '2026-12-03',
+        timeMinute: 15 * 60,
+      ),
+    );
+    await service.sync();
+    final timed = scheduler.scheduled
+        .where((n) => n.kind == NotificationKind.timed)
+        .toList();
+    expect(timed.first.at, DateTime(2026, 12, 3, 15));
+    expect(timed.first.title, '보고서 쓰기');
+    expect(timed.first.largeIconAsset, startsWith('assets/pets/cat/'));
+    // 못 하면 이월되니 다음 날들도 같은 시각
+    expect(timed, hasLength(7));
+
+    await todos.complete(id);
+    await service.sync();
+    expect(
+      scheduler.scheduled.where((n) => n.kind == NotificationKind.timed),
+      isEmpty,
+    );
   });
 
   test('알람 및 리마인더를 허용하면 정확한 시각으로 다시 예약한다', () async {

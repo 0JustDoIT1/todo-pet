@@ -12,6 +12,7 @@ class TodoDraft {
     this.categoryId,
     this.date,
     this.repeatWeekdays,
+    this.timeMinute,
     this.items = const [],
   });
 
@@ -26,6 +27,9 @@ class TodoDraft {
   /// 반복 요일 비트마스크 (월=1 … 일=64, 매일=127).
   final int? repeatWeekdays;
 
+  /// 알림 시각 (하루 중 몇 분째, 0~1439). 비면 시각 없음.
+  final int? timeMinute;
+
   /// 체크리스트 하위항목 제목.
   final List<String> items;
 }
@@ -34,10 +38,17 @@ class TodoDraft {
 abstract final class TodoRules {
   static const everyDay = 127;
 
+  /// 하루의 분 수. 시각은 0 ~ [minutesPerDay] - 1.
+  static const minutesPerDay = 24 * 60;
+
   /// 입력값 검증. 문제가 있으면 [InvalidTodo].
   static void validate(TodoDraft draft) {
     if (draft.title.trim().isEmpty) {
       throw const InvalidTodo('제목을 입력해 주세요.', field: TodoField.title);
+    }
+    final time = draft.timeMinute;
+    if (time != null && (time < 0 || time >= minutesPerDay)) {
+      throw const InvalidTodo('시각이 올바르지 않아요.');
     }
     if (draft.categoryId != null && categoryById(draft.categoryId) == null) {
       throw const InvalidTodo('없는 카테고리예요.', field: TodoField.category);
