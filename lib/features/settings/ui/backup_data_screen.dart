@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/date/now_provider.dart';
 import '../../../core/db/database_provider.dart';
 import '../../../core/error/app_exception.dart';
+import '../../../core/ui/app_theme.dart';
+import '../../../core/ui/decor.dart';
 import '../../../core/ui/main_tab.dart';
 import '../../account/ui/account_section.dart';
 import '../data/backup_service.dart';
@@ -19,35 +21,43 @@ class BackupDataScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
+    final palette = context.palette;
     return Scaffold(
       appBar: AppBar(title: const Text('백업·데이터')),
       body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
           const CloudBackupGroup(),
-          ListTile(title: Text('파일', style: theme.textTheme.titleMedium)),
-          ListTile(
-            leading: const Icon(Icons.file_upload_outlined),
-            title: const Text('파일로 내보내기'),
-            onTap: () => _export(context, ref),
+          const MenuTitle('파일'),
+          const SizedBox(height: 10),
+          GroupCard(
+            children: [
+              MenuRow(
+                icon: Icons.file_upload_outlined,
+                title: '파일로 내보내기',
+                onTap: () => _export(context, ref),
+              ),
+              MenuRow(
+                icon: Icons.file_download_outlined,
+                title: '파일에서 가져오기',
+                onTap: () => _import(context, ref),
+              ),
+            ],
           ),
-          ListTile(
-            leading: const Icon(Icons.file_download_outlined),
-            title: const Text('파일에서 가져오기'),
-            onTap: () => _import(context, ref),
-          ),
-          const Divider(height: 24),
+          const SizedBox(height: 18),
           const AccountGroup(),
-          ListTile(
-            leading: Icon(
-              Icons.delete_forever_outlined,
-              color: theme.colorScheme.error,
-            ),
-            title: Text(
-              '데이터 초기화',
-              style: TextStyle(color: theme.colorScheme.error),
-            ),
-            onTap: () => _confirmReset(context, ref),
+          const SizedBox(height: 8),
+          GroupCard(
+            color: palette.pinkSoft,
+            border: palette.pink.withValues(alpha: 0.4),
+            children: [
+              MenuRow(
+                icon: Icons.delete_forever_outlined,
+                title: '데이터 초기화',
+                danger: true,
+                onTap: () => _confirmReset(context, ref),
+              ),
+            ],
           ),
         ],
       ),

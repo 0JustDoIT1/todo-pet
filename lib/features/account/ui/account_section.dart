@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/db/database_provider.dart';
 import '../../../core/error/app_exception.dart';
 import '../../../core/ui/main_tab.dart';
+import '../../../core/ui/app_theme.dart';
+import '../../../core/ui/decor.dart';
 import '../../settings/data/backup_service.dart';
 import '../data/cloud_backup_service.dart';
 import '../data/cloud_gateway.dart';
@@ -21,38 +23,56 @@ class CloudBackupGroup extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!ref.watch(cloudAvailableProvider)) return const SizedBox.shrink();
-    final theme = Theme.of(context);
     final user = ref.watch(cloudUserProvider).value;
     final last = ref.watch(lastCloudBackupProvider).value;
 
+    final palette = context.palette;
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
       children: [
-        ListTile(title: Text('클라우드 백업', style: theme.textTheme.titleMedium)),
+        const MenuTitle('클라우드 백업'),
         if (user == null)
-          ListTile(
-            leading: const Icon(Icons.login),
-            title: const Text('Google로 로그인'),
-            subtitle: const Text('휴대폰을 바꿔도 데이터를 되살릴 수 있어요'),
-            onTap: () => signInFlow(context, ref),
+          GroupCard(
+            children: [
+              MenuRow(
+                icon: Icons.login,
+                title: 'Google로 로그인',
+                subtitle: '휴대폰을 바꿔도 데이터를 되살릴 수 있어요',
+                onTap: () => signInFlow(context, ref),
+              ),
+            ],
           )
         else ...[
-          ListTile(
-            leading: const Icon(Icons.account_circle_outlined),
-            title: Text(user.email ?? 'Google 계정'),
+          // 계정: 연두 바탕 상자, 이메일은 가운데를 가려서 보여준다
+          GroupCard(
+            color: palette.sageSoft,
+            border: palette.sage.withValues(alpha: 0.5),
+            children: [
+              MenuRow(
+                icon: Icons.account_circle_outlined,
+                title: maskEmail(user.email) ?? 'Google 계정',
+                chevron: false,
+              ),
+            ],
           ),
-          ListTile(
-            leading: const Icon(Icons.cloud_upload_outlined),
-            title: const Text('지금 백업'),
-            trailing: Text(last == null ? '아직 없음' : backupTimeLabel(last)),
-            onTap: () => _backupNow(context, ref),
-          ),
-          ListTile(
-            leading: const Icon(Icons.cloud_download_outlined),
-            title: const Text('백업에서 되살리기'),
-            onTap: () => _restore(context, ref),
+          GroupCard(
+            children: [
+              MenuRow(
+                icon: Icons.cloud_upload_outlined,
+                title: '지금 백업',
+                value: last == null ? '아직 없음' : backupTimeLabel(last),
+                onTap: () => _backupNow(context, ref),
+              ),
+              MenuRow(
+                icon: Icons.cloud_download_outlined,
+                title: '백업에서 되살리기',
+                onTap: () => _restore(context, ref),
+              ),
+            ],
           ),
         ],
-        const Divider(height: 24),
+        const SizedBox(height: 8),
       ],
     );
   }
@@ -68,27 +88,27 @@ class AccountGroup extends ConsumerWidget {
     if (ref.watch(cloudUserProvider).value == null) {
       return const SizedBox.shrink();
     }
-    final theme = Theme.of(context);
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
       children: [
-        ListTile(title: Text('계정', style: theme.textTheme.titleMedium)),
-        ListTile(
-          leading: const Icon(Icons.logout),
-          title: const Text('로그아웃'),
-          onTap: () => _signOut(context, ref),
+        const MenuTitle('계정'),
+        GroupCard(
+          children: [
+            MenuRow(
+              icon: Icons.logout,
+              title: '로그아웃',
+              onTap: () => _signOut(context, ref),
+            ),
+            MenuRow(
+              icon: Icons.person_remove_outlined,
+              title: '계정 삭제',
+              danger: true,
+              onTap: () => _deleteAccount(context, ref),
+            ),
+          ],
         ),
-        ListTile(
-          leading: Icon(
-            Icons.person_remove_outlined,
-            color: theme.colorScheme.error,
-          ),
-          title: Text(
-            '계정 삭제',
-            style: TextStyle(color: theme.colorScheme.error),
-          ),
-          onTap: () => _deleteAccount(context, ref),
-        ),
-        const Divider(height: 24),
+        const SizedBox(height: 8),
       ],
     );
   }
@@ -101,8 +121,18 @@ final backupSummaryProvider = Provider<String?>((ref) {
   if (user == null) return null;
   final last = ref.watch(lastCloudBackupProvider).value;
   final when = last == null ? '백업 전' : '${last.month}월 ${last.day}일 백업';
-  return '${user.email ?? 'Google 계정'} · $when';
+  return '${maskEmail(user.email) ?? 'Google 계정'} · $when';
 });
+
+/// 이메일 가운데를 가린다: 'hbc3869@gmail.com' → 'hbc***@gmail.com'.
+String? maskEmail(String? email) {
+  if (email == null) return null;
+  final at = email.indexOf('@');
+  if (at <= 0) return email;
+  final name = email.substring(0, at);
+  final shown = name.length <= 3 ? name.substring(0, 1) : name.substring(0, 3);
+  return '$shown***${email.substring(at)}';
+}
 
 /// 백업 시각 → '12월 8일 21:40'.
 String backupTimeLabel(DateTime t) =>

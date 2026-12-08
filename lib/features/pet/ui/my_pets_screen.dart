@@ -84,7 +84,6 @@ class _PetCardState extends ConsumerState<_PetCard> {
     final active = widget.active;
     final open = active || _open;
     final text = Theme.of(context).textTheme;
-    final soft = text.bodySmall?.copyWith(color: context.palette.inkSoft);
     // 함께하는 펫은 지금 시각까지 줄어든 값, 다른 펫은 멈춘 값
     final view = active ? ref.watch(activePetProvider).value : null;
     final mood = view?.mood ?? pet.mood;
@@ -104,127 +103,183 @@ class _PetCardState extends ConsumerState<_PetCard> {
         if (ownedIds.contains(s.id)) s,
     ];
 
+    final palette = context.palette;
+    final roomId = _favoriteRoomId(pet);
+    Widget vline() => Container(
+      width: 1,
+      margin: const EdgeInsets.symmetric(horizontal: 6),
+      color: palette.line,
+    );
+
     final card = Container(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
       decoration: BoxDecoration(
-        color: active ? context.palette.pinkSoft : context.palette.paper,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.palette.line, width: 1.5),
+        color: palette.paper,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: active ? palette.pink.withValues(alpha: 0.45) : palette.line,
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: palette.line.withValues(alpha: 0.6),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
+        spacing: 10,
         children: [
+          // 머리: 동그란 바탕 위 펫 + 이름·단계·배지
           Row(
             spacing: 12,
             children: [
-              PetSprite(
-                speciesId: pet.speciesId,
-                stage: pet.stage,
-                skinId: pet.skinId,
-                size: 64,
+              Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: palette.pinkSoft,
+                ),
+                alignment: Alignment.center,
+                child: PetSprite(
+                  speciesId: pet.speciesId,
+                  stage: pet.stage,
+                  skinId: pet.skinId,
+                  size: 64,
+                ),
               ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 4,
+                  spacing: 6,
                   children: [
-                    Row(
+                    Wrap(
                       spacing: 6,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Flexible(
-                          child: Text(
-                            pet.name,
-                            style: text.titleMedium,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                        Text(
+                          pet.name,
+                          style: text.titleLarge,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        Text('${pet.stage}단계', style: soft),
+                        _Pill(
+                          '${pet.stage}단계',
+                          color: palette.cardHighest,
+                          textColor: palette.inkSoft,
+                        ),
                         if (PetRules.bondLevel(pet.exp) > 0)
                           _BondBadge(level: PetRules.bondLevel(pet.exp)),
                         if (active) const _ActiveBadge(),
                       ],
                     ),
-                    StatBar(
-                      leading: const EmoteIcon(Emote.heart, size: 24),
-                      label: '애정도',
-                      value: pet.exp,
-                      // 마지막 단계는 게이지를 가득 채운다.
-                      max: next ?? math.max(pet.exp, 1),
-                      color: context.palette.affection,
-                      caption: next == null ? '${pet.exp}' : '${pet.exp}/$next',
-                    ),
+                    // 접힌 카드는 애정도만 한 줄로
+                    if (!open)
+                      StatBar(
+                        leading: const EmoteIcon(Emote.heart, size: 24),
+                        label: '애정도',
+                        value: pet.exp,
+                        max: next ?? math.max(pet.exp, 1),
+                        color: palette.affection,
+                        caption: next == null
+                            ? '${pet.exp}'
+                            : '${pet.exp}/$next',
+                      ),
                   ],
                 ),
               ),
               if (!active)
                 Icon(
-                  open ? Icons.expand_less : Icons.expand_more,
-                  color: context.palette.inkSoft,
+                  open ? Icons.expand_less : Icons.chevron_right,
+                  color: palette.inkSoft,
                 ),
             ],
           ),
           if (open) ...[
-            StatBar(
-              leading: const EmoteIcon(Emote.note, size: 24),
-              label: '기분',
-              value: mood,
-              color: context.palette.mood,
-            ),
-            StatBar(
-              leading: const EmoteIcon(Emote.food, size: 24),
-              label: '배고픔',
-              value: hunger,
-              color: context.palette.hunger,
-            ),
-            // 좋아하는 먹이·방: 그림 칸 2개. 모르면 도트 '?'이고 누르면 알아내는 방법 (PRD 3.12)
-            Row(
-              spacing: 8,
-              children: [
-                Expanded(
-                  child: _TasteTile(
-                    caption: '좋아하는 먹이',
-                    image: food != null
-                        ? FoodIcon(food, stage: pet.stage, size: 32)
-                        : null,
-                    name: food?.nameFor(pet.stage),
-                    hint: '먹이를 주다 보면 좋아하는 먹이를 알게 돼요',
+            Divider(height: 1, color: palette.line),
+            // 애정도 | 기분 | 배고픔
+            IntrinsicHeight(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _StatColumn(
+                      emote: Emote.heart,
+                      label: '애정도',
+                      caption: next == null ? '${pet.exp}' : '${pet.exp}/$next',
+                      value: pet.exp,
+                      max: next ?? math.max(pet.exp, 1),
+                      color: palette.affection,
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: _TasteTile(
-                    caption: '좋아하는 방',
-                    image: _favoriteRoomId(pet) == null
-                        ? null
-                        : ClipRRect(
-                            borderRadius: BorderRadius.circular(6),
-                            child: Image.asset(
-                              roomBackgroundAsset(_favoriteRoomId(pet)!),
-                              width: 32,
-                              height: 32,
-                              fit: BoxFit.cover,
-                              alignment: Alignment.topCenter,
-                              filterQuality: FilterQuality.none,
+                  vline(),
+                  Expanded(
+                    child: _StatColumn(
+                      emote: Emote.note,
+                      label: '기분',
+                      value: mood,
+                      color: palette.mood,
+                    ),
+                  ),
+                  vline(),
+                  Expanded(
+                    child: _StatColumn(
+                      emote: Emote.food,
+                      label: '배고픔',
+                      value: hunger,
+                      color: palette.hunger,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Divider(height: 1, color: palette.line),
+            // 좋아하는 먹이 | 좋아하는 방. 모르면 도트 '?'이고 누르면 알아내는 방법 (PRD 3.12)
+            IntrinsicHeight(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _TasteTile(
+                      caption: '좋아하는 먹이',
+                      image: food != null
+                          ? FoodIcon(food, stage: pet.stage, size: 32)
+                          : null,
+                      name: food?.nameFor(pet.stage),
+                      hint: '먹이를 주다 보면 좋아하는 먹이를 알게 돼요',
+                    ),
+                  ),
+                  vline(),
+                  Expanded(
+                    child: _TasteTile(
+                      caption: '좋아하는 방',
+                      image: roomId == null
+                          ? null
+                          : ClipRRect(
+                              borderRadius: BorderRadius.circular(6),
+                              child: Image.asset(
+                                roomBackgroundAsset(roomId),
+                                width: 32,
+                                height: 32,
+                                fit: BoxFit.cover,
+                                alignment: Alignment.topCenter,
+                                filterQuality: FilterQuality.none,
+                              ),
                             ),
-                          ),
-                    name: _favoriteRoomId(pet) == null
-                        ? null
-                        : backgroundName(_favoriteRoomId(pet)!),
-                    hint: '방을 바꿔 보면 좋아하는 방을 알게 돼요',
+                      name: roomId == null ? null : backgroundName(roomId),
+                      hint: '방을 바꿔 보면 좋아하는 방을 알게 돼요',
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
             // 색상: 기본색 + 산 색상. 고른 것은 분홍 테두리 (PRD 3.8)
             if (ownedSkins.isNotEmpty)
               Row(
                 spacing: 6,
                 children: [
-                  Icon(
-                    Icons.palette_outlined,
-                    size: 18,
-                    color: context.palette.ink,
-                  ),
+                  Icon(Icons.palette_outlined, size: 18, color: palette.ink),
                   for (final skin in <PetSkin?>[null, ...ownedSkins])
                     _SkinTile(
                       pet: pet,
@@ -234,29 +289,40 @@ class _PetCardState extends ConsumerState<_PetCard> {
                     ),
                 ],
               ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton.icon(
-                  icon: const Icon(Icons.edit_outlined, size: 18),
-                  label: const Text('이름'),
-                  onPressed: () => _rename(context, ref, pet),
-                ),
-                TextButton.icon(
-                  icon: const Icon(Icons.menu_book_rounded, size: 18),
-                  label: const Text('일기'),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => DiaryScreen(pet: pet),
+            Divider(height: 1, color: palette.line),
+            IntrinsicHeight(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextButton.icon(
+                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      label: const Text('이름 바꾸기'),
+                      onPressed: () => _rename(context, ref, pet),
                     ),
                   ),
-                ),
-                if (!active)
-                  FilledButton.tonal(
-                    onPressed: () => _switch(context, ref, pet),
-                    child: const Text('함께하기'),
+                  vline(),
+                  Expanded(
+                    child: TextButton.icon(
+                      icon: const Icon(Icons.menu_book_outlined, size: 18),
+                      label: const Text('일기 보기'),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => DiaryScreen(pet: pet),
+                        ),
+                      ),
+                    ),
                   ),
-              ],
+                  if (!active) ...[
+                    vline(),
+                    Expanded(
+                      child: FilledButton.tonal(
+                        onPressed: () => _switch(context, ref, pet),
+                        child: const Text('함께하기'),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ],
         ],
@@ -343,6 +409,103 @@ class _PetCardState extends ConsumerState<_PetCard> {
 }
 
 /// 좋아하는 먹이·방 한 칸.
+/// 게이지 한 칸(세로): 도트 아이콘·이름(·숫자) 아래 막대.
+class _StatColumn extends StatelessWidget {
+  const _StatColumn({
+    required this.emote,
+    required this.label,
+    required this.value,
+    required this.color,
+    this.max = 100,
+    this.caption,
+  });
+
+  final Emote emote;
+  final String label;
+  final int value;
+  final int max;
+  final Color color;
+  final String? caption;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        spacing: 6,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 4,
+            children: [
+              EmoteIcon(emote, size: 24),
+              Flexible(
+                child: Text(
+                  label,
+                  style: text.labelLarge,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+          Container(
+            height: 10,
+            decoration: BoxDecoration(
+              color: palette.cream,
+              borderRadius: BorderRadius.circular(99),
+              border: Border.all(color: palette.line, width: 1.2),
+            ),
+            alignment: Alignment.centerLeft,
+            child: FractionallySizedBox(
+              widthFactor: (value / max).clamp(0, 1).toDouble(),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: BorderRadius.circular(99),
+                ),
+              ),
+            ),
+          ),
+          Text(
+            caption ?? '$value',
+            style: text.labelMedium?.copyWith(
+              fontFamily: displayFont,
+              fontWeight: FontWeight.w400,
+              color: palette.inkSoft,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 작은 둥근 꼬리표 (단계).
+class _Pill extends StatelessWidget {
+  const _Pill(this.text, {required this.color, required this.textColor});
+
+  final String text;
+  final Color color;
+  final Color textColor;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(99),
+    ),
+    child: Text(
+      text,
+      style: Theme.of(
+        context,
+      ).textTheme.labelMedium?.copyWith(color: textColor),
+    ),
+  );
+}
+
 /// 좋아하는 먹이·방 칸: 왼쪽 그림(모르면 도트 '?'), 오른쪽 작은 제목과 이름.
 /// 모를 때 누르면 알아내는 방법을 잠깐 보여준다.
 class _TasteTile extends StatelessWidget {
@@ -363,12 +526,7 @@ class _TasteTile extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final known = image != null && name != null;
     final tile = Container(
-      padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-      decoration: BoxDecoration(
-        color: context.palette.cream,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: context.palette.line, width: 1.5),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
       child: Row(
         spacing: 8,
         children: [

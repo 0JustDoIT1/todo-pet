@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/ui/app_theme.dart';
+import '../../../core/ui/decor.dart';
 import '../../../core/ui/pill_tab_bar.dart';
+import '../../pet/domain/pet_expression_rules.dart';
 import '../../pet/ui/pet_providers.dart';
 import '../../pet/ui/pet_sprite.dart';
 import '../../todo/domain/categories.dart';
@@ -17,15 +19,56 @@ class StatsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DefaultTabController(
     length: 2,
-    child: Scaffold(
-      appBar: AppBar(
-        title: const Text('통계'),
-        bottom: const PillTabBar(labels: ['이번 주', '이번 달']),
-      ),
-      body: const TabBarView(
+    child: Stack(
+      children: [
+        const Scaffold(
+          appBar: _StatsAppBar(),
+          body: TabBarView(
+            children: [
+              _StatsBody(period: StatsPeriod.week),
+              _StatsBody(period: StatsPeriod.month),
+            ],
+          ),
+        ),
+        // 오른쪽 위 마스킹 테이프 장식 (누름은 통과)
+        Positioned(
+          right: -22,
+          top: MediaQuery.paddingOf(context).top + 30,
+          child: IgnorePointer(
+            child: WashiTape(
+              width: 100,
+              angle: 0.75,
+              color: context.palette.pink,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// 제목 아래 점선 + 이번 주·이번 달 탭.
+class _StatsAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const _StatsAppBar();
+
+  static const _tabs = PillTabBar(labels: ['이번 주', '이번 달']);
+
+  @override
+  Size get preferredSize =>
+      Size.fromHeight(kToolbarHeight + 10 + _tabs.preferredSize.height);
+
+  @override
+  Widget build(BuildContext context) => AppBar(
+    title: const Text('통계'),
+    bottom: PreferredSize(
+      preferredSize: Size.fromHeight(10 + _tabs.preferredSize.height),
+      child: const Column(
         children: [
-          _StatsBody(period: StatsPeriod.week),
-          _StatsBody(period: StatsPeriod.month),
+          Padding(
+            padding: EdgeInsets.fromLTRB(24, 0, 24, 9),
+            child: DashedLine(),
+          ),
+          _tabs,
         ],
       ),
     ),
@@ -54,15 +97,28 @@ class _StatsBody extends ConsumerWidget {
               spacing: 10,
               children: [
                 Expanded(
-                  child: _Tile(label: '한 번 할일', value: '${s.oneTimeDone}개'),
-                ),
-                Expanded(
-                  child: _Tile(label: '체크리스트', value: '${s.checklistDone}개'),
+                  child: _Tile(
+                    icon: Icons.assignment_turned_in_outlined,
+                    label: '한 번 할 일',
+                    value: '${s.oneTimeDone}개',
+                    accent: context.palette.pinkSoft,
+                  ),
                 ),
                 Expanded(
                   child: _Tile(
+                    icon: Icons.checklist_rounded,
+                    label: '체크리스트',
+                    value: '${s.checklistDone}개',
+                    accent: context.palette.sageSoft,
+                  ),
+                ),
+                Expanded(
+                  child: _Tile(
+                    icon: Icons.pets,
+                    coin: true,
                     label: '이번 주 포인트',
                     value: '${s.weekPoints >= 0 ? '+' : ''}${s.weekPoints}P',
+                    accent: context.palette.pinkSoft,
                   ),
                 ),
               ],
@@ -87,12 +143,90 @@ class _Card extends StatelessWidget {
       color: context.palette.paper,
       borderRadius: BorderRadius.circular(20),
       border: Border.all(color: context.palette.line, width: 1.5),
+      boxShadow: [
+        BoxShadow(
+          color: context.palette.line.withValues(alpha: 0.6),
+          blurRadius: 8,
+          offset: const Offset(0, 3),
+        ),
+      ],
     ),
     child: child,
   );
 }
 
-/// 펫 한마디: 활성 펫 그림 + 이번 주 달성률 구간 문구.
+/// 카드 제목: 연두 동그라미 아이콘 + 연한 띠 위 제목.
+class _ChipTitle extends StatelessWidget {
+  const _ChipTitle({required this.icon, required this.title});
+
+  final IconData icon;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: palette.sageSoft,
+          ),
+          child: Icon(icon, size: 20, color: palette.sage),
+        ),
+        Container(
+          margin: const EdgeInsets.only(left: 6),
+          padding: const EdgeInsets.fromLTRB(6, 3, 12, 3),
+          decoration: BoxDecoration(
+            color: palette.sageSoft.withValues(alpha: 0.6),
+            borderRadius: const BorderRadius.horizontal(
+              right: Radius.circular(99),
+            ),
+          ),
+          child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+        ),
+      ],
+    );
+  }
+}
+
+/// 빈 칸 안내: 그림 + 양옆 반짝 표시 + 문구.
+class _EmptyArt extends StatelessWidget {
+  const _EmptyArt({required this.art, required this.text});
+
+  final Widget art;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Column(
+      spacing: 8,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Transform.flip(flipX: true, child: const SparkMarks()),
+            art,
+            const SparkMarks(),
+          ],
+        ),
+        Text(
+          text,
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: context.palette.inkSoft),
+        ),
+      ],
+    ),
+  );
+}
+
+/// 펫 한마디: 점선 상자, 활성 펫 그림 + 이번 주 달성률 구간 문구 + 하트.
 class _PetComment extends ConsumerWidget {
   const _PetComment({required this.summary});
 
@@ -102,9 +236,9 @@ class _PetComment extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final pet = ref.watch(activePetProvider).value;
     final weekRate = summary.weekHabitRate;
-    return _Card(
+    return DashedBox(
       child: Row(
-        spacing: 12,
+        spacing: 10,
         children: [
           if (pet != null)
             PetSprite(
@@ -124,47 +258,67 @@ class _PetComment extends ConsumerWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
+          Icon(Icons.favorite_border, size: 20, color: context.palette.pink),
         ],
       ),
     );
   }
 }
 
-/// 습관 달성률: 큰 숫자 + 날짜(주)·주(달)별 막대.
-class _HabitCard extends StatelessWidget {
+/// 습관 달성률: 큰 숫자 + 날짜(주)·주(달)별 막대. 기록이 없으면 펫 그림 안내.
+class _HabitCard extends ConsumerWidget {
   const _HabitCard({required this.summary});
 
   final StatsSummary summary;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final rate = summary.habitRate;
+    final pet = ref.watch(activePetProvider).value;
     return _Card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('습관 달성률', style: text.titleSmall),
-          const SizedBox(height: 4),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            spacing: 8,
-            children: [
-              Text(
-                rate == null ? '-' : '$rate%',
-                style: text.displaySmall?.copyWith(color: context.palette.ink),
+          const _ChipTitle(icon: Icons.bar_chart_rounded, title: '습관 달성률'),
+          const SizedBox(height: 8),
+          if (rate == null)
+            Center(
+              child: _EmptyArt(
+                art: pet == null
+                    ? const EmoteIcon(Emote.question, size: 64)
+                    : PetSprite(
+                        speciesId: pet.pet.speciesId,
+                        stage: pet.pet.stage,
+                        skinId: pet.pet.skinId,
+                        cell: SpriteCell.happy,
+                        size: 96,
+                      ),
+                text: '아직 습관 기록이 없어요',
               ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(
-                  rate == null ? '아직 습관 기록이 없어요' : '완료 ÷ (완료 + 결석)',
-                  style: text.bodySmall?.copyWith(
-                    color: context.palette.inkSoft,
+            )
+          else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              spacing: 8,
+              children: [
+                Text(
+                  '$rate%',
+                  style: text.displaySmall?.copyWith(
+                    color: context.palette.ink,
                   ),
                 ),
-              ),
-            ],
-          ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    '완료 ÷ (완료 + 결석)',
+                    style: text.bodySmall?.copyWith(
+                      color: context.palette.inkSoft,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           const SizedBox(height: 12),
           RateBars(
             key: ValueKey(summary.period),
@@ -175,6 +329,7 @@ class _HabitCard extends StatelessWidget {
                     : '${i + 1}주',
             ],
             rates: summary.bucketRates,
+            compact: rate == null,
           ),
         ],
       ),
@@ -185,10 +340,18 @@ class _HabitCard extends StatelessWidget {
 /// 달성률 막대(0~100%, 한 가지 색). 기록이 없는 칸은 바닥선만.
 /// 숫자는 고른 막대 하나에만 보여준다(누르면 바뀜). 처음엔 기록이 있는 마지막 칸.
 class RateBars extends StatefulWidget {
-  const RateBars({super.key, required this.labels, required this.rates});
+  const RateBars({
+    super.key,
+    required this.labels,
+    required this.rates,
+    this.compact = false,
+  });
 
   final List<String> labels;
   final List<int?> rates;
+
+  /// 기록이 하나도 없을 때: 막대 자리 없이 바닥선과 이름만.
+  final bool compact;
 
   @override
   State<RateBars> createState() => _RateBarsState();
@@ -206,12 +369,12 @@ class _RateBarsState extends State<RateBars> {
 
   @override
   Widget build(BuildContext context) {
-    const plotHeight = 110.0;
+    final plotHeight = widget.compact ? 0.0 : 110.0;
     final text = Theme.of(context).textTheme;
     return Column(
       children: [
         SizedBox(
-          height: plotHeight + 22,
+          height: widget.compact ? 0 : plotHeight + 22,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -285,32 +448,90 @@ class _RateBarsState extends State<RateBars> {
   }
 }
 
-/// 숫자 하나짜리 작은 칸.
+/// 숫자 하나짜리 작은 칸: 왼쪽 아이콘, 오른쪽 숫자·이름, 오른쪽 아래 모서리 색 장식.
 class _Tile extends StatelessWidget {
-  const _Tile({required this.label, required this.value});
+  const _Tile({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.accent,
+    this.coin = false,
+  });
 
+  final IconData icon;
   final String label;
   final String value;
+  final Color accent;
+
+  /// 동전 모양 아이콘 (포인트)
+  final bool coin;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final palette = context.palette;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       decoration: BoxDecoration(
-        color: context.palette.paper,
+        color: palette.paper,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: context.palette.line, width: 1.5),
+        border: Border.all(color: palette.line, width: 1.5),
       ),
-      child: Column(
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
         children: [
-          Text(value, style: text.titleLarge),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: text.labelSmall?.copyWith(color: context.palette.inkSoft),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          Positioned(
+            right: -14,
+            bottom: -14,
+            child: Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: accent),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 12, 6, 12),
+            child: Row(
+              spacing: 6,
+              children: [
+                coin
+                    ? Container(
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: palette.coin,
+                          border: Border.all(
+                            color: palette.ink.withValues(alpha: 0.4),
+                          ),
+                        ),
+                        child: Icon(icon, size: 16, color: Colors.white),
+                      )
+                    : Icon(icon, size: 26, color: palette.sage),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(value, style: text.titleLarge),
+                      ),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          label,
+                          style: text.labelSmall?.copyWith(
+                            color: palette.inkSoft,
+                          ),
+                          maxLines: 1,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -335,11 +556,17 @@ class _CategoryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 10,
         children: [
-          Text('카테고리별 완료', style: text.titleSmall),
+          const _ChipTitle(icon: Icons.sell_outlined, title: '카테고리별 완료'),
           if (list.isEmpty)
-            Text(
-              '아직 완료한 할일이 없어요',
-              style: text.bodySmall?.copyWith(color: context.palette.inkSoft),
+            Center(
+              child: _EmptyArt(
+                art: Icon(
+                  Icons.assignment_outlined,
+                  size: 64,
+                  color: context.palette.sage,
+                ),
+                text: '아직 완료한 할 일이 없어요',
+              ),
             )
           else
             for (final c in list)

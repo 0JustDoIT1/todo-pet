@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/db/app_database.dart';
 import '../../../core/error/app_exception.dart';
+import '../../../core/ui/app_theme.dart';
+import '../../../core/ui/decor.dart';
 import '../../points/domain/point_rules.dart';
 import '../domain/categories.dart';
 import '../domain/todo_enums.dart';
@@ -29,6 +31,7 @@ Future<TodoFormResult?> showTodoForm(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
+  showDragHandle: true,
   builder: (_) => _TodoFormSheet(
     defaultDate: defaultDate,
     initial: initial,
@@ -180,6 +183,7 @@ class _TodoFormSheetState extends State<_TodoFormSheet> {
     final m = _timeMinute;
     final picked = await showTimePicker(
       context: context,
+      helpText: '시간 선택',
       initialTime: m == null
           ? TimeOfDay(hour: now.hour, minute: 0)
           : TimeOfDay(hour: m ~/ 60, minute: m % 60),
@@ -192,11 +196,12 @@ class _TodoFormSheetState extends State<_TodoFormSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final palette = context.palette;
     return Padding(
       padding: EdgeInsets.only(
         left: 20,
         right: 20,
-        top: 16,
+        top: 4,
         // 키보드가 없을 때는 제스처 바 높이만큼 띄운다
         bottom:
             math.max(
@@ -209,26 +214,54 @@ class _TodoFormSheetState extends State<_TodoFormSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
-          spacing: 16,
+          spacing: 14,
           children: [
-            Text(
-              _isEdit ? '할일 수정' : '할일 추가',
-              style: theme.textTheme.titleLarge,
+            // 제목 + 손글씨 밑줄·반짝 표시, 오른쪽 위 메모지 장식
+            SizedBox(
+              height: 64,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned(
+                    left: 0,
+                    bottom: 10,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        HandUnderline(
+                          color: palette.pink.withValues(alpha: 0.35),
+                          child: Text(
+                            _isEdit ? '할 일 수정' : '할 일 추가',
+                            style: theme.textTheme.headlineSmall,
+                          ),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.only(left: 2),
+                          child: SparkMarks(),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Positioned(right: 4, top: 4, child: _StickyNote()),
+                ],
+              ),
             ),
             TextField(
               controller: _title,
               autofocus: !_isEdit,
               decoration: InputDecoration(
-                labelText: '제목',
+                hintText: '제목',
                 errorText: _errorFor(TodoField.title),
               ),
               onChanged: (_) => _clearError(TodoField.title),
             ),
             // 종류는 등록할 때만 고를 수 있다. 수정할 때는 글자로만 보여준다
             // (비활성 버튼은 선택된 칸이 보이지 않음).
-            if (_isEdit)
-              Text('종류: ${_typeNames[_type]}', style: theme.textTheme.bodyLarge)
-            else
+            SectionHeader(
+              icon: Icons.eco,
+              title: _isEdit ? '유형 · ${_typeNames[_type]}' : '유형',
+            ),
+            if (!_isEdit)
               SegmentedButton<TodoType>(
                 segments: [
                   for (final t in TodoType.values)
@@ -239,7 +272,13 @@ class _TodoFormSheetState extends State<_TodoFormSheet> {
                 showSelectedIcon: false,
                 onSelectionChanged: (s) => setState(() => _type = s.first),
               ),
+            SectionHeader(
+              icon: Icons.pets,
+              iconColor: palette.pink,
+              title: '난이도',
+            ),
             SegmentedButton<Difficulty>(
+              showSelectedIcon: false,
               segments: [
                 for (final (d, name) in [
                   (Difficulty.low, '하'),
@@ -254,7 +293,8 @@ class _TodoFormSheetState extends State<_TodoFormSheet> {
               selected: {_difficulty},
               onSelectionChanged: (s) => setState(() => _difficulty = s.first),
             ),
-            if (_type == TodoType.repeat)
+            if (_type == TodoType.repeat) ...[
+              const SectionHeader(icon: Icons.repeat, title: '반복 요일'),
               Wrap(
                 spacing: 6,
                 children: [
@@ -280,38 +320,69 @@ class _TodoFormSheetState extends State<_TodoFormSheet> {
                   if (_errorFor(TodoField.weekdays) case final message?)
                     _FieldError(message),
                 ],
-              )
-            else
-              OutlinedButton.icon(
-                onPressed: _pickDate,
-                icon: const Icon(Icons.event),
-                label: Text(dateLabel(_date)),
               ),
-            // 시각은 선택: 정하면 그 시각에 알림, 비우면 그날 안에만 하면 된다.
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _pickTime,
-                    icon: const Icon(Icons.schedule),
-                    label: Text(
-                      _timeMinute == null
-                          ? '시각 (선택)'
-                          : '${timeLabel(_timeMinute!)}에 알림',
+            ],
+            // 날짜 | 시각 한 칸. 시각은 선택: 정하면 그 시각에 알림, 비우면 그날 안에만 하면 된다.
+            Container(
+              decoration: BoxDecoration(
+                color: palette.paper,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: palette.line, width: 1.5),
+              ),
+              child: IntrinsicHeight(
+                child: Row(
+                  children: [
+                    if (_type != TodoType.repeat) ...[
+                      Expanded(
+                        child: _BoxButton(
+                          icon: Icons.event,
+                          label: dateLabel(_date),
+                          onTap: _pickDate,
+                        ),
+                      ),
+                      VerticalDivider(
+                        width: 1,
+                        indent: 12,
+                        endIndent: 12,
+                        color: palette.line,
+                      ),
+                    ],
+                    Expanded(
+                      child: _BoxButton(
+                        icon: Icons.schedule,
+                        label: _timeMinute == null
+                            ? '시각 (선택)'
+                            : timeLabel(_timeMinute!),
+                        soft: _timeMinute == null,
+                        onTap: _pickTime,
+                        trailing: _timeMinute == null
+                            ? null
+                            : IconButton(
+                                tooltip: '시각 지우기',
+                                visualDensity: VisualDensity.compact,
+                                onPressed: () =>
+                                    setState(() => _timeMinute = null),
+                                icon: const Icon(Icons.close, size: 18),
+                              ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-                if (_timeMinute != null)
-                  IconButton(
-                    tooltip: '시각 지우기',
-                    onPressed: () => setState(() => _timeMinute = null),
-                    icon: const Icon(Icons.close),
-                  ),
-              ],
+              ),
+            ),
+            SectionHeader(
+              icon: Icons.sell,
+              title: '카테고리',
+              trailingLine: true,
+              trailing: Text(
+                '(선택)',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: palette.inkSoft,
+                ),
+              ),
             ),
             DropdownButtonFormField<String?>(
               initialValue: _categoryId,
-              decoration: const InputDecoration(labelText: '카테고리 (선택)'),
               items: [
                 const DropdownMenuItem(value: null, child: Text('없음')),
                 for (final c in todoCategories)
@@ -320,6 +391,7 @@ class _TodoFormSheetState extends State<_TodoFormSheet> {
               onChanged: (v) => setState(() => _categoryId = v),
             ),
             if (_type == TodoType.checklist) ...[
+              const SectionHeader(icon: Icons.checklist, title: '항목'),
               for (final (i, c) in _items.indexed)
                 Row(
                   children: [
@@ -327,7 +399,7 @@ class _TodoFormSheetState extends State<_TodoFormSheet> {
                       child: TextField(
                         controller: c,
                         decoration: InputDecoration(
-                          labelText: '항목 ${i + 1}',
+                          hintText: '항목 ${i + 1}',
                           // 하위항목이 하나도 없으면 첫 칸에 표시
                           errorText: i == 0 ? _errorFor(TodoField.items) : null,
                         ),
@@ -356,19 +428,126 @@ class _TodoFormSheetState extends State<_TodoFormSheet> {
                     _errorField == TodoField.date ||
                     _errorField == TodoField.category))
               Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
+            const SizedBox(height: 4),
             Row(
+              spacing: 10,
               children: [
                 if (_isEdit)
-                  TextButton(
+                  OutlinedButton(
                     onPressed: _confirmDelete,
-                    child: Text(
-                      '삭제',
-                      style: TextStyle(color: theme.colorScheme.error),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(88, 52),
+                      foregroundColor: theme.colorScheme.error,
+                      side: BorderSide(
+                        color: theme.colorScheme.error,
+                        width: 1.5,
+                      ),
                     ),
+                    child: const Text('삭제'),
                   ),
-                const Spacer(),
-                FilledButton(onPressed: _save, child: const Text('저장')),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: _save,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                      textStyle: theme.textTheme.titleLarge,
+                    ),
+                    child: const Text('저장'),
+                  ),
+                ),
               ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 날짜·시각 칸 안의 누르는 부분: 아이콘 + 글.
+class _BoxButton extends StatelessWidget {
+  const _BoxButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.soft = false,
+    this.trailing,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool soft;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+        child: Row(
+          spacing: 8,
+          children: [
+            Icon(icon, size: 22, color: palette.ink),
+            Flexible(
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  color: soft ? palette.inkSoft : palette.ink,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            ?trailing,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 오른쪽 위 메모지 장식: 살짝 기운 종이 + 연두 테이프 + 발바닥.
+class _StickyNote extends StatelessWidget {
+  const _StickyNote();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return IgnorePointer(
+      child: Transform.rotate(
+        angle: 0.14,
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.topCenter,
+          children: [
+            Container(
+              width: 62,
+              height: 50,
+              decoration: BoxDecoration(
+                color: palette.butter.withValues(alpha: 0.7),
+                borderRadius: BorderRadius.circular(6),
+                boxShadow: [
+                  BoxShadow(
+                    color: palette.line,
+                    blurRadius: 4,
+                    offset: const Offset(1, 2),
+                  ),
+                ],
+              ),
+              alignment: Alignment.center,
+              child: Icon(Icons.pets, size: 22, color: palette.sage),
+            ),
+            Positioned(
+              top: -8,
+              child: WashiTape(
+                width: 36,
+                height: 14,
+                angle: -0.08,
+                color: palette.sage,
+              ),
             ),
           ],
         ),

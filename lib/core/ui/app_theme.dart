@@ -23,6 +23,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.cardHighest,
     required this.saturday,
     required this.sunday,
+    required this.sage,
+    required this.sageSoft,
   });
 
   /// 화면 바탕
@@ -65,6 +67,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color saturday;
   final Color sunday;
 
+  /// 연두(세이지) 포인트(섹션 아이콘·계정 줄)와 그 연한 바탕
+  final Color sage;
+  final Color sageSoft;
+
   static const light = AppPalette(
     cream: Color(0xFFFFF8EF),
     paper: Color(0xFFFFFDF8),
@@ -82,6 +88,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     cardHighest: Color(0xFFF8E8DA),
     saturday: Color(0xFF4A7BD0),
     sunday: Color(0xFFE0555A),
+    sage: Color(0xFF8FA876),
+    sageSoft: Color(0xFFE6EBD3),
   );
 
   /// 어두운 테마 (초기값). 바탕은 짙은 갈색, 글자는 크림, 강조 분홍은 그대로.
@@ -102,6 +110,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     cardHighest: Color(0xFF44352D),
     saturday: Color(0xFF8FB3F0),
     sunday: Color(0xFFF4898C),
+    sage: Color(0xFFA9C08F),
+    sageSoft: Color(0xFF3A3F2C),
   );
 
   @override
@@ -128,6 +138,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
       cardHighest: l(cardHighest, other.cardHighest),
       saturday: l(saturday, other.saturday),
       sunday: l(sunday, other.sunday),
+      sage: l(sage, other.sage),
+      sageSoft: l(sageSoft, other.sageSoft),
     );
   }
 }
@@ -299,6 +311,53 @@ ThemeData buildAppTheme([Brightness brightness = Brightness.light]) {
       linearTrackColor: c.line,
     ),
     dividerTheme: DividerThemeData(color: c.line),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: SegmentedButton.styleFrom(
+        side: BorderSide(color: c.line, width: 1.5),
+        backgroundColor: c.paper,
+        foregroundColor: c.ink,
+        selectedBackgroundColor: scheme.secondaryContainer,
+        selectedForegroundColor: c.ink,
+        textStyle: textTheme.titleSmall,
+      ),
+    ),
+    timePickerTheme: TimePickerThemeData(
+      backgroundColor: c.paper,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      helpTextStyle: textTheme.titleLarge?.copyWith(color: c.ink),
+      dialBackgroundColor: c.cream,
+      dialHandColor: c.pink,
+      dialTextColor: WidgetStateColor.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? Colors.white : c.ink,
+      ),
+      hourMinuteColor: WidgetStateColor.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? c.pinkSoft : c.cardHigh,
+      ),
+      hourMinuteTextColor: c.ink,
+      hourMinuteShape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      dayPeriodColor: c.pinkSoft,
+      dayPeriodTextColor: c.ink,
+      dayPeriodBorderSide: BorderSide(color: c.line, width: 1.5),
+      dayPeriodShape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      entryModeIconColor: c.ink,
+      cancelButtonStyle: OutlinedButton.styleFrom(
+        foregroundColor: c.ink,
+        backgroundColor: c.cardHigh,
+        side: BorderSide(color: c.line, width: 1.5),
+        shape: const StadiumBorder(),
+        padding: const EdgeInsets.symmetric(horizontal: 22),
+      ),
+      confirmButtonStyle: FilledButton.styleFrom(
+        backgroundColor: c.pink,
+        foregroundColor: Colors.white,
+        shape: const StadiumBorder(),
+        padding: const EdgeInsets.symmetric(horizontal: 22),
+      ),
+    ),
     listTileTheme: ListTileThemeData(iconColor: c.ink),
     checkboxTheme: CheckboxThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
