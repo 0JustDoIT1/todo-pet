@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/date/date_key.dart';
 import '../../../core/date/now_provider.dart';
 import '../../../core/ui/app_theme.dart';
+import '../../../core/ui/decor.dart';
 import '../../../core/ui/pill_tab_bar.dart';
 import '../../../core/ui/point_pill.dart';
 import '../../pet/ui/pet_providers.dart';
@@ -207,14 +208,11 @@ class _TodayTab extends ConsumerWidget {
           _AddRow(date: today),
           if (items.isEmpty)
             Padding(
-              padding: const EdgeInsets.all(32),
-              child: Center(
-                child: Text(
-                  ref.watch(hasAnyTodoProvider).value == false
-                      ? '아직 등록한 할 일이 없어요.\n할일을 적고 끝내면 포인트를 받아요.'
-                      : '오늘 할일을 등록해 보세요',
-                  textAlign: TextAlign.center,
-                ),
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: _PetEmpty(
+                ref.watch(hasAnyTodoProvider).value == false
+                    ? '아직 등록한 할 일이 없어요.\n할일을 적고 끝내면 포인트를 받아요.'
+                    : '오늘 할일을 등록해 보세요',
               ),
             ),
           for (final item in items) _TodoTile(item: item, today: today),
@@ -253,9 +251,9 @@ class _CalendarTabState extends ConsumerState<_CalendarTab> {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
-          child: Text(
-            dateLabel(selected),
-            style: Theme.of(context).textTheme.titleLarge,
+          child: SectionHeader(
+            title: dateLabel(selected),
+            icon: Icons.event_note_rounded,
           ),
         ),
         // 지난 날짜에 추가하면 바로 지연 할일이 되므로 오늘·앞으로만 추가한다.
@@ -264,12 +262,35 @@ class _CalendarTabState extends ConsumerState<_CalendarTab> {
           loading: () => [const Center(child: CircularProgressIndicator())],
           error: (e, _) => [Text('불러오지 못했어요: $e')],
           data: (items) => items.isEmpty
-              ? [const ListTile(title: Text('이날 할일이 없어요'))]
-              : [
+              ? [
+                  Center(
+                    child: EmptyNotice(
+                      art: Icon(
+                        Icons.event_available_outlined,
+                        size: 48,
+                        color: context.palette.sage,
+                      ),
+                      text: '이날 할 일이 없어요',
+                    ),
+                  ),
+                ]
+              : isToday
+              ? [
                   for (final item in items)
-                    isToday
-                        ? _TodoTile(item: item, today: widget.today)
-                        : _ReadOnlyTile(item: item),
+                    _TodoTile(item: item, today: widget.today),
+                ]
+              : [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 6,
+                    ),
+                    child: GroupCard(
+                      children: [
+                        for (final item in items) _ReadOnlyTile(item: item),
+                      ],
+                    ),
+                  ),
                 ],
         ),
       ],
@@ -292,12 +313,37 @@ class _ReadOnlyTile extends StatelessWidget {
       OccurrenceStatus.canceled => (Icons.undo, '취소', scheme.outline),
       null => (Icons.circle_outlined, '예정', scheme.outline),
     };
-    return ListTile(
-      leading: Icon(icon, color: color),
-      title: Text(item.todo.title),
-      subtitle: Text(
-        '$label · ${PointRules.basePoints(item.todo.difficulty)}P'
-        '${item.todo.deletedAt != null ? ' · 삭제됨' : ''}',
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
+      child: Row(
+        spacing: 12,
+        children: [
+          Icon(icon, color: color),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(item.todo.title, style: text.bodyLarge),
+                Text(
+                  '${PointRules.basePoints(item.todo.difficulty)}P'
+                  '${item.todo.deletedAt != null ? ' · 삭제됨' : ''}',
+                  style: text.bodySmall?.copyWith(
+                    color: context.palette.inkSoft,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(99),
+            ),
+            child: Text(label, style: text.labelMedium?.copyWith(color: color)),
+          ),
+        ],
       ),
     );
   }
@@ -318,10 +364,7 @@ class _HabitTab extends ConsumerWidget {
               ? const Center(
                   child: Padding(
                     padding: EdgeInsets.all(32),
-                    child: Text(
-                      '반복 할일을 만들면 여기서 습관으로 볼 수 있어요',
-                      textAlign: TextAlign.center,
-                    ),
+                    child: _PetEmpty('반복 할일을 만들면\n여기서 습관으로 볼 수 있어요'),
                   ),
                 )
               : ListView(
@@ -413,42 +456,77 @@ class _HistoryTab extends ConsumerWidget {
           error: (e, _) => Center(child: Text('불러오지 못했어요: $e')),
           data: (items) {
             if (items.isEmpty) {
-              return const Center(child: Text('아직 완료한 할일이 없어요'));
+              return const Center(child: _PetEmpty('아직 완료한 할 일이 없어요'));
             }
-            final theme = Theme.of(context);
-            final children = <Widget>[];
-            String? lastDate;
+            final palette = context.palette;
+            final text = Theme.of(context).textTheme;
+            // 날짜별로 묶어 날짜 띠지 + 묶음 카드
+            final groups = <(String, List<Widget>)>[];
             for (final h in items) {
-              if (h.date != lastDate) {
-                lastDate = h.date;
-                children.add(
-                  ListTile(
-                    title: Text(
-                      dateLabel(h.date),
-                      style: theme.textTheme.titleMedium,
-                    ),
-                  ),
-                );
+              if (groups.isEmpty || groups.last.$1 != h.date) {
+                groups.add((h.date, []));
               }
               final t = h.completedAt.toLocal();
-              children.add(
-                ListTile(
-                  dense: true,
-                  leading: const Icon(Icons.check_circle_outline),
-                  title: Text(h.todo.title),
-                  trailing: Text(
-                    '${t.hour.toString().padLeft(2, '0')}:'
-                    '${t.minute.toString().padLeft(2, '0')}',
+              groups.last.$2.add(
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                  child: Row(
+                    spacing: 12,
+                    children: [
+                      Icon(Icons.check_circle_rounded, color: palette.pink),
+                      Expanded(
+                        child: Text(h.todo.title, style: text.bodyLarge),
+                      ),
+                      Text(
+                        '${t.hour.toString().padLeft(2, '0')}:'
+                        '${t.minute.toString().padLeft(2, '0')}',
+                        style: text.bodySmall?.copyWith(color: palette.inkSoft),
+                      ),
+                    ],
                   ),
                 ),
               );
             }
             return ListView(
-              padding: const EdgeInsets.only(bottom: 24),
-              children: children,
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+              children: [
+                for (final (date, rows) in groups) ...[
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: DatePill(dateLabel(date)),
+                  ),
+                  const SizedBox(height: 8),
+                  GroupCard(children: rows),
+                  const SizedBox(height: 16),
+                ],
+              ],
             );
           },
         );
+  }
+}
+
+/// 빈 칸 안내: 기쁜 얼굴의 활성 펫 + 문구.
+class _PetEmpty extends ConsumerWidget {
+  const _PetEmpty(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final pet = ref.watch(activePetProvider).value;
+    return EmptyNotice(
+      art: pet == null
+          ? Icon(Icons.pets, size: 48, color: context.palette.sage)
+          : PetSprite(
+              speciesId: pet.pet.speciesId,
+              stage: pet.pet.stage,
+              skinId: pet.pet.skinId,
+              cell: SpriteCell.happy,
+              size: 80,
+            ),
+      text: text,
+    );
   }
 }
 

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/error/app_exception.dart';
 import '../../../core/ui/app_theme.dart';
+import '../../../core/ui/decor.dart';
 import '../domain/pet_rules.dart';
 import '../domain/species.dart';
 import 'pet_sprite.dart';
@@ -141,13 +142,17 @@ class _PetPickerFormState extends State<PetPickerForm> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (full) const SizedBox(height: 32),
-        Text(
-          '함께할 펫을 골라 주세요',
-          textAlign: full ? TextAlign.center : TextAlign.start,
-          style: full
-              ? theme.textTheme.headlineSmall
-              : theme.textTheme.titleLarge,
-        ),
+        if (full)
+          Text(
+            '함께할 펫을 골라 주세요',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.headlineSmall,
+          )
+        else
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: SheetTitle('함께할 펫을 골라 주세요'),
+          ),
         const SizedBox(height: 6),
         Text(
           '마음에 드는 친구를 선택해 주세요',

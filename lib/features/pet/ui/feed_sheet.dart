@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/ui/app_theme.dart';
+import '../../../core/ui/decor.dart';
 import '../domain/foods.dart';
 import 'pet_sprite.dart';
 
@@ -40,7 +41,7 @@ Future<FeedChoice?> showFeedSheet(
           Row(
             spacing: 8,
             children: [
-              Text('먹이 주기', style: Theme.of(context).textTheme.titleMedium),
+              const SheetTitle('먹이 주기'),
               const Spacer(),
               if (full) ...[
                 Icon(Icons.no_meals_outlined, color: context.palette.inkSoft),

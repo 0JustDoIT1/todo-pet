@@ -357,6 +357,8 @@ class MenuRow extends StatelessWidget {
     this.onTap,
     this.danger = false,
     this.chevron = true,
+    this.trailing,
+    this.iconColor,
   });
 
   final IconData icon;
@@ -367,6 +369,10 @@ class MenuRow extends StatelessWidget {
   final bool danger;
   final bool chevron;
 
+  /// 오른쪽 끝 위젯(스위치·버튼). 있으면 꺾쇠는 그리지 않는다.
+  final Widget? trailing;
+  final Color? iconColor;
+
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
@@ -375,11 +381,16 @@ class MenuRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          trailing == null ? 14 : 6,
+          12,
+          trailing == null ? 14 : 6,
+        ),
         child: Row(
           spacing: 14,
           children: [
-            Icon(icon, color: color),
+            Icon(icon, color: iconColor ?? color),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -398,11 +409,140 @@ class MenuRow extends StatelessWidget {
                 value!,
                 style: text.bodySmall?.copyWith(color: palette.inkSoft),
               ),
-            if (chevron && onTap != null)
+            ?trailing,
+            if (trailing == null && chevron && onTap != null)
               Icon(Icons.chevron_right, color: palette.inkSoft),
           ],
         ),
       ),
     );
   }
+}
+
+/// 빈 칸 안내: 그림(펫·아이콘) + 양옆 반짝 표시 + 문구 (+ 버튼).
+class EmptyNotice extends StatelessWidget {
+  const EmptyNotice({
+    super.key,
+    required this.art,
+    required this.text,
+    this.action,
+  });
+
+  final Widget art;
+  final String text;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 8,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Transform.flip(flipX: true, child: const SparkMarks()),
+            art,
+            const SparkMarks(),
+          ],
+        ),
+        Text(
+          text,
+          textAlign: TextAlign.center,
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: context.palette.inkSoft),
+        ),
+        ?action,
+      ],
+    ),
+  );
+}
+
+/// 아래에서 올라오는 창 제목: 손글씨 밑줄 + 반짝 표시.
+class SheetTitle extends StatelessWidget {
+  const SheetTitle(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      HandUnderline(
+        color: context.palette.pink.withValues(alpha: 0.4),
+        child: Text(text, style: Theme.of(context).textTheme.titleLarge),
+      ),
+      const SizedBox(width: 2),
+      SparkMarks(size: 14, color: context.palette.pink),
+    ],
+  );
+}
+
+/// 날짜 띠지: 연두 바탕 둥근 칸 + 달력 아이콘 (완료 기록·일기).
+class DatePill extends StatelessWidget {
+  const DatePill(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 5, 14, 5),
+      decoration: BoxDecoration(
+        color: palette.sageSoft,
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 6,
+        children: [
+          Icon(Icons.calendar_today_outlined, size: 16, color: palette.pink),
+          Flexible(
+            child: Text(
+              text,
+              style: Theme.of(context).textTheme.titleSmall,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 달 넘김 동그라미 버튼.
+class RoundNavButton extends StatelessWidget {
+  const RoundNavButton({
+    super.key,
+    required this.tooltip,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: tooltip,
+    child: Material(
+      color: context.palette.pinkSoft,
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox(
+          width: 36,
+          height: 36,
+          child: Icon(icon, color: context.palette.pink),
+        ),
+      ),
+    ),
+  );
 }

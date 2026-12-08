@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/error/app_exception.dart';
 import '../../../core/ui/app_theme.dart';
+import '../../../core/ui/decor.dart';
 import '../../../core/ui/pill_tab_bar.dart';
 import '../../../core/ui/point_pill.dart';
 import '../../pet/data/pet_service.dart';
@@ -97,7 +98,7 @@ class _FoodTab extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
-        const _Notice('사면 보관해요. 홈 돌보기에서 줄 수 있어요'),
+        const SizedBox(height: 8),
         _Grid(
           children: [
             for (final f in foods)
@@ -134,7 +135,8 @@ class _PetTab extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
-        Text('입양', style: Theme.of(context).textTheme.titleMedium),
+        const MenuTitle('입양'),
+        const SizedBox(height: 8),
         // 시작 계열을 모두 입양하면 안내만 보여준다 (PRD 3.3).
         if (adoptable.isEmpty)
           const _Notice('모두 함께하고 있어요')
@@ -158,8 +160,8 @@ class _PetTab extends ConsumerWidget {
         // 색상 (PRD 3.8): 함께하고 있는 펫 계열의 색상만. 지금 단계 그림으로 보여준다.
         if (pets.any((p) => skinsFor(p.speciesId).isNotEmpty)) ...[
           const SizedBox(height: 16),
-          Text('색상', style: Theme.of(context).textTheme.titleMedium),
-          const _Notice("산 색상은 '내 펫'에서 바꿔 입혀요."),
+          const MenuTitle('색상'),
+          const SizedBox(height: 8),
           _Grid(
             children: [
               for (final pet in pets)
@@ -314,11 +316,7 @@ class _ItemTab extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
-        _Notice(
-          kind == ItemKind.background
-              ? '산 배경은 홈 \'꾸미기\'에서 바꿔 끼워요.'
-              : '산 소품은 홈 \'꾸미기\'에서 방 안 원하는 곳에 놓아요.',
-        ),
+        const SizedBox(height: 8),
         _Grid(
           children: [
             for (final item in list)
@@ -414,15 +412,33 @@ class _Notice extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
-    child: Text(
-      text,
-      style: Theme.of(
-        context,
-      ).textTheme.bodyMedium?.copyWith(color: context.palette.inkSoft),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, bottom: 12),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(10, 7, 12, 7),
+        decoration: BoxDecoration(
+          color: palette.sageSoft.withValues(alpha: 0.7),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          spacing: 8,
+          children: [
+            Icon(Icons.info_outline_rounded, size: 18, color: palette.sage),
+            Expanded(
+              child: Text(
+                text,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: palette.ink),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// 상품 카드 3열.

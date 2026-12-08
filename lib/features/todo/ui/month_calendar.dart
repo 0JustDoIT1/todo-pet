@@ -73,7 +73,7 @@ class _MonthCalendarState extends State<MonthCalendar> {
           children: [
             Row(
               children: [
-                _NavButton(
+                RoundNavButton(
                   tooltip: '지난달',
                   icon: Icons.chevron_left_rounded,
                   onTap: () => _move(-1),
@@ -89,7 +89,7 @@ class _MonthCalendarState extends State<MonthCalendar> {
                     ),
                   ),
                 ),
-                _NavButton(
+                RoundNavButton(
                   tooltip: '다음 달',
                   icon: Icons.chevron_right_rounded,
                   onTap: () => _move(1),
@@ -191,35 +191,4 @@ class _MonthCalendarState extends State<MonthCalendar> {
       ),
     );
   }
-}
-
-/// 달 넘김 동그라미 버튼.
-class _NavButton extends StatelessWidget {
-  const _NavButton({
-    required this.tooltip,
-    required this.icon,
-    required this.onTap,
-  });
-
-  final String tooltip;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Tooltip(
-    message: tooltip,
-    child: Material(
-      color: context.palette.pinkSoft,
-      shape: const CircleBorder(),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: SizedBox(
-          width: 36,
-          height: 36,
-          child: Icon(icon, color: context.palette.pink),
-        ),
-      ),
-    ),
-  );
 }

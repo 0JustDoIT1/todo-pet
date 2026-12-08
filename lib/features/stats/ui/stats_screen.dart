@@ -193,39 +193,6 @@ class _ChipTitle extends StatelessWidget {
   }
 }
 
-/// 빈 칸 안내: 그림 + 양옆 반짝 표시 + 문구.
-class _EmptyArt extends StatelessWidget {
-  const _EmptyArt({required this.art, required this.text});
-
-  final Widget art;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 8),
-    child: Column(
-      spacing: 8,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Transform.flip(flipX: true, child: const SparkMarks()),
-            art,
-            const SparkMarks(),
-          ],
-        ),
-        Text(
-          text,
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: context.palette.inkSoft),
-        ),
-      ],
-    ),
-  );
-}
-
 /// 펫 한마디: 점선 상자, 활성 펫 그림 + 이번 주 달성률 구간 문구 + 하트.
 class _PetComment extends ConsumerWidget {
   const _PetComment({required this.summary});
@@ -284,7 +251,7 @@ class _HabitCard extends ConsumerWidget {
           const SizedBox(height: 8),
           if (rate == null)
             Center(
-              child: _EmptyArt(
+              child: EmptyNotice(
                 art: pet == null
                     ? const EmoteIcon(Emote.question, size: 64)
                     : PetSprite(
@@ -559,7 +526,7 @@ class _CategoryCard extends StatelessWidget {
           const _ChipTitle(icon: Icons.sell_outlined, title: '카테고리별 완료'),
           if (list.isEmpty)
             Center(
-              child: _EmptyArt(
+              child: EmptyNotice(
                 art: Icon(
                   Icons.assignment_outlined,
                   size: 64,
