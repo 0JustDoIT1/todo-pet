@@ -328,6 +328,8 @@ class _CategoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final list = summary.categories;
+    // 이름·숫자 칸은 글씨 크기 설정에 맞춰 넓힌다(고정 폭이면 '카테고리 없음'이 잘림)
+    final scaler = MediaQuery.textScalerOf(context);
     return _Card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -345,7 +347,7 @@ class _CategoryCard extends StatelessWidget {
                 spacing: 10,
                 children: [
                   SizedBox(
-                    width: 76,
+                    width: scaler.scale(84),
                     child: Text(
                       categoryById(c.categoryId)?.name ?? '카테고리 없음',
                       style: text.bodySmall,
@@ -372,10 +374,12 @@ class _CategoryCard extends StatelessWidget {
                     ),
                   ),
                   SizedBox(
-                    width: 64,
+                    width: scaler.scale(76),
                     child: Text(
                       '${c.count}개 · ${c.percent}%',
                       textAlign: TextAlign.right,
+                      maxLines: 1,
+                      softWrap: false,
                       style: text.labelSmall?.copyWith(
                         color: context.palette.ink,
                       ),

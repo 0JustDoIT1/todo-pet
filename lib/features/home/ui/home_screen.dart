@@ -411,7 +411,7 @@ class _HiddenWhile extends StatelessWidget {
   );
 }
 
-/// 맨 위 줄: 앱 이름과 포인트.
+/// 맨 위 줄: 앱 이름·포인트·내 펫·통계.
 class _TopBar extends StatelessWidget {
   const _TopBar({required this.balance});
 
@@ -430,7 +430,6 @@ class _TopBar extends StatelessWidget {
         Icon(Icons.pets, color: context.palette.pink, size: 28),
         Text('투두펫', style: Theme.of(context).textTheme.headlineSmall),
         const Spacer(),
-        const _AttendancePill(),
         if (balance != null) PointPill(balance!),
         // 내 펫: 보유 펫 함께하기·이름·좋아하는 것·일기
         IconButton(
@@ -455,33 +454,25 @@ class _TopBar extends StatelessWidget {
   );
 }
 
-/// 출석 스트릭 "연속 N일" (PRD F8). 0일이면 숨긴다.
-class _AttendancePill extends ConsumerWidget {
-  const _AttendancePill();
+/// 출석 스트릭 "연속 N일" (PRD F8). 상태 카드 맨 아래 줄, 0일이면 숨긴다.
+/// (맨 위 줄에 두면 좁은 휴대폰에서 내 펫·통계 버튼이 밀려나서 옮김, 2026-12-08)
+class _AttendanceLine extends ConsumerWidget {
+  const _AttendanceLine();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final days = ref.watch(attendanceStreakProvider).value ?? 0;
     if (days == 0) return const SizedBox.shrink();
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: context.palette.pinkSoft,
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: context.palette.ink, width: 1.5),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 4,
-        children: [
-          const Icon(
-            Icons.local_fire_department,
-            size: 20,
-            color: Color(0xFFF07B3F),
-          ),
-          Text('연속 $days일', style: Theme.of(context).textTheme.titleSmall),
-        ],
-      ),
+    return Row(
+      spacing: 4,
+      children: [
+        const Icon(
+          Icons.local_fire_department,
+          size: 18,
+          color: Color(0xFFF07B3F),
+        ),
+        Text('연속 $days일', style: Theme.of(context).textTheme.titleSmall),
+      ],
     );
   }
 }
@@ -552,6 +543,7 @@ class _StatusCard extends StatelessWidget {
                 ? '${view.affection}'
                 : '${view.affection}/$next',
           ),
+          const _AttendanceLine(),
         ],
       ),
     );

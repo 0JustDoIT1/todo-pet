@@ -487,10 +487,12 @@ class _TodoTile extends ConsumerWidget {
       runSpacing: 4,
       children: [
         if (categoryById(todo.categoryId) case final c?)
+          // 카테고리 칩 바탕은 테마와 상관없이 연한 색이라 글자도 늘 밝은 테마의 진한 색
           _Chip(
             categoryStyle(c.id).$1,
             c.name,
             background: categoryStyle(c.id).$2,
+            foreground: AppPalette.light.ink,
           ),
         if (todo.type == TodoType.repeat)
           _Chip(Icons.repeat, weekdaysLabel(todo.repeatWeekdays ?? 0)),

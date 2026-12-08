@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/app_info.dart';
 import '../../../core/date/now_provider.dart';
 import '../../../core/db/database_provider.dart';
 import '../../../core/error/app_exception.dart';
@@ -16,7 +17,7 @@ import '../data/data_reset_service.dart';
 import '../data/settings_service.dart';
 import '../domain/display_settings.dart';
 
-/// 설정 (PRD 3.11): 알림(전체·할 일·습관 켜기와 시각), 화면(글씨 크기·테마), 데이터(내보내기·가져오기·초기화), 정보(오픈소스 라이선스·그림 출처).
+/// 설정 (PRD 3.11): 알림(전체·할 일·습관 켜기와 시각), 화면(글씨 크기·테마), 데이터(내보내기·가져오기·초기화), 정보(오픈소스 라이선스·그림 출처·버전).
 /// 펫 교체·이름 변경은 상점 '펫' 탭으로 옮김(PRD 3.8).
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -84,13 +85,21 @@ class SettingsScreen extends ConsumerWidget {
           ListTile(
             leading: const Icon(Icons.description_outlined),
             title: const Text('오픈소스 라이선스'),
-            onTap: () =>
-                showLicensePage(context: context, applicationName: '투두펫'),
+            onTap: () => showLicensePage(
+              context: context,
+              applicationName: '투두펫',
+              applicationVersion: appVersion,
+            ),
           ),
           ListTile(
             leading: const Icon(Icons.image_outlined),
             title: const Text('그림 출처'),
             onTap: () => _showAssetSources(context),
+          ),
+          const ListTile(
+            leading: Icon(Icons.info_outline),
+            title: Text('버전'),
+            trailing: Text(appVersion),
           ),
         ],
       ),

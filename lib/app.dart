@@ -7,7 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/ui/app_theme.dart';
 import 'core/ui/day_change_watcher.dart';
 import 'core/ui/main_shell.dart';
+import 'core/db/database_provider.dart';
 import 'core/ui/scaled_text.dart';
+import 'core/ui/start_error_view.dart';
 import 'features/onboarding/data/onboarding_service.dart';
 import 'features/onboarding/ui/onboarding_art.dart';
 import 'features/onboarding/ui/onboarding_screen.dart';
@@ -74,7 +76,20 @@ class _StartGateState extends ConsumerState<_StartGate> {
   @override
   Widget build(BuildContext context) {
     final done = ref.watch(onboardingDoneProvider);
-    final Widget page = !_splashDone && done is! AsyncError
+    // DB를 열지 못함 (업데이트 뒤 변환 실패 등). Riverpod은 실패한 Provider를 몇 번 다시
+    // 시도하는 동안 '불러오는 중'으로 두므로, 첫 실패부터 안내 화면을 보여 준다.
+    final error = done.error;
+    final Widget page = error != null
+        ? StartErrorView(
+            key: const ValueKey('error'),
+            error: error,
+            // DB 연결을 새로 열고 다시 읽는다
+            onRetry: () {
+              ref.invalidate(appDatabaseProvider);
+              ref.invalidate(onboardingDoneProvider);
+            },
+          )
+        : !_splashDone
         ? const SplashView(key: ValueKey('splash'))
         : switch (done) {
             AsyncData(value: true) => const DayChangeWatcher(
@@ -83,9 +98,6 @@ class _StartGateState extends ConsumerState<_StartGate> {
             ),
             AsyncData(value: false) => const OnboardingScreen(
               key: ValueKey('onboarding'),
-            ),
-            AsyncError(:final error) => Scaffold(
-              body: Center(child: Text('시작하지 못했어요: $error')),
             ),
             // 스플래시 시간이 지나도 아직 불러오는 중이면 작은 로딩 표시
             _ => const SplashView(key: ValueKey('splash'), loading: true),

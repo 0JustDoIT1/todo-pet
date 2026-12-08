@@ -18,6 +18,10 @@ class HabitCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 결석 칸: 밝은 테마는 연한 베이지, 어두운 테마는 눈에 띄지 않게 어두운 선 색
+    final absentFill = Theme.of(context).brightness == Brightness.dark
+        ? context.palette.line
+        : const Color(0xFFEADDD4);
     final (fill, border, fg) = switch (status) {
       HabitDayStatus.completed => (
         context.palette.pink,
@@ -25,8 +29,8 @@ class HabitCell extends StatelessWidget {
         Colors.white,
       ),
       HabitDayStatus.absent => (
-        const Color(0xFFEADDD4),
-        const Color(0xFFEADDD4),
+        absentFill,
+        absentFill,
         context.palette.inkSoft,
       ),
       HabitDayStatus.frozen => (
