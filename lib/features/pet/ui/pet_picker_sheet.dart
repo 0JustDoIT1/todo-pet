@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../core/error/app_exception.dart';
@@ -25,7 +27,13 @@ Future<PetChoice?> showPetPicker(
       left: 20,
       right: 20,
       top: 16,
-      bottom: MediaQuery.viewInsetsOf(context).bottom + 16,
+      // 키보드가 없을 때는 제스처 바 높이만큼 띄운다
+      bottom:
+          math.max(
+            MediaQuery.viewInsetsOf(context).bottom,
+            MediaQuery.viewPaddingOf(context).bottom,
+          ) +
+          16,
     ),
     child: PetPickerForm(
       exclude: excludeSpecies,

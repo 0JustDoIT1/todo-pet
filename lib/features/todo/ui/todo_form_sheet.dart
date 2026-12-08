@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../core/db/app_database.dart';
@@ -173,7 +175,13 @@ class _TodoFormSheetState extends State<_TodoFormSheet> {
         left: 20,
         right: 20,
         top: 16,
-        bottom: MediaQuery.viewInsetsOf(context).bottom + 16,
+        // 키보드가 없을 때는 제스처 바 높이만큼 띄운다
+        bottom:
+            math.max(
+              MediaQuery.viewInsetsOf(context).bottom,
+              MediaQuery.viewPaddingOf(context).bottom,
+            ) +
+            16,
       ),
       child: SingleChildScrollView(
         child: Column(

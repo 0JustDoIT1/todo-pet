@@ -38,14 +38,38 @@ import 'room_background.dart';
 
 /// 홈 (PRD 7장): 화면을 채우는 넓은 방 위에 돌아다니는 활성 펫(감정 아이콘), 상태 카드,
 /// 오늘 할일 요약과 그 오른쪽 돌보기·꾸미기 동그라미.
-class HomeScreen extends ConsumerStatefulWidget {
+class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
+  /// 홈 안내(스낵바)를 띄우는 아래 여백. '오늘 할 일' 줄(돌보기·꾸미기 52dp + 아래 12)을
+  /// 가리지 않게 그 위에 띄운다.
+  static const _snackBarBottom = 76.0;
+
   @override
-  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+  Widget build(BuildContext context) {
+    // 홈 전용 안내 자리: 홈에서 띄운 스낵바는 이 탭의 Scaffold에만, 줄 위에 보인다.
+    final theme = Theme.of(context);
+    return ScaffoldMessenger(
+      child: Theme(
+        data: theme.copyWith(
+          snackBarTheme: theme.snackBarTheme.copyWith(
+            insetPadding: const EdgeInsets.fromLTRB(16, 5, 16, _snackBarBottom),
+          ),
+        ),
+        child: const _HomeBody(),
+      ),
+    );
+  }
 }
 
-class _HomeScreenState extends ConsumerState<HomeScreen> {
+class _HomeBody extends ConsumerStatefulWidget {
+  const _HomeBody();
+
+  @override
+  ConsumerState<_HomeBody> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<_HomeBody> {
   Timer? _ticker;
   Timer? _idleTimer;
   final _random = math.Random();

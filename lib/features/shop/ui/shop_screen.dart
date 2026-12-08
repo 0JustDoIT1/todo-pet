@@ -190,7 +190,12 @@ class _PetTab extends ConsumerWidget {
         final dpr = MediaQuery.devicePixelRatioOf(context);
         final petSize = (76 * dpr / 64).floor().clamp(1, 100) * 64 / dpr;
         return Padding(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+          padding: EdgeInsets.fromLTRB(
+            24,
+            20,
+            24,
+            24 + MediaQuery.viewPaddingOf(context).bottom,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

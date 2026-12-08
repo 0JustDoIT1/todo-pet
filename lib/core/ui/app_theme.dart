@@ -142,7 +142,10 @@ ThemeData buildAppTheme([Brightness brightness = Brightness.light]) {
         primaryContainer: c.pinkSoft,
         onPrimaryContainer: c.ink,
         secondary: c.coin,
-        secondaryContainer: c.butter,
+        // 고른 칸(SegmentedButton·FilterChip) 바탕. 어두운 테마의 버터색은 칙칙해서 분홍 계열
+        secondaryContainer: brightness == Brightness.dark
+            ? c.pinkSoft
+            : c.butter,
         onSecondaryContainer: c.ink,
         surface: c.cream,
         onSurface: c.ink,
