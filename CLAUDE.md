@@ -108,7 +108,8 @@ lib/core/: 공통 (db/ DB, date/ 날짜 키·현재 시각 Provider, error/ 도�
 lib/app.dart, lib/core/ui/main_shell.dart: 앱 진입과 하단 4탭
 lib/core/db/: Drift 테이블·DB·Provider (app_database.g.dart는 생성 코드, 직접 수정 금지)
 drift_schemas/: 버전별 스키마 기록 (build.yaml에서 설정)
-lib/features/<home|todo|points|pet|shop|stats|onboarding|settings|notifications|home_widget>/{domain,data,ui}: 기능별 코드. domain은 순수 Dart (home_widget은 휴대폰 홈 화면 위젯)
+firebase/firestore.rules: Firestore 보안 규칙 (콘솔에 붙여 넣어 게시). android/app/google-services.json: Firebase 설정 파일(공개 값)
+lib/features/<home|todo|points|pet|shop|stats|onboarding|settings|notifications|home_widget|account>/{domain,data,ui}: 기능별 코드. domain은 순수 Dart (home_widget은 휴대폰 홈 화면 위젯, account는 로그인·클라우드 백업)
 test/: lib 구조를 따라간다
 android/, ios/: 플랫폼 폴더 (패키지명 com.justdoit.todopet). Android 홈 위젯은 kotlin/.../TodoPetWidgetProvider.kt + res/layout/todopet_widget.xml + res/xml/todopet_widget_info.xml
 assets/pets/<species>/stage<N>.png: 펫 시트 1×7 448×64 (표정 4 + 걷기 2 + 우울 1, 그림은 왼쪽을 봄. lib/features/pet/ui/pet_sprite.dart가 칸을 잘라 보여줌). 색상은 stage<N>_<색>.png (털색만 바꾼 시트, lib/features/pet/domain/pet_skins.dart)

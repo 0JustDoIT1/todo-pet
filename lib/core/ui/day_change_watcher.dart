@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/account/data/cloud_backup_service.dart';
 import '../../features/home_widget/data/home_widget_service.dart';
 import '../../features/notifications/data/notification_service.dart';
 import '../../features/todo/data/day_rollover_service.dart';
@@ -27,9 +28,18 @@ final homeWidgetSyncProvider = FutureProvider<void>((ref) async {
   await ref.watch(homeWidgetServiceProvider).sync();
 });
 
+/// 날짜 넘김 처리 뒤 처음 쓴 날을 채우고, 로그인해 있으면 하루 한 번 자동 백업한다 (PRD 3.17).
+/// 다시 계산되는 때는 알림과 같다.
+final cloudAutoBackupProvider = FutureProvider<void>((ref) async {
+  await ref.watch(dayRolloverProvider.future);
+  final cloud = ref.watch(cloudBackupServiceProvider);
+  await cloud.markFirstUse();
+  await cloud.autoBackupIfDue();
+});
+
 /// 앱을 다시 열 때와 켜 둔 채 자정을 넘길 때 날짜 넘김을 다시 처리하고 알림 예약·홈 위젯을
-/// 맞춘다 (PRD 3.4, 3.9, 3.16). 앱에서 나갈 때도 홈 위젯을 맞춘다(펫 이름·단계·색상이나
-/// 함께하는 펫이 바뀌었을 수 있어서).
+/// 맞춘다 (PRD 3.4, 3.9, 3.16). 앱에서 나갈 때도 홈 위젯을 맞추고(펫 이름·단계·색상이나
+/// 함께하는 펫이 바뀌었을 수 있어서), 오늘 자동 백업을 아직 안 했으면 한다 (PRD 3.17).
 class DayChangeWatcher extends ConsumerStatefulWidget {
   const DayChangeWatcher({super.key, required this.child});
 
@@ -48,7 +58,10 @@ class _DayChangeWatcherState extends ConsumerState<DayChangeWatcher> {
     super.initState();
     _lifecycle = AppLifecycleListener(
       onResume: _refresh,
-      onHide: () => unawaited(ref.read(homeWidgetServiceProvider).sync()),
+      onHide: () {
+        unawaited(ref.read(homeWidgetServiceProvider).sync());
+        unawaited(ref.read(cloudBackupServiceProvider).autoBackupIfDue());
+      },
     );
     _scheduleMidnight();
   }
@@ -80,6 +93,7 @@ class _DayChangeWatcherState extends ConsumerState<DayChangeWatcher> {
   Widget build(BuildContext context) {
     ref.watch(notificationSyncProvider);
     ref.watch(homeWidgetSyncProvider);
+    ref.watch(cloudAutoBackupProvider);
     return widget.child;
   }
 }

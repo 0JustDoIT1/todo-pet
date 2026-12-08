@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "726307230997",
+    "project_id": "todopet-8318d",
+    "storage_bucket": "todopet-8318d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:726307230997:android:201e41408e6325ddde851c",
+        "android_client_info": {
+          "package_name": "com.justdoit.todopet"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "726307230997-fdp0dof5u7kukmpu7emt3qnlf33qthb1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.justdoit.todopet",
+            "certificate_hash": "e48404acb2eb7eef348dce5aee3048cbd9f435a1"
+          }
+        },
+        {
+          "client_id": "726307230997-ti56g32dluga39eabcgdio9n0qdk9v03.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyANANVl0KfNFbM32QN5A6wzTs6OuitlEp4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "726307230997-ti56g32dluga39eabcgdio9n0qdk9v03.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

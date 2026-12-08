@@ -1,0 +1,310 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/db/database_provider.dart';
+import '../../../core/error/app_exception.dart';
+import '../../../core/ui/main_tab.dart';
+import '../../settings/data/backup_service.dart';
+import '../data/cloud_backup_service.dart';
+import '../data/cloud_gateway.dart';
+
+/// 이 기기에서 마지막으로 백업·되살리기를 한 시각 (설정 '지금 백업' 줄).
+final lastCloudBackupProvider = FutureProvider<DateTime?>(
+  (ref) => ref.watch(cloudBackupServiceProvider).lastBackupAt(),
+);
+
+/// 설정의 '계정·백업' 칸 (PRD 3.17). Firebase를 쓸 수 없으면 아무것도 그리지 않는다.
+class AccountSection extends ConsumerWidget {
+  const AccountSection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(cloudAvailableProvider)) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final user = ref.watch(cloudUserProvider).value;
+    final last = ref.watch(lastCloudBackupProvider).value;
+
+    return Column(
+      children: [
+        ListTile(title: Text('계정·백업', style: theme.textTheme.titleMedium)),
+        if (user == null)
+          ListTile(
+            leading: const Icon(Icons.login),
+            title: const Text('Google로 로그인'),
+            subtitle: const Text('휴대폰을 바꿔도 데이터를 되살릴 수 있어요'),
+            onTap: () => signInFlow(context, ref),
+          )
+        else ...[
+          ListTile(
+            leading: const Icon(Icons.account_circle_outlined),
+            title: Text(user.email ?? 'Google 계정'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.cloud_upload_outlined),
+            title: const Text('지금 백업'),
+            trailing: Text(last == null ? '아직 없음' : backupTimeLabel(last)),
+            onTap: () => _backupNow(context, ref),
+          ),
+          ListTile(
+            leading: const Icon(Icons.cloud_download_outlined),
+            title: const Text('백업에서 되살리기'),
+            onTap: () => _restore(context, ref),
+          ),
+          ListTile(
+            leading: const Icon(Icons.logout),
+            title: const Text('로그아웃'),
+            onTap: () => _signOut(context, ref),
+          ),
+          ListTile(
+            leading: Icon(
+              Icons.person_remove_outlined,
+              color: theme.colorScheme.error,
+            ),
+            title: Text(
+              '계정 삭제',
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
+            onTap: () => _deleteAccount(context, ref),
+          ),
+        ],
+        const Divider(height: 24),
+      ],
+    );
+  }
+}
+
+/// 백업 시각 → '12월 8일 21:40'.
+String backupTimeLabel(DateTime t) =>
+    '${t.month}월 ${t.day}일 ${t.hour}:${t.minute.toString().padLeft(2, '0')}';
+
+/// Google 로그인 (설정·홈 안내 공용). 서버에 백업이 있으면 되살릴지 묻고, 없으면 바로 백업한다.
+/// '나중에'를 고르면 아무것도 올리지 않는다(이 기기는 백업 전이라 자동 백업도 하지 않음).
+Future<void> signInFlow(BuildContext context, WidgetRef ref) async {
+  final service = ref.read(cloudBackupServiceProvider);
+  final result = await _run(context, service.signIn);
+  if (result == null || !context.mounted) return;
+  ref.invalidate(lastCloudBackupProvider);
+  final remote = result.value;
+  if (remote == null) return;
+  if (remote.remote == null) {
+    if (await _run(context, service.backupNow) == null) return;
+    ref.invalidate(lastCloudBackupProvider);
+    if (context.mounted) _say(context, '로그인했어요. 지금 데이터를 백업했어요');
+    return;
+  }
+
+  final answer = await _ask(
+    context,
+    '백업이 있어요',
+    '${backupTimeLabel(remote.remote!.createdAt)}에 만든 백업이 있어요. '
+        '이 백업으로 되살릴까요?',
+    '되살리기',
+    extra: '이 기기 데이터 쓰기',
+    cancel: '나중에',
+  );
+  if (!context.mounted) return;
+  switch (answer) {
+    case _Answer.yes:
+      await _restoreFrom(context, ref, remote.remote!, askFirst: false);
+    case _Answer.extra:
+      await _backupNow(context, ref, existing: remote.remote);
+    case _Answer.cancel:
+      _say(context, '로그인했어요. 백업은 설정에서 할 수 있어요');
+  }
+}
+
+/// 지금 백업. 이 기기가 아직 백업한 적 없는데 서버에 백업이 있으면 덮어쓸지 먼저 묻는다.
+Future<void> _backupNow(
+  BuildContext context,
+  WidgetRef ref, {
+  RemoteBackup? existing,
+}) async {
+  final service = ref.read(cloudBackupServiceProvider);
+  var remote = existing;
+  if (remote == null && await service.lastBackupAt() == null) {
+    if (!context.mounted) return;
+    final fetched = await _run(context, service.remote);
+    if (fetched == null) return;
+    remote = fetched.value;
+  }
+  if (remote != null) {
+    if (!context.mounted) return;
+    if (await _ask(
+          context,
+          '서버 백업을 바꿀까요?',
+          '${backupTimeLabel(remote.createdAt)}에 만든 백업이 지금 이 기기 데이터로 바뀌어요.',
+          '바꾸기',
+        ) !=
+        _Answer.yes) {
+      return;
+    }
+  }
+  if (!context.mounted) return;
+  if (await _run(context, service.backupNow) == null) return;
+  ref.invalidate(lastCloudBackupProvider);
+  if (context.mounted) _say(context, '백업했어요');
+}
+
+/// 백업에서 되살리기 (설정).
+Future<void> _restore(BuildContext context, WidgetRef ref) async {
+  final service = ref.read(cloudBackupServiceProvider);
+  final fetched = await _run(context, service.remote);
+  if (fetched == null || !context.mounted) return;
+  final remote = fetched.value;
+  if (remote == null) {
+    _say(context, const NoCloudBackup().message);
+    return;
+  }
+  await _restoreFrom(context, ref, remote, askFirst: true);
+}
+
+/// 서버 백업으로 지금 데이터를 통째로 바꾼다. 두 번 확인한다
+/// (로그인 직후 '되살리기'를 고른 경우는 그 질문이 첫 확인이라 [askFirst]가 false).
+Future<void> _restoreFrom(
+  BuildContext context,
+  WidgetRef ref,
+  RemoteBackup remote, {
+  required bool askFirst,
+}) async {
+  final service = ref.read(cloudBackupServiceProvider);
+  final Backup backup;
+  try {
+    backup = service.parse(remote);
+  } on AppException catch (e) {
+    _say(context, e.message);
+    return;
+  }
+  if (askFirst) {
+    if (await _ask(
+          context,
+          '백업으로 되살릴까요?',
+          '지금 데이터가 모두 지워지고 '
+              '${backupTimeLabel(remote.createdAt)} 백업으로 바뀌어요.',
+          '되살리기',
+        ) !=
+        _Answer.yes) {
+      return;
+    }
+    if (!context.mounted) return;
+  }
+  if (await _ask(context, '정말 바꿀까요?', '지금 데이터는 되돌릴 수 없어요.', '모두 바꾸기') !=
+      _Answer.yes) {
+    return;
+  }
+  if (!context.mounted) return;
+  final done = await _run(context, () => service.restore(backup));
+  if (done == null) return;
+  ref.read(mainTabProvider.notifier).select(MainTab.home);
+  // DB 연결을 새로 열어 화면마다 들고 있던 값을 모두 버린다.
+  ref.invalidate(appDatabaseProvider);
+  if (context.mounted) _say(context, '백업에서 되살렸어요');
+}
+
+Future<void> _signOut(BuildContext context, WidgetRef ref) async {
+  if (await _ask(
+        context,
+        '로그아웃할까요?',
+        '이 기기 데이터는 그대로 남아요. 로그아웃하면 자동 백업을 하지 않아요.',
+        '로그아웃',
+      ) !=
+      _Answer.yes) {
+    return;
+  }
+  if (!context.mounted) return;
+  if (await _run(context, ref.read(cloudBackupServiceProvider).signOut) ==
+      null) {
+    return;
+  }
+  ref.invalidate(lastCloudBackupProvider);
+}
+
+Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
+  if (await _ask(
+        context,
+        '계정을 삭제할까요?',
+        '서버에 있는 백업도 함께 지워지고 되돌릴 수 없어요. 이 기기 데이터는 그대로 남아요.',
+        '삭제',
+      ) !=
+      _Answer.yes) {
+    return;
+  }
+  if (!context.mounted) return;
+  if (await _run(context, ref.read(cloudBackupServiceProvider).deleteAccount) ==
+      null) {
+    return;
+  }
+  ref.invalidate(lastCloudBackupProvider);
+  if (context.mounted) _say(context, '계정을 삭제했어요');
+}
+
+/// 서버와 주고받는 동안 로딩 창을 띄운다. 실패하면 안내하고 null,
+/// 성공하면 결과를 상자에 담아 돌려준다(결과 자체가 null일 수 있어서).
+Future<({T value})?> _run<T>(
+  BuildContext context,
+  Future<T> Function() task,
+) async {
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final messenger = ScaffoldMessenger.of(context);
+  showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    useRootNavigator: true,
+    builder: (_) => const PopScope(
+      canPop: false,
+      child: Center(child: CircularProgressIndicator()),
+    ),
+  );
+  try {
+    final value = await task();
+    navigator.pop();
+    return (value: value);
+  } on AppException catch (e) {
+    navigator.pop();
+    messenger.showSnackBar(SnackBar(content: Text(e.message)));
+  } catch (e) {
+    navigator.pop();
+    debugPrint('계정·백업 실패: ${e.runtimeType}');
+    messenger.showSnackBar(
+      SnackBar(content: Text(const CloudRequestFailed().message)),
+    );
+  }
+  return null;
+}
+
+void _say(BuildContext context, String text) =>
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+
+enum _Answer { cancel, extra, yes }
+
+/// 확인 창: [cancel] ([extra]) [action].
+Future<_Answer> _ask(
+  BuildContext context,
+  String title,
+  String body,
+  String action, {
+  String? extra,
+  String cancel = '취소',
+}) async =>
+    await showDialog<_Answer>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(body),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, _Answer.cancel),
+            child: Text(cancel),
+          ),
+          if (extra != null)
+            TextButton(
+              onPressed: () => Navigator.pop(context, _Answer.extra),
+              child: Text(extra),
+            ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, _Answer.yes),
+            child: Text(action),
+          ),
+        ],
+      ),
+    ) ??
+    _Answer.cancel;

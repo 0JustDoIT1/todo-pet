@@ -10,6 +10,7 @@ import '../../../core/db/database_provider.dart';
 import '../../../core/error/app_exception.dart';
 import '../../../core/ui/day_change_watcher.dart';
 import '../../../core/ui/main_tab.dart';
+import '../../account/ui/account_section.dart';
 import '../../notifications/data/notification_service.dart';
 import '../../notifications/domain/notification_rules.dart';
 import '../data/backup_service.dart';
@@ -17,7 +18,7 @@ import '../data/data_reset_service.dart';
 import '../data/settings_service.dart';
 import '../domain/display_settings.dart';
 
-/// 설정 (PRD 3.11): 알림(전체·할 일·습관 켜기와 시각), 화면(글씨 크기·테마), 데이터(내보내기·가져오기·초기화), 정보(오픈소스 라이선스·그림 출처·버전).
+/// 설정 (PRD 3.11): 알림(전체·할 일·습관 켜기와 시각), 화면(글씨 크기·테마), 계정·백업(PRD 3.17), 데이터(내보내기·가져오기·초기화), 정보(오픈소스 라이선스·그림 출처·버전).
 /// 펫 교체·이름 변경은 상점 '펫' 탭으로 옮김(PRD 3.8).
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -62,6 +63,7 @@ class SettingsScreen extends ConsumerWidget {
             onChanged: service.setTheme,
           ),
           const Divider(height: 24),
+          const AccountSection(),
           ListTile(title: Text('데이터', style: theme.textTheme.titleMedium)),
           ListTile(
             leading: const Icon(Icons.file_upload_outlined),

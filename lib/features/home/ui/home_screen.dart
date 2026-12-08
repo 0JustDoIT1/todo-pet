@@ -9,9 +9,12 @@ import '../../../core/date/now_provider.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/error/app_exception.dart';
 import '../../../core/ui/app_theme.dart';
+import '../../../core/ui/day_change_watcher.dart';
 import '../../../core/ui/main_tab.dart';
 import '../../../core/ui/point_pill.dart';
 import '../../../core/text/josa.dart';
+import '../../account/data/cloud_backup_service.dart';
+import '../../account/ui/account_section.dart';
 import '../../pet/data/pet_service.dart';
 import '../../pet/domain/pet_rules.dart';
 import '../../pet/domain/foods.dart';
@@ -99,6 +102,11 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
         _announceFavoriteRoom();
       }
     }, fireImmediately: true);
+    // 쓴 지 3일째에 로그인 안내를 한 번 띄운다 (PRD 3.17). 처음 쓴 날 기록·자동 백업이
+    // 끝난 뒤(앱을 열 때·다시 열 때·자정) 확인한다.
+    ref.listenManual(cloudAutoBackupProvider, (_, next) {
+      if (next is AsyncData) _maybeAskLogin();
+    }, fireImmediately: true);
     // 배고픔·기분은 시간에 따라 줄어서 1분마다 다시 계산한다.
     _ticker = Timer.periodic(
       const Duration(minutes: 1),
@@ -120,6 +128,44 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
         hungry: view.expression == PetExpression.hungry,
       );
     });
+  }
+
+  bool _askingLogin = false;
+
+  Future<void> _maybeAskLogin() async {
+    if (_askingLogin) return;
+    _askingLogin = true;
+    try {
+      final cloud = ref.read(cloudBackupServiceProvider);
+      if (!await cloud.loginPromptDue() || !mounted) return;
+      await cloud.markLoginPromptShown();
+      if (!mounted) return;
+      final login = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('데이터를 지켜 둘까요?'),
+          content: const Text(
+            'Google로 로그인하면 하루 한 번 백업해 둬서 휴대폰을 바꿔도 되살릴 수 있어요. '
+            '나중에 설정에서도 할 수 있어요.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('나중에'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('로그인'),
+            ),
+          ],
+        ),
+      );
+      if (login == true && mounted) await signInFlow(context, ref);
+    } catch (e) {
+      debugPrint('로그인 안내 실패: ${e.runtimeType}');
+    } finally {
+      _askingLogin = false;
+    }
   }
 
   @override

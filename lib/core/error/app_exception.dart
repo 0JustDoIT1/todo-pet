@@ -97,3 +97,29 @@ class BackupFromNewerApp extends AppException {
   const BackupFromNewerApp()
     : super('더 새 버전 앱에서 만든 파일이에요. 앱을 업데이트한 뒤 가져와 주세요.');
 }
+
+/// 클라우드 백업을 쓸 수 없음 (Firebase 설정이 없거나 준비에 실패, PRD 3.17).
+class CloudUnavailable extends AppException {
+  const CloudUnavailable() : super('지금은 클라우드 백업을 쓸 수 없어요.');
+}
+
+/// 로그인이 필요한 일을 로그인하지 않고 하려 함.
+class NotSignedIn extends AppException {
+  const NotSignedIn() : super('먼저 로그인해 주세요.');
+}
+
+/// 서버에 백업이 없음.
+class NoCloudBackup extends AppException {
+  const NoCloudBackup() : super('저장된 백업이 없어요.');
+}
+
+/// 백업이 서버에 넣을 수 있는 크기를 넘음.
+class CloudBackupTooLarge extends AppException {
+  const CloudBackupTooLarge()
+    : super('기록이 너무 많아 클라우드에 백업할 수 없어요. 데이터 내보내기를 써 주세요.');
+}
+
+/// 인터넷 연결이나 서버 문제로 실패.
+class CloudRequestFailed extends AppException {
+  const CloudRequestFailed() : super('연결이 원활하지 않아요. 잠시 뒤 다시 시도해 주세요.');
+}
