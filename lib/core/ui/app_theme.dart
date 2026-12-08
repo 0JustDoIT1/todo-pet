@@ -281,7 +281,10 @@ ThemeData buildAppTheme([Brightness brightness = Brightness.light]) {
     dialogTheme: DialogThemeData(
       backgroundColor: c.paper,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: c.line, width: 1.5),
+      ),
       titleTextStyle: textTheme.titleLarge?.copyWith(color: c.ink),
     ),
     inputDecorationTheme: InputDecorationTheme(
@@ -319,43 +322,6 @@ ThemeData buildAppTheme([Brightness brightness = Brightness.light]) {
         selectedBackgroundColor: scheme.secondaryContainer,
         selectedForegroundColor: c.ink,
         textStyle: textTheme.titleSmall,
-      ),
-    ),
-    timePickerTheme: TimePickerThemeData(
-      backgroundColor: c.paper,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      helpTextStyle: textTheme.titleLarge?.copyWith(color: c.ink),
-      dialBackgroundColor: c.cream,
-      dialHandColor: c.pink,
-      dialTextColor: WidgetStateColor.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? Colors.white : c.ink,
-      ),
-      hourMinuteColor: WidgetStateColor.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? c.pinkSoft : c.cardHigh,
-      ),
-      hourMinuteTextColor: c.ink,
-      hourMinuteShape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
-      dayPeriodColor: c.pinkSoft,
-      dayPeriodTextColor: c.ink,
-      dayPeriodBorderSide: BorderSide(color: c.line, width: 1.5),
-      dayPeriodShape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
-      entryModeIconColor: c.ink,
-      cancelButtonStyle: OutlinedButton.styleFrom(
-        foregroundColor: c.ink,
-        backgroundColor: c.cardHigh,
-        side: BorderSide(color: c.line, width: 1.5),
-        shape: const StadiumBorder(),
-        padding: const EdgeInsets.symmetric(horizontal: 22),
-      ),
-      confirmButtonStyle: FilledButton.styleFrom(
-        backgroundColor: c.pink,
-        foregroundColor: Colors.white,
-        shape: const StadiumBorder(),
-        padding: const EdgeInsets.symmetric(horizontal: 22),
       ),
     ),
     listTileTheme: ListTileThemeData(iconColor: c.ink),

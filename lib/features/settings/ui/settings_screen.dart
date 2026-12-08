@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/app_info.dart';
+import '../../../core/ui/app_theme.dart';
 import '../../../core/ui/day_change_watcher.dart';
+import '../../../core/ui/decor.dart';
+import '../../../core/ui/time_wheel_sheet.dart';
 import '../../account/ui/account_section.dart';
 import 'backup_data_screen.dart';
 import '../../notifications/data/notification_service.dart';
@@ -17,77 +20,95 @@ class SettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final settings = ref.watch(displaySettingsProvider).value;
     final service = ref.read(settingsServiceProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('설정')),
       body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
-          ListTile(title: Text('알림', style: theme.textTheme.titleMedium)),
+          const MenuTitle('알림'),
+          const SizedBox(height: 10),
           const _PermissionTile(),
-          const _AllNotificationsTile(),
-          for (final kind in [
-            NotificationKind.timed,
-            ...NotificationKind.daily,
-          ])
-            _NotificationTile(kind),
-          const Divider(height: 24),
-          ListTile(title: Text('화면', style: theme.textTheme.titleMedium)),
-          _Choice<TextSizeSetting>(
-            icon: Icons.format_size,
-            title: '글씨 크기',
-            values: TextSizeSetting.values,
-            label: (v) => v.label,
-            selected: settings?.textSize ?? TextSizeSetting.normal,
-            onChanged: service.setTextSize,
+          GroupCard(
+            children: [
+              const _AllNotificationsTile(),
+              for (final kind in [
+                NotificationKind.timed,
+                ...NotificationKind.daily,
+              ])
+                _NotificationTile(kind),
+            ],
           ),
-          _Choice<ThemeSetting>(
-            icon: Icons.contrast,
-            title: '화면 테마',
-            values: ThemeSetting.values,
-            label: (v) => switch (v) {
-              ThemeSetting.system => '휴대폰 따름',
-              _ => v.label,
-            },
-            selected: settings?.theme ?? ThemeSetting.system,
-            onChanged: service.setTheme,
+          const SizedBox(height: 18),
+          const MenuTitle('화면'),
+          const SizedBox(height: 10),
+          GroupCard(
+            children: [
+              _Choice<TextSizeSetting>(
+                icon: Icons.format_size,
+                title: '글씨 크기',
+                values: TextSizeSetting.values,
+                label: (v) => v.label,
+                selected: settings?.textSize ?? TextSizeSetting.normal,
+                onChanged: service.setTextSize,
+              ),
+              _Choice<ThemeSetting>(
+                icon: Icons.contrast,
+                title: '화면 테마',
+                values: ThemeSetting.values,
+                label: (v) => switch (v) {
+                  ThemeSetting.system => '휴대폰 따름',
+                  _ => v.label,
+                },
+                selected: settings?.theme ?? ThemeSetting.system,
+                onChanged: service.setTheme,
+              ),
+            ],
           ),
-          const Divider(height: 24),
-          ListTile(title: Text('데이터', style: theme.textTheme.titleMedium)),
-          ListTile(
-            leading: const Icon(Icons.backup_outlined),
-            title: const Text('백업·데이터'),
-            subtitle: switch (ref.watch(backupSummaryProvider)) {
-              final String text => Text(text),
-              null => null,
-            },
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const BackupDataScreen()),
-            ),
+          const SizedBox(height: 18),
+          const MenuTitle('데이터'),
+          const SizedBox(height: 10),
+          GroupCard(
+            children: [
+              MenuRow(
+                icon: Icons.backup_outlined,
+                title: '백업·데이터',
+                subtitle: ref.watch(backupSummaryProvider),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const BackupDataScreen(),
+                  ),
+                ),
+              ),
+            ],
           ),
-          const Divider(height: 24),
-          ListTile(title: Text('정보', style: theme.textTheme.titleMedium)),
-          ListTile(
-            leading: const Icon(Icons.description_outlined),
-            title: const Text('오픈소스 라이선스'),
-            onTap: () => showLicensePage(
-              context: context,
-              applicationName: '투두펫',
-              applicationVersion: appVersion,
-            ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.image_outlined),
-            title: const Text('그림 출처'),
-            onTap: () => _showAssetSources(context),
-          ),
-          const ListTile(
-            leading: Icon(Icons.info_outline),
-            title: Text('버전'),
-            trailing: Text(appVersion),
+          const SizedBox(height: 18),
+          const MenuTitle('정보'),
+          const SizedBox(height: 10),
+          GroupCard(
+            children: [
+              MenuRow(
+                icon: Icons.description_outlined,
+                title: '오픈소스 라이선스',
+                onTap: () => showLicensePage(
+                  context: context,
+                  applicationName: '투두펫',
+                  applicationVersion: appVersion,
+                ),
+              ),
+              MenuRow(
+                icon: Icons.image_outlined,
+                title: '그림 출처',
+                onTap: () => _showAssetSources(context),
+              ),
+              const MenuRow(
+                icon: Icons.info_outline,
+                title: '버전',
+                value: appVersion,
+              ),
+            ],
           ),
         ],
       ),
@@ -134,25 +155,35 @@ class _PermissionTile extends ConsumerWidget {
     final p = ref.watch(_notificationPermissionProvider).value;
     if (p == null || (p.notify && p.exact)) return const SizedBox.shrink();
     final service = ref.read(notificationServiceProvider);
-    return ListTile(
-      leading: Icon(
-        p.notify ? Icons.alarm_off_outlined : Icons.notifications_off_outlined,
-        color: Theme.of(context).colorScheme.error,
-      ),
-      title: Text(p.notify ? '알림이 늦게 올 수 있어요' : '휴대폰에서 알림이 꺼져 있어요'),
-      trailing: TextButton(
-        onPressed: () async {
-          if (!p.notify) {
-            // 이미 거절해 휴대폰이 더 묻지 않으면 이 앱 알림 설정 화면을 연다.
-            if (!await service.requestPermission()) {
-              await service.openSettings();
-            }
-          } else {
-            await service.requestExactPermission();
-          }
-          ref.invalidate(_notificationPermissionProvider);
-        },
-        child: const Text('허용하기'),
+    final palette = context.palette;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: GroupCard(
+        color: palette.pinkSoft,
+        border: palette.pink.withValues(alpha: 0.4),
+        children: [
+          MenuRow(
+            icon: p.notify
+                ? Icons.alarm_off_outlined
+                : Icons.notifications_off_outlined,
+            iconColor: Theme.of(context).colorScheme.error,
+            title: p.notify ? '알림이 늦게 올 수 있어요' : '휴대폰에서 알림이 꺼져 있어요',
+            trailing: TextButton(
+              onPressed: () async {
+                if (!p.notify) {
+                  // 이미 거절해 휴대폰이 더 묻지 않으면 이 앱 알림 설정 화면을 연다.
+                  if (!await service.requestPermission()) {
+                    await service.openSettings();
+                  }
+                } else {
+                  await service.requestExactPermission();
+                }
+                ref.invalidate(_notificationPermissionProvider);
+              },
+              child: const Text('허용하기'),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -167,11 +198,13 @@ class _AllNotificationsTile extends ConsumerWidget {
     final settings =
         ref.watch(notificationSettingsProvider).value ??
         const NotificationSettings();
-    return SwitchListTile(
-      secondary: const Icon(Icons.notifications_outlined),
-      title: const Text('알림 받기'),
-      value: settings.anyOn,
-      onChanged: ref.read(notificationServiceProvider).setAll,
+    return MenuRow(
+      icon: Icons.notifications_outlined,
+      title: '알림 받기',
+      trailing: Switch(
+        value: settings.anyOn,
+        onChanged: ref.read(notificationServiceProvider).setAll,
+      ),
     );
   }
 }
@@ -195,16 +228,17 @@ class _NotificationTile extends ConsumerWidget {
       NotificationKind.todo => (Icons.checklist_rounded, '남은 할 일 알림'),
       NotificationKind.habit => (Icons.local_fire_department_outlined, '습관 알림'),
     };
-    return ListTile(
-      leading: Icon(icon),
-      title: Text(title),
+    return MenuRow(
+      icon: icon,
+      title: title,
       onTap: kind == NotificationKind.timed
           ? null
           : () async {
               final minute = settings.minute(kind);
-              final picked = await showTimePicker(
-                context: context,
-                initialTime: TimeOfDay(hour: minute ~/ 60, minute: minute % 60),
+              final picked = await showTimeWheel(
+                context,
+                title: title,
+                initial: TimeOfDay(hour: minute ~/ 60, minute: minute % 60),
               );
               if (picked == null) return;
               await service.setMinute(kind, picked.hour * 60 + picked.minute);
@@ -237,23 +271,32 @@ class _Choice<T> extends StatelessWidget {
   final Future<void> Function(T) onChanged;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    leading: Icon(icon),
-    title: Text(title),
-    subtitle: Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: SizedBox(
-        width: double.infinity,
-        child: SegmentedButton<T>(
-          showSelectedIcon: false,
-          segments: [
-            for (final v in values)
-              ButtonSegment(value: v, label: Text(label(v))),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 10,
+      children: [
+        Row(
+          spacing: 14,
+          children: [
+            Icon(icon, color: context.palette.ink),
+            Text(title, style: Theme.of(context).textTheme.bodyLarge),
           ],
-          selected: {selected},
-          onSelectionChanged: (s) => onChanged(s.single),
         ),
-      ),
+        SizedBox(
+          width: double.infinity,
+          child: SegmentedButton<T>(
+            showSelectedIcon: false,
+            segments: [
+              for (final v in values)
+                ButtonSegment(value: v, label: Text(label(v))),
+            ],
+            selected: {selected},
+            onSelectionChanged: (s) => onChanged(s.single),
+          ),
+        ),
+      ],
     ),
   );
 }

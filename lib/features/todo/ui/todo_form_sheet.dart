@@ -6,6 +6,7 @@ import '../../../core/db/app_database.dart';
 import '../../../core/error/app_exception.dart';
 import '../../../core/ui/app_theme.dart';
 import '../../../core/ui/decor.dart';
+import '../../../core/ui/time_wheel_sheet.dart';
 import '../../points/domain/point_rules.dart';
 import '../domain/categories.dart';
 import '../domain/todo_enums.dart';
@@ -176,15 +177,11 @@ class _TodoFormSheetState extends State<_TodoFormSheet> {
   }
 
   Future<void> _pickTime() async {
-    // 제목 칸 포커스를 먼저 푼다. 안 그러면 고르는 창이 닫힐 때 제목 칸에 포커스가 돌아와
-    // 키보드가 다시 올라온다.
-    FocusManager.instance.primaryFocus?.unfocus();
     final now = TimeOfDay.now();
     final m = _timeMinute;
-    final picked = await showTimePicker(
-      context: context,
-      helpText: '시간 선택',
-      initialTime: m == null
+    final picked = await showTimeWheel(
+      context,
+      initial: m == null
           ? TimeOfDay(hour: now.hour, minute: 0)
           : TimeOfDay(hour: m ~/ 60, minute: m % 60),
     );
