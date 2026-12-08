@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/ui/app_theme.dart';
+import '../../../core/ui/decor.dart';
 
 /// 할일 캘린더 탭의 달력. 일요일부터 한 주를 그리고, 토요일은 파랑·일요일은 빨강 글자.
-/// 고른 날은 분홍 동그라미, 오늘은 분홍 테두리. 화살표나 옆으로 밀어서 달을 넘긴다.
+/// 고른 날은 분홍 동그라미, 오늘은 연분홍 동그라미. 화살표나 옆으로 밀어서 달을 넘긴다.
 class MonthCalendar extends StatefulWidget {
   const MonthCalendar({
     super.key,
@@ -52,46 +53,74 @@ class _MonthCalendarState extends State<MonthCalendar> {
         if (v.abs() < 200) return;
         _move(v < 0 ? 1 : -1);
       },
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 4, 8, 12),
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+        decoration: BoxDecoration(
+          color: palette.paper,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: palette.line, width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: palette.line.withValues(alpha: 0.6),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Row(
               children: [
-                IconButton(
+                _NavButton(
                   tooltip: '지난달',
-                  icon: const Icon(Icons.chevron_left),
-                  onPressed: () => _move(-1),
+                  icon: Icons.chevron_left_rounded,
+                  onTap: () => _move(-1),
                 ),
                 Expanded(
-                  child: Text(
-                    '${_month.year}년 ${_month.month}월',
-                    textAlign: TextAlign.center,
-                    style: text.titleMedium,
-                  ),
-                ),
-                IconButton(
-                  tooltip: '다음 달',
-                  icon: const Icon(Icons.chevron_right),
-                  onPressed: () => _move(1),
-                ),
-              ],
-            ),
-            Row(
-              children: [
-                for (var c = 0; c < 7; c++)
-                  Expanded(
-                    child: Center(
+                  child: Center(
+                    child: HandUnderline(
+                      color: palette.pink.withValues(alpha: 0.45),
                       child: Text(
-                        _weekdays[c],
-                        style: text.labelMedium?.copyWith(
-                          color: _weekdayColor(context, c) ?? palette.inkSoft,
-                        ),
+                        '${_month.year}년 ${_month.month}월',
+                        style: text.titleLarge,
                       ),
                     ),
                   ),
+                ),
+                _NavButton(
+                  tooltip: '다음 달',
+                  icon: Icons.chevron_right_rounded,
+                  onTap: () => _move(1),
+                ),
               ],
+            ),
+            const SizedBox(height: 10),
+            // 요일 띠
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              decoration: BoxDecoration(
+                color: palette.cream,
+                borderRadius: BorderRadius.circular(99),
+              ),
+              child: Row(
+                children: [
+                  for (var c = 0; c < 7; c++)
+                    Expanded(
+                      child: Center(
+                        child: Text(
+                          _weekdays[c],
+                          style: text.labelLarge?.copyWith(
+                            fontFamily: displayFont,
+                            fontWeight: FontWeight.w400,
+                            color: _weekdayColor(context, c) ?? palette.inkSoft,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
             const SizedBox(height: 4),
             for (var r = 0; r < rows; r++)
@@ -130,9 +159,19 @@ class _MonthCalendarState extends State<MonthCalendar> {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: selected ? palette.pink : null,
-                border: today && !selected
-                    ? Border.all(color: palette.pink, width: 1.5)
+                color: selected
+                    ? palette.pink
+                    : today
+                    ? palette.pinkSoft
+                    : null,
+                boxShadow: selected
+                    ? [
+                        BoxShadow(
+                          color: palette.pink.withValues(alpha: 0.35),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ]
                     : null,
               ),
               child: Text(
@@ -140,6 +179,8 @@ class _MonthCalendarState extends State<MonthCalendar> {
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: selected
                       ? Colors.white
+                      : today
+                      ? palette.pink
                       : _weekdayColor(context, column) ?? palette.ink,
                   fontWeight: selected || today ? FontWeight.w700 : null,
                 ),
@@ -150,4 +191,35 @@ class _MonthCalendarState extends State<MonthCalendar> {
       ),
     );
   }
+}
+
+/// 달 넘김 동그라미 버튼.
+class _NavButton extends StatelessWidget {
+  const _NavButton({
+    required this.tooltip,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: tooltip,
+    child: Material(
+      color: context.palette.pinkSoft,
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox(
+          width: 36,
+          height: 36,
+          child: Icon(icon, color: context.palette.pink),
+        ),
+      ),
+    ),
+  );
 }

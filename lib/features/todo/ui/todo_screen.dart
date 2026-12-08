@@ -245,13 +245,11 @@ class _CalendarTabState extends ConsumerState<_CalendarTab> {
     return ListView(
       padding: const EdgeInsets.only(top: 4, bottom: 24),
       children: [
-        Card(
-          child: MonthCalendar(
-            selected: DateTime(p[0], p[1], p[2]),
-            today: _localDate(widget.today),
-            onSelected: (d) =>
-                ref.read(calendarDateProvider.notifier).select(keyFromDate(d)),
-          ),
+        MonthCalendar(
+          selected: DateTime(p[0], p[1], p[2]),
+          today: _localDate(widget.today),
+          onSelected: (d) =>
+              ref.read(calendarDateProvider.notifier).select(keyFromDate(d)),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
