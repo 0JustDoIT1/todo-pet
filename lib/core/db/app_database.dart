@@ -22,6 +22,7 @@ part 'app_database.g.dart';
     OwnedItems,
     StreakFreezes,
     PetEvents,
+    FoodStock,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -31,7 +32,7 @@ class AppDatabase extends _$AppDatabase {
 
   // 스키마를 바꾸면 버전을 올리고 `dart run drift_dev make-migrations`를 실행한다.
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -100,6 +101,10 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(p, p.firstUsedDate);
         await m.addColumn(p, p.cloudBackupAt);
         await m.addColumn(p, p.loginPromptShown);
+      },
+      // v12: 먹이 보관
+      from11To12: (m, schema) async {
+        await m.createTable(schema.foodStock);
       },
     ),
     beforeOpen: (details) async {

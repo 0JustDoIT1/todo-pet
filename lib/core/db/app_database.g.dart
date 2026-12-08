@@ -4888,6 +4888,215 @@ class PetEventsCompanion extends UpdateCompanion<PetEvent> {
   }
 }
 
+class $FoodStockTable extends FoodStock
+    with TableInfo<$FoodStockTable, FoodStockData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FoodStockTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _foodIdMeta = const VerificationMeta('foodId');
+  @override
+  late final GeneratedColumn<String> foodId = GeneratedColumn<String>(
+    'food_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _countMeta = const VerificationMeta('count');
+  @override
+  late final GeneratedColumn<int> count = GeneratedColumn<int>(
+    'count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [foodId, count];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'food_stock';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FoodStockData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('food_id')) {
+      context.handle(
+        _foodIdMeta,
+        foodId.isAcceptableOrUnknown(data['food_id']!, _foodIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_foodIdMeta);
+    }
+    if (data.containsKey('count')) {
+      context.handle(
+        _countMeta,
+        count.isAcceptableOrUnknown(data['count']!, _countMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_countMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {foodId};
+  @override
+  FoodStockData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FoodStockData(
+      foodId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}food_id'],
+      )!,
+      count: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}count'],
+      )!,
+    );
+  }
+
+  @override
+  $FoodStockTable createAlias(String alias) {
+    return $FoodStockTable(attachedDatabase, alias);
+  }
+}
+
+class FoodStockData extends DataClass implements Insertable<FoodStockData> {
+  /// 먹이 등급 id (basic·snack·special, lib/features/pet/domain/foods.dart)
+  final String foodId;
+  final int count;
+  const FoodStockData({required this.foodId, required this.count});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['food_id'] = Variable<String>(foodId);
+    map['count'] = Variable<int>(count);
+    return map;
+  }
+
+  FoodStockCompanion toCompanion(bool nullToAbsent) {
+    return FoodStockCompanion(foodId: Value(foodId), count: Value(count));
+  }
+
+  factory FoodStockData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FoodStockData(
+      foodId: serializer.fromJson<String>(json['foodId']),
+      count: serializer.fromJson<int>(json['count']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'foodId': serializer.toJson<String>(foodId),
+      'count': serializer.toJson<int>(count),
+    };
+  }
+
+  FoodStockData copyWith({String? foodId, int? count}) =>
+      FoodStockData(foodId: foodId ?? this.foodId, count: count ?? this.count);
+  FoodStockData copyWithCompanion(FoodStockCompanion data) {
+    return FoodStockData(
+      foodId: data.foodId.present ? data.foodId.value : this.foodId,
+      count: data.count.present ? data.count.value : this.count,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FoodStockData(')
+          ..write('foodId: $foodId, ')
+          ..write('count: $count')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(foodId, count);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FoodStockData &&
+          other.foodId == this.foodId &&
+          other.count == this.count);
+}
+
+class FoodStockCompanion extends UpdateCompanion<FoodStockData> {
+  final Value<String> foodId;
+  final Value<int> count;
+  final Value<int> rowid;
+  const FoodStockCompanion({
+    this.foodId = const Value.absent(),
+    this.count = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FoodStockCompanion.insert({
+    required String foodId,
+    required int count,
+    this.rowid = const Value.absent(),
+  }) : foodId = Value(foodId),
+       count = Value(count);
+  static Insertable<FoodStockData> custom({
+    Expression<String>? foodId,
+    Expression<int>? count,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (foodId != null) 'food_id': foodId,
+      if (count != null) 'count': count,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FoodStockCompanion copyWith({
+    Value<String>? foodId,
+    Value<int>? count,
+    Value<int>? rowid,
+  }) {
+    return FoodStockCompanion(
+      foodId: foodId ?? this.foodId,
+      count: count ?? this.count,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (foodId.present) {
+      map['food_id'] = Variable<String>(foodId.value);
+    }
+    if (count.present) {
+      map['count'] = Variable<int>(count.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FoodStockCompanion(')
+          ..write('foodId: $foodId, ')
+          ..write('count: $count, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4902,6 +5111,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $OwnedItemsTable ownedItems = $OwnedItemsTable(this);
   late final $StreakFreezesTable streakFreezes = $StreakFreezesTable(this);
   late final $PetEventsTable petEvents = $PetEventsTable(this);
+  late final $FoodStockTable foodStock = $FoodStockTable(this);
   late final Index todosDate = Index(
     'todos_date',
     'CREATE INDEX todos_date ON todos (date)',
@@ -4932,6 +5142,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     ownedItems,
     streakFreezes,
     petEvents,
+    foodStock,
     todosDate,
     todoOccurrencesDate,
     pointHistoryDate,
@@ -8426,6 +8637,158 @@ typedef $$PetEventsTableProcessedTableManager =
       PetEvent,
       PrefetchHooks Function({bool petId})
     >;
+typedef $$FoodStockTableCreateCompanionBuilder =
+    FoodStockCompanion Function({
+      required String foodId,
+      required int count,
+      Value<int> rowid,
+    });
+typedef $$FoodStockTableUpdateCompanionBuilder =
+    FoodStockCompanion Function({
+      Value<String> foodId,
+      Value<int> count,
+      Value<int> rowid,
+    });
+
+class $$FoodStockTableFilterComposer
+    extends Composer<_$AppDatabase, $FoodStockTable> {
+  $$FoodStockTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get foodId => $composableBuilder(
+    column: $table.foodId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get count => $composableBuilder(
+    column: $table.count,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FoodStockTableOrderingComposer
+    extends Composer<_$AppDatabase, $FoodStockTable> {
+  $$FoodStockTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get foodId => $composableBuilder(
+    column: $table.foodId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get count => $composableBuilder(
+    column: $table.count,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FoodStockTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FoodStockTable> {
+  $$FoodStockTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get foodId =>
+      $composableBuilder(column: $table.foodId, builder: (column) => column);
+
+  GeneratedColumn<int> get count =>
+      $composableBuilder(column: $table.count, builder: (column) => column);
+}
+
+class $$FoodStockTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FoodStockTable,
+          FoodStockData,
+          $$FoodStockTableFilterComposer,
+          $$FoodStockTableOrderingComposer,
+          $$FoodStockTableAnnotationComposer,
+          $$FoodStockTableCreateCompanionBuilder,
+          $$FoodStockTableUpdateCompanionBuilder,
+          (
+            FoodStockData,
+            BaseReferences<_$AppDatabase, $FoodStockTable, FoodStockData>,
+          ),
+          FoodStockData,
+          PrefetchHooks Function()
+        > {
+  $$FoodStockTableTableManager(_$AppDatabase db, $FoodStockTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FoodStockTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FoodStockTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FoodStockTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> foodId = const Value.absent(),
+                Value<int> count = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FoodStockCompanion(
+                foodId: foodId,
+                count: count,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String foodId,
+                required int count,
+                Value<int> rowid = const Value.absent(),
+              }) => FoodStockCompanion.insert(
+                foodId: foodId,
+                count: count,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FoodStockTable, FoodStockData>(table),
+                  BaseReferences<_$AppDatabase, $FoodStockTable, FoodStockData>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FoodStockTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FoodStockTable,
+      FoodStockData,
+      $$FoodStockTableFilterComposer,
+      $$FoodStockTableOrderingComposer,
+      $$FoodStockTableAnnotationComposer,
+      $$FoodStockTableCreateCompanionBuilder,
+      $$FoodStockTableUpdateCompanionBuilder,
+      (
+        FoodStockData,
+        BaseReferences<_$AppDatabase, $FoodStockTable, FoodStockData>,
+      ),
+      FoodStockData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -8447,4 +8810,6 @@ class $AppDatabaseManager {
       $$StreakFreezesTableTableManager(_db, _db.streakFreezes);
   $$PetEventsTableTableManager get petEvents =>
       $$PetEventsTableTableManager(_db, _db.petEvents);
+  $$FoodStockTableTableManager get foodStock =>
+      $$FoodStockTableTableManager(_db, _db.foodStock);
 }

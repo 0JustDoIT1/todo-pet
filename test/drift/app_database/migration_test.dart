@@ -15,6 +15,7 @@ import 'generated/schema_v8.dart' as v8;
 import 'generated/schema_v9.dart' as v9;
 import 'generated/schema_v10.dart' as v10;
 import 'generated/schema_v11.dart' as v11;
+import 'generated/schema_v12.dart' as v12;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -453,6 +454,26 @@ void main() {
             loginPromptShown: 0,
           ),
         ]);
+      },
+    );
+  });
+
+  test('v11 → v12: 기존 데이터를 유지하고 먹이 보관함은 비어 있음', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 11,
+      newVersion: 12,
+      createOld: v11.DatabaseAtV11.new,
+      createNew: v12.DatabaseAtV12.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) => batch.insert(
+        oldDb.streakFreezes,
+        const v11.StreakFreezesData(date: '2026-12-07', usedAt: 1765100000),
+      ),
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.streakFreezes).get(), [
+          const v12.StreakFreezesData(date: '2026-12-07', usedAt: 1765100000),
+        ]);
+        expect(await newDb.select(newDb.foodStock).get(), isEmpty);
       },
     );
   });

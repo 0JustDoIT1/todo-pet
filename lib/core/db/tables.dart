@@ -197,3 +197,14 @@ class StreakFreezes extends Table {
   @override
   Set<Column> get primaryKey => {date};
 }
+
+/// 가진 먹이 (v12, PRD 3.5). 상점에서 사면 등급별 개수가 늘고, 홈 돌보기에서 주면 준다.
+/// 개수가 0이 되면 행을 지운다.
+class FoodStock extends Table {
+  /// 먹이 등급 id (basic·snack·special, lib/features/pet/domain/foods.dart)
+  TextColumn get foodId => text()();
+  IntColumn get count => integer()();
+
+  @override
+  Set<Column> get primaryKey => {foodId};
+}
