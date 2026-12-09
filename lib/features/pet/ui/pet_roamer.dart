@@ -496,9 +496,30 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     );
   }
 
+  /// 모션 중 모션 시트 칸. 모션 시트가 없는 계열이면 null(기본 시트 칸으로).
+  MoveCell? get _moveCell {
+    final move = _move;
+    if (move == null || !petMoveArtSpecies.contains(widget.speciesId)) {
+      return null;
+    }
+    return switch (BehaviorRules.faceFor(
+      widget.speciesId,
+      move,
+      _moveCtl.value,
+    )) {
+      MoveFace.sleep => MoveCell.sleep,
+      MoveFace.stretch => MoveCell.stretch,
+      MoveFace.air => MoveCell.jump,
+      MoveFace.special => MoveCell.special,
+      _ => null,
+    };
+  }
+
   SpriteCell get _cell {
     if (_move case final move?) {
-      switch (BehaviorRules.pose(move, _moveCtl.value).face) {
+      switch (BehaviorRules.withoutMoveArt(
+        BehaviorRules.faceFor(widget.speciesId, move, _moveCtl.value),
+      )) {
         case MoveFace.happy:
           return SpriteCell.happy;
         case MoveFace.blink:
@@ -509,6 +530,10 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
               ? SpriteCell.walk1
               : SpriteCell.walk2;
         case MoveFace.neutral:
+        case MoveFace.sleep:
+        case MoveFace.stretch:
+        case MoveFace.air:
+        case MoveFace.special:
           return SpriteCell.neutral;
       }
     }
@@ -631,6 +656,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
                     stage: widget.stage,
                     skinId: widget.skinId,
                     cell: _cell,
+                    moveCell: _moveCell,
                     size: size,
                   ),
                 ),

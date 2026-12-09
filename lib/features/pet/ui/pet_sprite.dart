@@ -21,18 +21,33 @@ const petSheetCells = petSheetHasSad ? 7 : 6;
 /// (docs/ART_PROMPTS.md 1장). 오른쪽으로 갈 때 좌우 반전한다.
 const petArtFacesLeft = true;
 
+/// 모션 시트의 칸 (PRD 3.18, docs/ART_PROMPTS.md 12장): 잠 | 기지개 | 점프 | 고유 칸.
+enum MoveCell { sleep, stretch, jump, special }
+
+/// 모션 시트(`stage<N>_moves.png`)가 있는 계열. 1~3단계와 색상까지 모두 있어야 넣는다.
+const petMoveArtSpecies = {'cat', 'dog', 'rabbit', 'hamster', 'penguin'};
+
 /// 펫 시트 파일 경로. 단계는 그림이 있는 단계로 맞추고, [skinId]가 이 계열 색상이면 그 색 시트.
 String petSheetPath({
   required String speciesId,
   required int stage,
   String? skinId,
-}) {
+}) => _sheetPath(speciesId, stage, skinId, '');
+
+/// 모션 시트 파일 경로 `stage<N>_moves[_색].png`. 단계·색상은 [petSheetPath]와 같은 규칙.
+String petMovesSheetPath({
+  required String speciesId,
+  required int stage,
+  String? skinId,
+}) => _sheetPath(speciesId, stage, skinId, '_moves');
+
+String _sheetPath(String speciesId, int stage, String? skinId, String kind) {
   final s = stage.clamp(1, petArtMaxStage);
   final skin = skinById(skinId);
   final suffix = skin != null && skin.speciesId == speciesId
       ? '_${skin.variant}'
       : '';
-  return 'assets/pets/$speciesId/stage$s$suffix.png';
+  return 'assets/pets/$speciesId/stage$s$kind$suffix.png';
 }
 
 /// 펫 시트(1행)에서 한 칸만 보여준다. 픽셀이 흐려지지 않게 FilterQuality.none.
@@ -46,9 +61,13 @@ class PetSprite extends StatelessWidget {
     this.size = 64,
     this.silhouette = false,
     this.skinId,
+    this.moveCell,
   });
 
   final String speciesId;
+
+  /// 모션 시트 칸. 있으면 [cell] 대신 이 칸을 보여준다(모션 시트가 있는 계열만, 아니면 [cell]).
+  final MoveCell? moveCell;
 
   /// 입은 색상 (PRD 3.8). null이거나 이 계열 색상이 아니면 기본색.
   final String? skinId;
@@ -59,14 +78,26 @@ class PetSprite extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget image = SheetCell(
-      petSheetPath(speciesId: speciesId, stage: stage, skinId: skinId),
-      cells: petSheetCells,
-      index: cell == SpriteCell.sad && !petSheetHasSad
-          ? SpriteCell.neutral.index
-          : cell.index,
-      size: size,
-    );
+    final move = moveCell;
+    Widget image = move != null && petMoveArtSpecies.contains(speciesId)
+        ? SheetCell(
+            petMovesSheetPath(
+              speciesId: speciesId,
+              stage: stage,
+              skinId: skinId,
+            ),
+            cells: MoveCell.values.length,
+            index: move.index,
+            size: size,
+          )
+        : SheetCell(
+            petSheetPath(speciesId: speciesId, stage: stage, skinId: skinId),
+            cells: petSheetCells,
+            index: cell == SpriteCell.sad && !petSheetHasSad
+                ? SpriteCell.neutral.index
+                : cell.index,
+            size: size,
+          );
     if (silhouette) {
       image = ColorFiltered(
         // 실루엣은 그림의 일부라 테마와 상관없이 진한 갈색

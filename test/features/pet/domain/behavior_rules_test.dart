@@ -122,4 +122,50 @@ void main() {
     expect(BehaviorRules.emoteFor(BehaviorMood.celebrate, 3), Emote.sparkle);
     expect(BehaviorRules.emoteFor(BehaviorMood.calm, 3), isNull);
   });
+  group('모션 시트 칸', () {
+    test('계열마다 고유 칸 모션이 그 펫 모션 목록에 있고, 가운데에서 고유 칸을 쓴다', () {
+      for (final s in allSpecies) {
+        final move = BehaviorRules.specialMoves[s.id]!;
+        final all = BehaviorMood.values.expand(
+          (m) => BehaviorRules.movesFor(s.id, m),
+        );
+        expect(all, contains(move), reason: s.id);
+        expect(
+          BehaviorRules.faceFor(s.id, move, 0.5),
+          MoveFace.special,
+          reason: s.id,
+        );
+      }
+    });
+
+    test('다른 계열의 고유 모션은 고유 칸 대신 기본 칸', () {
+      // 햄찌의 코 씰룩은 토리 그림(두 발로 서기)을 쓰지 않는다
+      expect(
+        BehaviorRules.faceFor('hamster', PetMove.noseTwitch, 0.5),
+        MoveFace.neutral,
+      );
+      expect(
+        BehaviorRules.faceFor('rabbit', PetMove.noseTwitch, 0.5),
+        MoveFace.special,
+      );
+    });
+
+    test('잠·기지개·점프 칸을 쓰는 순간', () {
+      expect(BehaviorRules.pose(PetMove.curl, 0.5).face, MoveFace.sleep);
+      expect(BehaviorRules.pose(PetMove.doze, 0.2).face, MoveFace.blink);
+      expect(BehaviorRules.pose(PetMove.doze, 0.7).face, MoveFace.sleep);
+      expect(BehaviorRules.pose(PetMove.stretch, 0.5).face, MoveFace.stretch);
+      expect(BehaviorRules.pose(PetMove.highJump, 0.4).face, MoveFace.air);
+      // 착지할 때는 기쁨 칸
+      expect(BehaviorRules.pose(PetMove.highJump, 0.9).face, MoveFace.happy);
+    });
+
+    test('모션 시트가 없으면 기본 시트 칸으로', () {
+      expect(BehaviorRules.withoutMoveArt(MoveFace.sleep), MoveFace.blink);
+      expect(BehaviorRules.withoutMoveArt(MoveFace.stretch), MoveFace.blink);
+      expect(BehaviorRules.withoutMoveArt(MoveFace.air), MoveFace.happy);
+      expect(BehaviorRules.withoutMoveArt(MoveFace.special), MoveFace.happy);
+      expect(BehaviorRules.withoutMoveArt(MoveFace.walk), MoveFace.walk);
+    });
+  });
 }

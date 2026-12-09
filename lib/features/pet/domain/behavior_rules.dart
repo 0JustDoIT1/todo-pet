@@ -40,7 +40,7 @@ enum BehaviorMood {
   celebrate,
 }
 
-/// 코드로 그리는 펫 모션. 지금 그림 칸을 늘이고·기울이고·움직여 만든다.
+/// 펫 모션. 그림 칸(기본 시트 + 모션 시트 잠·기지개·점프·고유 칸)을 늘이고·기울이고·움직여 만든다.
 enum PetMove {
   stretch('기지개'),
   zoomies('우다다'),
@@ -52,6 +52,7 @@ enum PetMove {
   sway('살랑살랑'),
   bellyPat('배 통통'),
   roll('데굴데굴'),
+  bellyUp('배 보이기'),
   backflip('공중제비'),
   highJump('높이뛰기'),
   highJump3('높이뛰기 세 번'),
@@ -75,8 +76,9 @@ enum PetMove {
   final String label;
 }
 
-/// 모션 중 보여줄 얼굴 칸.
-enum MoveFace { neutral, happy, blink, walk }
+/// 모션 중 보여줄 그림 칸. 앞 넷은 기본 시트, [sleep]부터는 모션 시트
+/// (`stage<N>_moves.png`, docs/ART_PROMPTS.md 12장)의 잠·기지개·점프·고유 칸.
+enum MoveFace { neutral, happy, blink, walk, sleep, stretch, air, special }
 
 /// 모션의 한 순간 자세. [dx]·[dy]는 펫 크기에 대한 비율(위가 음수),
 /// [angle]은 라디안, [flip]이면 바라보는 방향을 반대로.
@@ -115,7 +117,7 @@ abstract final class BehaviorRules {
       BehaviorMood.excited: [PetMove.tailChase, PetMove.zoomies],
       BehaviorMood.calm: [PetMove.hops, PetMove.lookAround],
       BehaviorMood.sleepy: [PetMove.doze, PetMove.curl],
-      BehaviorMood.full: [PetMove.sway, PetMove.roll],
+      BehaviorMood.full: [PetMove.sway, PetMove.bellyUp],
       BehaviorMood.celebrate: [PetMove.tailChase3, PetMove.backflip],
     },
     'rabbit': {
@@ -139,6 +141,32 @@ abstract final class BehaviorRules {
       BehaviorMood.full: [PetMove.bellyPat, PetMove.waddle],
       BehaviorMood.celebrate: [PetMove.flapJump, PetMove.spin],
     },
+  };
+
+  /// 계열마다 모션 시트 고유 칸을 쓰는 모션 (docs/ART_PROMPTS.md 12장).
+  static const specialMoves = <String, PetMove>{
+    'cat': PetMove.groom,
+    'dog': PetMove.bellyUp,
+    'rabbit': PetMove.noseTwitch,
+    'hamster': PetMove.cheekPuff,
+    'penguin': PetMove.bellySlide,
+  };
+
+  /// [speciesId] 펫이 [move]의 [t] 순간 보여줄 칸. 고유 칸은 그 계열의 고유 모션일 때만 쓰고,
+  /// 아니면(예: 햄찌의 코 씰룩) 기본 칸으로 바꾼다.
+  static MoveFace faceFor(String speciesId, PetMove move, double t) {
+    final face = pose(move, t).face;
+    if (face != MoveFace.special || specialMoves[speciesId] == move) {
+      return face;
+    }
+    return move == PetMove.noseTwitch ? MoveFace.neutral : MoveFace.happy;
+  }
+
+  /// 모션 시트가 없을 때 쓸 기본 시트 칸.
+  static MoveFace withoutMoveArt(MoveFace face) => switch (face) {
+    MoveFace.sleep || MoveFace.stretch => MoveFace.blink,
+    MoveFace.air || MoveFace.special => MoveFace.happy,
+    _ => face,
   };
 
   /// [speciesId]의 [mood] 모션 2개. 모르는 계열은 고양이 것을 쓴다.
@@ -244,6 +272,7 @@ abstract final class BehaviorRules {
     PetMove.sway => 1600,
     PetMove.bellyPat => 1400,
     PetMove.roll => 1400,
+    PetMove.bellyUp => 1800,
     PetMove.backflip => 900,
     PetMove.highJump => 1000,
     PetMove.highJump3 => 2100,
@@ -272,9 +301,9 @@ abstract final class BehaviorRules {
     double jump(double u, double h) => -h * math.sin(pi * u.clamp(0.0, 1.0));
     return switch (move) {
       PetMove.stretch => MovePose(
-        scaleX: 1 + 0.18 * env,
-        scaleY: 1 - 0.12 * env,
-        face: t > 0.3 && t < 0.7 ? MoveFace.blink : MoveFace.neutral,
+        scaleX: 1 + 0.05 * env,
+        scaleY: 1 - 0.04 * env,
+        face: t > 0.15 && t < 0.85 ? MoveFace.stretch : MoveFace.neutral,
       ),
       PetMove.zoomies => MovePose(
         dx: 0.6 * math.sin(2 * pi * 2 * t),
@@ -283,25 +312,25 @@ abstract final class BehaviorRules {
         flip: math.cos(2 * pi * 2 * t) < 0,
       ),
       PetMove.groom => MovePose(
-        angle: 0.12 * math.sin(2 * pi * 3 * t) * env,
-        face: MoveFace.blink,
+        angle: 0.06 * math.sin(2 * pi * 3 * t) * env,
+        face: t > 0.1 && t < 0.9 ? MoveFace.special : MoveFace.blink,
       ),
       PetMove.lookAround => MovePose(
         flip: (t > 0.2 && t < 0.45) || (t > 0.65 && t < 0.9),
       ),
+      // 꾸벅꾸벅 두 번 졸다가 잠깐 웅크려 잠든다
       PetMove.doze => MovePose(
-        angle: 0.12 * math.max(0.0, math.sin(2 * pi * 2 * t)),
-        dy: 0.03 * math.max(0.0, math.sin(2 * pi * 2 * t)),
-        face: MoveFace.blink,
+        angle: t < 0.5 ? 0.12 * math.max(0.0, math.sin(2 * pi * 4 * t)) : 0,
+        dy: t < 0.5 ? 0.03 * math.max(0.0, math.sin(2 * pi * 4 * t)) : 0,
+        face: t >= 0.5 && t < 0.92 ? MoveFace.sleep : MoveFace.blink,
       ),
       PetMove.curl => MovePose(
-        scaleX: 1 + 0.08 * hold,
-        scaleY: 1 - 0.15 * hold,
-        face: MoveFace.blink,
+        scaleY: 1 + 0.03 * math.sin(2 * pi * 3 * t).abs() * hold,
+        face: t > 0.08 && t < 0.92 ? MoveFace.sleep : MoveFace.blink,
       ),
       PetMove.standDoze => MovePose(
-        angle: 0.06 * math.sin(2 * pi * 1.5 * t),
-        face: MoveFace.blink,
+        angle: t < 0.6 ? 0.06 * math.sin(2 * pi * 2.5 * t) : 0,
+        face: t >= 0.6 && t < 0.92 ? MoveFace.sleep : MoveFace.blink,
       ),
       PetMove.sway => MovePose(
         angle: 0.15 * math.sin(2 * pi * 2 * t),
@@ -320,7 +349,12 @@ abstract final class BehaviorRules {
       PetMove.backflip => MovePose(
         dy: jump(t, 0.6),
         angle: -2 * pi * t,
-        face: MoveFace.happy,
+        face: t > 0.1 && t < 0.9 ? MoveFace.air : MoveFace.happy,
+      ),
+      PetMove.bellyUp => MovePose(
+        angle: 0.08 * math.sin(2 * pi * 3 * t) * hold,
+        dy: -0.03 * math.sin(2 * pi * 6 * t).abs() * hold,
+        face: t > 0.12 && t < 0.88 ? MoveFace.special : MoveFace.happy,
       ),
       PetMove.highJump => _highJump(t, 0.7),
       PetMove.highJump3 => _highJump((t * 3) % 1, 0.55),
@@ -336,34 +370,39 @@ abstract final class BehaviorRules {
       ),
       PetMove.hops => MovePose(
         dy: -0.25 * math.sin(3 * pi * t).abs(),
-        face: MoveFace.happy,
+        face: math.sin(3 * pi * t).abs() > 0.35 ? MoveFace.air : MoveFace.happy,
       ),
       PetMove.noseTwitch => MovePose(
-        scaleY: 1 + 0.04 * math.sin(2 * pi * 8 * t) * env,
+        scaleY: 1 + 0.02 * math.sin(2 * pi * 8 * t) * env,
+        face: t > 0.1 && t < 0.9 ? MoveFace.special : MoveFace.neutral,
       ),
       PetMove.wheelRun => MovePose(
         dy: -0.05 * math.sin(2 * pi * 8 * t).abs(),
         face: MoveFace.walk,
       ),
       PetMove.cheekPuff => MovePose(
-        scaleX: 1 + 0.12 * math.sin(2 * pi * t).abs(),
-        scaleY: 1 + 0.10 * math.sin(2 * pi * t).abs(),
-        face: MoveFace.happy,
+        scaleX: 1 + 0.04 * hold,
+        scaleY: 1 + 0.03 * hold,
+        face: t > 0.15 && t < 0.85 ? MoveFace.special : MoveFace.happy,
       ),
+      // 날개를 든 칸(기지개)과 기쁨 칸을 번갈아 보여 파닥인다
       PetMove.flap => MovePose(
-        angle: 0.18 * math.sin(2 * pi * 6 * t) * env,
+        angle: 0.1 * math.sin(2 * pi * 6 * t) * env,
         dy: -0.15 * math.sin(2 * pi * 3 * t).abs(),
-        face: MoveFace.happy,
+        face: env > 0.2 && math.sin(2 * pi * 6 * t) > 0
+            ? MoveFace.stretch
+            : MoveFace.happy,
       ),
       PetMove.flapJump => MovePose(
-        angle: 0.18 * math.sin(2 * pi * 6 * t) * env,
+        angle: 0.1 * math.sin(2 * pi * 6 * t) * env,
         dy: jump(t, 0.7),
-        face: MoveFace.happy,
+        face: t > 0.1 && t < 0.9
+            ? (math.sin(2 * pi * 6 * t) > 0 ? MoveFace.air : MoveFace.stretch)
+            : MoveFace.happy,
       ),
       PetMove.bellySlide => MovePose(
         dx: 0.7 * env,
-        angle: -0.35 * hold,
-        face: MoveFace.happy,
+        face: t > 0.12 && t < 0.88 ? MoveFace.special : MoveFace.happy,
       ),
       PetMove.waddle => MovePose(
         angle: 0.22 * math.sin(2 * pi * 3 * t),
@@ -372,7 +411,7 @@ abstract final class BehaviorRules {
       PetMove.spin => MovePose(
         dy: jump(t, 0.3),
         angle: 2 * pi * t,
-        face: MoveFace.happy,
+        face: t > 0.15 && t < 0.85 ? MoveFace.air : MoveFace.happy,
       ),
       PetMove.shyShiver => MovePose(
         dx: 0.03 * math.sin(2 * pi * 10 * t),
@@ -385,9 +424,10 @@ abstract final class BehaviorRules {
   /// 높게 뛰고 착지하며 살짝 찌그러진다.
   static MovePose _highJump(double t, double h) {
     if (t < 0.8) {
+      final up = math.sin(math.pi * t / 0.8);
       return MovePose(
-        dy: -h * math.sin(math.pi * t / 0.8),
-        face: MoveFace.happy,
+        dy: -h * up,
+        face: up > 0.25 ? MoveFace.air : MoveFace.happy,
       );
     }
     final s = math.sin(math.pi * (t - 0.8) / 0.2);
