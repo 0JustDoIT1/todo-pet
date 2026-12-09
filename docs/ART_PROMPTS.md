@@ -727,11 +727,11 @@ Item: a small cream and pink wooden music box with its lid open, a tiny golden c
 
 햄스터·펭귄 색상은 2026-12-07에 만들었다.
 
-## 12. 행동 패턴 모션 칸 (Phase 4, 2026-12-09) — 아직 만들 그림
+## 12. 행동 패턴 모션 칸 (Phase 4, 2026-12-09 적용)
 
-PRD 3.18 행동 패턴의 모션은 지금 그림 칸을 늘이고·기울이고·튀기는 **코드 동작으로 먼저 들어가 있다**(`lib/features/pet/domain/behavior_rules.dart`). 아래 15장(펫 5 × 단계 3)을 만들면 자세가 바뀌는 모션이 더 자연스러워진다. 그림이 들어오면 Claude가 모션 중 해당 칸을 쓰도록 앱에 연결한다. 그림이 없는 펫·단계는 지금처럼 코드 동작만 쓴다.
+PRD 3.18 행동 패턴의 모션은 그림 칸을 늘이고·기울이고·튀기는 코드 동작(`lib/features/pet/domain/behavior_rules.dart`)에, 자세가 바뀌는 순간에는 아래 15장(펫 5 × 단계 3)으로 만든 모션 시트 칸을 쓴다(2026-12-09 적용, 보정은 `tool/art/pet_moves.py`). 모션 시트가 없는 계열은 `petMoveArtSpecies`(`lib/features/pet/ui/pet_sprite.dart`)에서 빼면 기본 칸(잠·기지개는 눈 감음, 점프·고유 칸은 기쁨)으로 대신한다.
 
-- **시트 하나에 4칸**: 생성은 2×2(1536×1024), 앱 시트는 `assets/pets/<species>/stage<N>_moves.png` 256×64(1행 × 4칸, 칸 64×64), 칸 순서 `잠 | 기지개 | 점프 | 고유 칸`. 크기·발 높이는 그 펫 기본 시트에 맞춘다.
+- **시트 하나에 4칸**: 생성은 2×2(1536×1024), 앱 시트는 `assets/pets/<species>/stage<N>_moves.png` 256×64(1행 × 4칸, 칸 64×64), 칸 순서 `잠 | 기지개 | 점프 | 고유 칸`. 크기·발 높이는 그 펫 기본 시트에 맞춘다(시트마다 배율 하나: 1단계는 잠 칸 너비 = 기본 칸 너비, 2·3단계는 점프 칸 높이 = 기쁨 칸 높이, 펭이는 기지개 칸 높이 = 기쁨 칸 높이. 64px를 넘는 누운 칸만 더 줄임).
 - **색상은 그리지 않는다**: 색상 시트는 11장처럼 스크립트로 털색만 바꿔 `stage<N>_moves_<색>.png`로 만든다.
 - **원본 파일 이름**: `<species>_stage<N>_moves.png`, 원본 폴더에 넣는다.
 - **Zzz·효과선 없음**: Zzz·하트 같은 아이콘은 앱이 감정 아이콘으로 띄운다.
@@ -741,11 +741,11 @@ PRD 3.18 행동 패턴의 모션은 지금 그림 칸을 늘이고·기울이고
 | 잠 | 동그랗게 웅크려 누워 눈 감음 | 웅크려 자기(모든 펫), 꾸벅꾸벅·선 채로 졸기의 마지막 순간 |
 | 기지개 | 앞발을 앞으로 쭉 뻗고 엉덩이를 듦(펭이는 발끝으로 서서 날개를 위로) | 기지개, 일어날 때 |
 | 점프 | 공중에서 앞발(날개)을 들고 활짝 웃음 | 높이뛰기·높이뛰기 세 번·공중제비·빙글·날개 파닥 높이뛰기·콩콩의 공중 순간 |
-| 고유 칸 | 냥이 그루밍(앞발 핥기) / 멍이 배 보이기(누워서 발을 위로) / 토리 두 발로 서서 코 씰룩 / 햄찌 볼 빵빵 / 펭이 배 미끄럼(엎드림) | 그루밍 / 데굴데굴(멍이) / 코 씰룩 / 볼 부풀리기 / 배 미끄럼 |
+| 고유 칸 | 냥이 그루밍(앞발 핥기) / 멍이 배 보이기(누워서 발을 위로) / 토리 두 발로 서서 코 씰룩 / 햄찌 볼 빵빵 / 펭이 배 미끄럼(엎드림) | 그루밍 / 배 보이기(멍이 배부름) / 코 씰룩(토리만, 햄찌 코 씰룩은 기본 칸) / 볼 부풀리기 / 배 미끄럼. 펭이 날개 파닥은 기지개 칸과 기쁨 칸을 번갈아 씀 |
 
 1단계는 엎드린 찐빵 모양이라 기지개·점프도 작은 몸으로 그린다(앞발이 살짝 보이는 정도).
 
-### [ ] 냥이(고양이 계열) 1단계 모션 — 고유 칸 그루밍 — 원본 파일 이름 `cat_stage1_moves.png`
+### [x] 냥이(고양이 계열) 1단계 모션 — 고유 칸 그루밍 — 원본 파일 이름 `cat_stage1_moves.png`
 ```
 Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
@@ -755,7 +755,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a baby kitten shaped like a soft round bun, wider than tall, head and body almost one shape, lying low with only tiny stub paws showing and just the tip of a tiny tail. Warm apricot-orange fur (#fdab58), cream face, muzzle and belly (#fde1c4), one short darker orange stripe on the forehead, two small rounded triangle ears with cream insides, short dark whisker lines on both cheeks. No separate chest, no large pointed ears, no long tail, no collar or bell.
 ```
 
-### [ ] 냥이(고양이 계열) 2단계 모션 — 고유 칸 그루밍 — 원본 파일 이름 `cat_stage2_moves.png`
+### [x] 냥이(고양이 계열) 2단계 모션 — 고유 칸 그루밍 — 원본 파일 이름 `cat_stage2_moves.png`
 ```
 Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
@@ -765,7 +765,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a small chibi kitten sitting upright, a little taller than a round baby, big round head and small body. Warm apricot-orange fur (#fdab58), two or three short darker orange stripes on the forehead, triangle ears with cream insides, cream muzzle (#fde1c4), a fluffy cream chest tuft, cream paws, short dark whisker lines, a curled tail with a few darker orange bands. No pink inner ears, no stripes on the body or legs, no collar or bell.
 ```
 
-### [ ] 냥이(고양이 계열) 3단계 모션 — 고유 칸 그루밍 — 원본 파일 이름 `cat_stage3_moves.png`
+### [x] 냥이(고양이 계열) 3단계 모션 — 고유 칸 그루밍 — 원본 파일 이름 `cat_stage3_moves.png`
 ```
 Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
@@ -775,7 +775,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a grown, fluffier chibi kitten sitting upright, still cute and round-faced. Large pointed ears with pink insides and cream ear tufts, fur tufts on the cheeks, warm apricot-orange fur (#fdab58) with clear darker orange tabby stripes on the head, back and legs, a big fluffy cream chest ruff (#fde1c4), cream muzzle and paws, short dark whisker lines, a long curved tail with darker orange rings. No collar or bell.
 ```
 
-### [ ] 멍이(강아지 계열) 1단계 모션 — 고유 칸 배 보이기 — 원본 파일 이름 `dog_stage1_moves.png`
+### [x] 멍이(강아지 계열) 1단계 모션 — 고유 칸 배 보이기 — 원본 파일 이름 `dog_stage1_moves.png`
 ```
 Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
@@ -785,7 +785,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a baby puppy shaped like a soft round bun, wider than tall, head and body almost one shape, lying low with only tiny stub paws showing and just the tip of a tiny tail. Warm caramel-tan fur (#efaa79), cream face and muzzle (#fcd3b5), small dark nose, small eyebrow dots, a curly tuft of fur on top of the head, two short floppy ears: the ear on the viewer's left light tan, the ear on the viewer's right chocolate brown (#8d5744). No separate chest, no long ears, no scarf.
 ```
 
-### [ ] 멍이(강아지 계열) 2단계 모션 — 고유 칸 배 보이기 — 원본 파일 이름 `dog_stage2_moves.png`
+### [x] 멍이(강아지 계열) 2단계 모션 — 고유 칸 배 보이기 — 원본 파일 이름 `dog_stage2_moves.png`
 ```
 Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
@@ -795,7 +795,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a small chibi puppy sitting upright, a little taller than a round baby, big round head and small body. Warm caramel-tan fur (#efaa79), cream muzzle (#fcd3b5), a small cream chest tuft, cream paws, small dark nose, a curly tuft of fur on the forehead, medium floppy ears reaching the cheeks: viewer's left light tan, viewer's right chocolate brown (#8d5744), a short curled tail. No scarf.
 ```
 
-### [ ] 멍이(강아지 계열) 3단계 모션 — 고유 칸 배 보이기 — 원본 파일 이름 `dog_stage3_moves.png`
+### [x] 멍이(강아지 계열) 3단계 모션 — 고유 칸 배 보이기 — 원본 파일 이름 `dog_stage3_moves.png`
 ```
 Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
@@ -805,7 +805,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a grown chibi puppy with a clearly seated body, still cute and round-faced. Warm caramel-tan fur (#efaa79) with deeper brown shading on the body and haunches, cream muzzle (#fcd3b5), a fuller fluffy cream chest, cream paws, small dark nose, small eyebrow dots, a curly tuft of fur on the forehead, long floppy ears hanging down past the cheeks: viewer's left light tan, viewer's right chocolate brown (#8d5744), a curled tail. No scarf, no white coat.
 ```
 
-### [ ] 토리(토끼 계열) 1단계 모션 — 고유 칸 두 발로 서서 코 씰룩 — 원본 파일 이름 `rabbit_stage1_moves.png`
+### [x] 토리(토끼 계열) 1단계 모션 — 고유 칸 두 발로 서서 코 씰룩 — 원본 파일 이름 `rabbit_stage1_moves.png`
 ```
 Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
@@ -815,7 +815,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a baby bunny shaped like a fluffy cotton ball, wider than tall, head and body almost one shape, lying low with only tiny stub paws showing and a round puff tail. Soft white fur (#fdf4f3) with lavender-gray lower shading (#dbc9d2) and a softly tufted outline, a small curly tuft on top of the head, two short rounded ears with pink insides. No long ears, no shaggy chest.
 ```
 
-### [ ] 토리(토끼 계열) 2단계 모션 — 고유 칸 두 발로 서서 코 씰룩 — 원본 파일 이름 `rabbit_stage2_moves.png`
+### [x] 토리(토끼 계열) 2단계 모션 — 고유 칸 두 발로 서서 코 씰룩 — 원본 파일 이름 `rabbit_stage2_moves.png`
 ```
 Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
@@ -825,7 +825,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a small chibi bunny sitting upright, round head and plump oval body. Soft white fur (#fdf4f3) with lavender-gray lower shading (#dbc9d2) and only a few tiny tufts, a small curly tuft on top of the head, medium-length upright ears with pink insides, short visible front paws, a round puff tail. No shaggy collar or layered chest fur.
 ```
 
-### [ ] 토리(토끼 계열) 3단계 모션 — 고유 칸 두 발로 서서 코 씰룩 — 원본 파일 이름 `rabbit_stage3_moves.png`
+### [x] 토리(토끼 계열) 3단계 모션 — 고유 칸 두 발로 서서 코 씰룩 — 원본 파일 이름 `rabbit_stage3_moves.png`
 ```
 Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
@@ -835,7 +835,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a grown, fluffier chibi bunny sitting upright, still cute with a round face, not sleek or realistic. Long tall upright ears with broad pink insides, a small curly tuft on top of the head, fluffy fur on the chest and cheeks, soft white fur (#fdf4f3) with lavender-gray lower shading (#dbc9d2), visible front paws, a round puff tail. No flower or clothing.
 ```
 
-### [ ] 햄찌(햄스터 계열) 1단계 모션 — 고유 칸 볼 빵빵 — 원본 파일 이름 `hamster_stage1_moves.png`
+### [x] 햄찌(햄스터 계열) 1단계 모션 — 고유 칸 볼 빵빵 — 원본 파일 이름 `hamster_stage1_moves.png`
 ```
 Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
@@ -845,7 +845,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a baby hamster shaped like a soft round bun, wider than tall, head and body almost one shape, lying low with only tiny stub paws showing. Honey-gold fur (#f4b55f) on the head and back, cream face, cheeks and belly (#fde8c8), small round ears with pink insides, round puffy cheek pouches, tiny pink paws, a tiny tail nub, short tiny ears. No seeds, no food, no crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
 ```
 
-### [ ] 햄찌(햄스터 계열) 2단계 모션 — 고유 칸 볼 빵빵 — 원본 파일 이름 `hamster_stage2_moves.png`
+### [x] 햄찌(햄스터 계열) 2단계 모션 — 고유 칸 볼 빵빵 — 원본 파일 이름 `hamster_stage2_moves.png`
 ```
 Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
@@ -855,7 +855,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a small chibi baby hamster sitting upright, a little taller than a round baby, big round head and small round body, tiny front paws held together in front of the chest. Honey-gold fur (#f4b55f) on the head and back, cream face, cheeks and belly (#fde8c8), small round ears with pink insides, round puffy cheek pouches, tiny pink paws, a tiny tail nub. No seeds, no food. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
 ```
 
-### [ ] 햄찌(햄스터 계열) 3단계 모션 — 고유 칸 볼 빵빵 — 원본 파일 이름 `hamster_stage3_moves.png`
+### [x] 햄찌(햄스터 계열) 3단계 모션 — 고유 칸 볼 빵빵 — 원본 파일 이름 `hamster_stage3_moves.png`
 ```
 Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
@@ -865,7 +865,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a grown, fluffier chibi hamster sitting upright, still cute and round-faced, chubby body. Honey-gold fur (#f4b55f) on the head and back, cream face, cheeks and belly (#fde8c8), small round ears with pink insides, round puffy cheek pouches, tiny pink paws, a tiny tail nub, extra-puffy cheek pouches, fluffy cream chest fur and small fur tufts on the cheeks, slightly larger round ears. No seeds, no food. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
 ```
 
-### [ ] 펭이(펭귄 계열) 1단계 모션 — 고유 칸 배 미끄럼 — 원본 파일 이름 `penguin_stage1_moves.png`
+### [x] 펭이(펭귄 계열) 1단계 모션 — 고유 칸 배 미끄럼 — 원본 파일 이름 `penguin_stage1_moves.png`
 ```
 Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
@@ -875,7 +875,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a baby penguin chick shaped like a soft round bun, wider than tall, head and body almost one shape, covered in soft fluffy periwinkle-blue down (#8a8fd0) with a white face, tiny stub flippers and tiny yellow feet, a tiny yellow beak (#f7c35a) with a small "w"-shaped smile line under it, a little fluffy tuft on top of the head. No fish, no crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
 ```
 
-### [ ] 펭이(펭귄 계열) 2단계 모션 — 고유 칸 배 미끄럼 — 원본 파일 이름 `penguin_stage2_moves.png`
+### [x] 펭이(펭귄 계열) 2단계 모션 — 고유 칸 배 미끄럼 — 원본 파일 이름 `penguin_stage2_moves.png`
 ```
 Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
@@ -885,7 +885,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a small chibi baby penguin standing upright, a little taller than a round baby, big round head and small round body, fluffy down still on the head. Soft periwinkle-blue feathers (#8a8fd0) on the head, back and flippers, a creamy white face and belly (#f8e8e2), a tiny yellow beak (#f7c35a) with a small "w"-shaped smile line under it, small yellow feet, a tiny tail, short little flippers, a small fluffy tuft on top of the head. No fish. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
 ```
 
-### [ ] 펭이(펭귄 계열) 3단계 모션 — 고유 칸 배 미끄럼 — 원본 파일 이름 `penguin_stage3_moves.png`
+### [x] 펭이(펭귄 계열) 3단계 모션 — 고유 칸 배 미끄럼 — 원본 파일 이름 `penguin_stage3_moves.png`
 ```
 Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.

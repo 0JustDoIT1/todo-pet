@@ -8,6 +8,8 @@
 | `assets/pets/dog/stage1~3.png` | 같음, 원본 `dog_stage1~3.png` | 같음(1단계 움직임 칸의 바닥 효과선 제거) | 같음 |
 | `assets/pets/rabbit/stage1~3.png` | 같음, 원본 `rabbit_stage1~3.png` | 같음(1단계 움직임 칸의 효과선 제거) | 같음 |
 | `assets/pets/hamster·penguin/stage1~3.png` (2026-12-07) | ChatGPT 이미지 생성(OpenAI), 2026-12, 원본 `hamster_stage1~3.png`·`penguin_stage1~3.png`와 우울 칸 `_sad.png` | 고양이·강아지·토끼와 같은 방식(3×2 칸 분리 → 발 맞춤 → 64×64 축소 → 투명도 이진화, 우울 칸을 7번째로) | 같음 |
+| `assets/pets/<species>/stage1~3_moves.png` (모션 시트 15장, 2026-12-09) | ChatGPT 이미지 생성(OpenAI), 2026-12, 원본 `<species>_stage<N>_moves.png`(1536×1024, 2×2, 투명, 프롬프트 `docs/ART_PROMPTS.md` 12장) | `tool/art/pet_moves.py`: 2×2 칸 분리 → 칸마다 그림 영역으로 자르기 → 시트마다 배율 하나로 기본 시트 크기에 맞춤(64px를 넘는 칸만 더 줄임) → 면적 평균 축소 → 발을 칸 바닥·가로는 기본 칸 가운데에 → 투명도 이진화 → 256×64(잠·기지개·점프·고유 칸) | 같음 |
+| `assets/pets/<species>/stage1~3_moves_<색>.png` (모션 색상 45장, 2026-12-09) | 위 모션 시트에서 만듦(새로 생성하지 않음) | 색상 45장과 같은 방식(`tool/art/pet_skins.py`) | 같음 |
 | `assets/pets/<species>/stage1~3_<색>.png` (색상 45장: 고양이·강아지·토끼 27장, 햄스터·펭귄 18장, 2026-12-07) | 위 기본색 시트에서 만듦(새로 생성하지 않음) | Pillow 스크립트(`tool/art/`)로 털색만 바꿈: 털 픽셀(고양이·강아지는 털 hue 범위와 채도 높은 줄무늬, 토끼는 채도 낮고 밝은 흰 털, 햄스터는 털 hue 범위)을 원본 진한털·밝은털 사이 위치로 새 진한털·밝은털 색에 옮기고 밝기 비율을 유지. 외곽선·눈·볼터치·귀 속·땀방울·투명도는 그대로. 펭귄은 등 깃털(페리윙클 hue 범위)의 색조만 바꾸고 채도·밝기 비율을 유지(크림 배·부리·발은 그대로). 색 코드는 `docs/ART_PROMPTS.md` 11장 | 같음 |
 | `assets/food/basic·snack·special.png`, 같은 이름 `_s1`·`_s3` (9장) | ChatGPT 이미지 생성(OpenAI), 2026-12, 원본 `food_<등급>.png`·`_s1`·`_s3`(1254×1254, 투명) | 그림 영역 자르기 → 정사각형 맞춤(여백 4%) → 32×32 축소(면적 평균) → 투명도 이진화 | 같음 |
 | `assets/emotes/emotes.png` | 같음, 원본 `emotes.png`(1536×1024, 4×2) | 칸 분리 → 옆 칸에서 넘어온 조각 제거 → 칸마다 위와 같이 32×32 → 256×32 시트(1×8) | 같음 |

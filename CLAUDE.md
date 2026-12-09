@@ -112,7 +112,7 @@ firebase/firestore.rules: Firestore 보안 규칙 (콘솔에 붙여 넣어 게�
 lib/features/<home|todo|points|pet|shop|stats|onboarding|settings|notifications|home_widget|account>/{domain,data,ui}: 기능별 코드. domain은 순수 Dart (home_widget은 휴대폰 홈 화면 위젯, account는 로그인·클라우드 백업)
 test/: lib 구조를 따라간다
 android/, ios/: 플랫폼 폴더 (패키지명 com.justdoit.todopet). Android 홈 위젯은 kotlin/.../TodoPetWidgetProvider.kt + res/layout/todopet_widget.xml + res/xml/todopet_widget_info.xml
-assets/pets/<species>/stage<N>.png: 펫 시트 1×7 448×64 (표정 4 + 걷기 2 + 우울 1, 그림은 왼쪽을 봄. lib/features/pet/ui/pet_sprite.dart가 칸을 잘라 보여줌). 색상은 stage<N>_<색>.png (털색만 바꾼 시트, lib/features/pet/domain/pet_skins.dart)
+assets/pets/<species>/stage<N>.png: 펫 시트 1×7 448×64 (표정 4 + 걷기 2 + 우울 1, 그림은 왼쪽을 봄. lib/features/pet/ui/pet_sprite.dart가 칸을 잘라 보여줌). 색상은 stage<N>_<색>.png (털색만 바꾼 시트, lib/features/pet/domain/pet_skins.dart). 행동 패턴 모션 시트는 stage<N>_moves.png 1×4 256×64 (잠·기지개·점프·고유 칸, 색상은 stage<N>_moves_<색>.png)
 assets/food/<id>.png, <id>_s1.png, <id>_s3.png: 먹이 아이콘 32×32 (2단계·1단계·3단계 메뉴)
 assets/emotes/emotes.png: 감정 아이콘 시트 1×8 256×32
 assets/props/<id>.png: 소품 64×64, assets/items/freeze.png: 프리즈 32×32
