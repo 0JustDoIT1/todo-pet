@@ -105,6 +105,9 @@ class Pets extends Table {
 
   /// 입은 색상 id (v9, PRD 3.8). 비어 있으면 기본색.
   TextColumn get skinId => text().nullable()();
+
+  /// 성격 id (v13, PRD 3.18): active·calm·shy. 비어 있으면 처음 읽을 때 무작위로 정한다.
+  TextColumn get personality => text().nullable()();
 }
 
 /// 펫 이벤트 (v8, PRD 3.13). 일기장에 쓴다. 추가만 하고 수정·삭제하지 않는다.

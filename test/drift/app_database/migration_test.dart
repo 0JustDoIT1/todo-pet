@@ -16,6 +16,7 @@ import 'generated/schema_v9.dart' as v9;
 import 'generated/schema_v10.dart' as v10;
 import 'generated/schema_v11.dart' as v11;
 import 'generated/schema_v12.dart' as v12;
+import 'generated/schema_v13.dart' as v13;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -474,6 +475,53 @@ void main() {
           const v12.StreakFreezesData(date: '2026-12-07', usedAt: 1765100000),
         ]);
         expect(await newDb.select(newDb.foodStock).get(), isEmpty);
+      },
+    );
+  });
+
+  test('v12 → v13: 펫을 유지하고 성격은 비어 있음', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 12,
+      newVersion: 13,
+      createOld: v12.DatabaseAtV12.new,
+      createNew: v13.DatabaseAtV13.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) => batch.insert(
+        oldDb.pets,
+        const v12.PetsData(
+          id: 1,
+          speciesId: 'cat',
+          name: '냥이',
+          stage: 2,
+          exp: 60,
+          mood: 70,
+          hunger: 50,
+          lastUpdatedAt: 1765100000,
+          tapCount: 0,
+          favoriteFoodId: 'snack',
+          favoriteFoodKnown: 1,
+          favoriteBackgroundKnown: 0,
+          skinId: 'cat_black',
+        ),
+      ),
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.pets).get(), [
+          const v13.PetsData(
+            id: 1,
+            speciesId: 'cat',
+            name: '냥이',
+            stage: 2,
+            exp: 60,
+            mood: 70,
+            hunger: 50,
+            lastUpdatedAt: 1765100000,
+            tapCount: 0,
+            favoriteFoodId: 'snack',
+            favoriteFoodKnown: 1,
+            favoriteBackgroundKnown: 0,
+            skinId: 'cat_black',
+          ),
+        ]);
       },
     );
   });
