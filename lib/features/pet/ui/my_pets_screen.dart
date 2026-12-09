@@ -10,6 +10,7 @@ import '../../../core/ui/app_theme.dart';
 import '../../../core/ui/main_tab.dart';
 import '../data/pet_service.dart';
 import '../../shop/domain/shop_items.dart';
+import '../domain/behavior_rules.dart';
 import '../domain/foods.dart';
 import '../domain/pet_rules.dart';
 import '../domain/pet_skins.dart';
@@ -171,6 +172,13 @@ class _PetCardState extends ConsumerState<_PetCard> {
                           color: palette.cardHighest,
                           textColor: palette.inkSoft,
                         ),
+                        // 성격 (PRD 3.18)
+                        if (Personality.byId(pet.personality) case final p?)
+                          _Pill(
+                            p.label,
+                            color: palette.sageSoft,
+                            textColor: palette.ink,
+                          ),
                         if (PetRules.bondLevel(pet.exp) > 0)
                           _BondBadge(level: PetRules.bondLevel(pet.exp)),
                         if (active) const _ActiveBadge(),
@@ -312,18 +320,21 @@ class _PetCardState extends ConsumerState<_PetCard> {
                       ),
                     ),
                   ),
-                  if (!active) ...[
-                    vline(),
-                    Expanded(
-                      child: FilledButton.tonal(
-                        onPressed: () => _switch(context, ref, pet),
-                        child: const Text('함께하기'),
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
+            // 함께하기는 아래 넓은 버튼 (한 줄에 셋을 두면 글자가 줄바꿈된다)
+            if (!active)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: FilledButton.tonal(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(46),
+                  ),
+                  onPressed: () => _switch(context, ref, pet),
+                  child: const Text('함께하기'),
+                ),
+              ),
           ],
         ],
       ),
@@ -482,7 +493,7 @@ class _StatColumn extends StatelessWidget {
   }
 }
 
-/// 작은 둥근 꼬리표 (단계).
+/// 작은 둥근 꼬리표 (단계·성격).
 class _Pill extends StatelessWidget {
   const _Pill(this.text, {required this.color, required this.textColor});
 

@@ -16,6 +16,7 @@ import '../../../core/text/josa.dart';
 import '../../account/data/cloud_backup_service.dart';
 import '../../account/ui/account_section.dart';
 import '../../pet/data/pet_service.dart';
+import '../../pet/domain/behavior_rules.dart';
 import '../../pet/domain/pet_rules.dart';
 import '../../pet/domain/foods.dart';
 import '../../pet/domain/pet_expression_rules.dart';
@@ -77,6 +78,13 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
   Timer? _idleTimer;
   final _random = math.Random();
   int _jump = 0;
+
+  /// 먹이를 줄 때(배부름 모션), 오늘 할 일을 다 끝냈을 때(축하 모션) 올린다 (PRD 3.18).
+  int _full = 0;
+  int _celebrate = 0;
+
+  /// 축하 모션을 보낸 날. 하루 한 번만 보낸다.
+  String? _celebratedDate;
   bool _decorating = false;
 
   /// 꾸미는 중 옮기고 있는 소품. 있으면 패널을 숨기고 그 소품만 끌 수 있다.
@@ -235,7 +243,10 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
     final result = await feedPet(context, ref, food);
     if (result == null || !mounted) return;
     _lastInteraction = DateTime.now();
-    setState(() => _jump++);
+    setState(() {
+      _jump++;
+      _full++;
+    });
     _showEmote(
       result.grewUp
           ? EmoteTrigger.grewUp
@@ -282,6 +293,20 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
     }
   }
 
+  /// 오늘 할 일이 있고 모두 끝냈으면 하루 한 번 축하 모션을 보낸다 (PRD 3.18).
+  void _watchCelebrate() {
+    final todos = ref.watch(todayTodosProvider).value;
+    if (todos == null || todos.isEmpty || !todos.every((t) => t.isCompleted)) {
+      return;
+    }
+    final today = dateKey(ref.read(nowProvider)());
+    if (_celebratedDate == today) return;
+    _celebratedDate = today;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _celebrate++);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final pet = ref.watch(activePetProvider);
@@ -290,6 +315,7 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
         ref.watch(equippedBackgroundProvider).value ?? defaultBackgroundId;
     // 낮밤 (PRD 3.14). 1분마다 펫을 다시 읽을 때 함께 다시 그려 시간대가 바뀐다.
     final tint = dayTint(DayPhaseRules.at(ref.watch(nowProvider)()));
+    _watchCelebrate();
 
     return Scaffold(
       body: SafeArea(
@@ -459,6 +485,12 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
                 skinId: view.pet.skinId,
                 bondLevel: PetRules.bondLevel(view.pet.exp),
                 expression: view.expression,
+                personality: Personality.byId(view.pet.personality),
+                moodValue: view.stats.moodValue,
+                isNight:
+                    DayPhaseRules.at(ref.read(nowProvider)()) == DayPhase.night,
+                fullSignal: _full,
+                celebrateSignal: _celebrate,
                 jumpSignal: _jump,
                 emote: _emote,
                 emoteSignal: _emoteSignal,

@@ -163,6 +163,12 @@ class BackupService {
       // v12: 먹이 보관. 예전 파일은 가진 먹이 없이 시작한다.
       tables.putIfAbsent('food_stock', () => <Object>[]);
     }
+    if (from < 13) {
+      // v13: 펫 성격. 비워 두면 앱을 열 때 정한다.
+      for (final row in tables['pets'] as List) {
+        (row as Map<String, dynamic>).putIfAbsent('personality', () => null);
+      }
+    }
   }
 
   /// 지금 데이터를 모두 지우고 [backup]으로 바꾼다. 한 트랜잭션이라 중간에 실패하면

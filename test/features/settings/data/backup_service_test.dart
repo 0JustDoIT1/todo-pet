@@ -261,6 +261,24 @@ void main() {
     expect(await target.select(target.pets).get(), hasLength(1));
   });
 
+  test('v12 앱에서 내보낸 파일도 받고, 성격은 비워 둔다', () async {
+    await fill(source, petName: '나비');
+    final json =
+        jsonDecode(await BackupService(source).exportJson(now()))
+            as Map<String, dynamic>;
+    // v12 파일 모양: 펫에 성격 키가 없다
+    json['schemaVersion'] = 12;
+    for (final pet in (json['tables'] as Map)['pets'] as List) {
+      (pet as Map<String, dynamic>).remove('personality');
+    }
+
+    final service = BackupService(target);
+    await service.restore(service.parse(jsonEncode(json)));
+
+    final pet = await target.select(target.pets).getSingle();
+    expect(pet.personality, isNull);
+  });
+
   test('v5보다 오래된 파일은 이 앱 파일로 보지 않는다', () async {
     final json =
         jsonDecode(await BackupService(source).exportJson(now()))

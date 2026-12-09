@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../../core/ui/app_theme.dart';
+import '../domain/behavior_rules.dart';
 import '../domain/pet_expression_rules.dart';
 import '../domain/pet_rules.dart';
 import '../domain/prop_play_rules.dart';
@@ -18,6 +19,10 @@ import 'pet_sprite.dart';
 /// - 멈춰 있다가 가끔 [props] 중 하나에 걸어가 소품마다 정한 행동을 한다 (PRD 3.15).
 /// - 단짝 보상 (PRD 3.7): [bondLevel] 1(친한 친구)부터 탭하면 가끔 빙글,
 ///   2(단짝)는 가끔 혼자 기쁨 춤(점프 + 빙글 + 반짝임).
+/// - 행동 패턴 (PRD 3.18): 멈춰 있을 때 상태(신남·차분·졸림)에 따라 펫마다 정한 모션,
+///   [fullSignal]이 바뀌면(먹이) 1분 안에 배부름 모션 한 번, [celebrateSignal]이 바뀌면
+///   (오늘 할 일을 다 끝냄) 축하 모션 한 번. [personality]에 따라 빠르기·쉬는 시간·
+///   가는 곳·탭 반응이 다르다.
 class PetRoamer extends StatefulWidget {
   const PetRoamer({
     super.key,
@@ -32,7 +37,22 @@ class PetRoamer extends StatefulWidget {
     this.propSize = 72,
     this.skinId,
     this.bondLevel = 0,
+    this.personality,
+    this.moodValue = 70,
+    this.isNight = false,
+    this.fullSignal = 0,
+    this.celebrateSignal = 0,
   });
+
+  final Personality? personality;
+
+  /// 지금 기분 (0~100). 신남·차분 모션을 고르는 기준.
+  final int moodValue;
+
+  /// 밤(19~05시)이면 졸림 모션, 걸음도 느리게.
+  final bool isNight;
+  final int fullSignal;
+  final int celebrateSignal;
 
   final String speciesId;
   final String? skinId;
@@ -73,7 +93,23 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     vsync: this,
     duration: const Duration(milliseconds: 1800),
   );
+  late final AnimationController _moveCtl = AnimationController(vsync: this)
+    ..addStatusListener((status) {
+      if (status == AnimationStatus.completed && mounted) {
+        setState(() => _move = null);
+        _pauseUntil = _last + const Duration(milliseconds: 600);
+      }
+    });
   late final Timer _blinkTimer;
+
+  // 행동 패턴 (PRD 3.18)
+  /// 지금 하는 모션. 끝나면 null.
+  PetMove? _move;
+
+  /// 다음에 멈출 때 축하·배부름 모션을 할지.
+  bool _celebratePending = false;
+  bool _fullPending = false;
+  Duration _fullUntil = Duration.zero;
 
   /// 영역 안 위치 (0~1 비율). 펫 그림의 왼쪽 위 기준.
   Offset _pos = const Offset(0.45, 0.4);
@@ -122,12 +158,26 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
   @override
   void didUpdateWidget(PetRoamer old) {
     super.didUpdateWidget(old);
+    if (old.fullSignal != widget.fullSignal) {
+      _fullPending = true;
+      _fullUntil = _last + BehaviorRules.fullWindow;
+    }
+    if (old.celebrateSignal != widget.celebrateSignal) {
+      _celebratePending = true;
+    }
     if (old.jumpSignal != widget.jumpSignal) {
       // 행동 중에도 탭하면 바로 반응한다.
       _walking = false;
       _goingTo = null;
       _playing = null;
+      _stopMove();
       _pauseUntil = _last + const Duration(milliseconds: 1500);
+      // 수줍은 펫은 탭받으면(먹이가 아닐 때) 부끄러워 떤다.
+      if (widget.personality == Personality.shy &&
+          old.fullSignal == widget.fullSignal) {
+        _startMove(PetMove.shyShiver, null);
+        return;
+      }
       _jump.forward(from: 0);
       // 친한 친구부터는 가끔 빙글 돈다.
       if (widget.bondLevel >= 1 && _random.nextDouble() < _bondSpinChance) {
@@ -149,6 +199,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     _ticker.dispose();
     _jump.dispose();
     _spin.dispose();
+    _moveCtl.dispose();
     _emotePop.dispose();
     _blinkTimer.cancel();
     _cheerTimer?.cancel();
@@ -168,11 +219,81 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     });
   }
 
+  void _startMove(PetMove move, BehaviorMood? mood) {
+    setState(() => _move = move);
+    _moveCtl
+      ..duration = Duration(milliseconds: BehaviorRules.durationMs(move))
+      ..forward(from: 0);
+    if (mood != null) {
+      final emote = BehaviorRules.emoteFor(mood, widget.stage);
+      if (emote != null) _popOwnEmote(emote);
+    }
+  }
+
+  void _stopMove() {
+    if (_move == null) return;
+    _moveCtl.stop();
+    _move = null;
+  }
+
+  /// 멈춰 있을 때 할 모션을 고른다. 할 게 없으면 null.
+  (PetMove, BehaviorMood)? _pickMove() {
+    if (!PropPlayRules.canPlay(widget.expression)) return null;
+    PetMove pick(BehaviorMood mood) {
+      final list = BehaviorRules.movesFor(widget.speciesId, mood);
+      return list[_random.nextInt(list.length)];
+    }
+
+    if (_celebratePending) {
+      _celebratePending = false;
+      if (BehaviorRules.unlocked(BehaviorMood.celebrate, widget.stage)) {
+        return (pick(BehaviorMood.celebrate), BehaviorMood.celebrate);
+      }
+    }
+    if (_fullPending) {
+      _fullPending = false;
+      if (_last < _fullUntil) {
+        return (pick(BehaviorMood.full), BehaviorMood.full);
+      }
+    }
+    final mood = BehaviorRules.idleMood(
+      expression: widget.expression,
+      moodValue: widget.moodValue,
+      isNight: widget.isNight,
+      stage: widget.stage,
+    );
+    if (mood != null &&
+        _random.nextDouble() <
+            BehaviorRules.chance(
+              mood: mood,
+              stage: widget.stage,
+              personality: widget.personality,
+            )) {
+      return (pick(mood), mood);
+    }
+    // 느긋한 펫은 낮에도 가끔 존다.
+    if (widget.personality == Personality.calm &&
+        !widget.isNight &&
+        _random.nextDouble() < BehaviorRules.calmDayDozeChance) {
+      return (pick(BehaviorMood.sleepy), BehaviorMood.sleepy);
+    }
+    return null;
+  }
+
   void _tick(Duration elapsed) {
     final dtMs = (elapsed - _last).inMicroseconds / 1000;
     _last = elapsed;
     if (_area.isEmpty) return;
     final m = _motion;
+    // 모션 중에는 그 자리에 있다. 배고파지면 멈춘다.
+    if (_move != null) {
+      if (!m.roams) setState(_stopMove);
+      return;
+    }
+    final personality = widget.personality;
+    final speedFactor =
+        BehaviorRules.speedFactor(personality) * (widget.isNight ? 0.7 : 1);
+    final pauseFactor = BehaviorRules.pauseFactor(personality);
 
     if (!m.roams) {
       // 배고프면 그 자리에 멈춰서 기다린다(먹이를 주면 다시 돌아다닌다).
@@ -189,7 +310,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
       // 영역 너비 기준 속도로 목표까지 걷는다(세로도 같은 실제 속도).
       final delta = _target - _pos;
       final px = Offset(delta.dx * _area.width, delta.dy * _area.height);
-      final step = m.speed * _area.width * dtMs / 1000;
+      final step = m.speed * speedFactor * _area.width * dtMs / 1000;
       if (px.distance <= step) {
         _pos = _target;
         _walking = false;
@@ -201,7 +322,10 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
             elapsed +
             Duration(
               milliseconds:
-                  m.pauseMinMs + _random.nextInt(m.pauseMaxMs - m.pauseMinMs),
+                  ((m.pauseMinMs +
+                              _random.nextInt(m.pauseMaxMs - m.pauseMinMs)) *
+                          pauseFactor)
+                      .round(),
             );
         // 3단계는 멈출 때 가끔 점프나 빙글.
         if (m.tricks && _random.nextDouble() < 0.3) {
@@ -217,6 +341,12 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
       }
       setState(() {});
     } else if (elapsed >= _pauseUntil && !_jump.isAnimating) {
+      // 상태·성격에 따른 모션 (PRD 3.18)
+      final next = _pickMove();
+      if (next != null) {
+        _startMove(next.$1, next.$2);
+        return;
+      }
       // 단짝은 가끔 그 자리에서 기쁨 춤을 춘다. 배고프거나 우울하면 안 한다.
       if (widget.bondLevel >= 2 &&
           PropPlayRules.canPlay(widget.expression) &&
@@ -251,8 +381,19 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
           return;
         }
       }
+      // 수줍은 펫은 방 가장자리 쪽으로 자주 간다.
+      final toEdge =
+          personality == Personality.shy &&
+          _random.nextDouble() < BehaviorRules.shyEdgeChance;
       _target = Offset(
-        (_pos.dx + (_random.nextDouble() * 2 - 1) * m.maxStep).clamp(0, 1),
+        toEdge
+            ? (_random.nextBool()
+                  ? _random.nextDouble() * 0.15
+                  : 0.85 + _random.nextDouble() * 0.15)
+            : (_pos.dx + (_random.nextDouble() * 2 - 1) * m.maxStep).clamp(
+                0,
+                1,
+              ),
         (_pos.dy + (_random.nextDouble() * 2 - 1) * m.maxStep).clamp(0, 1),
       );
       if ((_target - _pos).distance > 0.03) {
@@ -356,6 +497,21 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
   }
 
   SpriteCell get _cell {
+    if (_move case final move?) {
+      switch (BehaviorRules.pose(move, _moveCtl.value).face) {
+        case MoveFace.happy:
+          return SpriteCell.happy;
+        case MoveFace.blink:
+          return SpriteCell.blink;
+        case MoveFace.walk:
+          final ms = _moveCtl.value * BehaviorRules.durationMs(move);
+          return (ms ~/ (_motion.stepMs * 0.6)).isEven
+              ? SpriteCell.walk1
+              : SpriteCell.walk2;
+        case MoveFace.neutral:
+          return SpriteCell.neutral;
+      }
+    }
     if (_cheering) return SpriteCell.happy;
     if (_playing != null && !_walking) {
       return switch (_playing!) {
@@ -400,7 +556,12 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
                 onTap: widget.onTap,
                 behavior: HitTestBehavior.opaque,
                 child: AnimatedBuilder(
-                  animation: Listenable.merge([_jump, _spin, _emotePop]),
+                  animation: Listenable.merge([
+                    _jump,
+                    _spin,
+                    _emotePop,
+                    _moveCtl,
+                  ]),
                   builder: (context, _) => _buildPet(size),
                 ),
               ),
@@ -418,8 +579,15 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     final hop = _walking
         ? -(math.sin(_walkClockMs / _motion.stepMs * math.pi)).abs() * 2
         : 0.0;
-    final breathe = _walking ? 1.0 : 1 + math.sin(t * math.pi * 1.25) * 0.025;
-    final jump = math.sin(_jump.value * math.pi) * -size * 0.35;
+    // 모션 중 자세 (PRD 3.18). 모션이 없으면 원래 자세.
+    final pose = _move == null
+        ? const MovePose()
+        : BehaviorRules.pose(_move!, _moveCtl.value);
+    final breathe = _walking || _move != null
+        ? 1.0
+        : 1 + math.sin(t * math.pi * 1.25) * 0.025;
+    final jump =
+        math.sin(_jump.value * math.pi) * -size * 0.35 + pose.dy * size;
     // 몸이 뜰수록 그림자가 작아진다.
     final lift = ((hop + jump).abs() / (size * 0.35)).clamp(0.0, 1.0);
     final emoteT = _emotePop.value;
@@ -433,6 +601,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
         // 바닥 그림자
         Positioned(
           bottom: 0,
+          left: (size - size * 0.6 * (1 - lift * 0.4)) / 2 + pose.dx * size,
           child: Container(
             width: size * 0.6 * (1 - lift * 0.4),
             height: size * 0.12 * (1 - lift * 0.4),
@@ -447,16 +616,16 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
         Positioned(
           bottom: size * 0.04,
           child: Transform.translate(
-            offset: Offset(0, hop + jump),
+            offset: Offset(pose.dx * size, hop + jump),
             child: Transform.scale(
-              scaleX: 2 - breathe,
-              scaleY: breathe,
+              scaleX: (2 - breathe) * pose.scaleX,
+              scaleY: breathe * pose.scaleY,
               alignment: Alignment.bottomCenter,
               child: Transform.rotate(
-                angle: _spin.value * 2 * math.pi,
+                angle: _spin.value * 2 * math.pi + pose.angle,
                 child: Transform.flip(
                   // 그림이 보는 방향과 가는 방향이 다를 때만 뒤집는다.
-                  flipX: _facingLeft != petArtFacesLeft,
+                  flipX: (_facingLeft != petArtFacesLeft) != pose.flip,
                   child: PetSprite(
                     speciesId: widget.speciesId,
                     stage: widget.stage,
@@ -472,11 +641,14 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
         if (showEmote)
           Positioned(
             bottom: size + 4 + jump.abs() * 0.5,
-            child: Opacity(
-              opacity: emoteT < 0.8 ? 1 : (1 - emoteT) / 0.2,
-              child: Transform.scale(
-                scale: emoteT < 0.15 ? emoteT / 0.15 : 1,
-                child: EmoteIcon(emote),
+            child: Transform.translate(
+              offset: Offset(pose.dx * size, 0),
+              child: Opacity(
+                opacity: emoteT < 0.8 ? 1 : (1 - emoteT) / 0.2,
+                child: Transform.scale(
+                  scale: emoteT < 0.15 ? emoteT / 0.15 : 1,
+                  child: EmoteIcon(emote),
+                ),
               ),
             ),
           ),

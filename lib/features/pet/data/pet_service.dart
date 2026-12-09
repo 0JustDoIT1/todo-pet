@@ -11,6 +11,7 @@ import '../../../core/error/app_exception.dart';
 import '../../points/data/point_service.dart';
 import '../../points/domain/point_reason.dart';
 import '../../shop/domain/shop_items.dart';
+import '../domain/behavior_rules.dart';
 import '../domain/foods.dart';
 import '../domain/pet_event_kind.dart';
 import '../domain/pet_rules.dart';
@@ -64,20 +65,36 @@ TastePicker randomTaste([Random? random]) {
   );
 }
 
-/// 펫 생성·먹이·탭·교체·취향 (PRD 3.3, 3.12).
+/// 새 펫의 성격 고르기 (PRD 3.18). 테스트에서 바꿔 끼운다.
+typedef PersonalityPicker = Personality Function();
+
+/// 무작위 성격.
+PersonalityPicker randomPersonality([Random? random]) {
+  final r = random ?? Random();
+  return () => BehaviorRules.pickPersonality(r);
+}
+
+/// 펫 생성·먹이·탭·교체·취향·성격 (PRD 3.3, 3.12, 3.18).
 /// 입양·성장·취향 발견·먹이는 일기장용 펫 이벤트로 남긴다 (PRD 3.13).
 /// 배고픔·기분은 읽을 때 계산하고, 값이 바뀌는 동작에서만 저장한다.
 /// 기분 감소는 장착한 배경이 좋아하는 배경이면 줄어들므로, 배경을 바꾸기 전에
 /// [checkpointActive]로 지금 수치를 저장한다.
 /// pets.exp 컬럼은 애정도로 쓴다.
 class PetService {
-  PetService(this._db, this._points, this._now, [TastePicker? pickTaste])
-    : _pickTaste = pickTaste ?? randomTaste();
+  PetService(
+    this._db,
+    this._points,
+    this._now, [
+    TastePicker? pickTaste,
+    PersonalityPicker? pickPersonality,
+  ]) : _pickTaste = pickTaste ?? randomTaste(),
+       _pickPersonality = pickPersonality ?? randomPersonality();
 
   final AppDatabase _db;
   final PointService _points;
   final DateTime Function() _now;
   final TastePicker _pickTaste;
+  final PersonalityPicker _pickPersonality;
 
   /// 펫을 만든다(온보딩 선택·입양). 활성 펫이 없으면 활성으로 정한다.
   Future<int> create({required String speciesId, required String name}) =>
@@ -101,6 +118,7 @@ class PetService {
                 lastUpdatedAt: _now(),
                 favoriteFoodId: Value(taste.foodId),
                 favoriteBackgroundId: Value(taste.backgroundId),
+                personality: Value(_pickPersonality().name),
               ),
             );
         await _event(id, PetEventKind.adopted);
@@ -339,23 +357,30 @@ class PetService {
   Future<PetView> _view(Pet pet) async =>
       PetView(pet: pet, stats: await _current(pet));
 
-  /// 취향이 비어 있으면(v7 전에 입양한 펫) 무작위로 정해 저장한다 (PRD 3.12).
+  /// 취향(v7 전에 입양한 펫)이나 성격(v13 전에 입양한 펫)이 비어 있으면
+  /// 무작위로 정해 저장한다 (PRD 3.12, 3.18).
   Future<Pet> _withTaste(Pet pet) async {
-    if (pet.favoriteFoodId != null && pet.favoriteBackgroundId != null) {
+    if (pet.favoriteFoodId != null &&
+        pet.favoriteBackgroundId != null &&
+        Personality.byId(pet.personality) != null) {
       return pet;
     }
     final taste = _pickTaste();
     final food = pet.favoriteFoodId ?? taste.foodId;
     final background = pet.favoriteBackgroundId ?? taste.backgroundId;
+    final personality =
+        Personality.byId(pet.personality)?.name ?? _pickPersonality().name;
     await (_db.update(_db.pets)..where((p) => p.id.equals(pet.id))).write(
       PetsCompanion(
         favoriteFoodId: Value(food),
         favoriteBackgroundId: Value(background),
+        personality: Value(personality),
       ),
     );
     return pet.copyWith(
       favoriteFoodId: Value(food),
       favoriteBackgroundId: Value(background),
+      personality: Value(personality),
     );
   }
 
