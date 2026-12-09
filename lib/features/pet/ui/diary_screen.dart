@@ -4,12 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/date/date_key.dart';
 import '../../../core/date/now_provider.dart';
 import '../../../core/ui/app_theme.dart';
-import '../../../core/text/josa.dart';
 import '../../../core/ui/decor.dart';
 import '../data/diary_service.dart';
 import '../../../core/db/app_database.dart';
 import '../domain/diary_rules.dart';
 import '../domain/pet_expression_rules.dart';
+import 'paw_print.dart';
 import 'pet_sprite.dart';
 
 /// 펫 한 마리의 일기 (PRD 3.13). 열 때마다 기록으로 새로 만든다.
@@ -50,12 +50,8 @@ class DiaryScreen extends ConsumerWidget {
                 data: (days) => days.isEmpty
                     ? _Empty(pet: pet)
                     : ListView(
-                        padding: const EdgeInsets.fromLTRB(12, 0, 16, 32),
+                        padding: const EdgeInsets.fromLTRB(12, 12, 16, 32),
                         children: [
-                          Center(
-                            child: _Ribbon('${Josa.and(pet.name)} 함께한 순간들'),
-                          ),
-                          const SizedBox(height: 18),
                           for (final (i, day) in days.indexed)
                             _TimelineItem(
                               first: i == 0,
@@ -67,34 +63,6 @@ class DiaryScreen extends ConsumerWidget {
               ),
         ],
       ),
-    );
-  }
-}
-
-/// 제목 아래 연두 리본: 양옆 발바닥.
-class _Ribbon extends StatelessWidget {
-  const _Ribbon(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 8,
-      children: [
-        Icon(Icons.pets, size: 18, color: palette.sage),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-          decoration: BoxDecoration(
-            color: palette.sageSoft,
-            borderRadius: BorderRadius.circular(6),
-          ),
-          child: Text(text, style: Theme.of(context).textTheme.titleSmall),
-        ),
-        Icon(Icons.pets, size: 18, color: palette.sage),
-      ],
     );
   }
 }
@@ -158,7 +126,8 @@ class _TimelinePainter extends CustomPainter {
   final bool first;
   final bool last;
 
-  static const _dotY = 34.0;
+  /// 날짜 꼬리표 가운데 높이 (카드 위 여백 12 + 꼬리표 절반).
+  static const _dotY = 27.0;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -180,7 +149,8 @@ class _TimelinePainter extends CustomPainter {
       old.line != line || old.first != first || old.last != last;
 }
 
-/// 하루치 일기 카드: 달력 아이콘 날짜 꼬리표, 오른쪽 위 펫 얼굴 도장(특별한 날은 기쁜 얼굴),
+/// 하루치 일기 카드: 달력 아이콘 날짜 꼬리표, 오른쪽에 그 펫 계열 도트 발자국 도장
+/// (특별한 날은 진한 분홍),
 /// 문장마다 도트 아이콘과 가는 세로선.
 class _DayCard extends StatelessWidget {
   const _DayCard({required this.day, required this.today, required this.pet});
@@ -203,7 +173,7 @@ class _DayCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final palette = context.palette;
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
         color: palette.paper,
         borderRadius: BorderRadius.circular(20),
@@ -221,13 +191,11 @@ class _DayCard extends StatelessWidget {
         spacing: 8,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Align(
-                  alignment: Alignment.topLeft,
+                  alignment: Alignment.centerLeft,
                   child: Container(
-                    margin: const EdgeInsets.only(top: 6),
                     padding: const EdgeInsets.fromLTRB(10, 5, 14, 5),
                     decoration: BoxDecoration(
                       color: palette.sageSoft,
@@ -255,26 +223,10 @@ class _DayCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Transform.rotate(
-                angle: -0.1,
-                child: Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: palette.pinkSoft,
-                    border: Border.all(
-                      color: palette.pink.withValues(alpha: 0.5),
-                      width: 2,
-                    ),
-                  ),
-                  padding: const EdgeInsets.all(2),
-                  child: PetSprite(
-                    speciesId: pet.speciesId,
-                    stage: pet.stage,
-                    skinId: pet.skinId,
-                    cell: day.special ? SpriteCell.happy : SpriteCell.neutral,
-                    size: 52,
-                  ),
-                ),
+              PawPrint(
+                speciesId: pet.speciesId,
+                size: 28,
+                color: palette.pink.withValues(alpha: day.special ? 0.9 : 0.5),
               ),
             ],
           ),
