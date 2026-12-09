@@ -58,6 +58,8 @@ class DiaryService {
 
     final byDate = <String, List<PetEvent>>{};
     for (final e in events) {
+      // 축하 이벤트는 하루 한 번 표시용이라 일기에 쓰지 않는다
+      if (e.kind == PetEventKind.celebrated) continue;
       if (inRange(e.date)) (byDate[e.date] ??= []).add(e);
     }
 

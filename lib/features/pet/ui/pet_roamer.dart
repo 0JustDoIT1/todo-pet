@@ -124,6 +124,9 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
   Timer? _cheerTimer;
   Size _area = Size.zero;
 
+  /// 펫 칸 위의 감정 아이콘 자리.
+  static const _emoteSpace = 44.0;
+
   // 소품 상호작용 (PRD 3.15)
   /// 걸어가는 중인 소품.
   PropSpot? _goingTo;
@@ -459,7 +462,10 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
 
   /// 소품 그림의 화면 위치(영역 안 좌표).
   Rect _propRect(PropSpot spot) {
-    final full = Size(_area.width + _motion.size, _area.height + _motion.size);
+    final full = Size(
+      _area.width + _motion.size,
+      _area.height + _motion.size + _emoteSpace,
+    );
     final s = widget.propSize;
     return Rect.fromLTWH(
       spot.pos.dx * math.max(1, full.width - s),
@@ -473,8 +479,8 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
   Offset _standPoint(PropSpot spot, PropAction action) {
     final size = _motion.size;
     final prop = _propRect(spot);
-    // 펫 칸 안에서 발은 맨 아래에서 조금 위(그림자 자리), 칸 위로는 감정 아이콘 자리 44dp
-    double topForFeet(double feetY) => feetY - size - 44 + size * 0.04;
+    // 펫 칸 안에서 발은 맨 아래에서 조금 위(그림자 자리), 칸 위로는 감정 아이콘 자리
+    double topForFeet(double feetY) => feetY - size - _emoteSpace + size * 0.04;
     double left;
     double top;
     if (action == PropAction.rest) {
@@ -564,10 +570,12 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     final size = _motion.size;
     return LayoutBuilder(
       builder: (context, constraints) {
-        // 펫 그림이 영역 밖으로 나가지 않게, 움직일 수 있는 범위는 영역에서 펫 크기를 뺀 만큼.
+        // 펫 그림이 영역 밖으로 나가지 않게, 움직일 수 있는 범위는 영역에서 펫 칸
+        // (펫 크기, 세로는 위 감정 아이콘 자리 포함)을 뺀 만큼. 그래야 맨 아래에서도
+        // 발이 영역 안에 있어 아래 '오늘 할 일' 줄 뒤로 들어가지 않는다.
         _area = Size(
           math.max(0, constraints.maxWidth - size),
-          math.max(0, constraints.maxHeight - size),
+          math.max(0, constraints.maxHeight - size - _emoteSpace),
         );
         return Stack(
           clipBehavior: Clip.none,
@@ -576,7 +584,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
               left: _pos.dx * _area.width,
               top: _pos.dy * _area.height,
               width: size,
-              height: size + 44,
+              height: size + _emoteSpace,
               child: GestureDetector(
                 onTap: widget.onTap,
                 behavior: HitTestBehavior.opaque,

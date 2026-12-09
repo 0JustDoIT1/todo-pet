@@ -284,6 +284,25 @@ class PetService {
     return await discoverFavoriteBackground() != null;
   });
 
+  /// 오늘 아직 축하하지 않았으면 활성 펫에 축하 이벤트를 남기고 true (PRD 3.18).
+  /// 오늘 이미 축하했거나(어느 펫이든) 활성 펫이 없으면 false.
+  Future<bool> celebrateToday() => _db.transaction(() async {
+    final id = (await _profile()).activePetId;
+    if (id == null) return false;
+    final done =
+        await (_db.select(_db.petEvents)
+              ..where(
+                (e) =>
+                    e.kind.equalsValue(PetEventKind.celebrated) &
+                    e.date.equals(dateKey(_now())),
+              )
+              ..limit(1))
+            .getSingleOrNull();
+    if (done != null) return false;
+    await _event(id, PetEventKind.celebrated);
+    return true;
+  });
+
   /// 활성 펫의 지금 수치를 저장한다. 배경을 바꾸기 직전에 불러, 바꾸기 전까지의
   /// 기분 감소를 그때 배경 기준으로 확정한다 (PRD 3.12).
   Future<void> checkpointActive() async {

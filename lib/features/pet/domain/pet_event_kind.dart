@@ -17,4 +17,8 @@ enum PetEventKind {
 
   /// 단짝 보상 단계에 오름 (Phase 3). value = 1 친한 친구, 2 단짝
   bonded,
+
+  /// 오늘 할 일을 모두 끝내 축하 모션을 보냄 (Phase 4, PRD 3.18). value 없음.
+  /// 하루 한 번만 보내려고 남긴다(앱을 다시 켜도). 일기 문장에는 쓰지 않는다.
+  celebrated,
 }

@@ -294,7 +294,10 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
   }
 
   /// 오늘 할 일이 있고 모두 끝냈으면 하루 한 번 축하 모션을 보낸다 (PRD 3.18).
+  /// 보냈다는 기록은 펫 이벤트로 남겨 앱을 다시 켜도 같은 날 또 보내지 않는다.
   void _watchCelebrate() {
+    // 펫이 방에 올라온 뒤에만 보낸다. 펫보다 먼저 보내면 펫 위젯이 생기기 전이라 신호를 놓친다.
+    if (ref.watch(activePetProvider).value == null) return;
     final todos = ref.watch(todayTodosProvider).value;
     if (todos == null || todos.isEmpty || !todos.every((t) => t.isCompleted)) {
       return;
@@ -302,8 +305,9 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
     final today = dateKey(ref.read(nowProvider)());
     if (_celebratedDate == today) return;
     _celebratedDate = today;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() => _celebrate++);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final first = await ref.read(petServiceProvider).celebrateToday();
+      if (first && mounted) setState(() => _celebrate++);
     });
   }
 
