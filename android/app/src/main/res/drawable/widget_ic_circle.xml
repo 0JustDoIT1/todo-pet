@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 홈 위젯 남은 할 일 표시: 빈 동그라미 (ink). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp" android:height="16dp"
+    android:viewportWidth="16" android:viewportHeight="16">
+    <path android:strokeColor="#5B4037" android:strokeWidth="1.6"
+        android:pathData="M8,1.8 A6.2,6.2 0 1,1 7.99,1.8 Z" />
+</vector>

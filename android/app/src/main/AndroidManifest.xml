@@ -26,6 +26,12 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- 홈 위젯 '+ 할 일' 주소(todopet://add-todo)를 Flutter가 화면 이동으로 받아 앱 화면을 하나 더 쌓지 않게 끈다.
+                 주소는 home_widget이 받아 lib/features/home_widget/ui/widget_launch_listener.dart에서 처리한다. -->
+            <meta-data
+              android:name="flutter_deeplinking_enabled"
+              android:value="false"
+              />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>

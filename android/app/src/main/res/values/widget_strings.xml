@@ -3,10 +3,11 @@
 <resources>
     <string name="app_name_widget">투두펫</string>
     <string name="widget_description">펫과 오늘 할 일을 홈 화면에서 봐요</string>
-    <string name="widget_header">오늘 할 일</string>
-    <string name="widget_header_count">오늘 할 일 %1$d/%2$d</string>
-    <string name="widget_no_pet">앱을 열어 펫을 만나 보세요</string>
-    <string name="widget_open_app">앱을 열면 오늘 할 일이 보여요</string>
-    <string name="widget_empty">오늘 할 일이 없어요</string>
-    <string name="widget_all_done">오늘 할 일을 다 했어요!</string>
+    <string name="widget_add">+ 할 일</string>
+    <string name="widget_date">%1$d월 %2$d일</string>
+    <string name="widget_count">%1$d / %2$d 완료</string>
+    <string name="widget_no_pet">앱을 열어\n펫을 만나 보세요</string>
+    <string name="widget_open_app">앱을 열면\n오늘 할 일이 보여요</string>
+    <string name="widget_empty">오늘은 할 일이\n없어요</string>
+    <string name="widget_empty_sub">새 할 일을 적고\n함께 시작해요</string>
 </resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 홈 위젯 끝낸 할 일 표시: 연두 동그라미 + 흰 체크 (sage). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp" android:height="16dp"
+    android:viewportWidth="16" android:viewportHeight="16">
+    <path android:fillColor="#8FA876"
+        android:pathData="M8,1 A7,7 0 1,1 7.99,1 Z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="1.8"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M4.6,8.2 L7,10.5 L11.4,5.8" />
+</vector>

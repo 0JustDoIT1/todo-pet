@@ -92,12 +92,14 @@ void main() {
         'done': 0,
         'total': 1,
         'remaining': ['청소'],
+        'finished': <String>[],
       },
       {
         'date': '2026-12-08',
         'done': 0,
         'total': 2,
         'remaining': ['청소', '병원'],
+        'finished': <String>[],
       },
     ]);
     expect(bridge.updates, 1);

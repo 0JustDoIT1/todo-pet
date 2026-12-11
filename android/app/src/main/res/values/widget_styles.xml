@@ -1,12 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 홈 위젯 남은 할일 한 줄 -->
-    <style name="WidgetLine">
+    <!-- 홈 위젯 할 일 한 줄 (바탕은 코드에서 남은 것·끝낸 것에 따라 바꿈) -->
+    <style name="WidgetRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">30dp</item>
+        <item name="android:background">@drawable/widget_row_todo</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+    </style>
+
+    <style name="WidgetRowIcon">
+        <item name="android:layout_width">15dp</item>
+        <item name="android:layout_height">15dp</item>
+        <item name="android:contentDescription">@null</item>
+        <item name="android:src">@drawable/widget_ic_circle</item>
+    </style>
+
+    <style name="WidgetRowText">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">7dp</item>
         <item name="android:ellipsize">end</item>
         <item name="android:maxLines">1</item>
-        <item name="android:textColor">#8D6E63</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">#5B4037</item>
+        <item name="android:textSize">14sp</item>
     </style>
 </resources>

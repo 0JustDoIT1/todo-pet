@@ -5,6 +5,7 @@ class WidgetDay {
     required this.done,
     required this.total,
     required this.remaining,
+    required this.finished,
   });
 
   /// 현지 'yyyy-MM-dd'. 위젯은 오늘 날짜와 같은 날을 골라 보여 준다.
@@ -15,11 +16,15 @@ class WidgetDay {
   /// 남은 할일 제목, 앞에서부터 최대 [WidgetRules.maxTitles]개.
   final List<String> remaining;
 
+  /// 끝낸 할일 제목. 남은 할일이 [WidgetRules.maxTitles]칸을 다 채우지 않을 때 남는 칸만큼.
+  final List<String> finished;
+
   Map<String, Object> toJson() => {
     'date': date,
     'done': done,
     'total': total,
     'remaining': remaining,
+    'finished': finished,
   };
 }
 
@@ -51,13 +56,21 @@ abstract final class WidgetRules {
     return _day(date, items);
   }
 
-  static WidgetDay _day(String date, List<WidgetTodo> items) => WidgetDay(
-    date: date,
-    done: items.where((t) => t.done).length,
-    total: items.length,
-    remaining: [
+  /// 위젯 줄은 남은 할일을 먼저 채우고, 남는 칸에 끝낸 할일을 체크로 보여 준다.
+  static WidgetDay _day(String date, List<WidgetTodo> items) {
+    final remaining = [
       for (final t in items)
         if (!t.done) t.title,
-    ].take(maxTitles).toList(),
-  );
+    ].take(maxTitles).toList();
+    return WidgetDay(
+      date: date,
+      done: items.where((t) => t.done).length,
+      total: items.length,
+      remaining: remaining,
+      finished: [
+        for (final t in items)
+          if (t.done) t.title,
+      ].take(maxTitles - remaining.length).toList(),
+    );
+  }
 }
