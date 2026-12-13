@@ -2100,6 +2100,32 @@ class $PetsTable extends Pets with TableInfo<$PetsTable, Pet> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _favoriteCategoryIdMeta =
+      const VerificationMeta('favoriteCategoryId');
+  @override
+  late final GeneratedColumn<String> favoriteCategoryId =
+      GeneratedColumn<String>(
+        'favorite_category_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _favoriteCategoryKnownMeta =
+      const VerificationMeta('favoriteCategoryKnown');
+  @override
+  late final GeneratedColumn<bool> favoriteCategoryKnown =
+      GeneratedColumn<bool>(
+        'favorite_category_known',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("favorite_category_known" IN (0, 1))',
+        ),
+        defaultValue: const Constant(false),
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2119,6 +2145,8 @@ class $PetsTable extends Pets with TableInfo<$PetsTable, Pet> {
     favoriteBackgroundKnown,
     skinId,
     personality,
+    favoriteCategoryId,
+    favoriteCategoryKnown,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2262,6 +2290,24 @@ class $PetsTable extends Pets with TableInfo<$PetsTable, Pet> {
         ),
       );
     }
+    if (data.containsKey('favorite_category_id')) {
+      context.handle(
+        _favoriteCategoryIdMeta,
+        favoriteCategoryId.isAcceptableOrUnknown(
+          data['favorite_category_id']!,
+          _favoriteCategoryIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('favorite_category_known')) {
+      context.handle(
+        _favoriteCategoryKnownMeta,
+        favoriteCategoryKnown.isAcceptableOrUnknown(
+          data['favorite_category_known']!,
+          _favoriteCategoryKnownMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2339,6 +2385,14 @@ class $PetsTable extends Pets with TableInfo<$PetsTable, Pet> {
         DriftSqlType.string,
         data['${effectivePrefix}personality'],
       ),
+      favoriteCategoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}favorite_category_id'],
+      ),
+      favoriteCategoryKnown: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}favorite_category_known'],
+      )!,
     );
   }
 
@@ -2378,6 +2432,12 @@ class Pet extends DataClass implements Insertable<Pet> {
 
   /// 성격 id (v13, PRD 3.18): active·calm·shy. 비어 있으면 처음 읽을 때 무작위로 정한다.
   final String? personality;
+
+  /// 좋아하는 할일 카테고리 id (v15, PRD 3.12). 비어 있으면 처음 읽을 때 무작위로 정한다.
+  final String? favoriteCategoryId;
+
+  /// 좋아하는 할일 카테고리를 알게 됐는지 (v15).
+  final bool favoriteCategoryKnown;
   const Pet({
     required this.id,
     required this.speciesId,
@@ -2396,6 +2456,8 @@ class Pet extends DataClass implements Insertable<Pet> {
     required this.favoriteBackgroundKnown,
     this.skinId,
     this.personality,
+    this.favoriteCategoryId,
+    required this.favoriteCategoryKnown,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2429,6 +2491,10 @@ class Pet extends DataClass implements Insertable<Pet> {
     if (!nullToAbsent || personality != null) {
       map['personality'] = Variable<String>(personality);
     }
+    if (!nullToAbsent || favoriteCategoryId != null) {
+      map['favorite_category_id'] = Variable<String>(favoriteCategoryId);
+    }
+    map['favorite_category_known'] = Variable<bool>(favoriteCategoryKnown);
     return map;
   }
 
@@ -2463,6 +2529,10 @@ class Pet extends DataClass implements Insertable<Pet> {
       personality: personality == null && nullToAbsent
           ? const Value.absent()
           : Value(personality),
+      favoriteCategoryId: favoriteCategoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(favoriteCategoryId),
+      favoriteCategoryKnown: Value(favoriteCategoryKnown),
     );
   }
 
@@ -2493,6 +2563,12 @@ class Pet extends DataClass implements Insertable<Pet> {
       ),
       skinId: serializer.fromJson<String?>(json['skinId']),
       personality: serializer.fromJson<String?>(json['personality']),
+      favoriteCategoryId: serializer.fromJson<String?>(
+        json['favoriteCategoryId'],
+      ),
+      favoriteCategoryKnown: serializer.fromJson<bool>(
+        json['favoriteCategoryKnown'],
+      ),
     );
   }
   @override
@@ -2518,6 +2594,8 @@ class Pet extends DataClass implements Insertable<Pet> {
       ),
       'skinId': serializer.toJson<String?>(skinId),
       'personality': serializer.toJson<String?>(personality),
+      'favoriteCategoryId': serializer.toJson<String?>(favoriteCategoryId),
+      'favoriteCategoryKnown': serializer.toJson<bool>(favoriteCategoryKnown),
     };
   }
 
@@ -2539,6 +2617,8 @@ class Pet extends DataClass implements Insertable<Pet> {
     bool? favoriteBackgroundKnown,
     Value<String?> skinId = const Value.absent(),
     Value<String?> personality = const Value.absent(),
+    Value<String?> favoriteCategoryId = const Value.absent(),
+    bool? favoriteCategoryKnown,
   }) => Pet(
     id: id ?? this.id,
     speciesId: speciesId ?? this.speciesId,
@@ -2564,6 +2644,10 @@ class Pet extends DataClass implements Insertable<Pet> {
         favoriteBackgroundKnown ?? this.favoriteBackgroundKnown,
     skinId: skinId.present ? skinId.value : this.skinId,
     personality: personality.present ? personality.value : this.personality,
+    favoriteCategoryId: favoriteCategoryId.present
+        ? favoriteCategoryId.value
+        : this.favoriteCategoryId,
+    favoriteCategoryKnown: favoriteCategoryKnown ?? this.favoriteCategoryKnown,
   );
   Pet copyWithCompanion(PetsCompanion data) {
     return Pet(
@@ -2598,6 +2682,12 @@ class Pet extends DataClass implements Insertable<Pet> {
       personality: data.personality.present
           ? data.personality.value
           : this.personality,
+      favoriteCategoryId: data.favoriteCategoryId.present
+          ? data.favoriteCategoryId.value
+          : this.favoriteCategoryId,
+      favoriteCategoryKnown: data.favoriteCategoryKnown.present
+          ? data.favoriteCategoryKnown.value
+          : this.favoriteCategoryKnown,
     );
   }
 
@@ -2620,7 +2710,9 @@ class Pet extends DataClass implements Insertable<Pet> {
           ..write('favoriteFoodKnown: $favoriteFoodKnown, ')
           ..write('favoriteBackgroundKnown: $favoriteBackgroundKnown, ')
           ..write('skinId: $skinId, ')
-          ..write('personality: $personality')
+          ..write('personality: $personality, ')
+          ..write('favoriteCategoryId: $favoriteCategoryId, ')
+          ..write('favoriteCategoryKnown: $favoriteCategoryKnown')
           ..write(')'))
         .toString();
   }
@@ -2644,6 +2736,8 @@ class Pet extends DataClass implements Insertable<Pet> {
     favoriteBackgroundKnown,
     skinId,
     personality,
+    favoriteCategoryId,
+    favoriteCategoryKnown,
   );
   @override
   bool operator ==(Object other) =>
@@ -2665,7 +2759,9 @@ class Pet extends DataClass implements Insertable<Pet> {
           other.favoriteFoodKnown == this.favoriteFoodKnown &&
           other.favoriteBackgroundKnown == this.favoriteBackgroundKnown &&
           other.skinId == this.skinId &&
-          other.personality == this.personality);
+          other.personality == this.personality &&
+          other.favoriteCategoryId == this.favoriteCategoryId &&
+          other.favoriteCategoryKnown == this.favoriteCategoryKnown);
 }
 
 class PetsCompanion extends UpdateCompanion<Pet> {
@@ -2686,6 +2782,8 @@ class PetsCompanion extends UpdateCompanion<Pet> {
   final Value<bool> favoriteBackgroundKnown;
   final Value<String?> skinId;
   final Value<String?> personality;
+  final Value<String?> favoriteCategoryId;
+  final Value<bool> favoriteCategoryKnown;
   const PetsCompanion({
     this.id = const Value.absent(),
     this.speciesId = const Value.absent(),
@@ -2704,6 +2802,8 @@ class PetsCompanion extends UpdateCompanion<Pet> {
     this.favoriteBackgroundKnown = const Value.absent(),
     this.skinId = const Value.absent(),
     this.personality = const Value.absent(),
+    this.favoriteCategoryId = const Value.absent(),
+    this.favoriteCategoryKnown = const Value.absent(),
   });
   PetsCompanion.insert({
     this.id = const Value.absent(),
@@ -2723,6 +2823,8 @@ class PetsCompanion extends UpdateCompanion<Pet> {
     this.favoriteBackgroundKnown = const Value.absent(),
     this.skinId = const Value.absent(),
     this.personality = const Value.absent(),
+    this.favoriteCategoryId = const Value.absent(),
+    this.favoriteCategoryKnown = const Value.absent(),
   }) : speciesId = Value(speciesId),
        name = Value(name),
        mood = Value(mood),
@@ -2746,6 +2848,8 @@ class PetsCompanion extends UpdateCompanion<Pet> {
     Expression<bool>? favoriteBackgroundKnown,
     Expression<String>? skinId,
     Expression<String>? personality,
+    Expression<String>? favoriteCategoryId,
+    Expression<bool>? favoriteCategoryKnown,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2767,6 +2871,10 @@ class PetsCompanion extends UpdateCompanion<Pet> {
         'favorite_background_known': favoriteBackgroundKnown,
       if (skinId != null) 'skin_id': skinId,
       if (personality != null) 'personality': personality,
+      if (favoriteCategoryId != null)
+        'favorite_category_id': favoriteCategoryId,
+      if (favoriteCategoryKnown != null)
+        'favorite_category_known': favoriteCategoryKnown,
     });
   }
 
@@ -2788,6 +2896,8 @@ class PetsCompanion extends UpdateCompanion<Pet> {
     Value<bool>? favoriteBackgroundKnown,
     Value<String?>? skinId,
     Value<String?>? personality,
+    Value<String?>? favoriteCategoryId,
+    Value<bool>? favoriteCategoryKnown,
   }) {
     return PetsCompanion(
       id: id ?? this.id,
@@ -2808,6 +2918,9 @@ class PetsCompanion extends UpdateCompanion<Pet> {
           favoriteBackgroundKnown ?? this.favoriteBackgroundKnown,
       skinId: skinId ?? this.skinId,
       personality: personality ?? this.personality,
+      favoriteCategoryId: favoriteCategoryId ?? this.favoriteCategoryId,
+      favoriteCategoryKnown:
+          favoriteCategoryKnown ?? this.favoriteCategoryKnown,
     );
   }
 
@@ -2869,6 +2982,14 @@ class PetsCompanion extends UpdateCompanion<Pet> {
     if (personality.present) {
       map['personality'] = Variable<String>(personality.value);
     }
+    if (favoriteCategoryId.present) {
+      map['favorite_category_id'] = Variable<String>(favoriteCategoryId.value);
+    }
+    if (favoriteCategoryKnown.present) {
+      map['favorite_category_known'] = Variable<bool>(
+        favoriteCategoryKnown.value,
+      );
+    }
     return map;
   }
 
@@ -2891,7 +3012,9 @@ class PetsCompanion extends UpdateCompanion<Pet> {
           ..write('favoriteFoodKnown: $favoriteFoodKnown, ')
           ..write('favoriteBackgroundKnown: $favoriteBackgroundKnown, ')
           ..write('skinId: $skinId, ')
-          ..write('personality: $personality')
+          ..write('personality: $personality, ')
+          ..write('favoriteCategoryId: $favoriteCategoryId, ')
+          ..write('favoriteCategoryKnown: $favoriteCategoryKnown')
           ..write(')'))
         .toString();
   }
@@ -3132,6 +3255,21 @@ class $UserProfileTable extends UserProfile
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _notifyPetMeta = const VerificationMeta(
+    'notifyPet',
+  );
+  @override
+  late final GeneratedColumn<bool> notifyPet = GeneratedColumn<bool>(
+    'notify_pet',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("notify_pet" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3152,6 +3290,7 @@ class $UserProfileTable extends UserProfile
     cloudBackupAt,
     loginPromptShown,
     lockWallpaper,
+    notifyPet,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3303,6 +3442,12 @@ class $UserProfileTable extends UserProfile
         ),
       );
     }
+    if (data.containsKey('notify_pet')) {
+      context.handle(
+        _notifyPetMeta,
+        notifyPet.isAcceptableOrUnknown(data['notify_pet']!, _notifyPetMeta),
+      );
+    }
     return context;
   }
 
@@ -3388,6 +3533,10 @@ class $UserProfileTable extends UserProfile
         DriftSqlType.bool,
         data['${effectivePrefix}lock_wallpaper'],
       )!,
+      notifyPet: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}notify_pet'],
+      )!,
     );
   }
 
@@ -3440,6 +3589,9 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
 
   /// 잠금화면 꾸미기 켜짐 (v14, PRD 3.19). 켜 두면 방 배경·펫이 바뀔 때 잠금화면 배경을 다시 만든다.
   final bool lockWallpaper;
+
+  /// 펫 알림 켜짐 (v15, PRD 3.9): 배고파질 때·3일 동안 안 열었을 때.
+  final bool notifyPet;
   const UserProfileData({
     required this.id,
     this.activePetId,
@@ -3459,6 +3611,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     this.cloudBackupAt,
     required this.loginPromptShown,
     required this.lockWallpaper,
+    required this.notifyPet,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3499,6 +3652,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     }
     map['login_prompt_shown'] = Variable<bool>(loginPromptShown);
     map['lock_wallpaper'] = Variable<bool>(lockWallpaper);
+    map['notify_pet'] = Variable<bool>(notifyPet);
     return map;
   }
 
@@ -3532,6 +3686,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
           : Value(cloudBackupAt),
       loginPromptShown: Value(loginPromptShown),
       lockWallpaper: Value(lockWallpaper),
+      notifyPet: Value(notifyPet),
     );
   }
 
@@ -3571,6 +3726,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       cloudBackupAt: serializer.fromJson<DateTime?>(json['cloudBackupAt']),
       loginPromptShown: serializer.fromJson<bool>(json['loginPromptShown']),
       lockWallpaper: serializer.fromJson<bool>(json['lockWallpaper']),
+      notifyPet: serializer.fromJson<bool>(json['notifyPet']),
     );
   }
   @override
@@ -3599,6 +3755,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       'cloudBackupAt': serializer.toJson<DateTime?>(cloudBackupAt),
       'loginPromptShown': serializer.toJson<bool>(loginPromptShown),
       'lockWallpaper': serializer.toJson<bool>(lockWallpaper),
+      'notifyPet': serializer.toJson<bool>(notifyPet),
     };
   }
 
@@ -3621,6 +3778,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     Value<DateTime?> cloudBackupAt = const Value.absent(),
     bool? loginPromptShown,
     bool? lockWallpaper,
+    bool? notifyPet,
   }) => UserProfileData(
     id: id ?? this.id,
     activePetId: activePetId.present ? activePetId.value : this.activePetId,
@@ -3648,6 +3806,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
         : this.cloudBackupAt,
     loginPromptShown: loginPromptShown ?? this.loginPromptShown,
     lockWallpaper: lockWallpaper ?? this.lockWallpaper,
+    notifyPet: notifyPet ?? this.notifyPet,
   );
   UserProfileData copyWithCompanion(UserProfileCompanion data) {
     return UserProfileData(
@@ -3699,6 +3858,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       lockWallpaper: data.lockWallpaper.present
           ? data.lockWallpaper.value
           : this.lockWallpaper,
+      notifyPet: data.notifyPet.present ? data.notifyPet.value : this.notifyPet,
     );
   }
 
@@ -3722,7 +3882,8 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
           ..write('firstUsedDate: $firstUsedDate, ')
           ..write('cloudBackupAt: $cloudBackupAt, ')
           ..write('loginPromptShown: $loginPromptShown, ')
-          ..write('lockWallpaper: $lockWallpaper')
+          ..write('lockWallpaper: $lockWallpaper, ')
+          ..write('notifyPet: $notifyPet')
           ..write(')'))
         .toString();
   }
@@ -3747,6 +3908,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     cloudBackupAt,
     loginPromptShown,
     lockWallpaper,
+    notifyPet,
   );
   @override
   bool operator ==(Object other) =>
@@ -3769,7 +3931,8 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
           other.firstUsedDate == this.firstUsedDate &&
           other.cloudBackupAt == this.cloudBackupAt &&
           other.loginPromptShown == this.loginPromptShown &&
-          other.lockWallpaper == this.lockWallpaper);
+          other.lockWallpaper == this.lockWallpaper &&
+          other.notifyPet == this.notifyPet);
 }
 
 class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
@@ -3791,6 +3954,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
   final Value<DateTime?> cloudBackupAt;
   final Value<bool> loginPromptShown;
   final Value<bool> lockWallpaper;
+  final Value<bool> notifyPet;
   const UserProfileCompanion({
     this.id = const Value.absent(),
     this.activePetId = const Value.absent(),
@@ -3810,6 +3974,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     this.cloudBackupAt = const Value.absent(),
     this.loginPromptShown = const Value.absent(),
     this.lockWallpaper = const Value.absent(),
+    this.notifyPet = const Value.absent(),
   });
   UserProfileCompanion.insert({
     this.id = const Value.absent(),
@@ -3830,6 +3995,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     this.cloudBackupAt = const Value.absent(),
     this.loginPromptShown = const Value.absent(),
     this.lockWallpaper = const Value.absent(),
+    this.notifyPet = const Value.absent(),
   });
   static Insertable<UserProfileData> custom({
     Expression<int>? id,
@@ -3850,6 +4016,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     Expression<DateTime>? cloudBackupAt,
     Expression<bool>? loginPromptShown,
     Expression<bool>? lockWallpaper,
+    Expression<bool>? notifyPet,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3873,6 +4040,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
       if (cloudBackupAt != null) 'cloud_backup_at': cloudBackupAt,
       if (loginPromptShown != null) 'login_prompt_shown': loginPromptShown,
       if (lockWallpaper != null) 'lock_wallpaper': lockWallpaper,
+      if (notifyPet != null) 'notify_pet': notifyPet,
     });
   }
 
@@ -3895,6 +4063,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     Value<DateTime?>? cloudBackupAt,
     Value<bool>? loginPromptShown,
     Value<bool>? lockWallpaper,
+    Value<bool>? notifyPet,
   }) {
     return UserProfileCompanion(
       id: id ?? this.id,
@@ -3915,6 +4084,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
       cloudBackupAt: cloudBackupAt ?? this.cloudBackupAt,
       loginPromptShown: loginPromptShown ?? this.loginPromptShown,
       lockWallpaper: lockWallpaper ?? this.lockWallpaper,
+      notifyPet: notifyPet ?? this.notifyPet,
     );
   }
 
@@ -3981,6 +4151,9 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     if (lockWallpaper.present) {
       map['lock_wallpaper'] = Variable<bool>(lockWallpaper.value);
     }
+    if (notifyPet.present) {
+      map['notify_pet'] = Variable<bool>(notifyPet.value);
+    }
     return map;
   }
 
@@ -4004,7 +4177,8 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
           ..write('firstUsedDate: $firstUsedDate, ')
           ..write('cloudBackupAt: $cloudBackupAt, ')
           ..write('loginPromptShown: $loginPromptShown, ')
-          ..write('lockWallpaper: $lockWallpaper')
+          ..write('lockWallpaper: $lockWallpaper, ')
+          ..write('notifyPet: $notifyPet')
           ..write(')'))
         .toString();
   }
@@ -6904,6 +7078,8 @@ typedef $$PetsTableCreateCompanionBuilder =
       Value<bool> favoriteBackgroundKnown,
       Value<String?> skinId,
       Value<String?> personality,
+      Value<String?> favoriteCategoryId,
+      Value<bool> favoriteCategoryKnown,
     });
 typedef $$PetsTableUpdateCompanionBuilder =
     PetsCompanion Function({
@@ -6924,6 +7100,8 @@ typedef $$PetsTableUpdateCompanionBuilder =
       Value<bool> favoriteBackgroundKnown,
       Value<String?> skinId,
       Value<String?> personality,
+      Value<String?> favoriteCategoryId,
+      Value<bool> favoriteCategoryKnown,
     });
 
 final class $$PetsTableReferences
@@ -7057,6 +7235,16 @@ class $$PetsTableFilterComposer extends Composer<_$AppDatabase, $PetsTable> {
 
   ColumnFilters<String> get personality => $composableBuilder(
     column: $table.personality,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get favoriteCategoryId => $composableBuilder(
+    column: $table.favoriteCategoryId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get favoriteCategoryKnown => $composableBuilder(
+    column: $table.favoriteCategoryKnown,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7203,6 +7391,16 @@ class $$PetsTableOrderingComposer extends Composer<_$AppDatabase, $PetsTable> {
     column: $table.personality,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get favoriteCategoryId => $composableBuilder(
+    column: $table.favoriteCategoryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get favoriteCategoryKnown => $composableBuilder(
+    column: $table.favoriteCategoryKnown,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PetsTableAnnotationComposer
@@ -7276,6 +7474,16 @@ class $$PetsTableAnnotationComposer
 
   GeneratedColumn<String> get personality => $composableBuilder(
     column: $table.personality,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get favoriteCategoryId => $composableBuilder(
+    column: $table.favoriteCategoryId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get favoriteCategoryKnown => $composableBuilder(
+    column: $table.favoriteCategoryKnown,
     builder: (column) => column,
   );
 
@@ -7375,6 +7583,8 @@ class $$PetsTableTableManager
                 Value<bool> favoriteBackgroundKnown = const Value.absent(),
                 Value<String?> skinId = const Value.absent(),
                 Value<String?> personality = const Value.absent(),
+                Value<String?> favoriteCategoryId = const Value.absent(),
+                Value<bool> favoriteCategoryKnown = const Value.absent(),
               }) => PetsCompanion(
                 id: id,
                 speciesId: speciesId,
@@ -7393,6 +7603,8 @@ class $$PetsTableTableManager
                 favoriteBackgroundKnown: favoriteBackgroundKnown,
                 skinId: skinId,
                 personality: personality,
+                favoriteCategoryId: favoriteCategoryId,
+                favoriteCategoryKnown: favoriteCategoryKnown,
               ),
           createCompanionCallback:
               ({
@@ -7413,6 +7625,8 @@ class $$PetsTableTableManager
                 Value<bool> favoriteBackgroundKnown = const Value.absent(),
                 Value<String?> skinId = const Value.absent(),
                 Value<String?> personality = const Value.absent(),
+                Value<String?> favoriteCategoryId = const Value.absent(),
+                Value<bool> favoriteCategoryKnown = const Value.absent(),
               }) => PetsCompanion.insert(
                 id: id,
                 speciesId: speciesId,
@@ -7431,6 +7645,8 @@ class $$PetsTableTableManager
                 favoriteBackgroundKnown: favoriteBackgroundKnown,
                 skinId: skinId,
                 personality: personality,
+                favoriteCategoryId: favoriteCategoryId,
+                favoriteCategoryKnown: favoriteCategoryKnown,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -7531,6 +7747,7 @@ typedef $$UserProfileTableCreateCompanionBuilder =
       Value<DateTime?> cloudBackupAt,
       Value<bool> loginPromptShown,
       Value<bool> lockWallpaper,
+      Value<bool> notifyPet,
     });
 typedef $$UserProfileTableUpdateCompanionBuilder =
     UserProfileCompanion Function({
@@ -7552,6 +7769,7 @@ typedef $$UserProfileTableUpdateCompanionBuilder =
       Value<DateTime?> cloudBackupAt,
       Value<bool> loginPromptShown,
       Value<bool> lockWallpaper,
+      Value<bool> notifyPet,
     });
 
 final class $$UserProfileTableReferences
@@ -7669,6 +7887,11 @@ class $$UserProfileTableFilterComposer
 
   ColumnFilters<bool> get lockWallpaper => $composableBuilder(
     column: $table.lockWallpaper,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get notifyPet => $composableBuilder(
+    column: $table.notifyPet,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7790,6 +8013,11 @@ class $$UserProfileTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get notifyPet => $composableBuilder(
+    column: $table.notifyPet,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$PetsTableOrderingComposer get activePetId {
     final $$PetsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -7902,6 +8130,9 @@ class $$UserProfileTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get notifyPet =>
+      $composableBuilder(column: $table.notifyPet, builder: (column) => column);
+
   $$PetsTableAnnotationComposer get activePetId {
     final $$PetsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -7972,6 +8203,7 @@ class $$UserProfileTableTableManager
                 Value<DateTime?> cloudBackupAt = const Value.absent(),
                 Value<bool> loginPromptShown = const Value.absent(),
                 Value<bool> lockWallpaper = const Value.absent(),
+                Value<bool> notifyPet = const Value.absent(),
               }) => UserProfileCompanion(
                 id: id,
                 activePetId: activePetId,
@@ -7991,6 +8223,7 @@ class $$UserProfileTableTableManager
                 cloudBackupAt: cloudBackupAt,
                 loginPromptShown: loginPromptShown,
                 lockWallpaper: lockWallpaper,
+                notifyPet: notifyPet,
               ),
           createCompanionCallback:
               ({
@@ -8012,6 +8245,7 @@ class $$UserProfileTableTableManager
                 Value<DateTime?> cloudBackupAt = const Value.absent(),
                 Value<bool> loginPromptShown = const Value.absent(),
                 Value<bool> lockWallpaper = const Value.absent(),
+                Value<bool> notifyPet = const Value.absent(),
               }) => UserProfileCompanion.insert(
                 id: id,
                 activePetId: activePetId,
@@ -8031,6 +8265,7 @@ class $$UserProfileTableTableManager
                 cloudBackupAt: cloudBackupAt,
                 loginPromptShown: loginPromptShown,
                 lockWallpaper: lockWallpaper,
+                notifyPet: notifyPet,
               ),
           withReferenceMapper: (p0) => p0
               .map(

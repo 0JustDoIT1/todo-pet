@@ -175,6 +175,17 @@ class BackupService {
         (row as Map<String, dynamic>).putIfAbsent('lockWallpaper', () => false);
       }
     }
+    if (from < 15) {
+      // v15: 펫 알림은 켜진 채로, 좋아하는 할일은 비워 두면 앱을 열 때 정한다.
+      for (final row in tables['user_profile'] as List) {
+        (row as Map<String, dynamic>).putIfAbsent('notifyPet', () => true);
+      }
+      for (final row in tables['pets'] as List) {
+        (row as Map<String, dynamic>)
+          ..putIfAbsent('favoriteCategoryId', () => null)
+          ..putIfAbsent('favoriteCategoryKnown', () => false);
+      }
+    }
   }
 
   /// 지금 데이터를 모두 지우고 [backup]으로 바꾼다. 한 트랜잭션이라 중간에 실패하면

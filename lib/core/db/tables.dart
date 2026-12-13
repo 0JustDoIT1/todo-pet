@@ -108,6 +108,13 @@ class Pets extends Table {
 
   /// 성격 id (v13, PRD 3.18): active·calm·shy. 비어 있으면 처음 읽을 때 무작위로 정한다.
   TextColumn get personality => text().nullable()();
+
+  /// 좋아하는 할일 카테고리 id (v15, PRD 3.12). 비어 있으면 처음 읽을 때 무작위로 정한다.
+  TextColumn get favoriteCategoryId => text().nullable()();
+
+  /// 좋아하는 할일 카테고리를 알게 됐는지 (v15).
+  BoolColumn get favoriteCategoryKnown =>
+      boolean().withDefault(const Constant(false))();
 }
 
 /// 펫 이벤트 (v8, PRD 3.13). 일기장에 쓴다. 추가만 하고 수정·삭제하지 않는다.
@@ -177,6 +184,9 @@ class UserProfile extends Table {
   /// 잠금화면 꾸미기 켜짐 (v14, PRD 3.19). 켜 두면 방 배경·펫이 바뀔 때 잠금화면 배경을 다시 만든다.
   BoolColumn get lockWallpaper =>
       boolean().withDefault(const Constant(false))();
+
+  /// 펫 알림 켜짐 (v15, PRD 3.9): 배고파질 때·3일 동안 안 열었을 때.
+  BoolColumn get notifyPet => boolean().withDefault(const Constant(true))();
 
   @override
   Set<Column> get primaryKey => {id};

@@ -297,6 +297,33 @@ void main() {
     expect(profile.lockWallpaper, isFalse);
   });
 
+  test('v14 앱에서 내보낸 파일도 받고, 펫 알림은 켜짐·좋아하는 할일은 비워 둔다', () async {
+    await fill(source, petName: '나비');
+    final json =
+        jsonDecode(await BackupService(source).exportJson(now()))
+            as Map<String, dynamic>;
+    // v14 파일 모양: 프로필에 펫 알림, 펫에 좋아하는 할일 키가 없다
+    json['schemaVersion'] = 14;
+    final tables = json['tables'] as Map;
+    for (final p in tables['user_profile'] as List) {
+      (p as Map<String, dynamic>).remove('notifyPet');
+    }
+    for (final pet in tables['pets'] as List) {
+      (pet as Map<String, dynamic>)
+        ..remove('favoriteCategoryId')
+        ..remove('favoriteCategoryKnown');
+    }
+
+    final service = BackupService(target);
+    await service.restore(service.parse(jsonEncode(json)));
+
+    final profile = await target.select(target.userProfile).getSingle();
+    expect(profile.notifyPet, isTrue);
+    final pet = await target.select(target.pets).getSingle();
+    expect(pet.favoriteCategoryId, isNull);
+    expect(pet.favoriteCategoryKnown, isFalse);
+  });
+
   test('잠금화면 꾸미기를 켠 파일도 되살리면 꺼진 채로 받는다 (PRD 3.19)', () async {
     await fill(source, petName: '나비');
     await source

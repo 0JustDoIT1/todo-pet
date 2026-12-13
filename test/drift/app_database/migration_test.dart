@@ -18,6 +18,7 @@ import 'generated/schema_v11.dart' as v11;
 import 'generated/schema_v12.dart' as v12;
 import 'generated/schema_v13.dart' as v13;
 import 'generated/schema_v14.dart' as v14;
+import 'generated/schema_v15.dart' as v15;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -579,6 +580,97 @@ void main() {
             loginPromptShown: 1,
 
             lockWallpaper: 0,
+          ),
+        ]);
+      },
+    );
+  });
+
+  // v14 프로필·펫이 v15로 올라가도 그대로 남고, 펫 알림은 켜짐, 좋아하는 할일은 비어 있다.
+  test('v14 → v15: 펫 알림은 켜짐, 좋아하는 할일은 비어 있음', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 14,
+      newVersion: 15,
+      createOld: v14.DatabaseAtV14.new,
+      createNew: v15.DatabaseAtV15.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.pets,
+          const v14.PetsData(
+            id: 1,
+            speciesId: 'dog',
+            name: '멍이',
+            stage: 1,
+            exp: 10,
+            mood: 70,
+            hunger: 50,
+            lastUpdatedAt: 1765100000,
+            tapCount: 0,
+            favoriteFoodId: 'basic',
+            favoriteFoodKnown: 0,
+            favoriteBackgroundKnown: 0,
+            personality: 'calm',
+          ),
+        );
+        batch.insert(
+          oldDb.userProfile,
+          const v14.UserProfileData(
+            id: 1,
+            activePetId: 1,
+            lastProcessedDate: '2026-12-12',
+            onboardingDone: 1,
+            textSize: 'normal',
+            themeMode: 'system',
+            notifyMorning: 1,
+            notifyMorningMinute: 480,
+            notifyEvening: 0,
+            notifyEveningMinute: 1260,
+            notifyHabit: 1,
+            notifyHabitMinute: 1200,
+            notificationAsked: 1,
+            loginPromptShown: 0,
+            lockWallpaper: 1,
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.pets).get(), [
+          const v15.PetsData(
+            id: 1,
+            speciesId: 'dog',
+            name: '멍이',
+            stage: 1,
+            exp: 10,
+            mood: 70,
+            hunger: 50,
+            lastUpdatedAt: 1765100000,
+            tapCount: 0,
+            favoriteFoodId: 'basic',
+            favoriteFoodKnown: 0,
+            favoriteBackgroundKnown: 0,
+            personality: 'calm',
+            favoriteCategoryKnown: 0,
+          ),
+        ]);
+        expect(await newDb.select(newDb.userProfile).get(), [
+          const v15.UserProfileData(
+            id: 1,
+            activePetId: 1,
+            lastProcessedDate: '2026-12-12',
+            onboardingDone: 1,
+            textSize: 'normal',
+            themeMode: 'system',
+            notifyMorning: 1,
+            notifyMorningMinute: 480,
+            notifyEvening: 0,
+            notifyEveningMinute: 1260,
+            notifyHabit: 1,
+            notifyHabitMinute: 1200,
+            notificationAsked: 1,
+            loginPromptShown: 0,
+            lockWallpaper: 1,
+            notifyPet: 1,
           ),
         ]);
       },
