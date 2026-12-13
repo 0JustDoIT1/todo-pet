@@ -24,7 +24,7 @@
 | `assets/items/first_todo.png` | 같음, 원본 `item_first_todo.png`(1254×1254, 투명) | 먹이 아이콘과 같은 방식으로 64×64 | 같음 |
 | `assets/backgrounds/bg_default·mint·night·garden.png` | 같음, 원본 같은 이름(1024×1536, 채움) | 바닥 무늬의 세로 주기를 찾아 아래쪽을 이어 붙여 1024×2048로 늘림 → 256×512로 축소(면적 평균) | 같음 |
 | `assets/backgrounds/bg_sakura·beach·cloud.png` (희귀·에픽, 2026-12-07) | 같음, 원본 같은 이름(1024×1536, 채움) | 기본 방들과 같은 방식. 구름 위 방은 바닥 무늬 주기가 짧아 번져 보여서 바닥 아래쪽을 위아래로 뒤집어 이어 붙임 | 같음 |
-| `assets/backgrounds/bg_cafe·camp·cabin·hanok.png` (테마 배경 4장, 2026-12-13) | ChatGPT 이미지 생성(OpenAI), 2026-12, 원본 같은 이름(1024×1536, 채움, 프롬프트 `docs/ART_PROMPTS.md` 13장) | 기본 방들과 같은 방식(`tool/art/backgrounds.py`). 한옥 방은 원근으로 모이는 마루 결이라 이어 붙인 아래쪽에서 결이 세로로 곧게 이어짐 | 같음 |
+| `assets/backgrounds/bg_cafe·camp·cabin·hanok.png` (테마 배경 4장, 2026-12-13) | ChatGPT 이미지 생성(OpenAI), 2026-12, 원본 같은 이름(1024×1536, 채움, 프롬프트 `docs/ART_PROMPTS.md` 13장) | 기본 방들과 같은 방식(`tool/art/backgrounds.py`). 한옥 방은 마루 결이 소실점으로 모여서, 아래쪽은 바닥 맨 아래 띠를 소실점 기준으로 넓혀 가며 이어 붙임(`--perspective bg_hanok:462:135`, 결이 꺾이지 않음) | 같음 |
 | `assets/icon/app_icon.png`, Android `mipmap-*/ic_launcher.png`, iOS `AppIcon.appiconset/*.png` | ChatGPT 이미지 생성(OpenAI), 2026-12, 원본 `app_icon.png`(1254×1254, 채움) | 1024×1024로 축소, 플랫폼별 기존 크기로 다시 저장(투명도 없음) | 같음 |
 | Android `mipmap-*/ic_launcher_foreground.png` (적응형 아이콘 앞쪽 그림) | 위 앱 아이콘과 같음 | 108dp 캔버스의 안전 영역(72dp)에 아이콘 전체를 넣음. 배경색 `#FDBD6D`(아이콘 테두리 평균색)은 `values/ic_launcher_background.xml` | 같음 |
 | Android `drawable/ic_stat_paw.xml` (알림 상태 표시줄 아이콘) | Material Icons 'pets' 모양(Google) | 흰 실루엣 벡터로 옮김 | Apache License 2.0 |

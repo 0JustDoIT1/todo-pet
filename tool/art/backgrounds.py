@@ -5,8 +5,11 @@
 위쪽 1536px(원래 그림)은 그대로다.
 바닥 무늬 주기가 짧아 이어 붙이면 번져 보이는 배경(구름 위 방)은 --mirror로 바닥 아래쪽을
 위아래로 뒤집어 이어 붙인다.
-사용: python tool/art/backgrounds.py <원본 폴더> assets/backgrounds <미리보기 png> <이름...> [--mirror 이름,...]
+마루 결이 안쪽(소실점)으로 모이는 배경(한옥 방)은 --perspective 이름:소실점x:소실점y(원본 px)로
+바닥 아래쪽 띠를 소실점 기준으로 넓혀 가며 이어 붙인다. 결선이 꺾이지 않고 원근대로 곧게 이어진다.
+사용: python tool/art/backgrounds.py <원본 폴더> assets/backgrounds <미리보기 png> <이름...> [--mirror 이름,...] [--perspective 이름:x:y,...]
 예: python tool/art/backgrounds.py <원본> assets/backgrounds pv.png bg_sakura bg_beach bg_cloud --mirror bg_cloud
+예: python tool/art/backgrounds.py <원본> assets/backgrounds pv.png bg_hanok --perspective bg_hanok:462:135
 """
 import os
 import sys
@@ -19,6 +22,13 @@ MIRROR = set()
 if '--mirror' in args:
     i = args.index('--mirror')
     MIRROR = set(args[i + 1].split(','))
+    del args[i:i + 2]
+PERSPECTIVE = {}
+if '--perspective' in args:
+    i = args.index('--perspective')
+    for item in args[i + 1].split(','):
+        n, vx, vy = item.split(':')
+        PERSPECTIVE[n] = (float(vx), float(vy))
     del args[i:i + 2]
 SRC, DST, PV = args[:3]
 NAMES = args[3:]
@@ -41,13 +51,32 @@ def period(arr):
     return max(SCALE, round(best_lag / SCALE) * SCALE), best
 
 
+def perspective_extend(arr, need, vx, vy, band=128):
+    """바닥 아래쪽 band줄을 오르내리며(이음매 없이) 골라, 줄마다 소실점 (vx, vy) 기준으로
+    가로를 넓혀 need줄을 만든다. 소실점을 지나는 직선(마루 결)은 그대로 곧게 이어진다."""
+    h, w, _ = arr.shape
+    xs = np.arange(w, dtype=float)
+    rows = []
+    for k in range(need):
+        y = h + k
+        m = k % (2 * band)
+        r = h - 1 - (m if m < band else 2 * band - 1 - m)  # 맨 아래 줄부터 위로, 다시 아래로
+        s = (y - vy) / (r - vy)
+        src = np.clip(np.rint(vx + (xs - vx) / s), 0, w - 1).astype(int)
+        rows.append(arr[r, src])
+    return np.concatenate([arr, np.stack(rows)], axis=0)
+
+
 previews = []
 for name in NAMES:
     im = Image.open(os.path.join(SRC, name + '.png')).convert('RGB')
     arr = np.array(im)
     h = arr.shape[0]
     need = OUT_H * SCALE - h
-    if name in MIRROR:
+    if name in PERSPECTIVE:
+        p, score = need, 0.0
+        ext = perspective_extend(arr, need, *PERSPECTIVE[name])
+    elif name in MIRROR:
         # 바닥 아래쪽 need줄을 뒤집어 붙인다(이음매에서 무늬가 거울처럼 이어진다)
         p, score = need, 0.0
         ext = np.concatenate([arr, arr[h - need:h][::-1]], axis=0)
