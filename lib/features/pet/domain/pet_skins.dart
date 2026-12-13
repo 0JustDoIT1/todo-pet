@@ -20,7 +20,7 @@ class PetSkin {
 
 abstract final class PetSkinRules {
   /// 색상 하나 가격 (초기값).
-  static const price = 200;
+  static const price = 150;
 }
 
 /// 계열마다 기본색 + 3색.

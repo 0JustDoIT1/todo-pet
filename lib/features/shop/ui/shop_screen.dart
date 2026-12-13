@@ -16,6 +16,7 @@ import '../../pet/ui/pet_actions.dart';
 import '../../pet/ui/pet_picker_sheet.dart';
 import '../../pet/ui/pet_providers.dart';
 import '../../pet/ui/pet_sprite.dart';
+import '../../store/ui/point_shop_tab.dart';
 import '../../todo/ui/todo_providers.dart';
 import '../data/item_service.dart';
 import '../domain/shop_items.dart';
@@ -23,7 +24,8 @@ import 'item_preview_screen.dart';
 import 'item_images.dart';
 import 'shop_providers.dart';
 
-/// 상점 (PRD 3.8): 먹이(사서 보관, 홈 돌보기에서 줌) / 배경 / 소품 / 프리즈 / 펫(입양. 교체·이름 변경은 내 펫 화면).
+/// 상점 (PRD 3.8): 먹이(사서 보관, 홈 돌보기에서 줌) / 배경 / 소품 / 프리즈 / 펫(입양. 교체·이름 변경은 내 펫 화면)
+/// / 포인트(Phase 4, 포인트 묶음·광고 제거, PRD 3.20).
 /// 배경 장착과 소품 배치는 홈 '꾸미기'에서 한다.
 class ShopScreen extends ConsumerWidget {
   const ShopScreen({super.key});
@@ -33,7 +35,7 @@ class ShopScreen extends ConsumerWidget {
     final balance = ref.watch(balanceProvider).value ?? 0;
 
     return DefaultTabController(
-      length: 5,
+      length: 6,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('상점'),
@@ -43,7 +45,9 @@ class ShopScreen extends ConsumerWidget {
               child: PointPill(balance),
             ),
           ],
-          bottom: const PillTabBar(labels: ['먹이', '배경', '소품', '프리즈', '펫']),
+          bottom: const PillTabBar(
+            labels: ['먹이', '배경', '소품', '프리즈', '펫', '포인트'],
+          ),
         ),
         body: _TabRequestListener(
           child: TabBarView(
@@ -53,6 +57,7 @@ class ShopScreen extends ConsumerWidget {
               _ItemTab(kind: ItemKind.prop, balance: balance),
               _FreezeTab(balance: balance),
               _PetTab(balance: balance),
+              const PointShopTab(),
             ],
           ),
         ),

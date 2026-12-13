@@ -11,6 +11,7 @@ import '../../lock_screen/ui/lock_wallpaper_tile.dart';
 import 'backup_data_screen.dart';
 import '../../notifications/data/notification_service.dart';
 import '../../notifications/domain/notification_rules.dart';
+import '../../store/ui/point_shop_tab.dart';
 import '../data/settings_service.dart';
 import '../domain/display_settings.dart';
 
@@ -84,6 +85,12 @@ class SettingsScreen extends ConsumerWidget {
                     builder: (_) => const BackupDataScreen(),
                   ),
                 ),
+              ),
+              // 광고 제거·못 받은 포인트 되살리기 (PRD 3.20)
+              MenuRow(
+                icon: Icons.restore,
+                title: '구매 복원',
+                onTap: () => restorePurchases(context, ref),
               ),
             ],
           ),

@@ -26,6 +26,11 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // AdMob 앱 ID (PRD 3.21, 공개 값). 출시 때 gradle 속성 ADMOB_APP_ID로 실제 값을 넘기고,
+        // 없으면 Google 테스트 앱 ID를 쓴다.
+        manifestPlaceholders["admobAppId"] =
+            (project.findProperty("ADMOB_APP_ID") as String?)
+                ?: "ca-app-pub-3940256099942544~3347511713"
     }
 
     buildTypes {

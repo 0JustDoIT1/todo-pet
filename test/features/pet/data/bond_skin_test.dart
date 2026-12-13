@@ -96,11 +96,11 @@ void main() {
   });
 
   group('색상', () {
-    test('함께하는 펫 계열의 색상을 200P에 사고, 한 번만 산다', () async {
+    test('함께하는 펫 계열의 색상을 150P에 사고, 한 번만 산다', () async {
       await give(500);
       await pets.create(speciesId: 'cat', name: '나비');
       await items.buySkin('cat_gray');
-      expect(await points.balance(), 300);
+      expect(await points.balance(), 350);
       final owned = await items.owned();
       expect(owned.single.itemId, 'cat_gray');
       expect(owned.single.kind, ItemKind.skin);
@@ -108,7 +108,7 @@ void main() {
         items.buySkin('cat_gray'),
         throwsA(isA<ItemAlreadyOwned>()),
       );
-      expect(await points.balance(), 300);
+      expect(await points.balance(), 350);
     });
 
     test('없는 펫 계열의 색상·없는 색상은 살 수 없고 포인트도 그대로다', () async {
@@ -126,7 +126,7 @@ void main() {
     });
 
     test('포인트가 모자라면 사지 못한다', () async {
-      await give(150);
+      await give(149);
       await pets.create(speciesId: 'cat', name: '나비');
       await expectLater(
         items.buySkin('cat_black'),

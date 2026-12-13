@@ -205,8 +205,8 @@ void main() {
   });
 
   group('입양', () {
-    test('300P를 쓰고 새 펫을 만들며, 활성 펫은 그대로다', () async {
-      await givePoints(350);
+    test('400P를 쓰고 새 펫을 만들며, 활성 펫은 그대로다', () async {
+      await givePoints(450);
       final cat = await pets.create(speciesId: 'cat', name: '나비');
 
       final dog = await pets.adopt(speciesId: 'dog', name: '바둑');
@@ -238,8 +238,8 @@ void main() {
       expect(await points.balance(), 300);
     });
 
-    test('새 펫(햄스터)도 상점에서 300P로 입양한다 (PRD 3.3)', () async {
-      await givePoints(300);
+    test('새 펫(햄스터)도 상점에서 400P로 입양한다 (PRD 3.3)', () async {
+      await givePoints(400);
       await pets.create(speciesId: 'cat', name: '나비');
       final id = await pets.adopt(speciesId: 'hamster', name: '햄찌');
       expect((await petRow(id)).speciesId, 'hamster');

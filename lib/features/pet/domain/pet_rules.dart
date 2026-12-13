@@ -48,7 +48,7 @@ abstract final class PetRules {
   static const nameMaxLength = 10;
 
   /// 시작 종 추가 입양 가격 (PRD 3.3 초기값).
-  static const adoptionPrice = 300;
+  static const adoptionPrice = 400;
 
   /// 마지막 갱신 시각부터 지난 시간만큼 줄인 현재 수치.
   /// [moodRate]는 시간당 기분 감소(좋아하는 배경이면 줄어든다, PRD 3.12).
