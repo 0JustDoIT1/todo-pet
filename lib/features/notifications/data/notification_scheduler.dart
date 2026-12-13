@@ -65,6 +65,20 @@ class LocalNotificationScheduler implements NotificationScheduler {
         iOS: const DarwinNotificationDetails(),
       );
 
+  /// 펫 알림 (Phase 4): 할 일 알림과 같은 채널에 펫 그림을 큰 아이콘으로.
+  static NotificationDetails _petDetails(Uint8List? largeIcon) =>
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          'reminders',
+          '할 일 알림',
+          channelDescription: '남은 할 일, 습관 연속 기록 알림',
+          largeIcon: largeIcon == null
+              ? null
+              : ByteArrayAndroidBitmap(largeIcon),
+        ),
+        iOS: const DarwinNotificationDetails(),
+      );
+
   /// 펫 시트 경로별 큰 아이콘 PNG (한 번 만들면 다시 쓴다).
   final _icons = <String, Uint8List>{};
 
@@ -114,9 +128,11 @@ class LocalNotificationScheduler implements NotificationScheduler {
       // 날짜마다 따로 예약해 반복 규칙이 없으므로, 현지 시각을 같은 순간의 UTC로 넘기면 된다
       // (휴대폰 시간대 이름을 알아낼 필요 없음).
       scheduledDate: tz.TZDateTime.from(n.at, tz.UTC),
-      notificationDetails: n.kind == NotificationKind.timed
-          ? _timedDetails(await _icon(n.largeIconAsset))
-          : _details,
+      notificationDetails: switch (n.kind) {
+        NotificationKind.timed => _timedDetails(await _icon(n.largeIconAsset)),
+        NotificationKind.pet => _petDetails(await _icon(n.largeIconAsset)),
+        _ => _details,
+      },
       androidScheduleMode: exact
           ? AndroidScheduleMode.exactAllowWhileIdle
           : AndroidScheduleMode.inexactAllowWhileIdle,

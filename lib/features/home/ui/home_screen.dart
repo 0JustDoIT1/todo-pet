@@ -34,6 +34,7 @@ import '../../pet/ui/stat_bar.dart';
 import '../../shop/data/item_service.dart';
 import '../../shop/domain/shop_items.dart';
 import '../../shop/ui/shop_providers.dart';
+import '../../todo/domain/categories.dart';
 import '../../todo/ui/todo_providers.dart';
 import '../../todo/ui/todo_screen.dart' show addTodo;
 import '../../stats/ui/stats_screen.dart';
@@ -99,9 +100,37 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
 
   bool _checkingRoom = false;
 
+  /// 지금까지 본 오늘 끝낸 할일 id. 새로 끝낸 할일을 알아내려고 둔다 (PRD 3.12).
+  Set<int>? _doneIds;
+
+  /// 홈에 돌아오면 확인할, 새로 끝낸 할일들의 카테고리.
+  final _newlyDone = <String?>[];
+  bool _cheering = false;
+
   @override
   void initState() {
     super.initState();
+    // 좋아하는 할일을 끝내면 홈에서 기뻐한다 (PRD 3.12). 다른 탭에서 끝냈으면 홈으로 돌아왔을 때.
+    // 앱을 열 때 이미 끝나 있던 할일은 세지 않는다.
+    ref.listenManual(todayTodosProvider, (_, next) {
+      final todos = next.value;
+      if (todos == null) return;
+      final done = {
+        for (final t in todos)
+          if (t.isCompleted) t.todo.id: t.todo.categoryId,
+      };
+      final seen = _doneIds;
+      _doneIds = done.keys.toSet();
+      if (seen == null) return;
+      _newlyDone.addAll([
+        for (final e in done.entries)
+          if (!seen.contains(e.key)) e.value,
+      ]);
+      _cheerFavoriteCategory();
+    }, fireImmediately: true);
+    ref.listenManual(mainTabProvider, (_, tab) {
+      if (tab == MainTab.home) _cheerFavoriteCategory();
+    });
     // 함께하는 펫이 지금 방을 좋아하는데 아직 몰랐으면 홈에서 알려준다 (PRD 3.12).
     // 온보딩 직후·업데이트로 취향이 생긴 펫·펫 교체 뒤 모두 여기서 한 번에 처리한다.
     ref.listenManual(activePetProvider, (_, next) {
@@ -269,6 +298,32 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
     }
     ref.invalidate(activePetProvider);
     ref.invalidate(ownedPetsProvider);
+  }
+
+  Future<void> _cheerFavoriteCategory() async {
+    if (_cheering || _newlyDone.isEmpty) return;
+    if (ref.read(mainTabProvider) != MainTab.home) return;
+    if (ref.read(activePetProvider).value == null) return;
+    _cheering = true;
+    try {
+      final categories = [..._newlyDone];
+      _newlyDone.clear();
+      final result = await ref
+          .read(petServiceProvider)
+          .favoriteCategoryDone(categories);
+      if (result == null || !mounted) return;
+      _lastInteraction = DateTime.now();
+      setState(() => _jump++);
+      final view = ref.read(activePetProvider).value;
+      _showEmote(EmoteTrigger.fedFavorite, stage: view?.pet.stage ?? 1);
+      if (!result.discovered) return;
+      ref.invalidate(activePetProvider);
+      ref.invalidate(ownedPetsProvider);
+      final category = categoryById(result.categoryId)?.name ?? '';
+      _toast('${Josa.topic(result.petName)} $category 할 일을 정말 좋아해요!');
+    } finally {
+      _cheering = false;
+    }
   }
 
   Future<void> _announceFavoriteRoom() async {

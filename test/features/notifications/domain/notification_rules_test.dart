@@ -139,7 +139,12 @@ void main() {
     // 할 일 시각 알림도 '알림 받기'에 들어간다 (2026-12-08)
     expect(const NotificationSettings(todo: false, habit: false).anyOn, isTrue);
     expect(
-      const NotificationSettings(todo: false, habit: false, timed: false).anyOn,
+      const NotificationSettings(
+        todo: false,
+        habit: false,
+        timed: false,
+        pet: false,
+      ).anyOn,
       isFalse,
     );
   });

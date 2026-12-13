@@ -163,7 +163,9 @@ class _DayCard extends StatelessWidget {
     DiaryKind.adopted => Emote.bigHeart,
     DiaryKind.grew || DiaryKind.streak => Emote.sparkle,
     DiaryKind.bond => Emote.heart,
-    DiaryKind.foundFood || DiaryKind.foundRoom => Emote.exclaim,
+    DiaryKind.foundFood ||
+    DiaryKind.foundRoom ||
+    DiaryKind.foundCategory => Emote.exclaim,
     DiaryKind.completed => Emote.note,
     DiaryKind.ate => Emote.food,
   };

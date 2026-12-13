@@ -7,6 +7,7 @@ import '../../../core/db/app_database.dart';
 import '../../../core/db/database_provider.dart';
 import '../../points/domain/point_reason.dart';
 import '../../shop/domain/shop_items.dart';
+import '../../todo/domain/categories.dart';
 import '../../todo/domain/streak_rules.dart';
 import '../../todo/domain/todo_enums.dart';
 import '../domain/diary_rules.dart';
@@ -104,6 +105,9 @@ class DiaryService {
     // 가장 좋은 먹이 = 먹이 목록에서 뒤쪽(비싼) 등급
     fed.sort((a, b) => foods.indexOf(b).compareTo(foods.indexOf(a)));
     final room = of(PetEventKind.foundBackground).firstOrNull?.value;
+    final category = categoryById(
+      of(PetEventKind.foundCategory).firstOrNull?.value,
+    );
 
     return DiaryDayInput(
       date: date,
@@ -112,6 +116,7 @@ class DiaryService {
       bondTo: highest(PetEventKind.bonded),
       foundFoodName: foodName(of(PetEventKind.foundFood).firstOrNull?.value),
       foundRoomName: room == null ? null : backgroundName(room),
+      foundCategoryName: category?.name,
       attendanceStreak: streak,
       completed: completed,
       bestFoodName: fed.isEmpty ? null : fed.first.nameFor(stage),

@@ -40,6 +40,7 @@ class NotificationService {
         habitMinute: p.notifyHabitMinute,
         // 할 일 시각 알림은 쓰지 않던 v6 아침 알림 칸을 쓴다 (2026-12-08, 스키마 그대로).
         timed: p.notifyMorning,
+        pet: p.notifyPet,
       );
 
   Stream<NotificationSettings> watchSettings() =>
@@ -53,11 +54,12 @@ class NotificationService {
       NotificationKind.todo => UserProfileCompanion(notifyEvening: Value(on)),
       NotificationKind.habit => UserProfileCompanion(notifyHabit: Value(on)),
       NotificationKind.timed => UserProfileCompanion(notifyMorning: Value(on)),
+      NotificationKind.pet => UserProfileCompanion(notifyPet: Value(on)),
     });
     await sync();
   }
 
-  /// 전체 '알림 받기': 할 일 시각·남은 할 일·습관 알림을 함께 켜거나 끈다.
+  /// 전체 '알림 받기': 할 일 시각·남은 할 일·습관·펫 알림을 함께 켜거나 끈다.
   Future<void> setAll(bool on) async {
     await _db
         .update(_db.userProfile)
@@ -66,6 +68,7 @@ class NotificationService {
             notifyEvening: Value(on),
             notifyHabit: Value(on),
             notifyMorning: Value(on),
+            notifyPet: Value(on),
           ),
         );
     await sync();
@@ -79,7 +82,8 @@ class NotificationService {
       NotificationKind.habit => UserProfileCompanion(
         notifyHabitMinute: Value(minute),
       ),
-      NotificationKind.timed => throw ArgumentError.value(kind),
+      NotificationKind.timed ||
+      NotificationKind.pet => throw ArgumentError.value(kind),
     });
     await sync();
   }
@@ -89,11 +93,13 @@ class NotificationService {
   /// 권한이 없어도 예약은 해 둔다(나중에 허용하면 바로 울린다).
   /// '알람 및 리마인더'가 허용돼 있으면 정확한 시각에 예약한다.
   Future<void> sync() async {
-    final plan = NotificationRules.plan(
-      settings: await settings(),
-      state: await todayState(),
-      now: _now(),
-    );
+    final current = await settings();
+    final state = await todayState();
+    final now = _now();
+    final plan = [
+      ...NotificationRules.plan(settings: current, state: state, now: now),
+      if (current.pet) ...NotificationRules.petAlerts(state: state, now: now),
+    ];
     try {
       final exact = await _scheduler.canScheduleExact();
       await _scheduler.cancelAll();
@@ -142,6 +148,7 @@ class NotificationService {
             completedToday: r.completedToday,
           ),
       ],
+      petHunger: pet?.stats.hunger,
     );
   }
 

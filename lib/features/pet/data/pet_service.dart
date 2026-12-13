@@ -11,6 +11,7 @@ import '../../../core/error/app_exception.dart';
 import '../../points/data/point_service.dart';
 import '../../points/domain/point_reason.dart';
 import '../../shop/domain/shop_items.dart';
+import '../../todo/domain/categories.dart';
 import '../domain/behavior_rules.dart';
 import '../domain/foods.dart';
 import '../domain/pet_event_kind.dart';
@@ -65,6 +66,15 @@ TastePicker randomTaste([Random? random]) {
   );
 }
 
+/// 새 펫의 좋아하는 할일 카테고리 고르기 (PRD 3.12). 테스트에서 바꿔 끼운다.
+typedef CategoryPicker = String Function();
+
+/// 무작위 좋아하는 할일 카테고리 ('기타' 제외).
+CategoryPicker randomCategory([Random? random]) {
+  final r = random ?? Random();
+  return () => TasteRules.pickCategory(r);
+}
+
 /// 새 펫의 성격 고르기 (PRD 3.18). 테스트에서 바꿔 끼운다.
 typedef PersonalityPicker = Personality Function();
 
@@ -87,14 +97,17 @@ class PetService {
     this._now, [
     TastePicker? pickTaste,
     PersonalityPicker? pickPersonality,
+    CategoryPicker? pickCategory,
   ]) : _pickTaste = pickTaste ?? randomTaste(),
-       _pickPersonality = pickPersonality ?? randomPersonality();
+       _pickPersonality = pickPersonality ?? randomPersonality(),
+       _pickCategory = pickCategory ?? randomCategory();
 
   final AppDatabase _db;
   final PointService _points;
   final DateTime Function() _now;
   final TastePicker _pickTaste;
   final PersonalityPicker _pickPersonality;
+  final CategoryPicker _pickCategory;
 
   /// 펫을 만든다(온보딩 선택·입양). 활성 펫이 없으면 활성으로 정한다.
   Future<int> create({required String speciesId, required String name}) =>
@@ -119,6 +132,7 @@ class PetService {
                 favoriteFoodId: Value(taste.foodId),
                 favoriteBackgroundId: Value(taste.backgroundId),
                 personality: Value(_pickPersonality().name),
+                favoriteCategoryId: Value(_pickCategory()),
               ),
             );
         await _event(id, PetEventKind.adopted);
@@ -330,6 +344,26 @@ class PetService {
     return pet.name;
   }
 
+  /// 활성 펫이 좋아하는 할일 카테고리가 [categoryIds](방금 끝낸 할일들) 안에 있는지
+  /// 알려 준다 (PRD 3.12). 있고 아직 몰랐으면 알게 하고 펫 이벤트를 남긴다.
+  /// 좋아하는 카테고리가 없으면 null.
+  Future<({String petName, String categoryId, bool discovered})?>
+  favoriteCategoryDone(Iterable<String?> categoryIds) async {
+    final id = (await _profile()).activePetId;
+    if (id == null) return null;
+    final pet = await _getPet(id);
+    final favorite = pet.favoriteCategoryId;
+    if (favorite == null || !categoryIds.contains(favorite)) return null;
+    final discovered = !pet.favoriteCategoryKnown;
+    if (discovered) {
+      await (_db.update(_db.pets)..where((p) => p.id.equals(pet.id))).write(
+        const PetsCompanion(favoriteCategoryKnown: Value(true)),
+      );
+      await _event(pet.id, PetEventKind.foundCategory, favorite);
+    }
+    return (petName: pet.name, categoryId: favorite, discovered: discovered);
+  }
+
   /// 색상 입히기 (PRD 3.8). [skinId]가 null이면 기본색. 산 색상만, 그 펫 계열 색상만 입는다.
   Future<void> wearSkin(int petId, String? skinId) async {
     final pet = await _getPet(petId);
@@ -376,12 +410,13 @@ class PetService {
   Future<PetView> _view(Pet pet) async =>
       PetView(pet: pet, stats: await _current(pet));
 
-  /// 취향(v7 전에 입양한 펫)이나 성격(v13 전에 입양한 펫)이 비어 있으면
+  /// 취향(v7 전에 입양한 펫)이나 성격(v13 전), 좋아하는 할일(v15 전)이 비어 있으면
   /// 무작위로 정해 저장한다 (PRD 3.12, 3.18).
   Future<Pet> _withTaste(Pet pet) async {
     if (pet.favoriteFoodId != null &&
         pet.favoriteBackgroundId != null &&
-        Personality.byId(pet.personality) != null) {
+        Personality.byId(pet.personality) != null &&
+        categoryById(pet.favoriteCategoryId) != null) {
       return pet;
     }
     final taste = _pickTaste();
@@ -389,17 +424,22 @@ class PetService {
     final background = pet.favoriteBackgroundId ?? taste.backgroundId;
     final personality =
         Personality.byId(pet.personality)?.name ?? _pickPersonality().name;
+    final category = categoryById(pet.favoriteCategoryId) != null
+        ? pet.favoriteCategoryId!
+        : _pickCategory();
     await (_db.update(_db.pets)..where((p) => p.id.equals(pet.id))).write(
       PetsCompanion(
         favoriteFoodId: Value(food),
         favoriteBackgroundId: Value(background),
         personality: Value(personality),
+        favoriteCategoryId: Value(category),
       ),
     );
     return pet.copyWith(
       favoriteFoodId: Value(food),
       favoriteBackgroundId: Value(background),
       personality: Value(personality),
+      favoriteCategoryId: Value(category),
     );
   }
 

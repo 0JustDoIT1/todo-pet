@@ -38,6 +38,7 @@ class SettingsScreen extends ConsumerWidget {
               for (final kind in [
                 NotificationKind.timed,
                 ...NotificationKind.daily,
+                NotificationKind.pet,
               ])
                 _NotificationTile(kind),
             ],
@@ -229,11 +230,12 @@ class _NotificationTile extends ConsumerWidget {
       NotificationKind.timed => (Icons.alarm, '할 일 시각 알림'),
       NotificationKind.todo => (Icons.checklist_rounded, '남은 할 일 알림'),
       NotificationKind.habit => (Icons.local_fire_department_outlined, '습관 알림'),
+      NotificationKind.pet => (Icons.pets, '펫 알림'),
     };
     return MenuRow(
       icon: icon,
       title: title,
-      onTap: kind == NotificationKind.timed
+      onTap: kind == NotificationKind.timed || kind == NotificationKind.pet
           ? null
           : () async {
               final minute = settings.minute(kind);

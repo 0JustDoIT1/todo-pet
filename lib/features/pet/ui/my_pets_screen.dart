@@ -18,6 +18,8 @@ import '../../shop/ui/shop_providers.dart';
 import 'pet_providers.dart';
 import 'diary_screen.dart';
 import '../../home/ui/room_background.dart';
+import '../../todo/domain/categories.dart';
+import '../../todo/ui/category_style.dart';
 import '../domain/pet_expression_rules.dart';
 import 'pet_sprite.dart';
 import 'stat_bar.dart';
@@ -94,6 +96,9 @@ class _PetCardState extends ConsumerState<_PetCard> {
       affection: pet.exp,
     );
     final food = _favoriteFoodItem(pet);
+    final category = pet.favoriteCategoryKnown
+        ? categoryById(pet.favoriteCategoryId)
+        : null;
     final ownedIds = {
       for (final i
           in ref.watch(ownedItemsProvider).value ?? const <OwnedItem>[])
@@ -281,6 +286,28 @@ class _PetCardState extends ConsumerState<_PetCard> {
                   ),
                 ],
               ),
+            ),
+            Divider(height: 1, color: palette.line),
+            // 좋아하는 할 일 (PRD 3.12, Phase 4)
+            _TasteTile(
+              caption: '좋아하는 할 일',
+              image: category == null
+                  ? null
+                  : Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: categoryStyle(category.id).$2,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(
+                        categoryStyle(category.id).$1,
+                        size: 20,
+                        color: const Color(0xFF5A4636),
+                      ),
+                    ),
+              name: category?.name,
+              hint: '할 일을 끝내다 보면 좋아하는 할 일을 알게 돼요',
             ),
             // 색상: 기본색 + 산 색상. 고른 것은 분홍 테두리 (PRD 3.8)
             if (ownedSkins.isNotEmpty)

@@ -10,6 +10,7 @@ class DiaryDayInput {
     this.bondTo,
     this.foundFoodName,
     this.foundRoomName,
+    this.foundCategoryName,
     this.attendanceStreak,
     this.completed = 0,
     this.bestFoodName,
@@ -32,6 +33,9 @@ class DiaryDayInput {
   final String? foundFoodName;
   final String? foundRoomName;
 
+  /// 이날 알게 된 좋아하는 할일 카테고리 이름 (Phase 4).
+  final String? foundCategoryName;
+
   /// 이날 기준 출석 스트릭 (완료한 날만). 기념일(3·7·30)일 때만 문장이 된다.
   final int? attendanceStreak;
 
@@ -51,6 +55,7 @@ enum DiaryKind {
   bond,
   foundFood,
   foundRoom,
+  foundCategory,
   streak,
   completed,
   ate,
@@ -99,6 +104,7 @@ abstract final class DiaryRules {
     final bondTo = d.bondTo;
     final foundFood = d.foundFoodName;
     final foundRoom = d.foundRoomName;
+    final foundCategory = d.foundCategoryName;
     final bestFood = d.bestFoodName;
     final lines = <DiaryLine>[
       if (d.adopted) DiaryLine(DiaryKind.adopted, '오늘부터 함께하게 됐어! 앞으로 잘 부탁해.'),
@@ -113,6 +119,8 @@ abstract final class DiaryRules {
         ),
       if (foundRoom != null)
         DiaryLine(DiaryKind.foundRoom, '$foundRoom에 있으면 기분이 정말 좋아!'),
+      if (foundCategory != null)
+        DiaryLine(DiaryKind.foundCategory, '$foundCategory 할 일을 같이 하면 제일 신나!'),
       if (streak != null && streakMilestones.contains(streak))
         DiaryLine(DiaryKind.streak, '벌써 $streak일 연속으로 함께 해냈어!'),
       if (d.completed >= 5)

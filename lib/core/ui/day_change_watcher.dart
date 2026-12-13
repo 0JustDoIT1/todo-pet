@@ -60,6 +60,8 @@ class _DayChangeWatcherState extends ConsumerState<DayChangeWatcher> {
       onResume: _refresh,
       onHide: () {
         unawaited(ref.read(homeWidgetServiceProvider).sync());
+        // 먹이를 줬거나 펫을 바꿨으면 펫 알림 시각이 바뀐다 (PRD 3.9).
+        unawaited(ref.read(notificationServiceProvider).sync());
         unawaited(ref.read(cloudBackupServiceProvider).autoBackupIfDue());
       },
     );

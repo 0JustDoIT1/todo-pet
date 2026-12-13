@@ -68,6 +68,12 @@ void main() {
   late NotificationService service;
   DateTime now() => DateTime(2026, 12, 3, 7);
 
+  /// 펫 알림(Phase 4)은 따로 세므로 뺀 예약.
+  List<PlannedNotification> daily() => [
+    for (final n in scheduler.scheduled)
+      if (n.kind != NotificationKind.pet) n,
+  ];
+
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
     scheduler = FakeScheduler();
@@ -111,7 +117,7 @@ void main() {
     );
     await service.sync();
     // 습관 스트릭이 없어 할 일 알림만: 7일 × 1
-    expect(scheduler.scheduled, hasLength(7));
+    expect(daily(), hasLength(7));
     expect(scheduler.scheduled.first.title, '나비');
     final todayTodo = scheduler.scheduled.firstWhere(
       (n) => n.kind == NotificationKind.todo && n.at.day == 3,
@@ -128,7 +134,7 @@ void main() {
       ),
       isEmpty,
     );
-    expect(scheduler.scheduled, hasLength(6));
+    expect(daily(), hasLength(6));
   });
 
   test('반복 할일을 오늘 완료했는지 오늘 상태에 담는다', () async {
@@ -158,8 +164,8 @@ void main() {
     );
     expect(scheduler.cancelAllCount, 2);
     // 오늘 남은 할일 없음 → 내일부터 할 일 알림 6건
-    expect(scheduler.scheduled, hasLength(6));
-    expect(scheduler.scheduled.every((n) => n.at.hour == 22), isTrue);
+    expect(daily(), hasLength(6));
+    expect(daily().every((n) => n.at.hour == 22), isTrue);
   });
 
   test('알림 받기를 끄면 모두 꺼지고 예약도 없다, 켜면 모두 켜진다', () async {
@@ -167,7 +173,12 @@ void main() {
     await service.setAll(false);
     expect(
       await service.settings(),
-      const NotificationSettings(todo: false, habit: false, timed: false),
+      const NotificationSettings(
+        todo: false,
+        habit: false,
+        timed: false,
+        pet: false,
+      ),
     );
     expect(scheduler.scheduled, isEmpty);
     await service.setAll(true);

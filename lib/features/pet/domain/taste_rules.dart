@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../../todo/domain/categories.dart';
 import 'foods.dart';
 import 'pet_rules.dart';
 
@@ -10,6 +11,16 @@ abstract final class TasteRules {
 
   /// 좋아하는 배경이 장착돼 있을 때 시간당 기분 감소 (평소 [PetRules.moodPerHour]).
   static const favoriteBackgroundMoodPerHour = 1.0;
+
+  /// 좋아하는 할일 카테고리 후보 (Phase 4, PRD 3.12): '기타'를 뺀 7개.
+  static final favoriteCategoryIds = [
+    for (final c in todoCategories)
+      if (c.id != 'etc') c.id,
+  ];
+
+  /// 좋아하는 할일 카테고리를 무작위로 고른다.
+  static String pickCategory(Random random) =>
+      favoriteCategoryIds[random.nextInt(favoriteCategoryIds.length)];
 
   /// 좋아하는 먹이 등급을 무작위로 고른다.
   static String pickFood(Random random) =>

@@ -12,6 +12,9 @@ enum PetEventKind {
   /// 좋아하는 방을 알게 됨. value = 배경 id
   foundBackground,
 
+  /// 좋아하는 할일 카테고리를 알게 됨 (Phase 4, PRD 3.12). value = 카테고리 id
+  foundCategory,
+
   /// 먹이를 먹음. value = 먹이 등급 id (포인트 이력에는 어느 펫이 먹었는지 없어서 따로 남긴다)
   fed,
 
