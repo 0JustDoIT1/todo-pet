@@ -100,7 +100,7 @@
 - 린트 / 포맷: `flutter analyze` / `dart format .`
 - 빌드: `flutter build apk --debug` (iOS는 이 환경에서 확인 불가)
 - 에뮬레이터: Windows가 TCP 5502~5601을 예약해 기본 포트로는 "too many emulator instances" 오류가 난다. `emulator -avd Pixel_4_API_35_2 -port 5620`로 띄우고 기기 이름은 `emulator-5620`. Claude 셸에서는 샌드박스 밖에서 실행해야 포트를 연다. 에뮬레이터 저장 공간이 부족하면 `flutter build apk --debug --target-platform android-x64`로 빌드해 설치한다(약 146MB). 그래도 모자라면 `flutter build apk --release --target-platform android-x64`(약 22MB, 디버그 키 서명이라 덮어쓰기 가능, 데이터 유지)
-- 환경변수: `.env.example` 참고
+- 환경변수: `.env.example` 참고 (결제·광고 키는 빌드할 때 `--dart-define`·`-PADMOB_APP_ID`로 넘기는 공개 값. 없으면 결제는 꺼지고 광고는 Google 테스트 광고)
 
 ## 구조
 ```text
@@ -109,7 +109,7 @@ lib/app.dart, lib/core/ui/main_shell.dart: 앱 진입과 하단 4탭
 lib/core/db/: Drift 테이블·DB·Provider (app_database.g.dart는 생성 코드, 직접 수정 금지)
 drift_schemas/: 버전별 스키마 기록 (build.yaml에서 설정)
 firebase/firestore.rules: Firestore 보안 규칙 (콘솔에 붙여 넣어 게시). android/app/google-services.json: Firebase 설정 파일(공개 값)
-lib/features/<home|todo|points|pet|shop|stats|onboarding|settings|notifications|home_widget|account|lock_screen>/{domain,data,ui}: 기능별 코드. domain은 순수 Dart (home_widget은 휴대폰 홈 화면 위젯, account는 로그인·클라우드 백업, lock_screen은 잠금화면 꾸미기)
+lib/features/<home|todo|points|pet|shop|stats|onboarding|settings|notifications|home_widget|account|lock_screen|store|ads>/{domain,data,ui}: 기능별 코드. domain은 순수 Dart (home_widget은 휴대폰 홈 화면 위젯, account는 로그인·클라우드 백업, lock_screen은 잠금화면 꾸미기, store는 유료 포인트·광고 제거 결제, ads는 광고)
 test/: lib 구조를 따라간다
 android/, ios/: 플랫폼 폴더 (패키지명 com.justdoit.todopet). Android 홈 위젯은 kotlin/.../TodoPetWidgetProvider.kt + res/layout/todopet_widget.xml + res/xml/todopet_widget_info.xml
 assets/pets/<species>/stage<N>.png: 펫 시트 1×7 448×64 (표정 4 + 걷기 2 + 우울 1, 그림은 왼쪽을 봄. lib/features/pet/ui/pet_sprite.dart가 칸을 잘라 보여줌). 색상은 stage<N>_<색>.png (털색만 바꾼 시트, lib/features/pet/domain/pet_skins.dart). 행동 패턴 모션 시트는 stage<N>_moves.png 1×4 256×64 (잠·기지개·점프·고유 칸, 색상은 stage<N>_moves_<색>.png)
