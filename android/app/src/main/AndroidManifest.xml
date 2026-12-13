@@ -5,6 +5,8 @@
          쓰고, 아니면 늦어도 되는 방식으로 예약한다 (PRD 3.9). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <!-- 잠금화면 꾸미기 (PRD 3.19): 잠금화면 배경 바꾸기 -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER"/>
     <application
         android:label="투두펫"
         android:name="${applicationName}"

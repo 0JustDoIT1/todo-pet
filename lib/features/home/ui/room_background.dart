@@ -16,7 +16,7 @@ class RoomBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: _bottomColor[backgroundId] ?? _bottomColor[defaultBackgroundId]!,
+    color: roomBottomColor(backgroundId),
     child: Image.asset(
       roomBackgroundAsset(backgroundId),
       fit: BoxFit.fitWidth,
@@ -26,7 +26,10 @@ class RoomBackground extends StatelessWidget {
   );
 }
 
-/// 배경 그림 맨 아래 줄의 평균 색 (그림보다 긴 화면의 남는 부분).
+/// 배경 그림 맨 아래 줄의 평균 색. 그림보다 긴 화면의 남는 부분을 채운다(홈 맵·잠금화면 꾸미기).
+Color roomBottomColor(String backgroundId) =>
+    _bottomColor[backgroundId] ?? _bottomColor[defaultBackgroundId]!;
+
 const _bottomColor = {
   'bg_default': Color(0xFFFDB0A6),
   'bg_mint': Color(0xFFFABB87),

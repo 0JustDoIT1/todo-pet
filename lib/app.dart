@@ -11,6 +11,7 @@ import 'core/db/database_provider.dart';
 import 'core/ui/scaled_text.dart';
 import 'core/ui/start_error_view.dart';
 import 'features/home_widget/ui/widget_launch_listener.dart';
+import 'features/lock_screen/ui/lock_wallpaper_watcher.dart';
 import 'features/onboarding/data/onboarding_service.dart';
 import 'features/onboarding/ui/onboarding_art.dart';
 import 'features/onboarding/ui/onboarding_screen.dart';
@@ -95,7 +96,9 @@ class _StartGateState extends ConsumerState<_StartGate> {
         : switch (done) {
             AsyncData(value: true) => const DayChangeWatcher(
               key: ValueKey('main'),
-              child: WidgetLaunchListener(child: MainShell()),
+              child: WidgetLaunchListener(
+                child: LockWallpaperWatcher(child: MainShell()),
+              ),
             ),
             AsyncData(value: false) => const OnboardingScreen(
               key: ValueKey('onboarding'),

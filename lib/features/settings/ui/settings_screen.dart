@@ -7,13 +7,14 @@ import '../../../core/ui/day_change_watcher.dart';
 import '../../../core/ui/decor.dart';
 import '../../../core/ui/time_wheel_sheet.dart';
 import '../../account/ui/account_section.dart';
+import '../../lock_screen/ui/lock_wallpaper_tile.dart';
 import 'backup_data_screen.dart';
 import '../../notifications/data/notification_service.dart';
 import '../../notifications/domain/notification_rules.dart';
 import '../data/settings_service.dart';
 import '../domain/display_settings.dart';
 
-/// 설정 (PRD 3.11): 알림(전체·할 일·습관 켜기와 시각), 화면(글씨 크기·테마), 백업·데이터(하위 화면: 클라우드 백업·파일·계정·초기화, PRD 3.11·3.17), 정보(오픈소스 라이선스·그림 출처·버전).
+/// 설정 (PRD 3.11): 알림(전체·할 일·습관 켜기와 시각), 화면(글씨 크기·테마·잠금화면 꾸미기 PRD 3.19), 백업·데이터(하위 화면: 클라우드 백업·파일·계정·초기화, PRD 3.11·3.17), 정보(오픈소스 라이선스·그림 출처·버전).
 /// 펫 교체·이름 변경은 상점 '펫' 탭으로 옮김(PRD 3.8).
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -65,6 +66,7 @@ class SettingsScreen extends ConsumerWidget {
                 selected: settings?.theme ?? ThemeSetting.system,
                 onChanged: service.setTheme,
               ),
+              const LockWallpaperTile(),
             ],
           ),
           const SizedBox(height: 18),
