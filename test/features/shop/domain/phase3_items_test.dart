@@ -24,19 +24,25 @@ void main() {
     }
   });
 
-  test('등급별 수와 가격: 희귀 배경 2종 500P, 희귀 소품 3종 200~300P, 에픽 배경 1종 1000P', () {
-    Iterable<ShopItem> of(ItemKind k, ItemRarity r) =>
-        shopItems.where((i) => i.kind == k && i.rarity == r);
-    expect(of(ItemKind.background, ItemRarity.rare).map((i) => i.price), [
-      500,
-      500,
-    ]);
-    final rareProps = of(ItemKind.prop, ItemRarity.rare);
-    expect(rareProps.length, 3);
-    expect(rareProps.every((i) => i.price >= 200 && i.price <= 300), isTrue);
-    expect(of(ItemKind.background, ItemRarity.epic).map((i) => i.price), [
-      1000,
-    ]);
+  test('Phase 3 희귀·에픽: 희귀 배경 2종 500P, 희귀 소품 3종 200~300P, 에픽 배경 1종 1000P', () {
+    // Phase 4 테마 아이템에도 희귀가 있어서 Phase 3 아이템만 id로 골라 확인한다.
+    (int, ItemRarity) of(String id) {
+      final i = shopItemById(id)!;
+      return (i.price, i.rarity);
+    }
+
+    expect(of('bg_sakura'), (500, ItemRarity.rare));
+    expect(of('bg_beach'), (500, ItemRarity.rare));
+    for (final id in ['prop_tent', 'prop_aquarium', 'prop_musicbox']) {
+      final (price, rarity) = of(id);
+      expect(rarity, ItemRarity.rare, reason: id);
+      expect(price >= 200 && price <= 300, isTrue, reason: id);
+    }
+    expect(of('bg_cloud'), (1000, ItemRarity.epic));
+    expect(
+      shopItems.where((i) => i.rarity == ItemRarity.epic).map((i) => i.id),
+      ['bg_cloud'],
+    );
     expect(shopItems.map((i) => i.id).toSet().length, shopItems.length);
   });
 

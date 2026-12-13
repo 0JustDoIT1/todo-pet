@@ -38,4 +38,9 @@ const _bottomColor = {
   'bg_sakura': Color(0xFFFCBA7C),
   'bg_beach': Color(0xFFEBBBA3),
   'bg_cloud': Color(0xFFF2ECF6),
+  // 테마 배경 (Phase 4)
+  'bg_cafe': Color(0xFFD07942),
+  'bg_camp': Color(0xFFADD063),
+  'bg_cabin': Color(0xFF903D23),
+  'bg_hanok': Color(0xFFDA7B34),
 };

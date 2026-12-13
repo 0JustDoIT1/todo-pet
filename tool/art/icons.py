@@ -48,7 +48,12 @@ for grade in ('basic', 'snack', 'special'):
 icons.append(save(fit_icon(src('item_freeze'), 32), 'items/freeze.png'))
 props = [save(fit_icon(src(p), 64), f'props/{p}.png')
          for p in ('prop_cushion', 'prop_plant', 'prop_ball', 'prop_lamp',
-                   'prop_tent', 'prop_aquarium', 'prop_musicbox')]
+                   'prop_tent', 'prop_aquarium', 'prop_musicbox',
+                   # 테마 소품 (Phase 4, ART_PROMPTS 13장)
+                   'prop_coffee_sack', 'prop_cafe_table', 'prop_rattan_bed',
+                   'prop_campfire', 'prop_log_stool', 'prop_pinecones',
+                   'prop_yarn_basket', 'prop_blanket', 'prop_stove',
+                   'prop_tea_table', 'prop_jar', 'prop_jegi')]
 
 def drop_edge_bits(cell):
     """칸 경계에 닿은 조각(옆 칸에서 넘어온 그림)을 지운다."""

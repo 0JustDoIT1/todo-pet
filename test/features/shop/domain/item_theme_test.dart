@@ -27,4 +27,44 @@ void main() {
       expect(shopItemById(id)!.theme, ItemTheme.basic, reason: id);
     }
   });
+
+  test('새 테마는 배경 1 + 소품 3(캠핑은 기존 텐트 포함 4), 가격·등급은 결정 기록대로', () {
+    Map<String, (int, ItemRarity)> of(ItemTheme t) => {
+      for (final i in shopItems)
+        if (i.theme == t) i.id: (i.price, i.rarity),
+    };
+    const c = ItemRarity.common, r = ItemRarity.rare;
+    expect(of(ItemTheme.cafe), {
+      'bg_cafe': (300, c),
+      'prop_coffee_sack': (80, c),
+      'prop_cafe_table': (120, c),
+      'prop_rattan_bed': (200, r),
+    });
+    expect(of(ItemTheme.camping), {
+      'prop_tent': (300, r),
+      'bg_camp': (500, r),
+      'prop_campfire': (250, r),
+      'prop_log_stool': (100, c),
+      'prop_pinecones': (80, c),
+    });
+    expect(of(ItemTheme.winter), {
+      'bg_cabin': (300, c),
+      'prop_yarn_basket': (100, c),
+      'prop_blanket': (120, c),
+      'prop_stove': (250, r),
+    });
+    expect(of(ItemTheme.hanok), {
+      'bg_hanok': (500, r),
+      'prop_tea_table': (250, r),
+      'prop_jar': (100, c),
+      'prop_jegi': (80, c),
+    });
+  });
+
+  test('새 배경도 좋아하는 배경 후보에 들어간다 (PRD 3.12)', () {
+    expect(
+      allBackgroundIds,
+      containsAll(['bg_cafe', 'bg_camp', 'bg_cabin', 'bg_hanok']),
+    );
+  });
 }
