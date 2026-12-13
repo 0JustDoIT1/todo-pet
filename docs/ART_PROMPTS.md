@@ -897,11 +897,11 @@ The character: a grown chibi penguin standing upright, still cute and round-face
 
 ## 13. 테마 배경·소품 (Phase 4, 2026-12-13)
 
-테마 4개(카페·캠핑·겨울 오두막·한옥), 테마마다 배경 1장 + 소품 3장, 모두 16장이다. 현실에 있는 장소·물건만 쓴다(우주·구름 위 같은 환상 컨셉 없음). 만드는 방법·규격은 0·1장, 구도는 5장(배경)·6장(소품)과 같다. 배경은 세로 1024×1536, 소품은 정사각형 1024×1024. 괄호 안은 펫이 그 소품에서 하는 행동(PRD 3.15)이다.
+테마 4개(카페·캠핑·겨울 오두막·한옥), 테마마다 배경 1장 + 소품 3장, 모두 16장이다(2026-12-13 모두 적용). 현실에 있는 장소·물건만 쓴다(우주·구름 위 같은 환상 컨셉 없음). 만드는 방법·규격은 0·1장, 구도는 5장(배경)·6장(소품)과 같다. 배경은 세로 1024×1536, 소품은 정사각형 1024×1024. 괄호 안은 펫이 그 소품에서 하는 행동(PRD 3.15)이다.
 
 ### 13-1. 카페
 
-### [ ] 카페 창가 (일반) — 상점 id `bg_cafe` — 원본 파일 이름 `bg_cafe.png`
+### [x] 카페 창가 (일반) — 상점 id `bg_cafe` — 원본 파일 이름 `bg_cafe.png`
 ```
 Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
 Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty room for a virtual pet home screen, seen from slightly above at a three-quarter angle.
@@ -910,21 +910,21 @@ Keep the floor completely empty and plain so small pets can walk around: no furn
 Room: warm red-brick wall with a big wide window showing a calm small-town street with trees and a cream awning edge at the top, a simple wooden wall shelf holding a few plain cups and a small plant, warm honey-brown wooden floor boards.
 ```
 
-### [ ] 원두 자루 (일반, 냄새 맡기) — 상점 id `prop_coffee_sack` — 원본 파일 이름 `prop_coffee_sack.png`
+### [x] 원두 자루 (일반, 냄새 맡기) — 상점 id `prop_coffee_sack` — 원본 파일 이름 `prop_coffee_sack.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small plump burlap coffee bean sack tied at the top with twine, a few brown coffee beans spilling at its foot, plain fabric with no print.
 ```
 
-### [ ] 원목 테이블과 머그 (일반, 옆에서 쉬기) — 상점 id `prop_cafe_table` — 원본 파일 이름 `prop_cafe_table.png`
+### [x] 원목 테이블과 머그 (일반, 옆에서 쉬기) — 상점 id `prop_cafe_table` — 원본 파일 이름 `prop_cafe_table.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a tiny round light-wood cafe table on one leg with a cream mug of coffee and a small plate with a slice of pastry on top.
 ```
 
-### [ ] 라탄 바구니 쿠션 (희귀, 쉬기) — 상점 id `prop_rattan_bed` — 원본 파일 이름 `prop_rattan_bed.png`
+### [x] 라탄 바구니 쿠션 (희귀, 쉬기) — 상점 id `prop_rattan_bed` — 원본 파일 이름 `prop_rattan_bed.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
@@ -934,7 +934,7 @@ Item: a round woven rattan basket pet bed with a soft beige cushion inside, low 
 
 ### 13-2. 캠핑 (지금 있는 작은 텐트도 이 테마)
 
-### [ ] 숲속 캠핑장 (희귀) — 상점 id `bg_camp` — 원본 파일 이름 `bg_camp.png`
+### [x] 숲속 캠핑장 (희귀) — 상점 id `bg_camp` — 원본 파일 이름 `bg_camp.png`
 ```
 Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
 Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty outdoor spot for a virtual pet home screen, seen from slightly above at a three-quarter angle.
@@ -943,21 +943,21 @@ Keep the ground completely empty and plain so small pets can walk around: no fur
 Scene: a row of tall pine trees and soft green hills under a pastel evening-blue sky with a few fluffy clouds, a short wooden fence post line between the trees and the ground, soft light-green grass ground with tiny pale flowers.
 ```
 
-### [ ] 모닥불 (희귀, 옆에서 쉬기) — 상점 id `prop_campfire` — 원본 파일 이름 `prop_campfire.png`
+### [x] 모닥불 (희귀, 옆에서 쉬기) — 상점 id `prop_campfire` — 원본 파일 이름 `prop_campfire.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small campfire of a few crossed wooden logs inside a ring of round grey stones, with orange and yellow flames drawn in solid pixel shapes (no glow, no smoke).
 ```
 
-### [ ] 통나무 의자 (일반, 쉬기) — 상점 id `prop_log_stool` — 원본 파일 이름 `prop_log_stool.png`
+### [x] 통나무 의자 (일반, 쉬기) — 상점 id `prop_log_stool` — 원본 파일 이름 `prop_log_stool.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a short round tree-stump stool with visible tree rings on the flat top and light bark on the sides, low enough for a small pet to sit on.
 ```
 
-### [ ] 솔방울 더미 (일반, 냄새 맡기) — 상점 id `prop_pinecones` — 원본 파일 이름 `prop_pinecones.png`
+### [x] 솔방울 더미 (일반, 냄새 맡기) — 상점 id `prop_pinecones` — 원본 파일 이름 `prop_pinecones.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
@@ -967,7 +967,7 @@ Item: a small pile of four brown pinecones with a couple of green pine needles, 
 
 ### 13-3. 겨울 오두막
 
-### [ ] 겨울 오두막 (일반) — 상점 id `bg_cabin` — 원본 파일 이름 `bg_cabin.png`
+### [x] 겨울 오두막 (일반) — 상점 id `bg_cabin` — 원본 파일 이름 `bg_cabin.png`
 ```
 Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
 Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty room for a virtual pet home screen, seen from slightly above at a three-quarter angle.
@@ -976,21 +976,21 @@ Keep the floor completely empty and plain so small pets can walk around: no furn
 Room: warm honey-colored log cabin wall, a square window with a wooden frame showing gently falling snow and snowy pine trees outside, a stone fireplace with a small warm fire built into the wall on one side, a short knitted garland along the top, warm dark-wood floor boards.
 ```
 
-### [ ] 털실 바구니 (일반, 콩콩) — 상점 id `prop_yarn_basket` — 원본 파일 이름 `prop_yarn_basket.png`
+### [x] 털실 바구니 (일반, 콩콩) — 상점 id `prop_yarn_basket` — 원본 파일 이름 `prop_yarn_basket.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small woven basket holding three round balls of yarn in pastel pink, cream and mint, one loose yarn end hanging over the rim.
 ```
 
-### [ ] 체크 담요 (일반, 쉬기) — 상점 id `prop_blanket` — 원본 파일 이름 `prop_blanket.png`
+### [x] 체크 담요 (일반, 쉬기) — 상점 id `prop_blanket` — 원본 파일 이름 `prop_blanket.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a soft folded red-and-cream checked wool blanket lying flat on the floor, slightly rumpled, big enough for a small pet to lie on.
 ```
 
-### [ ] 무쇠 난로 (희귀, 옆에서 쉬기) — 상점 id `prop_stove` — 원본 파일 이름 `prop_stove.png`
+### [x] 무쇠 난로 (희귀, 옆에서 쉬기) — 상점 id `prop_stove` — 원본 파일 이름 `prop_stove.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
@@ -1000,7 +1000,7 @@ Item: a small round black cast-iron wood stove on short legs with a little windo
 
 ### 13-4. 한옥
 
-### [ ] 한옥 방 (희귀) — 상점 id `bg_hanok` — 원본 파일 이름 `bg_hanok.png`
+### [x] 한옥 방 (희귀) — 상점 id `bg_hanok` — 원본 파일 이름 `bg_hanok.png`
 ```
 Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
 Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty room for a virtual pet home screen, seen from slightly above at a three-quarter angle.
@@ -1009,21 +1009,21 @@ Keep the floor completely empty and plain so small pets can walk around: no furn
 Room: a traditional Korean hanok room: cream hanji paper sliding doors with a dark-wood lattice grid on the back wall, a small window opening showing a stone wall and a persimmon tree with orange fruit outside, warm golden-brown polished wooden maru floor with long boards.
 ```
 
-### [ ] 찻상과 다기 (희귀, 옆에서 쉬기) — 상점 id `prop_tea_table` — 원본 파일 이름 `prop_tea_table.png`
+### [x] 찻상과 다기 (희귀, 옆에서 쉬기) — 상점 id `prop_tea_table` — 원본 파일 이름 `prop_tea_table.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small low dark-wood Korean tea table with a celadon-green teapot and two small cups on top.
 ```
 
-### [ ] 항아리 (일반, 냄새 맡기) — 상점 id `prop_jar` — 원본 파일 이름 `prop_jar.png`
+### [x] 항아리 (일반, 냄새 맡기) — 상점 id `prop_jar` — 원본 파일 이름 `prop_jar.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a round brown traditional Korean earthenware jar (onggi) with a lid, glossy dark-brown glaze and a soft highlight.
 ```
 
-### [ ] 제기 (일반, 콩콩) — 상점 id `prop_jegi` — 원본 파일 이름 `prop_jegi.png`
+### [x] 제기 (일반, 콩콩) — 상점 id `prop_jegi` — 원본 파일 이름 `prop_jegi.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
