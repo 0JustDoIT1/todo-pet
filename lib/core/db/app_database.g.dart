@@ -3117,6 +3117,21 @@ class $UserProfileTable extends UserProfile
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _lockWallpaperMeta = const VerificationMeta(
+    'lockWallpaper',
+  );
+  @override
+  late final GeneratedColumn<bool> lockWallpaper = GeneratedColumn<bool>(
+    'lock_wallpaper',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("lock_wallpaper" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3136,6 +3151,7 @@ class $UserProfileTable extends UserProfile
     firstUsedDate,
     cloudBackupAt,
     loginPromptShown,
+    lockWallpaper,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3278,6 +3294,15 @@ class $UserProfileTable extends UserProfile
         ),
       );
     }
+    if (data.containsKey('lock_wallpaper')) {
+      context.handle(
+        _lockWallpaperMeta,
+        lockWallpaper.isAcceptableOrUnknown(
+          data['lock_wallpaper']!,
+          _lockWallpaperMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -3359,6 +3384,10 @@ class $UserProfileTable extends UserProfile
         DriftSqlType.bool,
         data['${effectivePrefix}login_prompt_shown'],
       )!,
+      lockWallpaper: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}lock_wallpaper'],
+      )!,
     );
   }
 
@@ -3408,6 +3437,9 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
 
   /// 3일째 로그인 안내를 보였는지 (v11). 한 번 보이면 다시 띄우지 않는다.
   final bool loginPromptShown;
+
+  /// 잠금화면 꾸미기 켜짐 (v14, PRD 3.19). 켜 두면 방 배경·펫이 바뀔 때 잠금화면 배경을 다시 만든다.
+  final bool lockWallpaper;
   const UserProfileData({
     required this.id,
     this.activePetId,
@@ -3426,6 +3458,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     this.firstUsedDate,
     this.cloudBackupAt,
     required this.loginPromptShown,
+    required this.lockWallpaper,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3465,6 +3498,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       map['cloud_backup_at'] = Variable<DateTime>(cloudBackupAt);
     }
     map['login_prompt_shown'] = Variable<bool>(loginPromptShown);
+    map['lock_wallpaper'] = Variable<bool>(lockWallpaper);
     return map;
   }
 
@@ -3497,6 +3531,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
           ? const Value.absent()
           : Value(cloudBackupAt),
       loginPromptShown: Value(loginPromptShown),
+      lockWallpaper: Value(lockWallpaper),
     );
   }
 
@@ -3535,6 +3570,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       firstUsedDate: serializer.fromJson<String?>(json['firstUsedDate']),
       cloudBackupAt: serializer.fromJson<DateTime?>(json['cloudBackupAt']),
       loginPromptShown: serializer.fromJson<bool>(json['loginPromptShown']),
+      lockWallpaper: serializer.fromJson<bool>(json['lockWallpaper']),
     );
   }
   @override
@@ -3562,6 +3598,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       'firstUsedDate': serializer.toJson<String?>(firstUsedDate),
       'cloudBackupAt': serializer.toJson<DateTime?>(cloudBackupAt),
       'loginPromptShown': serializer.toJson<bool>(loginPromptShown),
+      'lockWallpaper': serializer.toJson<bool>(lockWallpaper),
     };
   }
 
@@ -3583,6 +3620,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     Value<String?> firstUsedDate = const Value.absent(),
     Value<DateTime?> cloudBackupAt = const Value.absent(),
     bool? loginPromptShown,
+    bool? lockWallpaper,
   }) => UserProfileData(
     id: id ?? this.id,
     activePetId: activePetId.present ? activePetId.value : this.activePetId,
@@ -3609,6 +3647,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
         ? cloudBackupAt.value
         : this.cloudBackupAt,
     loginPromptShown: loginPromptShown ?? this.loginPromptShown,
+    lockWallpaper: lockWallpaper ?? this.lockWallpaper,
   );
   UserProfileData copyWithCompanion(UserProfileCompanion data) {
     return UserProfileData(
@@ -3657,6 +3696,9 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       loginPromptShown: data.loginPromptShown.present
           ? data.loginPromptShown.value
           : this.loginPromptShown,
+      lockWallpaper: data.lockWallpaper.present
+          ? data.lockWallpaper.value
+          : this.lockWallpaper,
     );
   }
 
@@ -3679,7 +3721,8 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
           ..write('notificationAsked: $notificationAsked, ')
           ..write('firstUsedDate: $firstUsedDate, ')
           ..write('cloudBackupAt: $cloudBackupAt, ')
-          ..write('loginPromptShown: $loginPromptShown')
+          ..write('loginPromptShown: $loginPromptShown, ')
+          ..write('lockWallpaper: $lockWallpaper')
           ..write(')'))
         .toString();
   }
@@ -3703,6 +3746,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     firstUsedDate,
     cloudBackupAt,
     loginPromptShown,
+    lockWallpaper,
   );
   @override
   bool operator ==(Object other) =>
@@ -3724,7 +3768,8 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
           other.notificationAsked == this.notificationAsked &&
           other.firstUsedDate == this.firstUsedDate &&
           other.cloudBackupAt == this.cloudBackupAt &&
-          other.loginPromptShown == this.loginPromptShown);
+          other.loginPromptShown == this.loginPromptShown &&
+          other.lockWallpaper == this.lockWallpaper);
 }
 
 class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
@@ -3745,6 +3790,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
   final Value<String?> firstUsedDate;
   final Value<DateTime?> cloudBackupAt;
   final Value<bool> loginPromptShown;
+  final Value<bool> lockWallpaper;
   const UserProfileCompanion({
     this.id = const Value.absent(),
     this.activePetId = const Value.absent(),
@@ -3763,6 +3809,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     this.firstUsedDate = const Value.absent(),
     this.cloudBackupAt = const Value.absent(),
     this.loginPromptShown = const Value.absent(),
+    this.lockWallpaper = const Value.absent(),
   });
   UserProfileCompanion.insert({
     this.id = const Value.absent(),
@@ -3782,6 +3829,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     this.firstUsedDate = const Value.absent(),
     this.cloudBackupAt = const Value.absent(),
     this.loginPromptShown = const Value.absent(),
+    this.lockWallpaper = const Value.absent(),
   });
   static Insertable<UserProfileData> custom({
     Expression<int>? id,
@@ -3801,6 +3849,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     Expression<String>? firstUsedDate,
     Expression<DateTime>? cloudBackupAt,
     Expression<bool>? loginPromptShown,
+    Expression<bool>? lockWallpaper,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3823,6 +3872,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
       if (firstUsedDate != null) 'first_used_date': firstUsedDate,
       if (cloudBackupAt != null) 'cloud_backup_at': cloudBackupAt,
       if (loginPromptShown != null) 'login_prompt_shown': loginPromptShown,
+      if (lockWallpaper != null) 'lock_wallpaper': lockWallpaper,
     });
   }
 
@@ -3844,6 +3894,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     Value<String?>? firstUsedDate,
     Value<DateTime?>? cloudBackupAt,
     Value<bool>? loginPromptShown,
+    Value<bool>? lockWallpaper,
   }) {
     return UserProfileCompanion(
       id: id ?? this.id,
@@ -3863,6 +3914,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
       firstUsedDate: firstUsedDate ?? this.firstUsedDate,
       cloudBackupAt: cloudBackupAt ?? this.cloudBackupAt,
       loginPromptShown: loginPromptShown ?? this.loginPromptShown,
+      lockWallpaper: lockWallpaper ?? this.lockWallpaper,
     );
   }
 
@@ -3926,6 +3978,9 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     if (loginPromptShown.present) {
       map['login_prompt_shown'] = Variable<bool>(loginPromptShown.value);
     }
+    if (lockWallpaper.present) {
+      map['lock_wallpaper'] = Variable<bool>(lockWallpaper.value);
+    }
     return map;
   }
 
@@ -3948,7 +4003,8 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
           ..write('notificationAsked: $notificationAsked, ')
           ..write('firstUsedDate: $firstUsedDate, ')
           ..write('cloudBackupAt: $cloudBackupAt, ')
-          ..write('loginPromptShown: $loginPromptShown')
+          ..write('loginPromptShown: $loginPromptShown, ')
+          ..write('lockWallpaper: $lockWallpaper')
           ..write(')'))
         .toString();
   }
@@ -7474,6 +7530,7 @@ typedef $$UserProfileTableCreateCompanionBuilder =
       Value<String?> firstUsedDate,
       Value<DateTime?> cloudBackupAt,
       Value<bool> loginPromptShown,
+      Value<bool> lockWallpaper,
     });
 typedef $$UserProfileTableUpdateCompanionBuilder =
     UserProfileCompanion Function({
@@ -7494,6 +7551,7 @@ typedef $$UserProfileTableUpdateCompanionBuilder =
       Value<String?> firstUsedDate,
       Value<DateTime?> cloudBackupAt,
       Value<bool> loginPromptShown,
+      Value<bool> lockWallpaper,
     });
 
 final class $$UserProfileTableReferences
@@ -7606,6 +7664,11 @@ class $$UserProfileTableFilterComposer
 
   ColumnFilters<bool> get loginPromptShown => $composableBuilder(
     column: $table.loginPromptShown,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get lockWallpaper => $composableBuilder(
+    column: $table.lockWallpaper,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7722,6 +7785,11 @@ class $$UserProfileTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get lockWallpaper => $composableBuilder(
+    column: $table.lockWallpaper,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$PetsTableOrderingComposer get activePetId {
     final $$PetsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -7829,6 +7897,11 @@ class $$UserProfileTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get lockWallpaper => $composableBuilder(
+    column: $table.lockWallpaper,
+    builder: (column) => column,
+  );
+
   $$PetsTableAnnotationComposer get activePetId {
     final $$PetsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -7898,6 +7971,7 @@ class $$UserProfileTableTableManager
                 Value<String?> firstUsedDate = const Value.absent(),
                 Value<DateTime?> cloudBackupAt = const Value.absent(),
                 Value<bool> loginPromptShown = const Value.absent(),
+                Value<bool> lockWallpaper = const Value.absent(),
               }) => UserProfileCompanion(
                 id: id,
                 activePetId: activePetId,
@@ -7916,6 +7990,7 @@ class $$UserProfileTableTableManager
                 firstUsedDate: firstUsedDate,
                 cloudBackupAt: cloudBackupAt,
                 loginPromptShown: loginPromptShown,
+                lockWallpaper: lockWallpaper,
               ),
           createCompanionCallback:
               ({
@@ -7936,6 +8011,7 @@ class $$UserProfileTableTableManager
                 Value<String?> firstUsedDate = const Value.absent(),
                 Value<DateTime?> cloudBackupAt = const Value.absent(),
                 Value<bool> loginPromptShown = const Value.absent(),
+                Value<bool> lockWallpaper = const Value.absent(),
               }) => UserProfileCompanion.insert(
                 id: id,
                 activePetId: activePetId,
@@ -7954,6 +8030,7 @@ class $$UserProfileTableTableManager
                 firstUsedDate: firstUsedDate,
                 cloudBackupAt: cloudBackupAt,
                 loginPromptShown: loginPromptShown,
+                lockWallpaper: lockWallpaper,
               ),
           withReferenceMapper: (p0) => p0
               .map(

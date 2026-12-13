@@ -174,6 +174,10 @@ class UserProfile extends Table {
   BoolColumn get loginPromptShown =>
       boolean().withDefault(const Constant(false))();
 
+  /// 잠금화면 꾸미기 켜짐 (v14, PRD 3.19). 켜 두면 방 배경·펫이 바뀔 때 잠금화면 배경을 다시 만든다.
+  BoolColumn get lockWallpaper =>
+      boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {id};
 }

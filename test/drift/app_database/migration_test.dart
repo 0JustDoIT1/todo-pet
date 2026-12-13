@@ -17,6 +17,7 @@ import 'generated/schema_v10.dart' as v10;
 import 'generated/schema_v11.dart' as v11;
 import 'generated/schema_v12.dart' as v12;
 import 'generated/schema_v13.dart' as v13;
+import 'generated/schema_v14.dart' as v14;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -520,6 +521,64 @@ void main() {
             favoriteFoodKnown: 1,
             favoriteBackgroundKnown: 0,
             skinId: 'cat_black',
+          ),
+        ]);
+      },
+    );
+  });
+
+  // v13 프로필이 v14로 올라가도 그대로 남고, 잠금화면 꾸미기는 꺼져 있다.
+  test('v13 → v14: 프로필을 유지하고 잠금화면 꾸미기는 꺼짐', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 13,
+      newVersion: 14,
+      createOld: v13.DatabaseAtV13.new,
+      createNew: v14.DatabaseAtV14.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) => batch.insert(
+        oldDb.userProfile,
+        const v13.UserProfileData(
+          id: 1,
+          activePetId: null,
+          lastProcessedDate: '2026-12-12',
+          onboardingDone: 1,
+          equippedBackgroundId: 'bg_sakura',
+          textSize: 'normal',
+          themeMode: 'system',
+          notifyMorning: 1,
+          notifyMorningMinute: 480,
+          notifyEvening: 1,
+          notifyEveningMinute: 1260,
+          notifyHabit: 0,
+          notifyHabitMinute: 1200,
+          notificationAsked: 1,
+          firstUsedDate: '2026-12-01',
+          cloudBackupAt: 1765500000,
+          loginPromptShown: 1,
+        ),
+      ),
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.userProfile).get(), [
+          const v14.UserProfileData(
+            id: 1,
+            activePetId: null,
+            lastProcessedDate: '2026-12-12',
+            onboardingDone: 1,
+            equippedBackgroundId: 'bg_sakura',
+            textSize: 'normal',
+            themeMode: 'system',
+            notifyMorning: 1,
+            notifyMorningMinute: 480,
+            notifyEvening: 1,
+            notifyEveningMinute: 1260,
+            notifyHabit: 0,
+            notifyHabitMinute: 1200,
+            notificationAsked: 1,
+            firstUsedDate: '2026-12-01',
+            cloudBackupAt: 1765500000,
+            loginPromptShown: 1,
+
+            lockWallpaper: 0,
           ),
         ]);
       },

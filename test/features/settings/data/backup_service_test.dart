@@ -279,6 +279,39 @@ void main() {
     expect(pet.personality, isNull);
   });
 
+  test('v13 앱에서 내보낸 파일도 받고, 잠금화면 꾸미기는 꺼져 있다', () async {
+    await fill(source, petName: '나비');
+    final json =
+        jsonDecode(await BackupService(source).exportJson(now()))
+            as Map<String, dynamic>;
+    // v13 파일 모양: 프로필에 잠금화면 꾸미기 키가 없다
+    json['schemaVersion'] = 13;
+    for (final p in (json['tables'] as Map)['user_profile'] as List) {
+      (p as Map<String, dynamic>).remove('lockWallpaper');
+    }
+
+    final service = BackupService(target);
+    await service.restore(service.parse(jsonEncode(json)));
+
+    final profile = await target.select(target.userProfile).getSingle();
+    expect(profile.lockWallpaper, isFalse);
+  });
+
+  test('잠금화면 꾸미기를 켠 파일도 되살리면 꺼진 채로 받는다 (PRD 3.19)', () async {
+    await fill(source, petName: '나비');
+    await source
+        .update(source.userProfile)
+        .write(const UserProfileCompanion(lockWallpaper: Value(true)));
+
+    final service = BackupService(target);
+    await service.restore(
+      service.parse(await BackupService(source).exportJson(now())),
+    );
+
+    final profile = await target.select(target.userProfile).getSingle();
+    expect(profile.lockWallpaper, isFalse);
+  });
+
   test('v5보다 오래된 파일은 이 앱 파일로 보지 않는다', () async {
     final json =
         jsonDecode(await BackupService(source).exportJson(now()))
