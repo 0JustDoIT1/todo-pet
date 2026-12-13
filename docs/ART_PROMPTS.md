@@ -1029,3 +1029,521 @@ Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel o
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a Korean jegi shuttlecock toy: a small round coin-like base wrapped in paper with colorful paper strips (red, yellow, blue) fanning upward.
 ```
+
+## 14. 새 펫 4종 (Phase 4, 2026-12-13)
+
+여우·병아리·곰·고슴도치. 한 종에 시트 3장 + 우울 칸 3장 + 모션 3장 = 9장, 모두 36장이다. 만드는 방법·규격은 0·1장, 우울 칸은 2-1장, 모션 시트는 12장과 같다. 색상은 그리지 않는다(11장처럼 스크립트).
+
+- **성장 흐름**: 기존 펫과 같다. 1단계 엎드린 찐빵 모양 아기, 2단계 앉은(병아리는 선) 아기, 3단계 특징이 완성된 모습.
+- **이름(초기값, 사용자가 바꿀 수 있음)**: 여우 '여울', 병아리 '삐약', 곰 '곰곰', 고슴도치 '도치'.
+- **걷기 칸**: 여우 총총걸음, 병아리 콩콩 걸음(날개를 살짝 폄), 곰 뚜벅뚜벅, 고슴도치 종종걸음.
+- **모션 고유 칸**: 여우 덮치기(앞발 모아 머리부터 폴짝), 병아리 콕콕 쪼기, 곰 발 잡고 흔들흔들, 고슴도치 부끄러워 몸 반쯤 말기.
+- **고슴도치 가시는 둥글고 부드럽게** 그린다(날카롭지 않게). 특정 동물이 떠오르는 먹이(사과·꿀·지렁이 등)는 그리지 않는다.
+
+
+### 14-1. 여우 '여울' (`fox`)
+
+### [ ] 여우 1단계 — 원본 파일 이름 `fox_stage1.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 3 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Top row: 1) neutral, 2) eyes closed peacefully, 3) happy: eyes curved shut, mouth open smiling. Bottom row: 4) hungry: worried eyebrows, small "o" mouth, ears flattened down, a small blue sweat drop on the head, 5) trotting: one front paw stepping forward, 6) trotting: the other front paw stepping forward.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a baby fox kit shaped like a soft round bun, wider than tall, head and body almost one shape, lying low with only tiny stub paws showing. Warm rusty red-orange fur (#e8743b), creamy white muzzle, cheeks and belly (#fdeee0), two small pointed triangle ears with dark brown tips (#5a2e1c) and cream insides, a little fluffy tail tip with a white end peeking out. No large ears, no long legs, no food. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 여우 2단계 — 원본 파일 이름 `fox_stage2.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 3 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Top row: 1) neutral, 2) eyes closed peacefully, 3) happy: eyes curved shut, mouth open smiling. Bottom row: 4) hungry: worried eyebrows, small "o" mouth, ears flattened down, a small blue sweat drop on the head, 5) trotting: one front paw stepping forward, 6) trotting: the other front paw stepping forward.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a small chibi fox kit sitting upright, a little taller than a round baby, big round head and small body. Warm rusty red-orange fur (#e8743b), creamy white muzzle, cheeks and chest (#fdeee0), pointed triangle ears with dark brown tips (#5a2e1c) and cream insides, short dark brown socks on the front paws, a fluffy tail with a white tip curled beside the body. No food. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 여우 3단계 — 원본 파일 이름 `fox_stage3.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 3 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Top row: 1) neutral, 2) eyes closed peacefully, 3) happy: eyes curved shut, mouth open smiling. Bottom row: 4) hungry: worried eyebrows, small "o" mouth, ears flattened down, a small blue sweat drop on the head, 5) trotting: one front paw stepping forward, 6) trotting: the other front paw stepping forward.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a grown, fluffier chibi fox sitting upright, still cute and round-faced. Large pointed ears with dark brown backs and tips (#5a2e1c) and fluffy cream insides, a soft white cheek ruff and a big fluffy white chest (#fdeee0), warm rusty red-orange fur (#e8743b), dark brown socks on all four paws, a very big bushy tail with a white tip curled around the side. No food. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 여우 1단계 우울 — 원본 파일 이름 `fox_stage1_sad.png`
+```
+Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Square image 1024x1024, one single full-body character centered, face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Pose: sad and gloomy, sitting still: eyes half-closed and looking down, eyebrows slanted sadly, a small downturned mouth, ears drooping, body slightly slumped. No sweat drop, no tears, no rain cloud, no symbols.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a baby fox kit shaped like a soft round bun, wider than tall, head and body almost one shape, lying low with only tiny stub paws showing. Warm rusty red-orange fur (#e8743b), creamy white muzzle, cheeks and belly (#fdeee0), two small pointed triangle ears with dark brown tips (#5a2e1c) and cream insides, a little fluffy tail tip with a white end peeking out. No large ears, no long legs, no food. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 여우 2단계 우울 — 원본 파일 이름 `fox_stage2_sad.png`
+```
+Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Square image 1024x1024, one single full-body character centered, face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Pose: sad and gloomy, sitting still: eyes half-closed and looking down, eyebrows slanted sadly, a small downturned mouth, ears drooping, body slightly slumped. No sweat drop, no tears, no rain cloud, no symbols.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a small chibi fox kit sitting upright, a little taller than a round baby, big round head and small body. Warm rusty red-orange fur (#e8743b), creamy white muzzle, cheeks and chest (#fdeee0), pointed triangle ears with dark brown tips (#5a2e1c) and cream insides, short dark brown socks on the front paws, a fluffy tail with a white tip curled beside the body. No food. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 여우 3단계 우울 — 원본 파일 이름 `fox_stage3_sad.png`
+```
+Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Square image 1024x1024, one single full-body character centered, face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Pose: sad and gloomy, sitting still: eyes half-closed and looking down, eyebrows slanted sadly, a small downturned mouth, ears drooping, body slightly slumped. No sweat drop, no tears, no rain cloud, no symbols.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a grown, fluffier chibi fox sitting upright, still cute and round-faced. Large pointed ears with dark brown backs and tips (#5a2e1c) and fluffy cream insides, a soft white cheek ruff and a big fluffy white chest (#fdeee0), warm rusty red-orange fur (#e8743b), dark brown socks on all four paws, a very big bushy tail with a white tip curled around the side. No food. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 여우 1단계 모션 — 고유 칸 덮치기(앞발 모아 머리부터 폴짝) — 원본 파일 이름 `fox_stage1_moves.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 2 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Top row: 1) sleeping: curled up lying down in a soft round ball, eyes closed peacefully, 2) stretching: front paws stretched far forward on the ground, back end raised, eyes closed happily. Bottom row: 3) jumping for joy: in mid-air, front paws raised, eyes curved shut, mouth open smiling, 4) pouncing: diving down head-first in a playful arc with both front paws tucked together and the big tail up, eyes bright and smiling.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no "Zzz" letters, no hearts, no thought bubbles, no text, no logos, no watermark.
+The character: a baby fox kit shaped like a soft round bun, wider than tall, head and body almost one shape, lying low with only tiny stub paws showing. Warm rusty red-orange fur (#e8743b), creamy white muzzle, cheeks and belly (#fdeee0), two small pointed triangle ears with dark brown tips (#5a2e1c) and cream insides, a little fluffy tail tip with a white end peeking out. No large ears, no long legs, no food. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 여우 2단계 모션 — 고유 칸 덮치기(앞발 모아 머리부터 폴짝) — 원본 파일 이름 `fox_stage2_moves.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 2 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Top row: 1) sleeping: curled up lying down in a soft round ball, eyes closed peacefully, 2) stretching: front paws stretched far forward on the ground, back end raised, eyes closed happily. Bottom row: 3) jumping for joy: in mid-air, front paws raised, eyes curved shut, mouth open smiling, 4) pouncing: diving down head-first in a playful arc with both front paws tucked together and the big tail up, eyes bright and smiling.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no "Zzz" letters, no hearts, no thought bubbles, no text, no logos, no watermark.
+The character: a small chibi fox kit sitting upright, a little taller than a round baby, big round head and small body. Warm rusty red-orange fur (#e8743b), creamy white muzzle, cheeks and chest (#fdeee0), pointed triangle ears with dark brown tips (#5a2e1c) and cream insides, short dark brown socks on the front paws, a fluffy tail with a white tip curled beside the body. No food. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 여우 3단계 모션 — 고유 칸 덮치기(앞발 모아 머리부터 폴짝) — 원본 파일 이름 `fox_stage3_moves.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 2 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Top row: 1) sleeping: curled up lying down in a soft round ball, eyes closed peacefully, 2) stretching: front paws stretched far forward on the ground, back end raised, eyes closed happily. Bottom row: 3) jumping for joy: in mid-air, front paws raised, eyes curved shut, mouth open smiling, 4) pouncing: diving down head-first in a playful arc with both front paws tucked together and the big tail up, eyes bright and smiling.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no "Zzz" letters, no hearts, no thought bubbles, no text, no logos, no watermark.
+The character: a grown, fluffier chibi fox sitting upright, still cute and round-faced. Large pointed ears with dark brown backs and tips (#5a2e1c) and fluffy cream insides, a soft white cheek ruff and a big fluffy white chest (#fdeee0), warm rusty red-orange fur (#e8743b), dark brown socks on all four paws, a very big bushy tail with a white tip curled around the side. No food. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+
+### 14-2. 병아리 '삐약' (`chick`)
+
+### [ ] 병아리 1단계 — 원본 파일 이름 `chick_stage1.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 3 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Top row: 1) neutral, 2) eyes closed peacefully, 3) happy: eyes curved shut, mouth open smiling. Bottom row: 4) hungry: worried eyebrows, small "o" beak, head fluff drooping, a small blue sweat drop on the head, 5) hopping steps: one tiny foot lifted, little wings held out, 6) hopping steps: the other tiny foot lifted, little wings held out.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a baby chick shaped like a soft round bun, wider than tall, head and body almost one shape, covered in fluffy lemon-yellow down (#ffd95a) with a creamy lighter belly (#fff2b8), tiny stub wings, tiny orange feet (#f59a3c), a tiny orange beak with a small "w"-shaped smile line under it, a little fluffy tuft of down on top of the head. No egg shell, no seeds, no worms. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 병아리 2단계 — 원본 파일 이름 `chick_stage2.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 3 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Top row: 1) neutral, 2) eyes closed peacefully, 3) happy: eyes curved shut, mouth open smiling. Bottom row: 4) hungry: worried eyebrows, small "o" beak, head fluff drooping, a small blue sweat drop on the head, 5) hopping steps: one tiny foot lifted, little wings held out, 6) hopping steps: the other tiny foot lifted, little wings held out.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a small chibi chick standing upright, a little taller than a round baby, big round head and small round body, fluffy lemon-yellow down (#ffd95a) with a creamy lighter belly (#fff2b8), small wings held at the sides, small orange feet (#f59a3c), a small orange beak with a small "w"-shaped smile line under it, a fluffy tuft of down on top of the head, a tiny tail tuft. No egg shell, no seeds, no worms. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 병아리 3단계 — 원본 파일 이름 `chick_stage3.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 3 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Top row: 1) neutral, 2) eyes closed peacefully, 3) happy: eyes curved shut, mouth open smiling. Bottom row: 4) hungry: worried eyebrows, small "o" beak, head fluff drooping, a small blue sweat drop on the head, 5) hopping steps: one tiny foot lifted, little wings held out, 6) hopping steps: the other tiny foot lifted, little wings held out.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a grown young chicken, still chibi, cute and round-faced, standing upright, soft smooth lemon-yellow feathers (#ffd95a) with a fluffy cream chest (#fff2b8), a small soft pink-red comb on top of the head (#f2706b) and a tiny wattle, rounded wings, a perky little fan of tail feathers, orange feet (#f59a3c), a small orange beak with a small "w"-shaped smile line under it. No egg shell, no seeds, no worms. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 병아리 1단계 우울 — 원본 파일 이름 `chick_stage1_sad.png`
+```
+Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Square image 1024x1024, one single full-body character centered, face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Pose: sad and gloomy, sitting still: eyes half-closed and looking down, eyebrows slanted sadly, a small downturned mouth, head fluff drooping, little wings hanging down, body slightly slumped. No sweat drop, no tears, no rain cloud, no symbols.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a baby chick shaped like a soft round bun, wider than tall, head and body almost one shape, covered in fluffy lemon-yellow down (#ffd95a) with a creamy lighter belly (#fff2b8), tiny stub wings, tiny orange feet (#f59a3c), a tiny orange beak with a small "w"-shaped smile line under it, a little fluffy tuft of down on top of the head. No egg shell, no seeds, no worms. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 병아리 2단계 우울 — 원본 파일 이름 `chick_stage2_sad.png`
+```
+Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Square image 1024x1024, one single full-body character centered, face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Pose: sad and gloomy, sitting still: eyes half-closed and looking down, eyebrows slanted sadly, a small downturned mouth, head fluff drooping, little wings hanging down, body slightly slumped. No sweat drop, no tears, no rain cloud, no symbols.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a small chibi chick standing upright, a little taller than a round baby, big round head and small round body, fluffy lemon-yellow down (#ffd95a) with a creamy lighter belly (#fff2b8), small wings held at the sides, small orange feet (#f59a3c), a small orange beak with a small "w"-shaped smile line under it, a fluffy tuft of down on top of the head, a tiny tail tuft. No egg shell, no seeds, no worms. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 병아리 3단계 우울 — 원본 파일 이름 `chick_stage3_sad.png`
+```
+Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Square image 1024x1024, one single full-body character centered, face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Pose: sad and gloomy, sitting still: eyes half-closed and looking down, eyebrows slanted sadly, a small downturned mouth, head fluff drooping, little wings hanging down, body slightly slumped. No sweat drop, no tears, no rain cloud, no symbols.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a grown young chicken, still chibi, cute and round-faced, standing upright, soft smooth lemon-yellow feathers (#ffd95a) with a fluffy cream chest (#fff2b8), a small soft pink-red comb on top of the head (#f2706b) and a tiny wattle, rounded wings, a perky little fan of tail feathers, orange feet (#f59a3c), a small orange beak with a small "w"-shaped smile line under it. No egg shell, no seeds, no worms. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 병아리 1단계 모션 — 고유 칸 콕콕 쪼기 — 원본 파일 이름 `chick_stage1_moves.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 2 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Top row: 1) sleeping: curled up lying down in a soft round ball, eyes closed peacefully, 2) stretching: standing on tiptoes with both little wings raised high, eyes closed happily. Bottom row: 3) jumping for joy: in mid-air, little wings raised, eyes curved shut, beak open smiling, 4) pecking: leaning forward with the head down so the beak nearly touches the ground, tail up, eyes happy.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no "Zzz" letters, no hearts, no thought bubbles, no text, no logos, no watermark.
+The character: a baby chick shaped like a soft round bun, wider than tall, head and body almost one shape, covered in fluffy lemon-yellow down (#ffd95a) with a creamy lighter belly (#fff2b8), tiny stub wings, tiny orange feet (#f59a3c), a tiny orange beak with a small "w"-shaped smile line under it, a little fluffy tuft of down on top of the head. No egg shell, no seeds, no worms. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 병아리 2단계 모션 — 고유 칸 콕콕 쪼기 — 원본 파일 이름 `chick_stage2_moves.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 2 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Top row: 1) sleeping: curled up lying down in a soft round ball, eyes closed peacefully, 2) stretching: standing on tiptoes with both little wings raised high, eyes closed happily. Bottom row: 3) jumping for joy: in mid-air, little wings raised, eyes curved shut, beak open smiling, 4) pecking: leaning forward with the head down so the beak nearly touches the ground, tail up, eyes happy.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no "Zzz" letters, no hearts, no thought bubbles, no text, no logos, no watermark.
+The character: a small chibi chick standing upright, a little taller than a round baby, big round head and small round body, fluffy lemon-yellow down (#ffd95a) with a creamy lighter belly (#fff2b8), small wings held at the sides, small orange feet (#f59a3c), a small orange beak with a small "w"-shaped smile line under it, a fluffy tuft of down on top of the head, a tiny tail tuft. No egg shell, no seeds, no worms. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 병아리 3단계 모션 — 고유 칸 콕콕 쪼기 — 원본 파일 이름 `chick_stage3_moves.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 2 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Top row: 1) sleeping: curled up lying down in a soft round ball, eyes closed peacefully, 2) stretching: standing on tiptoes with both little wings raised high, eyes closed happily. Bottom row: 3) jumping for joy: in mid-air, little wings raised, eyes curved shut, beak open smiling, 4) pecking: leaning forward with the head down so the beak nearly touches the ground, tail up, eyes happy.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no "Zzz" letters, no hearts, no thought bubbles, no text, no logos, no watermark.
+The character: a grown young chicken, still chibi, cute and round-faced, standing upright, soft smooth lemon-yellow feathers (#ffd95a) with a fluffy cream chest (#fff2b8), a small soft pink-red comb on top of the head (#f2706b) and a tiny wattle, rounded wings, a perky little fan of tail feathers, orange feet (#f59a3c), a small orange beak with a small "w"-shaped smile line under it. No egg shell, no seeds, no worms. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+
+### 14-3. 곰 '곰곰' (`bear`)
+
+### [ ] 곰 1단계 — 원본 파일 이름 `bear_stage1.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 3 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Top row: 1) neutral, 2) eyes closed peacefully, 3) happy: eyes curved shut, mouth open smiling. Bottom row: 4) hungry: worried eyebrows, small "o" mouth, ears flattened down, a small blue sweat drop on the head, 5) plodding: one front paw stepping forward, 6) plodding: the other front paw stepping forward.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a baby bear cub shaped like a soft round bun, wider than tall, head and body almost one shape, lying low with only tiny stub paws showing. Soft chestnut-brown fur (#a8683c), a cream muzzle (#f3d9b1) with a small dark brown nose, small round ears with cream insides, a tiny round tail. No honey, no food. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 곰 2단계 — 원본 파일 이름 `bear_stage2.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 3 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Top row: 1) neutral, 2) eyes closed peacefully, 3) happy: eyes curved shut, mouth open smiling. Bottom row: 4) hungry: worried eyebrows, small "o" mouth, ears flattened down, a small blue sweat drop on the head, 5) plodding: one front paw stepping forward, 6) plodding: the other front paw stepping forward.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a small chibi bear cub sitting upright, a little taller than a round baby, big round head and chubby round body. Soft chestnut-brown fur (#a8683c), a cream muzzle and a round cream belly patch (#f3d9b1), a small dark brown nose, round ears with cream insides, chubby paws with cream pads, a tiny round tail. No honey, no food. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 곰 3단계 — 원본 파일 이름 `bear_stage3.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 3 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Top row: 1) neutral, 2) eyes closed peacefully, 3) happy: eyes curved shut, mouth open smiling. Bottom row: 4) hungry: worried eyebrows, small "o" mouth, ears flattened down, a small blue sweat drop on the head, 5) plodding: one front paw stepping forward, 6) plodding: the other front paw stepping forward.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a grown, fluffier chibi bear sitting upright, still cute and round-faced, big and chubby. Soft chestnut-brown fur (#a8683c) with fluffy fur tufts on the cheeks and the top of the head, a cream muzzle and a big round cream belly patch (#f3d9b1), a dark brown nose, round ears with cream insides, big soft paws with cream pads, a tiny round tail. No honey, no food. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 곰 1단계 우울 — 원본 파일 이름 `bear_stage1_sad.png`
+```
+Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Square image 1024x1024, one single full-body character centered, face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Pose: sad and gloomy, sitting still: eyes half-closed and looking down, eyebrows slanted sadly, a small downturned mouth, ears drooping, body slightly slumped. No sweat drop, no tears, no rain cloud, no symbols.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a baby bear cub shaped like a soft round bun, wider than tall, head and body almost one shape, lying low with only tiny stub paws showing. Soft chestnut-brown fur (#a8683c), a cream muzzle (#f3d9b1) with a small dark brown nose, small round ears with cream insides, a tiny round tail. No honey, no food. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 곰 2단계 우울 — 원본 파일 이름 `bear_stage2_sad.png`
+```
+Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Square image 1024x1024, one single full-body character centered, face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Pose: sad and gloomy, sitting still: eyes half-closed and looking down, eyebrows slanted sadly, a small downturned mouth, ears drooping, body slightly slumped. No sweat drop, no tears, no rain cloud, no symbols.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a small chibi bear cub sitting upright, a little taller than a round baby, big round head and chubby round body. Soft chestnut-brown fur (#a8683c), a cream muzzle and a round cream belly patch (#f3d9b1), a small dark brown nose, round ears with cream insides, chubby paws with cream pads, a tiny round tail. No honey, no food. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 곰 3단계 우울 — 원본 파일 이름 `bear_stage3_sad.png`
+```
+Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Square image 1024x1024, one single full-body character centered, face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Pose: sad and gloomy, sitting still: eyes half-closed and looking down, eyebrows slanted sadly, a small downturned mouth, ears drooping, body slightly slumped. No sweat drop, no tears, no rain cloud, no symbols.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a grown, fluffier chibi bear sitting upright, still cute and round-faced, big and chubby. Soft chestnut-brown fur (#a8683c) with fluffy fur tufts on the cheeks and the top of the head, a cream muzzle and a big round cream belly patch (#f3d9b1), a dark brown nose, round ears with cream insides, big soft paws with cream pads, a tiny round tail. No honey, no food. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 곰 1단계 모션 — 고유 칸 발 잡고 흔들흔들 — 원본 파일 이름 `bear_stage1_moves.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 2 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Top row: 1) sleeping: curled up lying down in a soft round ball, eyes closed peacefully, 2) stretching: front paws stretched far forward on the ground, back end raised, eyes closed happily. Bottom row: 3) jumping for joy: in mid-air, front paws raised, eyes curved shut, mouth open smiling, 4) holding toes: sitting back on the bottom, holding both back feet with the front paws and rocking happily, eyes curved shut.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no "Zzz" letters, no hearts, no thought bubbles, no text, no logos, no watermark.
+The character: a baby bear cub shaped like a soft round bun, wider than tall, head and body almost one shape, lying low with only tiny stub paws showing. Soft chestnut-brown fur (#a8683c), a cream muzzle (#f3d9b1) with a small dark brown nose, small round ears with cream insides, a tiny round tail. No honey, no food. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 곰 2단계 모션 — 고유 칸 발 잡고 흔들흔들 — 원본 파일 이름 `bear_stage2_moves.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 2 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Top row: 1) sleeping: curled up lying down in a soft round ball, eyes closed peacefully, 2) stretching: front paws stretched far forward on the ground, back end raised, eyes closed happily. Bottom row: 3) jumping for joy: in mid-air, front paws raised, eyes curved shut, mouth open smiling, 4) holding toes: sitting back on the bottom, holding both back feet with the front paws and rocking happily, eyes curved shut.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no "Zzz" letters, no hearts, no thought bubbles, no text, no logos, no watermark.
+The character: a small chibi bear cub sitting upright, a little taller than a round baby, big round head and chubby round body. Soft chestnut-brown fur (#a8683c), a cream muzzle and a round cream belly patch (#f3d9b1), a small dark brown nose, round ears with cream insides, chubby paws with cream pads, a tiny round tail. No honey, no food. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 곰 3단계 모션 — 고유 칸 발 잡고 흔들흔들 — 원본 파일 이름 `bear_stage3_moves.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 2 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Top row: 1) sleeping: curled up lying down in a soft round ball, eyes closed peacefully, 2) stretching: front paws stretched far forward on the ground, back end raised, eyes closed happily. Bottom row: 3) jumping for joy: in mid-air, front paws raised, eyes curved shut, mouth open smiling, 4) holding toes: sitting back on the bottom, holding both back feet with the front paws and rocking happily, eyes curved shut.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no "Zzz" letters, no hearts, no thought bubbles, no text, no logos, no watermark.
+The character: a grown, fluffier chibi bear sitting upright, still cute and round-faced, big and chubby. Soft chestnut-brown fur (#a8683c) with fluffy fur tufts on the cheeks and the top of the head, a cream muzzle and a big round cream belly patch (#f3d9b1), a dark brown nose, round ears with cream insides, big soft paws with cream pads, a tiny round tail. No honey, no food. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+
+### 14-4. 고슴도치 '도치' (`hedgehog`)
+
+### [ ] 고슴도치 1단계 — 원본 파일 이름 `hedgehog_stage1.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 3 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Top row: 1) neutral, 2) eyes closed peacefully, 3) happy: eyes curved shut, mouth open smiling. Bottom row: 4) hungry: worried eyebrows, small "o" mouth, spines drooping flat, a small blue sweat drop on the head, 5) scurrying: one tiny front foot stepping forward, 6) scurrying: the other tiny front foot stepping forward.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a baby hedgehog shaped like a soft round bun, wider than tall, head and body almost one shape, lying low with only tiny stub feet showing. A soft cream face and belly (#fbe6cf), a small pink nose, tiny round ears, short soft rounded spines on the back in warm brown (#9c7356) with cream tips (#e9d2b4), drawn as soft rounded points, not sharp. No apples, no food, no leaves. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 고슴도치 2단계 — 원본 파일 이름 `hedgehog_stage2.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 3 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Top row: 1) neutral, 2) eyes closed peacefully, 3) happy: eyes curved shut, mouth open smiling. Bottom row: 4) hungry: worried eyebrows, small "o" mouth, spines drooping flat, a small blue sweat drop on the head, 5) scurrying: one tiny front foot stepping forward, 6) scurrying: the other tiny front foot stepping forward.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a small chibi hedgehog sitting upright, a little taller than a round baby, big round head and small round body. A soft cream face and belly (#fbe6cf), a small pink nose, small round ears, tiny pink paws, soft rounded spines on the head and back in warm brown (#9c7356) with cream tips (#e9d2b4), not sharp. No apples, no food, no leaves. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 고슴도치 3단계 — 원본 파일 이름 `hedgehog_stage3.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 3 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Top row: 1) neutral, 2) eyes closed peacefully, 3) happy: eyes curved shut, mouth open smiling. Bottom row: 4) hungry: worried eyebrows, small "o" mouth, spines drooping flat, a small blue sweat drop on the head, 5) scurrying: one tiny front foot stepping forward, 6) scurrying: the other tiny front foot stepping forward.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a grown, fluffier chibi hedgehog sitting upright, still cute and round-faced, plump. A soft cream face and belly (#fbe6cf) with fluffy cheek fur, a small pink nose, round ears, tiny pink paws, a full coat of longer soft rounded spines on the head and back in warm brown (#9c7356) with cream tips (#e9d2b4), not sharp. No apples, no food, no leaves. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 고슴도치 1단계 우울 — 원본 파일 이름 `hedgehog_stage1_sad.png`
+```
+Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Square image 1024x1024, one single full-body character centered, face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Pose: sad and gloomy, sitting still: eyes half-closed and looking down, eyebrows slanted sadly, a small downturned mouth, spines drooping flat, body slightly slumped. No sweat drop, no tears, no rain cloud, no symbols.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a baby hedgehog shaped like a soft round bun, wider than tall, head and body almost one shape, lying low with only tiny stub feet showing. A soft cream face and belly (#fbe6cf), a small pink nose, tiny round ears, short soft rounded spines on the back in warm brown (#9c7356) with cream tips (#e9d2b4), drawn as soft rounded points, not sharp. No apples, no food, no leaves. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 고슴도치 2단계 우울 — 원본 파일 이름 `hedgehog_stage2_sad.png`
+```
+Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Square image 1024x1024, one single full-body character centered, face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Pose: sad and gloomy, sitting still: eyes half-closed and looking down, eyebrows slanted sadly, a small downturned mouth, spines drooping flat, body slightly slumped. No sweat drop, no tears, no rain cloud, no symbols.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a small chibi hedgehog sitting upright, a little taller than a round baby, big round head and small round body. A soft cream face and belly (#fbe6cf), a small pink nose, small round ears, tiny pink paws, soft rounded spines on the head and back in warm brown (#9c7356) with cream tips (#e9d2b4), not sharp. No apples, no food, no leaves. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 고슴도치 3단계 우울 — 원본 파일 이름 `hedgehog_stage3_sad.png`
+```
+Cute kawaii pixel art virtual pet sprite of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Square image 1024x1024, one single full-body character centered, face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Pose: sad and gloomy, sitting still: eyes half-closed and looking down, eyebrows slanted sadly, a small downturned mouth, spines drooping flat, body slightly slumped. No sweat drop, no tears, no rain cloud, no symbols.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no thought bubbles, no text, no logos, no watermark.
+The character: a grown, fluffier chibi hedgehog sitting upright, still cute and round-faced, plump. A soft cream face and belly (#fbe6cf) with fluffy cheek fur, a small pink nose, round ears, tiny pink paws, a full coat of longer soft rounded spines on the head and back in warm brown (#9c7356) with cream tips (#e9d2b4), not sharp. No apples, no food, no leaves. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 고슴도치 1단계 모션 — 고유 칸 부끄러워 몸 반쯤 말기 — 원본 파일 이름 `hedgehog_stage1_moves.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 2 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Top row: 1) sleeping: curled up lying down in a soft round ball, eyes closed peacefully, 2) stretching: front paws stretched far forward on the ground, back end raised, eyes closed happily. Bottom row: 3) jumping for joy: in mid-air, front paws raised, eyes curved shut, mouth open smiling, 4) shy ball: curled halfway into a round spiky ball, peeking out shyly with both eyes open and a blush.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no "Zzz" letters, no hearts, no thought bubbles, no text, no logos, no watermark.
+The character: a baby hedgehog shaped like a soft round bun, wider than tall, head and body almost one shape, lying low with only tiny stub feet showing. A soft cream face and belly (#fbe6cf), a small pink nose, tiny round ears, short soft rounded spines on the back in warm brown (#9c7356) with cream tips (#e9d2b4), drawn as soft rounded points, not sharp. No apples, no food, no leaves. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 고슴도치 2단계 모션 — 고유 칸 부끄러워 몸 반쯤 말기 — 원본 파일 이름 `hedgehog_stage2_moves.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 2 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Top row: 1) sleeping: curled up lying down in a soft round ball, eyes closed peacefully, 2) stretching: front paws stretched far forward on the ground, back end raised, eyes closed happily. Bottom row: 3) jumping for joy: in mid-air, front paws raised, eyes curved shut, mouth open smiling, 4) shy ball: curled halfway into a round spiky ball, peeking out shyly with both eyes open and a blush.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no "Zzz" letters, no hearts, no thought bubbles, no text, no logos, no watermark.
+The character: a small chibi hedgehog sitting upright, a little taller than a round baby, big round head and small round body. A soft cream face and belly (#fbe6cf), a small pink nose, small round ears, tiny pink paws, soft rounded spines on the head and back in warm brown (#9c7356) with cream tips (#e9d2b4), not sharp. No apples, no food, no leaves. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+### [ ] 고슴도치 3단계 모션 — 고유 칸 부끄러워 몸 반쯤 말기 — 원본 파일 이름 `hedgehog_stage3_moves.png`
+```
+Cute kawaii pixel art virtual pet sprite sheet of an original character, not resembling any existing game, anime or franchise character.
+Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, big head and small body (chibi), big glossy dark-brown eyes with a large white highlight, a small "w"-shaped mouth, soft round pink blush on both cheeks. Readable when shrunk to 64x64 pixels.
+Landscape image 1536x1024 with 2 columns and 2 rows of equal full-body cells, no grid lines. Same character, same size and same ground line in every cell. Face toward the viewer, body turned slightly to the viewer's left so the tail shows on the right.
+Top row: 1) sleeping: curled up lying down in a soft round ball, eyes closed peacefully, 2) stretching: front paws stretched far forward on the ground, back end raised, eyes closed happily. Bottom row: 3) jumping for joy: in mid-air, front paws raised, eyes curved shut, mouth open smiling, 4) shy ball: curled halfway into a round spiky ball, peeking out shyly with both eyes open and a blush.
+Genuinely transparent alpha background. No glow, no ground shadow, no motion lines, no "Zzz" letters, no hearts, no thought bubbles, no text, no logos, no watermark.
+The character: a grown, fluffier chibi hedgehog sitting upright, still cute and round-faced, plump. A soft cream face and belly (#fbe6cf) with fluffy cheek fur, a small pink nose, round ears, tiny pink paws, a full coat of longer soft rounded spines on the head and back in warm brown (#9c7356) with cream tips (#e9d2b4), not sharp. No apples, no food, no leaves. No crown, no ribbon, no collar, no bell, no scarf, no flower, no jewelry, no clothing.
+```
+
+
+## 15. 테마 배경·소품 2차 (Phase 4, 2026-12-13)
+
+테마 4개(피서·놀이방·서재·온실), 테마마다 배경 1장 + 소품 3장, 모두 16장이다. 13장과 같은 규칙(현실에 있는 장소·물건만, 바닥은 비워 둠)이다. 배경 바닥은 결이 한 점으로 모이지 않게(바닥 판자는 가로로) 그리면 긴 화면에서 이어 붙이기 좋다. 괄호 안은 펫 행동(PRD 3.15).
+
+### 15-1. 피서
+
+### [ ] 계곡 평상 (희귀) — 상점 id `bg_valley` — 원본 파일 이름 `bg_valley.png`
+```
+Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
+Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty outdoor spot for a virtual pet home screen, seen from slightly above at a three-quarter angle.
+The background scenery fills the upper 30%, the wide ground fills the lower 70%. A clear line where the scenery meets the ground.
+Keep the ground completely empty and plain so small pets can walk around: no furniture, no objects, no characters, no animals.
+Scene: a cool summer valley: a clear shallow stream with smooth round rocks and green maple trees in the background under a bright sky, a wide wooden Korean pyeongsang platform deck as the ground with long horizontal boards, a few small green leaves near the edge.
+```
+
+### [ ] 수박 반통 (일반, 냄새 맡기) — 상점 id `prop_watermelon` — 원본 파일 이름 `prop_watermelon.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
+Item: half of a round watermelon lying cut side up, bright red flesh with black seeds and a striped green rind.
+```
+
+### [ ] 물놀이 튜브 (일반, 콩콩) — 상점 id `prop_swim_ring` — 원본 파일 이름 `prop_swim_ring.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
+Item: a round inflatable swim ring with pastel pink and white stripes, lying flat on the ground.
+```
+
+### [ ] 선풍기 (희귀, 옆에서 쉬기) — 상점 id `prop_fan` — 원본 파일 이름 `prop_fan.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
+Item: a small retro electric floor fan with a mint-green round cage and soft cream base, its blades drawn still (no motion lines).
+```
+
+
+### 15-2. 놀이방
+
+### [ ] 놀이방 (일반) — 상점 id `bg_playroom` — 원본 파일 이름 `bg_playroom.png`
+```
+Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
+Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty room for a virtual pet home screen, seen from slightly above at a three-quarter angle.
+The back wall fills the upper 30%, the wide floor fills the lower 70%. A clear line where wall meets floor.
+Keep the floor completely empty and plain so small pets can walk around: no furniture, no rugs, no objects, no characters, no animals.
+Room: pastel butter-yellow wall with soft white cloud and star shapes painted on it, a round window with a rainbow-striped curtain, a soft floor of pastel puzzle foam mats in mint, pink, yellow and blue squares laid in a simple straight grid.
+```
+
+### [ ] 미끄럼틀 (희귀, 콩콩) — 상점 id `prop_slide` — 원본 파일 이름 `prop_slide.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
+Item: a small pastel plastic toddler slide with a short mint ladder and a pink slide, rounded edges.
+```
+
+### [ ] 볼풀 (일반, 쉬기) — 상점 id `prop_ball_pit` — 원본 파일 이름 `prop_ball_pit.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
+Item: a small round inflatable ball pit with a soft blue rim, filled with little pastel balls in pink, yellow, mint and white, big enough for a small pet to sit in.
+```
+
+### [ ] 블록 더미 (일반, 냄새 맡기) — 상점 id `prop_blocks` — 원본 파일 이름 `prop_blocks.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
+Item: a small stack of chunky wooden toy blocks in pastel red, yellow, blue and green, plain with no letters or numbers.
+```
+
+
+### 15-3. 서재
+
+### [ ] 서재 (일반) — 상점 id `bg_study` — 원본 파일 이름 `bg_study.png`
+```
+Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
+Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty room for a virtual pet home screen, seen from slightly above at a three-quarter angle.
+The back wall fills the upper 30%, the wide floor fills the lower 70%. A clear line where wall meets floor.
+Keep the floor completely empty and plain so small pets can walk around: no furniture, no rugs, no objects, no characters, no animals.
+Room: warm deep-green wall with a tall wooden bookshelf full of colorful book spines (no letters), a window with soft afternoon light and a small framed landscape painting, warm walnut wooden floor with long horizontal boards.
+```
+
+### [ ] 빈백 소파 (일반, 쉬기) — 상점 id `prop_beanbag` — 원본 파일 이름 `prop_beanbag.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
+Item: a soft round mustard-yellow bean bag chair, slightly squished in the middle, big enough for a small pet to curl up on.
+```
+
+### [ ] 책 더미 (일반, 냄새 맡기) — 상점 id `prop_books` — 원본 파일 이름 `prop_books.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
+Item: a small stack of four hardcover books in muted red, green, blue and cream, slightly uneven, plain covers with no letters.
+```
+
+### [ ] 레코드 플레이어 (희귀, 옆에서 쉬기) — 상점 id `prop_record_player` — 원본 파일 이름 `prop_record_player.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
+Item: a small vintage record player in a wooden case with an open lid, a black vinyl record and a little silver arm, on short legs.
+```
+
+
+### 15-4. 온실
+
+### [ ] 유리 온실 (희귀) — 상점 id `bg_greenhouse` — 원본 파일 이름 `bg_greenhouse.png`
+```
+Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
+Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty room for a virtual pet home screen, seen from slightly above at a three-quarter angle.
+The back wall fills the upper 30%, the wide floor fills the lower 70%. A clear line where wall meets floor.
+Keep the floor completely empty and plain so small pets can walk around: no furniture, no rugs, no objects, no characters, no animals.
+Room: a sunny glass greenhouse: white-framed glass panes on the back wall showing a soft blue sky, hanging pots with trailing green plants and shelves of small potted plants along the wall, a warm terracotta tile floor laid in a simple straight grid.
+```
+
+### [ ] 물뿌리개 (일반, 콩콩) — 상점 id `prop_watering_can` — 원본 파일 이름 `prop_watering_can.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
+Item: a small vintage metal watering can in soft sage green with a long spout and a round handle.
+```
+
+### [ ] 꽃 바구니 (일반, 냄새 맡기) — 상점 id `prop_flower_basket` — 원본 파일 이름 `prop_flower_basket.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
+Item: a small woven basket full of fresh flowers in pink, yellow and white with green leaves.
+```
+
+### [ ] 나무 벤치 (희귀, 쉬기) — 상점 id `prop_garden_bench` — 원본 파일 이름 `prop_garden_bench.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
+Item: a small low wooden garden bench with slatted seat and back in warm light wood, big enough for a small pet to sit on.
+```
