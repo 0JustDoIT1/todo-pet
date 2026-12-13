@@ -4,6 +4,19 @@ enum ItemKind { background, prop, skin }
 /// 아이템 등급 (PRD 3.8, Phase 3). 모양과 가격만 다르고 효과는 같다.
 enum ItemRarity { common, rare, epic }
 
+/// 아이템 테마 (PRD 3.8, Phase 4). 상점에서 묶어 보여 줄 뿐 효과는 없다.
+enum ItemTheme {
+  basic('기본'),
+  cafe('카페'),
+  camping('캠핑'),
+  winter('겨울 오두막'),
+  hanok('한옥');
+
+  const ItemTheme(this.label);
+
+  final String label;
+}
+
 /// 배경·소품 (PRD 3.8). id는 DB(보유 아이템·포인트 이력)에 저장되므로 바꾸지 않는다.
 /// 가격은 초기값(조정 가능).
 class ShopItem {
@@ -13,6 +26,7 @@ class ShopItem {
     required this.name,
     required this.price,
     this.rarity = ItemRarity.common,
+    this.theme = ItemTheme.basic,
   });
 
   final String id;
@@ -20,6 +34,7 @@ class ShopItem {
   final String name;
   final int price;
   final ItemRarity rarity;
+  final ItemTheme theme;
 }
 
 /// 처음부터 장착된 무료 배경. 보유 목록에 넣지 않는다.
@@ -61,6 +76,7 @@ const shopItems = [
     name: '작은 텐트',
     price: 300,
     rarity: ItemRarity.rare,
+    theme: ItemTheme.camping,
   ),
   ShopItem(
     id: 'prop_aquarium',
@@ -83,6 +99,19 @@ List<String> get allBackgroundIds => [
   defaultBackgroundId,
   for (final i in shopItems)
     if (i.kind == ItemKind.background) i.id,
+];
+
+/// [kind] 아이템을 테마 순서대로 묶는다. 아이템이 없는 테마는 뺀다 (PRD 3.8).
+List<(ItemTheme, List<ShopItem>)> itemsByTheme(ItemKind kind) => [
+  for (final t in ItemTheme.values)
+    if (shopItems.any((i) => i.kind == kind && i.theme == t))
+      (
+        t,
+        [
+          for (final i in shopItems)
+            if (i.kind == kind && i.theme == t) i,
+        ],
+      ),
 ];
 
 ShopItem? shopItemById(String id) {

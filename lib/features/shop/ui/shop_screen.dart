@@ -312,42 +312,54 @@ class _ItemTab extends ConsumerWidget {
     final owned = {
       for (final i in ref.watch(ownedItemsProvider).value ?? const []) i.itemId,
     };
-    final list = shopItems.where((i) => i.kind == kind);
+    // 테마 소제목 아래에 묶어 보여 준다 (PRD 3.8, Phase 4).
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
-        const SizedBox(height: 8),
-        _Grid(
-          children: [
-            for (final item in list)
-              _ItemCard(
-                image: kind == ItemKind.background
-                    ? BackgroundPreview(item.id)
-                    : PropImage(item.id),
-                name: item.name,
-                detail: kind == ItemKind.background ? '배경' : '소품',
-                rarity: item.rarity,
-                // 사기 전에 내 방에 놓아 본다 (PRD 3.8)
-                onPreview: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => ItemPreviewScreen(item: item),
+        for (final (theme, list) in itemsByTheme(kind)) ...[
+          const SizedBox(height: 12),
+          SectionHeader(title: theme.label, icon: _themeIcon(theme)),
+          const SizedBox(height: 10),
+          _Grid(
+            children: [
+              for (final item in list)
+                _ItemCard(
+                  image: kind == ItemKind.background
+                      ? BackgroundPreview(item.id)
+                      : PropImage(item.id),
+                  name: item.name,
+                  detail: kind == ItemKind.background ? '배경' : '소품',
+                  rarity: item.rarity,
+                  // 사기 전에 내 방에 놓아 본다 (PRD 3.8)
+                  onPreview: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ItemPreviewScreen(item: item),
+                    ),
                   ),
+                  price: item.price,
+                  buttonLabel: owned.contains(item.id) ? '보유 중' : '구매',
+                  onBuy: owned.contains(item.id) || balance < item.price
+                      ? null
+                      : () => runItemAction(context, ref, () async {
+                          await ref.read(itemServiceProvider).buy(item.id);
+                          return '${item.name} -${item.price}P';
+                        }),
                 ),
-                price: item.price,
-                buttonLabel: owned.contains(item.id) ? '보유 중' : '구매',
-                onBuy: owned.contains(item.id) || balance < item.price
-                    ? null
-                    : () => runItemAction(context, ref, () async {
-                        await ref.read(itemServiceProvider).buy(item.id);
-                        return '${item.name} -${item.price}P';
-                      }),
-              ),
-          ],
-        ),
+            ],
+          ),
+        ],
       ],
     );
   }
 }
+
+IconData _themeIcon(ItemTheme theme) => switch (theme) {
+  ItemTheme.basic => Icons.home_outlined,
+  ItemTheme.cafe => Icons.local_cafe_outlined,
+  ItemTheme.camping => Icons.park_outlined,
+  ItemTheme.winter => Icons.ac_unit,
+  ItemTheme.hanok => Icons.temple_buddhist_outlined,
+};
 
 /// 프리즈 탭 (PRD 3.6): 최대 2개, 날짜 넘김 때 자동으로 쓴다.
 class _FreezeTab extends ConsumerWidget {
