@@ -1521,6 +1521,17 @@ class $PointHistoryTable extends PointHistory
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _purchaseIdMeta = const VerificationMeta(
+    'purchaseId',
+  );
+  @override
+  late final GeneratedColumn<String> purchaseId = GeneratedColumn<String>(
+    'purchase_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1530,6 +1541,7 @@ class $PointHistoryTable extends PointHistory
     occurrenceId,
     itemId,
     createdAt,
+    purchaseId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1585,6 +1597,12 @@ class $PointHistoryTable extends PointHistory
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('purchase_id')) {
+      context.handle(
+        _purchaseIdMeta,
+        purchaseId.isAcceptableOrUnknown(data['purchase_id']!, _purchaseIdMeta),
+      );
+    }
     return context;
   }
 
@@ -1624,6 +1642,10 @@ class $PointHistoryTable extends PointHistory
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      purchaseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}purchase_id'],
+      ),
     );
   }
 
@@ -1647,6 +1669,10 @@ class PointHistoryData extends DataClass
   /// 먹이 id 또는 입양한 종 id.
   final String? itemId;
   final DateTime createdAt;
+
+  /// 결제 번호 (v16, PRD 3.20). 산 포인트만 있다. 같은 번호는 한 번만 지급한다
+  /// (지급할 때 트랜잭션 안에서 확인. SQLite는 칸을 추가하며 UNIQUE를 걸 수 없다).
+  final String? purchaseId;
   const PointHistoryData({
     required this.id,
     required this.amount,
@@ -1655,6 +1681,7 @@ class PointHistoryData extends DataClass
     this.occurrenceId,
     this.itemId,
     required this.createdAt,
+    this.purchaseId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1674,6 +1701,9 @@ class PointHistoryData extends DataClass
       map['item_id'] = Variable<String>(itemId);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || purchaseId != null) {
+      map['purchase_id'] = Variable<String>(purchaseId);
+    }
     return map;
   }
 
@@ -1690,6 +1720,9 @@ class PointHistoryData extends DataClass
           ? const Value.absent()
           : Value(itemId),
       createdAt: Value(createdAt),
+      purchaseId: purchaseId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(purchaseId),
     );
   }
 
@@ -1708,6 +1741,7 @@ class PointHistoryData extends DataClass
       occurrenceId: serializer.fromJson<int?>(json['occurrenceId']),
       itemId: serializer.fromJson<String?>(json['itemId']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      purchaseId: serializer.fromJson<String?>(json['purchaseId']),
     );
   }
   @override
@@ -1723,6 +1757,7 @@ class PointHistoryData extends DataClass
       'occurrenceId': serializer.toJson<int?>(occurrenceId),
       'itemId': serializer.toJson<String?>(itemId),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'purchaseId': serializer.toJson<String?>(purchaseId),
     };
   }
 
@@ -1734,6 +1769,7 @@ class PointHistoryData extends DataClass
     Value<int?> occurrenceId = const Value.absent(),
     Value<String?> itemId = const Value.absent(),
     DateTime? createdAt,
+    Value<String?> purchaseId = const Value.absent(),
   }) => PointHistoryData(
     id: id ?? this.id,
     amount: amount ?? this.amount,
@@ -1742,6 +1778,7 @@ class PointHistoryData extends DataClass
     occurrenceId: occurrenceId.present ? occurrenceId.value : this.occurrenceId,
     itemId: itemId.present ? itemId.value : this.itemId,
     createdAt: createdAt ?? this.createdAt,
+    purchaseId: purchaseId.present ? purchaseId.value : this.purchaseId,
   );
   PointHistoryData copyWithCompanion(PointHistoryCompanion data) {
     return PointHistoryData(
@@ -1754,6 +1791,9 @@ class PointHistoryData extends DataClass
           : this.occurrenceId,
       itemId: data.itemId.present ? data.itemId.value : this.itemId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      purchaseId: data.purchaseId.present
+          ? data.purchaseId.value
+          : this.purchaseId,
     );
   }
 
@@ -1766,14 +1806,23 @@ class PointHistoryData extends DataClass
           ..write('date: $date, ')
           ..write('occurrenceId: $occurrenceId, ')
           ..write('itemId: $itemId, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('purchaseId: $purchaseId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, amount, reason, date, occurrenceId, itemId, createdAt);
+  int get hashCode => Object.hash(
+    id,
+    amount,
+    reason,
+    date,
+    occurrenceId,
+    itemId,
+    createdAt,
+    purchaseId,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1784,7 +1833,8 @@ class PointHistoryData extends DataClass
           other.date == this.date &&
           other.occurrenceId == this.occurrenceId &&
           other.itemId == this.itemId &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.purchaseId == this.purchaseId);
 }
 
 class PointHistoryCompanion extends UpdateCompanion<PointHistoryData> {
@@ -1795,6 +1845,7 @@ class PointHistoryCompanion extends UpdateCompanion<PointHistoryData> {
   final Value<int?> occurrenceId;
   final Value<String?> itemId;
   final Value<DateTime> createdAt;
+  final Value<String?> purchaseId;
   const PointHistoryCompanion({
     this.id = const Value.absent(),
     this.amount = const Value.absent(),
@@ -1803,6 +1854,7 @@ class PointHistoryCompanion extends UpdateCompanion<PointHistoryData> {
     this.occurrenceId = const Value.absent(),
     this.itemId = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.purchaseId = const Value.absent(),
   });
   PointHistoryCompanion.insert({
     this.id = const Value.absent(),
@@ -1812,6 +1864,7 @@ class PointHistoryCompanion extends UpdateCompanion<PointHistoryData> {
     this.occurrenceId = const Value.absent(),
     this.itemId = const Value.absent(),
     required DateTime createdAt,
+    this.purchaseId = const Value.absent(),
   }) : amount = Value(amount),
        reason = Value(reason),
        date = Value(date),
@@ -1824,6 +1877,7 @@ class PointHistoryCompanion extends UpdateCompanion<PointHistoryData> {
     Expression<int>? occurrenceId,
     Expression<String>? itemId,
     Expression<DateTime>? createdAt,
+    Expression<String>? purchaseId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1833,6 +1887,7 @@ class PointHistoryCompanion extends UpdateCompanion<PointHistoryData> {
       if (occurrenceId != null) 'occurrence_id': occurrenceId,
       if (itemId != null) 'item_id': itemId,
       if (createdAt != null) 'created_at': createdAt,
+      if (purchaseId != null) 'purchase_id': purchaseId,
     });
   }
 
@@ -1844,6 +1899,7 @@ class PointHistoryCompanion extends UpdateCompanion<PointHistoryData> {
     Value<int?>? occurrenceId,
     Value<String?>? itemId,
     Value<DateTime>? createdAt,
+    Value<String?>? purchaseId,
   }) {
     return PointHistoryCompanion(
       id: id ?? this.id,
@@ -1853,6 +1909,7 @@ class PointHistoryCompanion extends UpdateCompanion<PointHistoryData> {
       occurrenceId: occurrenceId ?? this.occurrenceId,
       itemId: itemId ?? this.itemId,
       createdAt: createdAt ?? this.createdAt,
+      purchaseId: purchaseId ?? this.purchaseId,
     );
   }
 
@@ -1882,6 +1939,9 @@ class PointHistoryCompanion extends UpdateCompanion<PointHistoryData> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (purchaseId.present) {
+      map['purchase_id'] = Variable<String>(purchaseId.value);
+    }
     return map;
   }
 
@@ -1894,7 +1954,8 @@ class PointHistoryCompanion extends UpdateCompanion<PointHistoryData> {
           ..write('date: $date, ')
           ..write('occurrenceId: $occurrenceId, ')
           ..write('itemId: $itemId, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('purchaseId: $purchaseId')
           ..write(')'))
         .toString();
   }
@@ -3270,6 +3331,21 @@ class $UserProfileTable extends UserProfile
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _adsRemovedMeta = const VerificationMeta(
+    'adsRemoved',
+  );
+  @override
+  late final GeneratedColumn<bool> adsRemoved = GeneratedColumn<bool>(
+    'ads_removed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("ads_removed" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3291,6 +3367,7 @@ class $UserProfileTable extends UserProfile
     loginPromptShown,
     lockWallpaper,
     notifyPet,
+    adsRemoved,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3448,6 +3525,12 @@ class $UserProfileTable extends UserProfile
         notifyPet.isAcceptableOrUnknown(data['notify_pet']!, _notifyPetMeta),
       );
     }
+    if (data.containsKey('ads_removed')) {
+      context.handle(
+        _adsRemovedMeta,
+        adsRemoved.isAcceptableOrUnknown(data['ads_removed']!, _adsRemovedMeta),
+      );
+    }
     return context;
   }
 
@@ -3537,6 +3620,10 @@ class $UserProfileTable extends UserProfile
         DriftSqlType.bool,
         data['${effectivePrefix}notify_pet'],
       )!,
+      adsRemoved: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}ads_removed'],
+      )!,
     );
   }
 
@@ -3592,6 +3679,9 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
 
   /// 펫 알림 켜짐 (v15, PRD 3.9): 배고파질 때·3일 동안 안 열었을 때.
   final bool notifyPet;
+
+  /// 광고 제거를 샀는지 (v16, PRD 3.20). 스토어 기록으로 되살릴 수 있다.
+  final bool adsRemoved;
   const UserProfileData({
     required this.id,
     this.activePetId,
@@ -3612,6 +3702,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     required this.loginPromptShown,
     required this.lockWallpaper,
     required this.notifyPet,
+    required this.adsRemoved,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3653,6 +3744,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     map['login_prompt_shown'] = Variable<bool>(loginPromptShown);
     map['lock_wallpaper'] = Variable<bool>(lockWallpaper);
     map['notify_pet'] = Variable<bool>(notifyPet);
+    map['ads_removed'] = Variable<bool>(adsRemoved);
     return map;
   }
 
@@ -3687,6 +3779,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       loginPromptShown: Value(loginPromptShown),
       lockWallpaper: Value(lockWallpaper),
       notifyPet: Value(notifyPet),
+      adsRemoved: Value(adsRemoved),
     );
   }
 
@@ -3727,6 +3820,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       loginPromptShown: serializer.fromJson<bool>(json['loginPromptShown']),
       lockWallpaper: serializer.fromJson<bool>(json['lockWallpaper']),
       notifyPet: serializer.fromJson<bool>(json['notifyPet']),
+      adsRemoved: serializer.fromJson<bool>(json['adsRemoved']),
     );
   }
   @override
@@ -3756,6 +3850,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       'loginPromptShown': serializer.toJson<bool>(loginPromptShown),
       'lockWallpaper': serializer.toJson<bool>(lockWallpaper),
       'notifyPet': serializer.toJson<bool>(notifyPet),
+      'adsRemoved': serializer.toJson<bool>(adsRemoved),
     };
   }
 
@@ -3779,6 +3874,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     bool? loginPromptShown,
     bool? lockWallpaper,
     bool? notifyPet,
+    bool? adsRemoved,
   }) => UserProfileData(
     id: id ?? this.id,
     activePetId: activePetId.present ? activePetId.value : this.activePetId,
@@ -3807,6 +3903,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     loginPromptShown: loginPromptShown ?? this.loginPromptShown,
     lockWallpaper: lockWallpaper ?? this.lockWallpaper,
     notifyPet: notifyPet ?? this.notifyPet,
+    adsRemoved: adsRemoved ?? this.adsRemoved,
   );
   UserProfileData copyWithCompanion(UserProfileCompanion data) {
     return UserProfileData(
@@ -3859,6 +3956,9 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
           ? data.lockWallpaper.value
           : this.lockWallpaper,
       notifyPet: data.notifyPet.present ? data.notifyPet.value : this.notifyPet,
+      adsRemoved: data.adsRemoved.present
+          ? data.adsRemoved.value
+          : this.adsRemoved,
     );
   }
 
@@ -3883,7 +3983,8 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
           ..write('cloudBackupAt: $cloudBackupAt, ')
           ..write('loginPromptShown: $loginPromptShown, ')
           ..write('lockWallpaper: $lockWallpaper, ')
-          ..write('notifyPet: $notifyPet')
+          ..write('notifyPet: $notifyPet, ')
+          ..write('adsRemoved: $adsRemoved')
           ..write(')'))
         .toString();
   }
@@ -3909,6 +4010,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     loginPromptShown,
     lockWallpaper,
     notifyPet,
+    adsRemoved,
   );
   @override
   bool operator ==(Object other) =>
@@ -3932,7 +4034,8 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
           other.cloudBackupAt == this.cloudBackupAt &&
           other.loginPromptShown == this.loginPromptShown &&
           other.lockWallpaper == this.lockWallpaper &&
-          other.notifyPet == this.notifyPet);
+          other.notifyPet == this.notifyPet &&
+          other.adsRemoved == this.adsRemoved);
 }
 
 class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
@@ -3955,6 +4058,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
   final Value<bool> loginPromptShown;
   final Value<bool> lockWallpaper;
   final Value<bool> notifyPet;
+  final Value<bool> adsRemoved;
   const UserProfileCompanion({
     this.id = const Value.absent(),
     this.activePetId = const Value.absent(),
@@ -3975,6 +4079,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     this.loginPromptShown = const Value.absent(),
     this.lockWallpaper = const Value.absent(),
     this.notifyPet = const Value.absent(),
+    this.adsRemoved = const Value.absent(),
   });
   UserProfileCompanion.insert({
     this.id = const Value.absent(),
@@ -3996,6 +4101,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     this.loginPromptShown = const Value.absent(),
     this.lockWallpaper = const Value.absent(),
     this.notifyPet = const Value.absent(),
+    this.adsRemoved = const Value.absent(),
   });
   static Insertable<UserProfileData> custom({
     Expression<int>? id,
@@ -4017,6 +4123,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     Expression<bool>? loginPromptShown,
     Expression<bool>? lockWallpaper,
     Expression<bool>? notifyPet,
+    Expression<bool>? adsRemoved,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4041,6 +4148,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
       if (loginPromptShown != null) 'login_prompt_shown': loginPromptShown,
       if (lockWallpaper != null) 'lock_wallpaper': lockWallpaper,
       if (notifyPet != null) 'notify_pet': notifyPet,
+      if (adsRemoved != null) 'ads_removed': adsRemoved,
     });
   }
 
@@ -4064,6 +4172,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     Value<bool>? loginPromptShown,
     Value<bool>? lockWallpaper,
     Value<bool>? notifyPet,
+    Value<bool>? adsRemoved,
   }) {
     return UserProfileCompanion(
       id: id ?? this.id,
@@ -4085,6 +4194,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
       loginPromptShown: loginPromptShown ?? this.loginPromptShown,
       lockWallpaper: lockWallpaper ?? this.lockWallpaper,
       notifyPet: notifyPet ?? this.notifyPet,
+      adsRemoved: adsRemoved ?? this.adsRemoved,
     );
   }
 
@@ -4154,6 +4264,9 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     if (notifyPet.present) {
       map['notify_pet'] = Variable<bool>(notifyPet.value);
     }
+    if (adsRemoved.present) {
+      map['ads_removed'] = Variable<bool>(adsRemoved.value);
+    }
     return map;
   }
 
@@ -4178,7 +4291,8 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
           ..write('cloudBackupAt: $cloudBackupAt, ')
           ..write('loginPromptShown: $loginPromptShown, ')
           ..write('lockWallpaper: $lockWallpaper, ')
-          ..write('notifyPet: $notifyPet')
+          ..write('notifyPet: $notifyPet, ')
+          ..write('adsRemoved: $adsRemoved')
           ..write(')'))
         .toString();
   }
@@ -6716,6 +6830,7 @@ typedef $$PointHistoryTableCreateCompanionBuilder =
       Value<int?> occurrenceId,
       Value<String?> itemId,
       required DateTime createdAt,
+      Value<String?> purchaseId,
     });
 typedef $$PointHistoryTableUpdateCompanionBuilder =
     PointHistoryCompanion Function({
@@ -6726,6 +6841,7 @@ typedef $$PointHistoryTableUpdateCompanionBuilder =
       Value<int?> occurrenceId,
       Value<String?> itemId,
       Value<DateTime> createdAt,
+      Value<String?> purchaseId,
     });
 
 final class $$PointHistoryTableReferences
@@ -6792,6 +6908,11 @@ class $$PointHistoryTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get purchaseId => $composableBuilder(
+    column: $table.purchaseId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$TodoOccurrencesTableFilterComposer get occurrenceId {
     final $$TodoOccurrencesTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -6855,6 +6976,11 @@ class $$PointHistoryTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get purchaseId => $composableBuilder(
+    column: $table.purchaseId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$TodoOccurrencesTableOrderingComposer get occurrenceId {
     final $$TodoOccurrencesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -6905,6 +7031,11 @@ class $$PointHistoryTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get purchaseId => $composableBuilder(
+    column: $table.purchaseId,
+    builder: (column) => column,
+  );
 
   $$TodoOccurrencesTableAnnotationComposer get occurrenceId {
     final $$TodoOccurrencesTableAnnotationComposer composer = $composerBuilder(
@@ -6965,6 +7096,7 @@ class $$PointHistoryTableTableManager
                 Value<int?> occurrenceId = const Value.absent(),
                 Value<String?> itemId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> purchaseId = const Value.absent(),
               }) => PointHistoryCompanion(
                 id: id,
                 amount: amount,
@@ -6973,6 +7105,7 @@ class $$PointHistoryTableTableManager
                 occurrenceId: occurrenceId,
                 itemId: itemId,
                 createdAt: createdAt,
+                purchaseId: purchaseId,
               ),
           createCompanionCallback:
               ({
@@ -6983,6 +7116,7 @@ class $$PointHistoryTableTableManager
                 Value<int?> occurrenceId = const Value.absent(),
                 Value<String?> itemId = const Value.absent(),
                 required DateTime createdAt,
+                Value<String?> purchaseId = const Value.absent(),
               }) => PointHistoryCompanion.insert(
                 id: id,
                 amount: amount,
@@ -6991,6 +7125,7 @@ class $$PointHistoryTableTableManager
                 occurrenceId: occurrenceId,
                 itemId: itemId,
                 createdAt: createdAt,
+                purchaseId: purchaseId,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -7748,6 +7883,7 @@ typedef $$UserProfileTableCreateCompanionBuilder =
       Value<bool> loginPromptShown,
       Value<bool> lockWallpaper,
       Value<bool> notifyPet,
+      Value<bool> adsRemoved,
     });
 typedef $$UserProfileTableUpdateCompanionBuilder =
     UserProfileCompanion Function({
@@ -7770,6 +7906,7 @@ typedef $$UserProfileTableUpdateCompanionBuilder =
       Value<bool> loginPromptShown,
       Value<bool> lockWallpaper,
       Value<bool> notifyPet,
+      Value<bool> adsRemoved,
     });
 
 final class $$UserProfileTableReferences
@@ -7892,6 +8029,11 @@ class $$UserProfileTableFilterComposer
 
   ColumnFilters<bool> get notifyPet => $composableBuilder(
     column: $table.notifyPet,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get adsRemoved => $composableBuilder(
+    column: $table.adsRemoved,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8018,6 +8160,11 @@ class $$UserProfileTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get adsRemoved => $composableBuilder(
+    column: $table.adsRemoved,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$PetsTableOrderingComposer get activePetId {
     final $$PetsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -8133,6 +8280,11 @@ class $$UserProfileTableAnnotationComposer
   GeneratedColumn<bool> get notifyPet =>
       $composableBuilder(column: $table.notifyPet, builder: (column) => column);
 
+  GeneratedColumn<bool> get adsRemoved => $composableBuilder(
+    column: $table.adsRemoved,
+    builder: (column) => column,
+  );
+
   $$PetsTableAnnotationComposer get activePetId {
     final $$PetsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -8204,6 +8356,7 @@ class $$UserProfileTableTableManager
                 Value<bool> loginPromptShown = const Value.absent(),
                 Value<bool> lockWallpaper = const Value.absent(),
                 Value<bool> notifyPet = const Value.absent(),
+                Value<bool> adsRemoved = const Value.absent(),
               }) => UserProfileCompanion(
                 id: id,
                 activePetId: activePetId,
@@ -8224,6 +8377,7 @@ class $$UserProfileTableTableManager
                 loginPromptShown: loginPromptShown,
                 lockWallpaper: lockWallpaper,
                 notifyPet: notifyPet,
+                adsRemoved: adsRemoved,
               ),
           createCompanionCallback:
               ({
@@ -8246,6 +8400,7 @@ class $$UserProfileTableTableManager
                 Value<bool> loginPromptShown = const Value.absent(),
                 Value<bool> lockWallpaper = const Value.absent(),
                 Value<bool> notifyPet = const Value.absent(),
+                Value<bool> adsRemoved = const Value.absent(),
               }) => UserProfileCompanion.insert(
                 id: id,
                 activePetId: activePetId,
@@ -8266,6 +8421,7 @@ class $$UserProfileTableTableManager
                 loginPromptShown: loginPromptShown,
                 lockWallpaper: lockWallpaper,
                 notifyPet: notifyPet,
+                adsRemoved: adsRemoved,
               ),
           withReferenceMapper: (p0) => p0
               .map(

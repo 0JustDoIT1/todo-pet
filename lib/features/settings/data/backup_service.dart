@@ -186,6 +186,15 @@ class BackupService {
           ..putIfAbsent('favoriteCategoryKnown', () => false);
       }
     }
+    if (from < 16) {
+      // v16: 산 포인트의 결제 번호, 광고 제거. 예전 파일에는 산 포인트가 없다.
+      for (final row in tables['point_history'] as List) {
+        (row as Map<String, dynamic>).putIfAbsent('purchaseId', () => null);
+      }
+      for (final row in tables['user_profile'] as List) {
+        (row as Map<String, dynamic>).putIfAbsent('adsRemoved', () => false);
+      }
+    }
   }
 
   /// 지금 데이터를 모두 지우고 [backup]으로 바꾼다. 한 트랜잭션이라 중간에 실패하면
@@ -210,8 +219,10 @@ class BackupService {
         await put(_db.pointHistory, backup.pointHistory);
         await put(_db.pets, backup.pets);
         // 잠금화면 꾸미기는 이 휴대폰 배경을 바꾸는 설정이라, 되살릴 때는 늘 꺼진 채로 받는다.
+        // 광고 제거는 파일이 아니라 스토어 구매로만 켠다(설정 '구매 복원', 앱을 켤 때 확인).
         await put(_db.userProfile, [
-          for (final p in backup.userProfile) p.copyWith(lockWallpaper: false),
+          for (final p in backup.userProfile)
+            p.copyWith(lockWallpaper: false, adsRemoved: false),
         ]);
         await put(_db.ownedItems, backup.ownedItems);
         await put(_db.streakFreezes, backup.streakFreezes);

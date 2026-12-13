@@ -73,6 +73,10 @@ class PointHistory extends Table {
   /// 먹이 id 또는 입양한 종 id.
   TextColumn get itemId => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
+
+  /// 결제 번호 (v16, PRD 3.20). 산 포인트만 있다. 같은 번호는 한 번만 지급한다
+  /// (지급할 때 트랜잭션 안에서 확인. SQLite는 칸을 추가하며 UNIQUE를 걸 수 없다).
+  TextColumn get purchaseId => text().nullable()();
 }
 
 class Pets extends Table {
@@ -187,6 +191,9 @@ class UserProfile extends Table {
 
   /// 펫 알림 켜짐 (v15, PRD 3.9): 배고파질 때·3일 동안 안 열었을 때.
   BoolColumn get notifyPet => boolean().withDefault(const Constant(true))();
+
+  /// 광고 제거를 샀는지 (v16, PRD 3.20). 스토어 기록으로 되살릴 수 있다.
+  BoolColumn get adsRemoved => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};

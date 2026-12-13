@@ -324,6 +324,45 @@ void main() {
     expect(pet.favoriteCategoryKnown, isFalse);
   });
 
+  test('v15 앱에서 내보낸 파일도 받고, 결제 번호는 비고 광고 제거는 꺼져 있다', () async {
+    await fill(source, petName: '나비');
+    final json =
+        jsonDecode(await BackupService(source).exportJson(now()))
+            as Map<String, dynamic>;
+    // v15 파일 모양: 이력에 결제 번호, 프로필에 광고 제거 키가 없다
+    json['schemaVersion'] = 15;
+    final tables = json['tables'] as Map;
+    for (final h in tables['point_history'] as List) {
+      (h as Map<String, dynamic>).remove('purchaseId');
+    }
+    for (final p in tables['user_profile'] as List) {
+      (p as Map<String, dynamic>).remove('adsRemoved');
+    }
+
+    final service = BackupService(target);
+    await service.restore(service.parse(jsonEncode(json)));
+
+    final profile = await target.select(target.userProfile).getSingle();
+    expect(profile.adsRemoved, isFalse);
+    expect(
+      (await target.select(target.pointHistory).get()).map((h) => h.purchaseId),
+      everyElement(isNull),
+    );
+  });
+
+  test('광고 제거를 산 파일도 되살리면 꺼진 채로 받는다 (구매 복원으로 켬, PRD 3.20)', () async {
+    await fill(source, petName: '나비');
+    await source
+        .update(source.userProfile)
+        .write(const UserProfileCompanion(adsRemoved: Value(true)));
+    final service = BackupService(target);
+    await service.restore(
+      service.parse(await BackupService(source).exportJson(now())),
+    );
+    final profile = await target.select(target.userProfile).getSingle();
+    expect(profile.adsRemoved, isFalse);
+  });
+
   test('잠금화면 꾸미기를 켠 파일도 되살리면 꺼진 채로 받는다 (PRD 3.19)', () async {
     await fill(source, petName: '나비');
     await source

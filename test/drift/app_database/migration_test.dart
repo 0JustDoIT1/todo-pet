@@ -19,6 +19,7 @@ import 'generated/schema_v12.dart' as v12;
 import 'generated/schema_v13.dart' as v13;
 import 'generated/schema_v14.dart' as v14;
 import 'generated/schema_v15.dart' as v15;
+import 'generated/schema_v16.dart' as v16;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -671,6 +672,78 @@ void main() {
             loginPromptShown: 0,
             lockWallpaper: 1,
             notifyPet: 1,
+          ),
+        ]);
+      },
+    );
+  });
+
+  // v15 이력·프로필이 v16으로 올라가도 그대로 남고, 결제 번호는 비고 광고 제거는 안 산 상태.
+  test('v15 → v16: 결제 번호는 비어 있고 광고 제거는 꺼짐', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 15,
+      newVersion: 16,
+      createOld: v15.DatabaseAtV15.new,
+      createNew: v16.DatabaseAtV16.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.pointHistory,
+          const v15.PointHistoryData(
+            id: 1,
+            amount: 10,
+            reason: 'completion',
+            date: '2026-12-14',
+            createdAt: 1765700000,
+          ),
+        );
+        batch.insert(
+          oldDb.userProfile,
+          const v15.UserProfileData(
+            id: 1,
+            onboardingDone: 1,
+            textSize: 'normal',
+            themeMode: 'system',
+            notifyMorning: 1,
+            notifyMorningMinute: 480,
+            notifyEvening: 1,
+            notifyEveningMinute: 1260,
+            notifyHabit: 1,
+            notifyHabitMinute: 1200,
+            notificationAsked: 0,
+            loginPromptShown: 0,
+            lockWallpaper: 0,
+            notifyPet: 1,
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.pointHistory).get(), [
+          const v16.PointHistoryData(
+            id: 1,
+            amount: 10,
+            reason: 'completion',
+            date: '2026-12-14',
+            createdAt: 1765700000,
+          ),
+        ]);
+        expect(await newDb.select(newDb.userProfile).get(), [
+          const v16.UserProfileData(
+            id: 1,
+            onboardingDone: 1,
+            textSize: 'normal',
+            themeMode: 'system',
+            notifyMorning: 1,
+            notifyMorningMinute: 480,
+            notifyEvening: 1,
+            notifyEveningMinute: 1260,
+            notifyHabit: 1,
+            notifyHabitMinute: 1200,
+            notificationAsked: 0,
+            loginPromptShown: 0,
+            lockWallpaper: 0,
+            notifyPet: 1,
+            adsRemoved: 0,
           ),
         ]);
       },
