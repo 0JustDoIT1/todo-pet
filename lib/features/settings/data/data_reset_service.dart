@@ -29,6 +29,9 @@ Future<void> deleteAllUserData(AppDatabase db) async {
   await db.delete(db.ownedItems).go();
   await db.delete(db.streakFreezes).go();
   await db.delete(db.foodStock).go();
+  await db.delete(db.footprintHistory).go();
+  await db.delete(db.weeklyGoals).go();
+  await db.delete(db.achievements).go();
   await db.delete(db.userProfile).go();
   await db.delete(db.pets).go();
 }

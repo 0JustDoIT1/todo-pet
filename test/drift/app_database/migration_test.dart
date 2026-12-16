@@ -21,6 +21,7 @@ import 'generated/schema_v14.dart' as v14;
 import 'generated/schema_v15.dart' as v15;
 import 'generated/schema_v16.dart' as v16;
 import 'generated/schema_v17.dart' as v17;
+import 'generated/schema_v18.dart' as v18;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -803,6 +804,46 @@ void main() {
             todoAffectionToday: 0,
           ),
         ]);
+      },
+    );
+  });
+
+  test('v17 → v18: 발자국·주간 목표·업적 표가 비어 있고 칭호 없음', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 17,
+      newVersion: 18,
+      createOld: v17.DatabaseAtV17.new,
+      createNew: v18.DatabaseAtV18.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.userProfile,
+          const v17.UserProfileData(
+            id: 1,
+            onboardingDone: 1,
+            textSize: 'normal',
+            themeMode: 'system',
+            notifyMorning: 1,
+            notifyMorningMinute: 480,
+            notifyEvening: 1,
+            notifyEveningMinute: 1260,
+            notifyHabit: 1,
+            notifyHabitMinute: 1200,
+            notificationAsked: 0,
+            loginPromptShown: 0,
+            lockWallpaper: 0,
+            notifyPet: 1,
+            adsRemoved: 1,
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        final profile = await newDb.select(newDb.userProfile).getSingle();
+        expect(profile.adsRemoved, 1);
+        expect(profile.titleId, equals(null));
+        expect(await newDb.select(newDb.footprintHistory).get(), isEmpty);
+        expect(await newDb.select(newDb.weeklyGoals).get(), isEmpty);
+        expect(await newDb.select(newDb.achievements).get(), isEmpty);
       },
     );
   });

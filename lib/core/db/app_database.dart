@@ -3,6 +3,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 
 import '../../features/pet/domain/pet_event_kind.dart';
 import '../../features/points/domain/point_reason.dart';
+import '../../features/rewards/domain/footprint_reason.dart';
 import '../../features/settings/domain/display_settings.dart';
 import '../../features/shop/domain/shop_items.dart';
 import '../../features/todo/domain/todo_enums.dart';
@@ -23,6 +24,9 @@ part 'app_database.g.dart';
     StreakFreezes,
     PetEvents,
     FoodStock,
+    FootprintHistory,
+    WeeklyGoals,
+    Achievements,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -32,7 +36,7 @@ class AppDatabase extends _$AppDatabase {
 
   // 스키마를 바꾸면 버전을 올리고 `dart run drift_dev make-migrations`를 실행한다.
   @override
-  int get schemaVersion => 17;
+  int get schemaVersion => 18;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -131,6 +135,13 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(schema.pets, schema.pets.todoAffectionToday);
         await m.addColumn(schema.pets, schema.pets.lifeTime);
         await m.addColumn(schema.pets, schema.pets.lifeTimeChangedOn);
+      },
+      // v18: 주간 목표·업적·발자국 (PRD 3.23~3.25)
+      from17To18: (m, schema) async {
+        await m.createTable(schema.footprintHistory);
+        await m.createTable(schema.weeklyGoals);
+        await m.createTable(schema.achievements);
+        await m.addColumn(schema.userProfile, schema.userProfile.titleId);
       },
     ),
     beforeOpen: (details) async {

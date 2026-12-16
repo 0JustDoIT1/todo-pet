@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../features/pet/domain/pet_event_kind.dart';
 import '../../features/points/domain/point_reason.dart';
+import '../../features/rewards/domain/footprint_reason.dart';
 import '../../features/settings/domain/display_settings.dart';
 import '../../features/shop/domain/shop_items.dart';
 import '../../features/todo/domain/todo_enums.dart';
@@ -213,6 +214,9 @@ class UserProfile extends Table {
   /// 광고 제거를 샀는지 (v16, PRD 3.20). 스토어 기록으로 되살릴 수 있다.
   BoolColumn get adsRemoved => boolean().withDefault(const Constant(false))();
 
+  /// 고른 칭호(업적 id) (v18, PRD 3.24). 비어 있으면 칭호 없음.
+  TextColumn get titleId => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -249,4 +253,43 @@ class FoodStock extends Table {
 
   @override
   Set<Column> get primaryKey => {foodId};
+}
+
+/// 발자국 이력 (v18, PRD 3.25). 잔액은 합계. 추가만 한다.
+class FootprintHistory extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get amount => integer()();
+  TextColumn get reason => textEnum<FootprintReason>()();
+
+  /// 같은 이유로 두 번 주지 않게 하는 키(weekly:주 시작일, mission:id, ach:id,
+  /// friend:펫id:Lv, exchange:아이템 id).
+  TextColumn get refKey => text().unique()();
+
+  /// 현지 'yyyy-MM-dd'.
+  TextColumn get date => text()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// 주간 목표 (v18, PRD 3.23). 주마다 1행. 완료 수는 회차에서 센다.
+class WeeklyGoals extends Table {
+  /// 그 주 월요일 'yyyy-MM-dd'.
+  TextColumn get weekStart => text()();
+  IntColumn get target => integer()();
+
+  /// 그 주에 직접 바꿨는지(한 번만 바꿀 수 있다).
+  BoolColumn get adjusted => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get achievedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {weekStart};
+}
+
+/// 달성한 업적·시작 미션 (v18, PRD 3.24). 한 번 달성하면 지우지 않는다.
+class Achievements extends Table {
+  /// `ach:업적 id` 또는 `mission:미션 id`.
+  TextColumn get id => text()();
+  DateTimeColumn get achievedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
 }

@@ -9,6 +9,7 @@ import 'package:todo_pet/features/onboarding/data/onboarding_service.dart';
 import 'package:todo_pet/features/pet/data/pet_service.dart';
 import 'package:todo_pet/features/points/data/point_service.dart';
 import 'package:todo_pet/features/points/domain/point_reason.dart';
+import 'package:todo_pet/features/rewards/domain/footprint_reason.dart';
 import 'package:todo_pet/features/settings/data/backup_service.dart';
 import 'package:todo_pet/features/settings/data/settings_service.dart';
 import 'package:todo_pet/features/settings/domain/display_settings.dart';
@@ -449,5 +450,71 @@ void main() {
     expect(pet.todoAffectionToday, 0);
     expect(pet.lifeTime, isNull);
     expect(pet.lifeTimeChangedOn, isNull);
+  });
+
+  test('발자국·주간 목표·업적·칭호도 그대로 되살리고, v17 파일은 빈 채로 받는다', () async {
+    await fill(source, petName: '나비');
+    final at = now();
+    await source
+        .into(source.footprintHistory)
+        .insert(
+          FootprintHistoryCompanion.insert(
+            amount: 2,
+            reason: FootprintReason.weekly,
+            refKey: 'weekly:2026-12-14',
+            date: '2026-12-16',
+            createdAt: at,
+          ),
+        );
+    await source
+        .into(source.weeklyGoals)
+        .insert(
+          WeeklyGoalsCompanion.insert(weekStart: '2026-12-14', target: 7),
+        );
+    await source
+        .into(source.achievements)
+        .insert(
+          AchievementsCompanion.insert(id: 'ach:done_10', achievedAt: at),
+        );
+    await source
+        .update(source.userProfile)
+        .write(const UserProfileCompanion(titleId: Value('ach:done_10')));
+
+    final text = await BackupService(source).exportJson(now());
+    final service = BackupService(target);
+    await service.restore(service.parse(text));
+    expect(
+      (await target.select(target.footprintHistory).getSingle()).refKey,
+      'weekly:2026-12-14',
+    );
+    expect((await target.select(target.weeklyGoals).getSingle()).target, 7);
+    expect(
+      (await target.select(target.achievements).getSingle()).id,
+      'ach:done_10',
+    );
+    expect(
+      (await target.select(target.userProfile).getSingle()).titleId,
+      'ach:done_10',
+    );
+
+    // v17 파일 모양: 새 표와 칭호 키가 없다
+    final json = jsonDecode(text) as Map<String, dynamic>;
+    json['schemaVersion'] = 17;
+    final tables = json['tables'] as Map;
+    tables
+      ..remove('footprint_history')
+      ..remove('weekly_goals')
+      ..remove('achievements');
+    for (final p in tables['user_profile'] as List) {
+      (p as Map<String, dynamic>).remove('titleId');
+    }
+    await service.restore(service.parse(jsonEncode(json)));
+    expect(await target.select(target.footprintHistory).get(), isEmpty);
+    expect(await target.select(target.weeklyGoals).get(), isEmpty);
+    expect(await target.select(target.achievements).get(), isEmpty);
+    expect(
+      (await target.select(target.userProfile).getSingle()).titleId,
+      isNull,
+    );
   });
 }

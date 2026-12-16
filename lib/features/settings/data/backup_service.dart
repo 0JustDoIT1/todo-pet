@@ -45,6 +45,9 @@ class BackupService {
       'streak_freezes': rows(await _db.select(_db.streakFreezes).get()),
       'pet_events': rows(await _db.select(_db.petEvents).get()),
       'food_stock': rows(await _db.select(_db.foodStock).get()),
+      'footprint_history': rows(await _db.select(_db.footprintHistory).get()),
+      'weekly_goals': rows(await _db.select(_db.weeklyGoals).get()),
+      'achievements': rows(await _db.select(_db.achievements).get()),
     };
     return jsonEncode({
       'app': appId,
@@ -95,6 +98,12 @@ class BackupService {
         streakFreezes: read('streak_freezes', StreakFreeze.fromJson),
         petEvents: read('pet_events', PetEvent.fromJson),
         foodStock: read('food_stock', FoodStockData.fromJson),
+        footprintHistory: read(
+          'footprint_history',
+          FootprintHistoryData.fromJson,
+        ),
+        weeklyGoals: read('weekly_goals', WeeklyGoal.fromJson),
+        achievements: read('achievements', Achievement.fromJson),
       );
       // 프로필은 항상 1행(id = 1)
       if (backup.userProfile.length != 1 || backup.userProfile.single.id != 1) {
@@ -206,6 +215,17 @@ class BackupService {
           ..putIfAbsent('lifeTimeChangedOn', () => null);
       }
     }
+    if (from < 18) {
+      // v18: 발자국·주간 목표·업적은 빈 채로, 칭호 없음. 이미 해 둔 업적·미션은
+      // 앱을 열 때 기록을 보고 채운다(PRD 3.24).
+      tables
+        ..putIfAbsent('footprint_history', () => <Object>[])
+        ..putIfAbsent('weekly_goals', () => <Object>[])
+        ..putIfAbsent('achievements', () => <Object>[]);
+      for (final row in tables['user_profile'] as List) {
+        (row as Map<String, dynamic>).putIfAbsent('titleId', () => null);
+      }
+    }
   }
 
   /// 지금 데이터를 모두 지우고 [backup]으로 바꾼다. 한 트랜잭션이라 중간에 실패하면
@@ -239,6 +259,9 @@ class BackupService {
         await put(_db.streakFreezes, backup.streakFreezes);
         await put(_db.petEvents, backup.petEvents);
         await put(_db.foodStock, backup.foodStock);
+        await put(_db.footprintHistory, backup.footprintHistory);
+        await put(_db.weeklyGoals, backup.weeklyGoals);
+        await put(_db.achievements, backup.achievements);
       });
     } on AppException {
       rethrow;
@@ -262,6 +285,9 @@ class Backup {
     required this.streakFreezes,
     required this.petEvents,
     required this.foodStock,
+    required this.footprintHistory,
+    required this.weeklyGoals,
+    required this.achievements,
   });
 
   final List<Todo> todos;
@@ -274,6 +300,9 @@ class Backup {
   final List<StreakFreeze> streakFreezes;
   final List<PetEvent> petEvents;
   final List<FoodStockData> foodStock;
+  final List<FootprintHistoryData> footprintHistory;
+  final List<WeeklyGoal> weeklyGoals;
+  final List<Achievement> achievements;
 }
 
 final backupServiceProvider = Provider<BackupService>(

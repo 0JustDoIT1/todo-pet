@@ -3622,6 +3622,17 @@ class $UserProfileTable extends UserProfile
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _titleIdMeta = const VerificationMeta(
+    'titleId',
+  );
+  @override
+  late final GeneratedColumn<String> titleId = GeneratedColumn<String>(
+    'title_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3644,6 +3655,7 @@ class $UserProfileTable extends UserProfile
     lockWallpaper,
     notifyPet,
     adsRemoved,
+    titleId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3807,6 +3819,12 @@ class $UserProfileTable extends UserProfile
         adsRemoved.isAcceptableOrUnknown(data['ads_removed']!, _adsRemovedMeta),
       );
     }
+    if (data.containsKey('title_id')) {
+      context.handle(
+        _titleIdMeta,
+        titleId.isAcceptableOrUnknown(data['title_id']!, _titleIdMeta),
+      );
+    }
     return context;
   }
 
@@ -3900,6 +3918,10 @@ class $UserProfileTable extends UserProfile
         DriftSqlType.bool,
         data['${effectivePrefix}ads_removed'],
       )!,
+      titleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title_id'],
+      ),
     );
   }
 
@@ -3958,6 +3980,9 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
 
   /// 광고 제거를 샀는지 (v16, PRD 3.20). 스토어 기록으로 되살릴 수 있다.
   final bool adsRemoved;
+
+  /// 고른 칭호(업적 id) (v18, PRD 3.24). 비어 있으면 칭호 없음.
+  final String? titleId;
   const UserProfileData({
     required this.id,
     this.activePetId,
@@ -3979,6 +4004,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     required this.lockWallpaper,
     required this.notifyPet,
     required this.adsRemoved,
+    this.titleId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4021,6 +4047,9 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     map['lock_wallpaper'] = Variable<bool>(lockWallpaper);
     map['notify_pet'] = Variable<bool>(notifyPet);
     map['ads_removed'] = Variable<bool>(adsRemoved);
+    if (!nullToAbsent || titleId != null) {
+      map['title_id'] = Variable<String>(titleId);
+    }
     return map;
   }
 
@@ -4056,6 +4085,9 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       lockWallpaper: Value(lockWallpaper),
       notifyPet: Value(notifyPet),
       adsRemoved: Value(adsRemoved),
+      titleId: titleId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(titleId),
     );
   }
 
@@ -4097,6 +4129,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       lockWallpaper: serializer.fromJson<bool>(json['lockWallpaper']),
       notifyPet: serializer.fromJson<bool>(json['notifyPet']),
       adsRemoved: serializer.fromJson<bool>(json['adsRemoved']),
+      titleId: serializer.fromJson<String?>(json['titleId']),
     );
   }
   @override
@@ -4127,6 +4160,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       'lockWallpaper': serializer.toJson<bool>(lockWallpaper),
       'notifyPet': serializer.toJson<bool>(notifyPet),
       'adsRemoved': serializer.toJson<bool>(adsRemoved),
+      'titleId': serializer.toJson<String?>(titleId),
     };
   }
 
@@ -4151,6 +4185,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     bool? lockWallpaper,
     bool? notifyPet,
     bool? adsRemoved,
+    Value<String?> titleId = const Value.absent(),
   }) => UserProfileData(
     id: id ?? this.id,
     activePetId: activePetId.present ? activePetId.value : this.activePetId,
@@ -4180,6 +4215,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     lockWallpaper: lockWallpaper ?? this.lockWallpaper,
     notifyPet: notifyPet ?? this.notifyPet,
     adsRemoved: adsRemoved ?? this.adsRemoved,
+    titleId: titleId.present ? titleId.value : this.titleId,
   );
   UserProfileData copyWithCompanion(UserProfileCompanion data) {
     return UserProfileData(
@@ -4235,6 +4271,7 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
       adsRemoved: data.adsRemoved.present
           ? data.adsRemoved.value
           : this.adsRemoved,
+      titleId: data.titleId.present ? data.titleId.value : this.titleId,
     );
   }
 
@@ -4260,13 +4297,14 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
           ..write('loginPromptShown: $loginPromptShown, ')
           ..write('lockWallpaper: $lockWallpaper, ')
           ..write('notifyPet: $notifyPet, ')
-          ..write('adsRemoved: $adsRemoved')
+          ..write('adsRemoved: $adsRemoved, ')
+          ..write('titleId: $titleId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     activePetId,
     lastProcessedDate,
@@ -4287,7 +4325,8 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
     lockWallpaper,
     notifyPet,
     adsRemoved,
-  );
+    titleId,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4311,7 +4350,8 @@ class UserProfileData extends DataClass implements Insertable<UserProfileData> {
           other.loginPromptShown == this.loginPromptShown &&
           other.lockWallpaper == this.lockWallpaper &&
           other.notifyPet == this.notifyPet &&
-          other.adsRemoved == this.adsRemoved);
+          other.adsRemoved == this.adsRemoved &&
+          other.titleId == this.titleId);
 }
 
 class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
@@ -4335,6 +4375,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
   final Value<bool> lockWallpaper;
   final Value<bool> notifyPet;
   final Value<bool> adsRemoved;
+  final Value<String?> titleId;
   const UserProfileCompanion({
     this.id = const Value.absent(),
     this.activePetId = const Value.absent(),
@@ -4356,6 +4397,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     this.lockWallpaper = const Value.absent(),
     this.notifyPet = const Value.absent(),
     this.adsRemoved = const Value.absent(),
+    this.titleId = const Value.absent(),
   });
   UserProfileCompanion.insert({
     this.id = const Value.absent(),
@@ -4378,6 +4420,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     this.lockWallpaper = const Value.absent(),
     this.notifyPet = const Value.absent(),
     this.adsRemoved = const Value.absent(),
+    this.titleId = const Value.absent(),
   });
   static Insertable<UserProfileData> custom({
     Expression<int>? id,
@@ -4400,6 +4443,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     Expression<bool>? lockWallpaper,
     Expression<bool>? notifyPet,
     Expression<bool>? adsRemoved,
+    Expression<String>? titleId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4425,6 +4469,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
       if (lockWallpaper != null) 'lock_wallpaper': lockWallpaper,
       if (notifyPet != null) 'notify_pet': notifyPet,
       if (adsRemoved != null) 'ads_removed': adsRemoved,
+      if (titleId != null) 'title_id': titleId,
     });
   }
 
@@ -4449,6 +4494,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     Value<bool>? lockWallpaper,
     Value<bool>? notifyPet,
     Value<bool>? adsRemoved,
+    Value<String?>? titleId,
   }) {
     return UserProfileCompanion(
       id: id ?? this.id,
@@ -4471,6 +4517,7 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
       lockWallpaper: lockWallpaper ?? this.lockWallpaper,
       notifyPet: notifyPet ?? this.notifyPet,
       adsRemoved: adsRemoved ?? this.adsRemoved,
+      titleId: titleId ?? this.titleId,
     );
   }
 
@@ -4543,6 +4590,9 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
     if (adsRemoved.present) {
       map['ads_removed'] = Variable<bool>(adsRemoved.value);
     }
+    if (titleId.present) {
+      map['title_id'] = Variable<String>(titleId.value);
+    }
     return map;
   }
 
@@ -4568,7 +4618,8 @@ class UserProfileCompanion extends UpdateCompanion<UserProfileData> {
           ..write('loginPromptShown: $loginPromptShown, ')
           ..write('lockWallpaper: $lockWallpaper, ')
           ..write('notifyPet: $notifyPet, ')
-          ..write('adsRemoved: $adsRemoved')
+          ..write('adsRemoved: $adsRemoved, ')
+          ..write('titleId: $titleId')
           ..write(')'))
         .toString();
   }
@@ -5773,6 +5824,946 @@ class FoodStockCompanion extends UpdateCompanion<FoodStockData> {
   }
 }
 
+class $FootprintHistoryTable extends FootprintHistory
+    with TableInfo<$FootprintHistoryTable, FootprintHistoryData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FootprintHistoryTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<int> amount = GeneratedColumn<int>(
+    'amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<FootprintReason, String> reason =
+      GeneratedColumn<String>(
+        'reason',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<FootprintReason>($FootprintHistoryTable.$converterreason);
+  static const VerificationMeta _refKeyMeta = const VerificationMeta('refKey');
+  @override
+  late final GeneratedColumn<String> refKey = GeneratedColumn<String>(
+    'ref_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<String> date = GeneratedColumn<String>(
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    amount,
+    reason,
+    refKey,
+    date,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'footprint_history';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FootprintHistoryData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMeta);
+    }
+    if (data.containsKey('ref_key')) {
+      context.handle(
+        _refKeyMeta,
+        refKey.isAcceptableOrUnknown(data['ref_key']!, _refKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_refKeyMeta);
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FootprintHistoryData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FootprintHistoryData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount'],
+      )!,
+      reason: $FootprintHistoryTable.$converterreason.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}reason'],
+        )!,
+      ),
+      refKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ref_key'],
+      )!,
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}date'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $FootprintHistoryTable createAlias(String alias) {
+    return $FootprintHistoryTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<FootprintReason, String, String> $converterreason =
+      const EnumNameConverter<FootprintReason>(FootprintReason.values);
+}
+
+class FootprintHistoryData extends DataClass
+    implements Insertable<FootprintHistoryData> {
+  final int id;
+  final int amount;
+  final FootprintReason reason;
+
+  /// 같은 이유로 두 번 주지 않게 하는 키(weekly:주 시작일, mission:id, ach:id,
+  /// friend:펫id:Lv, exchange:아이템 id).
+  final String refKey;
+
+  /// 현지 'yyyy-MM-dd'.
+  final String date;
+  final DateTime createdAt;
+  const FootprintHistoryData({
+    required this.id,
+    required this.amount,
+    required this.reason,
+    required this.refKey,
+    required this.date,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['amount'] = Variable<int>(amount);
+    {
+      map['reason'] = Variable<String>(
+        $FootprintHistoryTable.$converterreason.toSql(reason),
+      );
+    }
+    map['ref_key'] = Variable<String>(refKey);
+    map['date'] = Variable<String>(date);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  FootprintHistoryCompanion toCompanion(bool nullToAbsent) {
+    return FootprintHistoryCompanion(
+      id: Value(id),
+      amount: Value(amount),
+      reason: Value(reason),
+      refKey: Value(refKey),
+      date: Value(date),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory FootprintHistoryData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FootprintHistoryData(
+      id: serializer.fromJson<int>(json['id']),
+      amount: serializer.fromJson<int>(json['amount']),
+      reason: $FootprintHistoryTable.$converterreason.fromJson(
+        serializer.fromJson<String>(json['reason']),
+      ),
+      refKey: serializer.fromJson<String>(json['refKey']),
+      date: serializer.fromJson<String>(json['date']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'amount': serializer.toJson<int>(amount),
+      'reason': serializer.toJson<String>(
+        $FootprintHistoryTable.$converterreason.toJson(reason),
+      ),
+      'refKey': serializer.toJson<String>(refKey),
+      'date': serializer.toJson<String>(date),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  FootprintHistoryData copyWith({
+    int? id,
+    int? amount,
+    FootprintReason? reason,
+    String? refKey,
+    String? date,
+    DateTime? createdAt,
+  }) => FootprintHistoryData(
+    id: id ?? this.id,
+    amount: amount ?? this.amount,
+    reason: reason ?? this.reason,
+    refKey: refKey ?? this.refKey,
+    date: date ?? this.date,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  FootprintHistoryData copyWithCompanion(FootprintHistoryCompanion data) {
+    return FootprintHistoryData(
+      id: data.id.present ? data.id.value : this.id,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      reason: data.reason.present ? data.reason.value : this.reason,
+      refKey: data.refKey.present ? data.refKey.value : this.refKey,
+      date: data.date.present ? data.date.value : this.date,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FootprintHistoryData(')
+          ..write('id: $id, ')
+          ..write('amount: $amount, ')
+          ..write('reason: $reason, ')
+          ..write('refKey: $refKey, ')
+          ..write('date: $date, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, amount, reason, refKey, date, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FootprintHistoryData &&
+          other.id == this.id &&
+          other.amount == this.amount &&
+          other.reason == this.reason &&
+          other.refKey == this.refKey &&
+          other.date == this.date &&
+          other.createdAt == this.createdAt);
+}
+
+class FootprintHistoryCompanion extends UpdateCompanion<FootprintHistoryData> {
+  final Value<int> id;
+  final Value<int> amount;
+  final Value<FootprintReason> reason;
+  final Value<String> refKey;
+  final Value<String> date;
+  final Value<DateTime> createdAt;
+  const FootprintHistoryCompanion({
+    this.id = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.refKey = const Value.absent(),
+    this.date = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  FootprintHistoryCompanion.insert({
+    this.id = const Value.absent(),
+    required int amount,
+    required FootprintReason reason,
+    required String refKey,
+    required String date,
+    required DateTime createdAt,
+  }) : amount = Value(amount),
+       reason = Value(reason),
+       refKey = Value(refKey),
+       date = Value(date),
+       createdAt = Value(createdAt);
+  static Insertable<FootprintHistoryData> custom({
+    Expression<int>? id,
+    Expression<int>? amount,
+    Expression<String>? reason,
+    Expression<String>? refKey,
+    Expression<String>? date,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (amount != null) 'amount': amount,
+      if (reason != null) 'reason': reason,
+      if (refKey != null) 'ref_key': refKey,
+      if (date != null) 'date': date,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  FootprintHistoryCompanion copyWith({
+    Value<int>? id,
+    Value<int>? amount,
+    Value<FootprintReason>? reason,
+    Value<String>? refKey,
+    Value<String>? date,
+    Value<DateTime>? createdAt,
+  }) {
+    return FootprintHistoryCompanion(
+      id: id ?? this.id,
+      amount: amount ?? this.amount,
+      reason: reason ?? this.reason,
+      refKey: refKey ?? this.refKey,
+      date: date ?? this.date,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<int>(amount.value);
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(
+        $FootprintHistoryTable.$converterreason.toSql(reason.value),
+      );
+    }
+    if (refKey.present) {
+      map['ref_key'] = Variable<String>(refKey.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(date.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FootprintHistoryCompanion(')
+          ..write('id: $id, ')
+          ..write('amount: $amount, ')
+          ..write('reason: $reason, ')
+          ..write('refKey: $refKey, ')
+          ..write('date: $date, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $WeeklyGoalsTable extends WeeklyGoals
+    with TableInfo<$WeeklyGoalsTable, WeeklyGoal> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WeeklyGoalsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _weekStartMeta = const VerificationMeta(
+    'weekStart',
+  );
+  @override
+  late final GeneratedColumn<String> weekStart = GeneratedColumn<String>(
+    'week_start',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetMeta = const VerificationMeta('target');
+  @override
+  late final GeneratedColumn<int> target = GeneratedColumn<int>(
+    'target',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _adjustedMeta = const VerificationMeta(
+    'adjusted',
+  );
+  @override
+  late final GeneratedColumn<bool> adjusted = GeneratedColumn<bool>(
+    'adjusted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("adjusted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _achievedAtMeta = const VerificationMeta(
+    'achievedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> achievedAt = GeneratedColumn<DateTime>(
+    'achieved_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    weekStart,
+    target,
+    adjusted,
+    achievedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'weekly_goals';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WeeklyGoal> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('week_start')) {
+      context.handle(
+        _weekStartMeta,
+        weekStart.isAcceptableOrUnknown(data['week_start']!, _weekStartMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_weekStartMeta);
+    }
+    if (data.containsKey('target')) {
+      context.handle(
+        _targetMeta,
+        target.isAcceptableOrUnknown(data['target']!, _targetMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_targetMeta);
+    }
+    if (data.containsKey('adjusted')) {
+      context.handle(
+        _adjustedMeta,
+        adjusted.isAcceptableOrUnknown(data['adjusted']!, _adjustedMeta),
+      );
+    }
+    if (data.containsKey('achieved_at')) {
+      context.handle(
+        _achievedAtMeta,
+        achievedAt.isAcceptableOrUnknown(data['achieved_at']!, _achievedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {weekStart};
+  @override
+  WeeklyGoal map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WeeklyGoal(
+      weekStart: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}week_start'],
+      )!,
+      target: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}target'],
+      )!,
+      adjusted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}adjusted'],
+      )!,
+      achievedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}achieved_at'],
+      ),
+    );
+  }
+
+  @override
+  $WeeklyGoalsTable createAlias(String alias) {
+    return $WeeklyGoalsTable(attachedDatabase, alias);
+  }
+}
+
+class WeeklyGoal extends DataClass implements Insertable<WeeklyGoal> {
+  /// 그 주 월요일 'yyyy-MM-dd'.
+  final String weekStart;
+  final int target;
+
+  /// 그 주에 직접 바꿨는지(한 번만 바꿀 수 있다).
+  final bool adjusted;
+  final DateTime? achievedAt;
+  const WeeklyGoal({
+    required this.weekStart,
+    required this.target,
+    required this.adjusted,
+    this.achievedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['week_start'] = Variable<String>(weekStart);
+    map['target'] = Variable<int>(target);
+    map['adjusted'] = Variable<bool>(adjusted);
+    if (!nullToAbsent || achievedAt != null) {
+      map['achieved_at'] = Variable<DateTime>(achievedAt);
+    }
+    return map;
+  }
+
+  WeeklyGoalsCompanion toCompanion(bool nullToAbsent) {
+    return WeeklyGoalsCompanion(
+      weekStart: Value(weekStart),
+      target: Value(target),
+      adjusted: Value(adjusted),
+      achievedAt: achievedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(achievedAt),
+    );
+  }
+
+  factory WeeklyGoal.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WeeklyGoal(
+      weekStart: serializer.fromJson<String>(json['weekStart']),
+      target: serializer.fromJson<int>(json['target']),
+      adjusted: serializer.fromJson<bool>(json['adjusted']),
+      achievedAt: serializer.fromJson<DateTime?>(json['achievedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'weekStart': serializer.toJson<String>(weekStart),
+      'target': serializer.toJson<int>(target),
+      'adjusted': serializer.toJson<bool>(adjusted),
+      'achievedAt': serializer.toJson<DateTime?>(achievedAt),
+    };
+  }
+
+  WeeklyGoal copyWith({
+    String? weekStart,
+    int? target,
+    bool? adjusted,
+    Value<DateTime?> achievedAt = const Value.absent(),
+  }) => WeeklyGoal(
+    weekStart: weekStart ?? this.weekStart,
+    target: target ?? this.target,
+    adjusted: adjusted ?? this.adjusted,
+    achievedAt: achievedAt.present ? achievedAt.value : this.achievedAt,
+  );
+  WeeklyGoal copyWithCompanion(WeeklyGoalsCompanion data) {
+    return WeeklyGoal(
+      weekStart: data.weekStart.present ? data.weekStart.value : this.weekStart,
+      target: data.target.present ? data.target.value : this.target,
+      adjusted: data.adjusted.present ? data.adjusted.value : this.adjusted,
+      achievedAt: data.achievedAt.present
+          ? data.achievedAt.value
+          : this.achievedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WeeklyGoal(')
+          ..write('weekStart: $weekStart, ')
+          ..write('target: $target, ')
+          ..write('adjusted: $adjusted, ')
+          ..write('achievedAt: $achievedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(weekStart, target, adjusted, achievedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WeeklyGoal &&
+          other.weekStart == this.weekStart &&
+          other.target == this.target &&
+          other.adjusted == this.adjusted &&
+          other.achievedAt == this.achievedAt);
+}
+
+class WeeklyGoalsCompanion extends UpdateCompanion<WeeklyGoal> {
+  final Value<String> weekStart;
+  final Value<int> target;
+  final Value<bool> adjusted;
+  final Value<DateTime?> achievedAt;
+  final Value<int> rowid;
+  const WeeklyGoalsCompanion({
+    this.weekStart = const Value.absent(),
+    this.target = const Value.absent(),
+    this.adjusted = const Value.absent(),
+    this.achievedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WeeklyGoalsCompanion.insert({
+    required String weekStart,
+    required int target,
+    this.adjusted = const Value.absent(),
+    this.achievedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : weekStart = Value(weekStart),
+       target = Value(target);
+  static Insertable<WeeklyGoal> custom({
+    Expression<String>? weekStart,
+    Expression<int>? target,
+    Expression<bool>? adjusted,
+    Expression<DateTime>? achievedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (weekStart != null) 'week_start': weekStart,
+      if (target != null) 'target': target,
+      if (adjusted != null) 'adjusted': adjusted,
+      if (achievedAt != null) 'achieved_at': achievedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WeeklyGoalsCompanion copyWith({
+    Value<String>? weekStart,
+    Value<int>? target,
+    Value<bool>? adjusted,
+    Value<DateTime?>? achievedAt,
+    Value<int>? rowid,
+  }) {
+    return WeeklyGoalsCompanion(
+      weekStart: weekStart ?? this.weekStart,
+      target: target ?? this.target,
+      adjusted: adjusted ?? this.adjusted,
+      achievedAt: achievedAt ?? this.achievedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (weekStart.present) {
+      map['week_start'] = Variable<String>(weekStart.value);
+    }
+    if (target.present) {
+      map['target'] = Variable<int>(target.value);
+    }
+    if (adjusted.present) {
+      map['adjusted'] = Variable<bool>(adjusted.value);
+    }
+    if (achievedAt.present) {
+      map['achieved_at'] = Variable<DateTime>(achievedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WeeklyGoalsCompanion(')
+          ..write('weekStart: $weekStart, ')
+          ..write('target: $target, ')
+          ..write('adjusted: $adjusted, ')
+          ..write('achievedAt: $achievedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AchievementsTable extends Achievements
+    with TableInfo<$AchievementsTable, Achievement> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AchievementsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _achievedAtMeta = const VerificationMeta(
+    'achievedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> achievedAt = GeneratedColumn<DateTime>(
+    'achieved_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, achievedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'achievements';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Achievement> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('achieved_at')) {
+      context.handle(
+        _achievedAtMeta,
+        achievedAt.isAcceptableOrUnknown(data['achieved_at']!, _achievedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_achievedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Achievement map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Achievement(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      achievedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}achieved_at'],
+      )!,
+    );
+  }
+
+  @override
+  $AchievementsTable createAlias(String alias) {
+    return $AchievementsTable(attachedDatabase, alias);
+  }
+}
+
+class Achievement extends DataClass implements Insertable<Achievement> {
+  /// 'ach:<id>' 또는 'mission:<id>'.
+  final String id;
+  final DateTime achievedAt;
+  const Achievement({required this.id, required this.achievedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['achieved_at'] = Variable<DateTime>(achievedAt);
+    return map;
+  }
+
+  AchievementsCompanion toCompanion(bool nullToAbsent) {
+    return AchievementsCompanion(id: Value(id), achievedAt: Value(achievedAt));
+  }
+
+  factory Achievement.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Achievement(
+      id: serializer.fromJson<String>(json['id']),
+      achievedAt: serializer.fromJson<DateTime>(json['achievedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'achievedAt': serializer.toJson<DateTime>(achievedAt),
+    };
+  }
+
+  Achievement copyWith({String? id, DateTime? achievedAt}) =>
+      Achievement(id: id ?? this.id, achievedAt: achievedAt ?? this.achievedAt);
+  Achievement copyWithCompanion(AchievementsCompanion data) {
+    return Achievement(
+      id: data.id.present ? data.id.value : this.id,
+      achievedAt: data.achievedAt.present
+          ? data.achievedAt.value
+          : this.achievedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Achievement(')
+          ..write('id: $id, ')
+          ..write('achievedAt: $achievedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, achievedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Achievement &&
+          other.id == this.id &&
+          other.achievedAt == this.achievedAt);
+}
+
+class AchievementsCompanion extends UpdateCompanion<Achievement> {
+  final Value<String> id;
+  final Value<DateTime> achievedAt;
+  final Value<int> rowid;
+  const AchievementsCompanion({
+    this.id = const Value.absent(),
+    this.achievedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AchievementsCompanion.insert({
+    required String id,
+    required DateTime achievedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       achievedAt = Value(achievedAt);
+  static Insertable<Achievement> custom({
+    Expression<String>? id,
+    Expression<DateTime>? achievedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (achievedAt != null) 'achieved_at': achievedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AchievementsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? achievedAt,
+    Value<int>? rowid,
+  }) {
+    return AchievementsCompanion(
+      id: id ?? this.id,
+      achievedAt: achievedAt ?? this.achievedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (achievedAt.present) {
+      map['achieved_at'] = Variable<DateTime>(achievedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AchievementsCompanion(')
+          ..write('id: $id, ')
+          ..write('achievedAt: $achievedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5788,6 +6779,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $StreakFreezesTable streakFreezes = $StreakFreezesTable(this);
   late final $PetEventsTable petEvents = $PetEventsTable(this);
   late final $FoodStockTable foodStock = $FoodStockTable(this);
+  late final $FootprintHistoryTable footprintHistory = $FootprintHistoryTable(
+    this,
+  );
+  late final $WeeklyGoalsTable weeklyGoals = $WeeklyGoalsTable(this);
+  late final $AchievementsTable achievements = $AchievementsTable(this);
   late final Index todosDate = Index(
     'todos_date',
     'CREATE INDEX todos_date ON todos (date)',
@@ -5819,6 +6815,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     streakFreezes,
     petEvents,
     foodStock,
+    footprintHistory,
+    weeklyGoals,
+    achievements,
     todosDate,
     todoOccurrencesDate,
     pointHistoryDate,
@@ -8263,6 +9262,7 @@ typedef $$UserProfileTableCreateCompanionBuilder =
       Value<bool> lockWallpaper,
       Value<bool> notifyPet,
       Value<bool> adsRemoved,
+      Value<String?> titleId,
     });
 typedef $$UserProfileTableUpdateCompanionBuilder =
     UserProfileCompanion Function({
@@ -8286,6 +9286,7 @@ typedef $$UserProfileTableUpdateCompanionBuilder =
       Value<bool> lockWallpaper,
       Value<bool> notifyPet,
       Value<bool> adsRemoved,
+      Value<String?> titleId,
     });
 
 final class $$UserProfileTableReferences
@@ -8413,6 +9414,11 @@ class $$UserProfileTableFilterComposer
 
   ColumnFilters<bool> get adsRemoved => $composableBuilder(
     column: $table.adsRemoved,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get titleId => $composableBuilder(
+    column: $table.titleId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8544,6 +9550,11 @@ class $$UserProfileTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get titleId => $composableBuilder(
+    column: $table.titleId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$PetsTableOrderingComposer get activePetId {
     final $$PetsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -8664,6 +9675,9 @@ class $$UserProfileTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get titleId =>
+      $composableBuilder(column: $table.titleId, builder: (column) => column);
+
   $$PetsTableAnnotationComposer get activePetId {
     final $$PetsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -8736,6 +9750,7 @@ class $$UserProfileTableTableManager
                 Value<bool> lockWallpaper = const Value.absent(),
                 Value<bool> notifyPet = const Value.absent(),
                 Value<bool> adsRemoved = const Value.absent(),
+                Value<String?> titleId = const Value.absent(),
               }) => UserProfileCompanion(
                 id: id,
                 activePetId: activePetId,
@@ -8757,6 +9772,7 @@ class $$UserProfileTableTableManager
                 lockWallpaper: lockWallpaper,
                 notifyPet: notifyPet,
                 adsRemoved: adsRemoved,
+                titleId: titleId,
               ),
           createCompanionCallback:
               ({
@@ -8780,6 +9796,7 @@ class $$UserProfileTableTableManager
                 Value<bool> lockWallpaper = const Value.absent(),
                 Value<bool> notifyPet = const Value.absent(),
                 Value<bool> adsRemoved = const Value.absent(),
+                Value<String?> titleId = const Value.absent(),
               }) => UserProfileCompanion.insert(
                 id: id,
                 activePetId: activePetId,
@@ -8801,6 +9818,7 @@ class $$UserProfileTableTableManager
                 lockWallpaper: lockWallpaper,
                 notifyPet: notifyPet,
                 adsRemoved: adsRemoved,
+                titleId: titleId,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -9713,6 +10731,587 @@ typedef $$FoodStockTableProcessedTableManager =
       FoodStockData,
       PrefetchHooks Function()
     >;
+typedef $$FootprintHistoryTableCreateCompanionBuilder =
+    FootprintHistoryCompanion Function({
+      Value<int> id,
+      required int amount,
+      required FootprintReason reason,
+      required String refKey,
+      required String date,
+      required DateTime createdAt,
+    });
+typedef $$FootprintHistoryTableUpdateCompanionBuilder =
+    FootprintHistoryCompanion Function({
+      Value<int> id,
+      Value<int> amount,
+      Value<FootprintReason> reason,
+      Value<String> refKey,
+      Value<String> date,
+      Value<DateTime> createdAt,
+    });
+
+class $$FootprintHistoryTableFilterComposer
+    extends Composer<_$AppDatabase, $FootprintHistoryTable> {
+  $$FootprintHistoryTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<FootprintReason, FootprintReason, String>
+  get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get refKey => $composableBuilder(
+    column: $table.refKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FootprintHistoryTableOrderingComposer
+    extends Composer<_$AppDatabase, $FootprintHistoryTable> {
+  $$FootprintHistoryTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get refKey => $composableBuilder(
+    column: $table.refKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FootprintHistoryTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FootprintHistoryTable> {
+  $$FootprintHistoryTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<FootprintReason, String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+
+  GeneratedColumn<String> get refKey =>
+      $composableBuilder(column: $table.refKey, builder: (column) => column);
+
+  GeneratedColumn<String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$FootprintHistoryTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FootprintHistoryTable,
+          FootprintHistoryData,
+          $$FootprintHistoryTableFilterComposer,
+          $$FootprintHistoryTableOrderingComposer,
+          $$FootprintHistoryTableAnnotationComposer,
+          $$FootprintHistoryTableCreateCompanionBuilder,
+          $$FootprintHistoryTableUpdateCompanionBuilder,
+          (
+            FootprintHistoryData,
+            BaseReferences<
+              _$AppDatabase,
+              $FootprintHistoryTable,
+              FootprintHistoryData
+            >,
+          ),
+          FootprintHistoryData,
+          PrefetchHooks Function()
+        > {
+  $$FootprintHistoryTableTableManager(
+    _$AppDatabase db,
+    $FootprintHistoryTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FootprintHistoryTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FootprintHistoryTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FootprintHistoryTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> amount = const Value.absent(),
+                Value<FootprintReason> reason = const Value.absent(),
+                Value<String> refKey = const Value.absent(),
+                Value<String> date = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => FootprintHistoryCompanion(
+                id: id,
+                amount: amount,
+                reason: reason,
+                refKey: refKey,
+                date: date,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int amount,
+                required FootprintReason reason,
+                required String refKey,
+                required String date,
+                required DateTime createdAt,
+              }) => FootprintHistoryCompanion.insert(
+                id: id,
+                amount: amount,
+                reason: reason,
+                refKey: refKey,
+                date: date,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FootprintHistoryTable, FootprintHistoryData>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $FootprintHistoryTable,
+                    FootprintHistoryData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FootprintHistoryTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FootprintHistoryTable,
+      FootprintHistoryData,
+      $$FootprintHistoryTableFilterComposer,
+      $$FootprintHistoryTableOrderingComposer,
+      $$FootprintHistoryTableAnnotationComposer,
+      $$FootprintHistoryTableCreateCompanionBuilder,
+      $$FootprintHistoryTableUpdateCompanionBuilder,
+      (
+        FootprintHistoryData,
+        BaseReferences<
+          _$AppDatabase,
+          $FootprintHistoryTable,
+          FootprintHistoryData
+        >,
+      ),
+      FootprintHistoryData,
+      PrefetchHooks Function()
+    >;
+typedef $$WeeklyGoalsTableCreateCompanionBuilder =
+    WeeklyGoalsCompanion Function({
+      required String weekStart,
+      required int target,
+      Value<bool> adjusted,
+      Value<DateTime?> achievedAt,
+      Value<int> rowid,
+    });
+typedef $$WeeklyGoalsTableUpdateCompanionBuilder =
+    WeeklyGoalsCompanion Function({
+      Value<String> weekStart,
+      Value<int> target,
+      Value<bool> adjusted,
+      Value<DateTime?> achievedAt,
+      Value<int> rowid,
+    });
+
+class $$WeeklyGoalsTableFilterComposer
+    extends Composer<_$AppDatabase, $WeeklyGoalsTable> {
+  $$WeeklyGoalsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get weekStart => $composableBuilder(
+    column: $table.weekStart,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get target => $composableBuilder(
+    column: $table.target,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get adjusted => $composableBuilder(
+    column: $table.adjusted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get achievedAt => $composableBuilder(
+    column: $table.achievedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WeeklyGoalsTableOrderingComposer
+    extends Composer<_$AppDatabase, $WeeklyGoalsTable> {
+  $$WeeklyGoalsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get weekStart => $composableBuilder(
+    column: $table.weekStart,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get target => $composableBuilder(
+    column: $table.target,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get adjusted => $composableBuilder(
+    column: $table.adjusted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get achievedAt => $composableBuilder(
+    column: $table.achievedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WeeklyGoalsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WeeklyGoalsTable> {
+  $$WeeklyGoalsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get weekStart =>
+      $composableBuilder(column: $table.weekStart, builder: (column) => column);
+
+  GeneratedColumn<int> get target =>
+      $composableBuilder(column: $table.target, builder: (column) => column);
+
+  GeneratedColumn<bool> get adjusted =>
+      $composableBuilder(column: $table.adjusted, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get achievedAt => $composableBuilder(
+    column: $table.achievedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$WeeklyGoalsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $WeeklyGoalsTable,
+          WeeklyGoal,
+          $$WeeklyGoalsTableFilterComposer,
+          $$WeeklyGoalsTableOrderingComposer,
+          $$WeeklyGoalsTableAnnotationComposer,
+          $$WeeklyGoalsTableCreateCompanionBuilder,
+          $$WeeklyGoalsTableUpdateCompanionBuilder,
+          (
+            WeeklyGoal,
+            BaseReferences<_$AppDatabase, $WeeklyGoalsTable, WeeklyGoal>,
+          ),
+          WeeklyGoal,
+          PrefetchHooks Function()
+        > {
+  $$WeeklyGoalsTableTableManager(_$AppDatabase db, $WeeklyGoalsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WeeklyGoalsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WeeklyGoalsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WeeklyGoalsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> weekStart = const Value.absent(),
+                Value<int> target = const Value.absent(),
+                Value<bool> adjusted = const Value.absent(),
+                Value<DateTime?> achievedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WeeklyGoalsCompanion(
+                weekStart: weekStart,
+                target: target,
+                adjusted: adjusted,
+                achievedAt: achievedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String weekStart,
+                required int target,
+                Value<bool> adjusted = const Value.absent(),
+                Value<DateTime?> achievedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WeeklyGoalsCompanion.insert(
+                weekStart: weekStart,
+                target: target,
+                adjusted: adjusted,
+                achievedAt: achievedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$WeeklyGoalsTable, WeeklyGoal>(table),
+                  BaseReferences<_$AppDatabase, $WeeklyGoalsTable, WeeklyGoal>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WeeklyGoalsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $WeeklyGoalsTable,
+      WeeklyGoal,
+      $$WeeklyGoalsTableFilterComposer,
+      $$WeeklyGoalsTableOrderingComposer,
+      $$WeeklyGoalsTableAnnotationComposer,
+      $$WeeklyGoalsTableCreateCompanionBuilder,
+      $$WeeklyGoalsTableUpdateCompanionBuilder,
+      (
+        WeeklyGoal,
+        BaseReferences<_$AppDatabase, $WeeklyGoalsTable, WeeklyGoal>,
+      ),
+      WeeklyGoal,
+      PrefetchHooks Function()
+    >;
+typedef $$AchievementsTableCreateCompanionBuilder =
+    AchievementsCompanion Function({
+      required String id,
+      required DateTime achievedAt,
+      Value<int> rowid,
+    });
+typedef $$AchievementsTableUpdateCompanionBuilder =
+    AchievementsCompanion Function({
+      Value<String> id,
+      Value<DateTime> achievedAt,
+      Value<int> rowid,
+    });
+
+class $$AchievementsTableFilterComposer
+    extends Composer<_$AppDatabase, $AchievementsTable> {
+  $$AchievementsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get achievedAt => $composableBuilder(
+    column: $table.achievedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AchievementsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AchievementsTable> {
+  $$AchievementsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get achievedAt => $composableBuilder(
+    column: $table.achievedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AchievementsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AchievementsTable> {
+  $$AchievementsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get achievedAt => $composableBuilder(
+    column: $table.achievedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$AchievementsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AchievementsTable,
+          Achievement,
+          $$AchievementsTableFilterComposer,
+          $$AchievementsTableOrderingComposer,
+          $$AchievementsTableAnnotationComposer,
+          $$AchievementsTableCreateCompanionBuilder,
+          $$AchievementsTableUpdateCompanionBuilder,
+          (
+            Achievement,
+            BaseReferences<_$AppDatabase, $AchievementsTable, Achievement>,
+          ),
+          Achievement,
+          PrefetchHooks Function()
+        > {
+  $$AchievementsTableTableManager(_$AppDatabase db, $AchievementsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AchievementsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AchievementsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AchievementsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> achievedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AchievementsCompanion(
+                id: id,
+                achievedAt: achievedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime achievedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => AchievementsCompanion.insert(
+                id: id,
+                achievedAt: achievedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AchievementsTable, Achievement>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $AchievementsTable,
+                    Achievement
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AchievementsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AchievementsTable,
+      Achievement,
+      $$AchievementsTableFilterComposer,
+      $$AchievementsTableOrderingComposer,
+      $$AchievementsTableAnnotationComposer,
+      $$AchievementsTableCreateCompanionBuilder,
+      $$AchievementsTableUpdateCompanionBuilder,
+      (
+        Achievement,
+        BaseReferences<_$AppDatabase, $AchievementsTable, Achievement>,
+      ),
+      Achievement,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -9736,4 +11335,10 @@ class $AppDatabaseManager {
       $$PetEventsTableTableManager(_db, _db.petEvents);
   $$FoodStockTableTableManager get foodStock =>
       $$FoodStockTableTableManager(_db, _db.foodStock);
+  $$FootprintHistoryTableTableManager get footprintHistory =>
+      $$FootprintHistoryTableTableManager(_db, _db.footprintHistory);
+  $$WeeklyGoalsTableTableManager get weeklyGoals =>
+      $$WeeklyGoalsTableTableManager(_db, _db.weeklyGoals);
+  $$AchievementsTableTableManager get achievements =>
+      $$AchievementsTableTableManager(_db, _db.achievements);
 }
