@@ -33,6 +33,8 @@ import '../../pet/ui/pet_roamer.dart';
 import '../../pet/ui/pet_sprite.dart';
 import '../../pet/ui/stat_bar.dart';
 import '../../points/data/point_service.dart';
+import '../../rewards/ui/reward_providers.dart';
+import '../../rewards/ui/reward_widgets.dart';
 import '../../shop/data/item_service.dart';
 import '../../shop/domain/shop_items.dart';
 import '../../shop/ui/shop_providers.dart';
@@ -145,7 +147,9 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
       _reactToCompletions();
     }, fireImmediately: true);
     ref.listenManual(mainTabProvider, (_, tab) {
-      if (tab == MainTab.home) _reactToCompletions();
+      if (tab != MainTab.home) return;
+      _reactToCompletions();
+      _announceRewards();
     });
     // 함께하는 펫이 지금 방을 좋아하는데 아직 몰랐으면 홈에서 알려준다 (PRD 3.12).
     // 온보딩 직후·업데이트로 취향이 생긴 펫·펫 교체 뒤 모두 여기서 한 번에 처리한다.
@@ -158,8 +162,16 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
     // 쓴 지 3일째에 로그인 안내를 한 번 띄운다 (PRD 3.17). 처음 쓴 날 기록·자동 백업이
     // 끝난 뒤(앱을 열 때·다시 열 때·자정) 확인한다.
     ref.listenManual(cloudAutoBackupProvider, (_, next) {
-      if (next is AsyncData) _maybeAskLogin();
+      if (next is AsyncData) {
+        _maybeAskLogin();
+        // 처음 쓴 날을 채운 뒤 주간 목표·미션·업적을 확인한다 (PRD 3.23~3.25).
+        ref.read(rewardCheckProvider.notifier).check();
+      }
     }, fireImmediately: true);
+    // 새로 받은 보상은 홈에 있을 때 알려 준다.
+    ref.listenManual(rewardCheckProvider, (_, next) {
+      if (next.isNotEmpty) _announceRewards();
+    });
     // 배고픔·기분은 시간에 따라 줄어서 1분마다 다시 계산한다.
     _ticker = Timer.periodic(
       const Duration(minutes: 1),
@@ -300,6 +312,22 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
           : EmoteTrigger.fed,
       stage: result.view.pet.stage,
     );
+    unawaited(ref.read(rewardCheckProvider.notifier).check());
+  }
+
+  /// 새로 받은 주간 목표·미션·업적·우정 레벨 발자국을 알려 준다 (PRD 3.23~3.25).
+  /// 주간 목표를 달성했으면 펫이 축하 모션을 한다. 다른 탭에 있으면 홈으로 올 때.
+  void _announceRewards() {
+    if (!mounted || ref.read(mainTabProvider) != MainTab.home) return;
+    if (ref.read(rewardCheckProvider).isEmpty) return;
+    final results = ref.read(rewardCheckProvider.notifier).take();
+    final view = ref.read(activePetProvider).value;
+    if (results.any((r) => r.weeklyAchieved) && view != null) {
+      _lastInteraction = DateTime.now();
+      setState(() => _celebrate++);
+      _showEmote(EmoteTrigger.completedBig, stage: view.pet.stage);
+    }
+    _toast(rewardMessage(results));
   }
 
   Future<void> _pickPet() async {
@@ -502,39 +530,47 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
                         hidden: _decorating,
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                          child: Row(
-                            spacing: 8,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Expanded(child: _TodaySummary(key: _summaryKey)),
-                              if (pet.value != null) ...[
-                                _RoundButton(
-                                  label: '돌보기',
-                                  color: context.palette.butter,
-                                  icon: FoodIcon(
-                                    foods.first,
-                                    stage: pet.value!.pet.stage,
-                                    size: 30,
+                              const MissionStrip(),
+                              Row(
+                                spacing: 8,
+                                children: [
+                                  Expanded(
+                                    child: _TodaySummary(key: _summaryKey),
                                   ),
-                                  // 가진 먹이 개수 합 (PRD 3.5)
-                                  badge: ref
-                                      .watch(foodStockProvider)
-                                      .value
-                                      ?.values
-                                      .fold<int>(0, (a, b) => a + b),
-                                  onTap: () => _feed(pet.value!),
-                                ),
-                                _RoundButton(
-                                  label: '꾸미기',
-                                  color: context.palette.pinkSoft,
-                                  icon: Icon(
-                                    Icons.checkroom,
-                                    size: 28,
-                                    color: context.palette.ink,
-                                  ),
-                                  onTap: () =>
-                                      setState(() => _decorating = true),
-                                ),
-                              ],
+                                  if (pet.value != null) ...[
+                                    _RoundButton(
+                                      label: '돌보기',
+                                      color: context.palette.butter,
+                                      icon: FoodIcon(
+                                        foods.first,
+                                        stage: pet.value!.pet.stage,
+                                        size: 30,
+                                      ),
+                                      // 가진 먹이 개수 합 (PRD 3.5)
+                                      badge: ref
+                                          .watch(foodStockProvider)
+                                          .value
+                                          ?.values
+                                          .fold<int>(0, (a, b) => a + b),
+                                      onTap: () => _feed(pet.value!),
+                                    ),
+                                    _RoundButton(
+                                      label: '꾸미기',
+                                      color: context.palette.pinkSoft,
+                                      icon: Icon(
+                                        Icons.checkroom,
+                                        size: 28,
+                                        color: context.palette.ink,
+                                      ),
+                                      onTap: () =>
+                                          setState(() => _decorating = true),
+                                    ),
+                                  ],
+                                ],
+                              ),
                             ],
                           ),
                         ),
@@ -551,7 +587,11 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
                       bottom: 12,
                       child: _movingPropId == null
                           ? DecoratePanel(
-                              onDone: () => setState(() => _decorating = false),
+                              onDone: () {
+                                setState(() => _decorating = false);
+                                // 방 꾸미기 미션 (PRD 3.24)
+                                ref.read(rewardCheckProvider.notifier).check();
+                              },
                               onSelectProp: (id) =>
                                   setState(() => _movingPropId = id),
                             )
@@ -720,7 +760,7 @@ class _TopBar extends StatelessWidget {
   );
 }
 
-/// 출석 스트릭 "연속 N일" (PRD F8). 상태 카드 맨 아래 줄, 0일이면 숨긴다.
+/// 출석 스트릭 "연속 N일" (PRD F8)과 발자국 잔액. 상태 카드 맨 아래 줄, 스트릭 0일이면 그 부분만 숨긴다.
 /// (맨 위 줄에 두면 좁은 휴대폰에서 내 펫·통계 버튼이 밀려나서 옮김, 2026-12-08)
 class _AttendanceLine extends ConsumerWidget {
   const _AttendanceLine();
@@ -728,16 +768,20 @@ class _AttendanceLine extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final days = ref.watch(attendanceStreakProvider).value ?? 0;
-    if (days == 0) return const SizedBox.shrink();
+    // 오른쪽 끝에 발자국 잔액 (PRD 3.25, 맨 위 줄은 좁아서 여기 둔다)
     return Row(
       spacing: 4,
       children: [
-        const Icon(
-          Icons.local_fire_department,
-          size: 18,
-          color: Color(0xFFF07B3F),
-        ),
-        Text('연속 $days일', style: Theme.of(context).textTheme.titleSmall),
+        if (days > 0) ...[
+          const Icon(
+            Icons.local_fire_department,
+            size: 18,
+            color: Color(0xFFF07B3F),
+          ),
+          Text('연속 $days일', style: Theme.of(context).textTheme.titleSmall),
+        ],
+        const Spacer(),
+        const FootprintCount(),
       ],
     );
   }
@@ -809,6 +853,7 @@ class _StatusCard extends StatelessWidget {
                 ? '${view.affection}'
                 : '${view.affection}/$next',
           ),
+          const WeeklyGoalBar(),
           const _AttendanceLine(),
         ],
       ),

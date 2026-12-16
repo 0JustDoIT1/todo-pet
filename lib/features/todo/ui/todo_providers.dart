@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../rewards/ui/reward_providers.dart';
 import '../../../core/error/app_exception.dart';
 import '../../../core/ui/day_change_watcher.dart';
 import '../../../core/ui/main_tab.dart';
@@ -108,6 +109,8 @@ Future<void> runTodoAction(
   unawaited(ref.read(notificationServiceProvider).sync());
   // 홈 위젯의 오늘 완료 수·남은 할일도 바뀐다 (PRD 3.16).
   unawaited(ref.read(homeWidgetServiceProvider).sync());
+  // 주간 목표·시작 미션·업적 (PRD 3.23·3.24). 알림은 홈으로 돌아올 때.
+  unawaited(ref.read(rewardCheckProvider.notifier).check());
   if (message != null) {
     messenger
       ..hideCurrentSnackBar()

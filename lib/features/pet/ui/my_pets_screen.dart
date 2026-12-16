@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../rewards/ui/reward_providers.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/error/app_exception.dart';
 import '../../../core/text/josa.dart';
@@ -44,6 +45,8 @@ class MyPetsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
+          // 고른 칭호 (PRD 3.24). 고르기는 통계 '기록' 탭에서.
+          const _TitleLine(),
           for (final pet in sorted) ...[
             _PetCard(pet: pet, active: pet.id == activeId),
             const SizedBox(height: 12),
@@ -751,4 +754,36 @@ class _RenameDialogState extends State<_RenameDialog> {
       ),
     ],
   );
+}
+
+/// 내 펫 화면 맨 위 칭호. 고르지 않았으면 숨긴다.
+class _TitleLine extends ConsumerWidget {
+  const _TitleLine();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final title = ref.watch(titleProvider).value;
+    if (title == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(12, 6, 14, 6),
+          decoration: BoxDecoration(
+            color: context.palette.butter,
+            borderRadius: BorderRadius.circular(99),
+            border: Border.all(color: context.palette.ink, width: 1.5),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              const Icon(Icons.military_tech_rounded, size: 18),
+              Text(title.title, style: Theme.of(context).textTheme.titleSmall),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

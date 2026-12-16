@@ -10,15 +10,17 @@ import '../../pet/ui/pet_sprite.dart';
 import '../../todo/domain/categories.dart';
 import '../data/stats_service.dart';
 import '../domain/stats_rules.dart';
+import 'record_tab.dart';
 
 /// 통계 (PRD 3.10): 이번 주·이번 달 습관 달성률, 원타임·체크리스트 완료 수,
 /// 카테고리별 비중, 이번 주 획득 포인트, 펫 한마디. 홈 맨 위 줄에서 들어온다.
+/// '기록' 탭은 주간 목표·칭호·업적·지난 주간 목표 (PRD 3.24).
 class StatsScreen extends StatelessWidget {
   const StatsScreen({super.key});
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
-    length: 2,
+    length: 3,
     child: Stack(
       children: [
         const Scaffold(
@@ -27,6 +29,7 @@ class StatsScreen extends StatelessWidget {
             children: [
               _StatsBody(period: StatsPeriod.week),
               _StatsBody(period: StatsPeriod.month),
+              RecordTab(),
             ],
           ),
         ),
@@ -51,7 +54,7 @@ class StatsScreen extends StatelessWidget {
 class _StatsAppBar extends StatelessWidget implements PreferredSizeWidget {
   const _StatsAppBar();
 
-  static const _tabs = PillTabBar(labels: ['이번 주', '이번 달']);
+  static const _tabs = PillTabBar(labels: ['이번 주', '이번 달', '기록']);
 
   @override
   Size get preferredSize =>
@@ -131,8 +134,8 @@ class _StatsBody extends ConsumerWidget {
 }
 
 /// 카드 공통 모양.
-class _Card extends StatelessWidget {
-  const _Card({required this.child});
+class StatsCard extends StatelessWidget {
+  const StatsCard({super.key, required this.child});
 
   final Widget child;
 
@@ -156,8 +159,8 @@ class _Card extends StatelessWidget {
 }
 
 /// 카드 제목: 연두 동그라미 아이콘 + 연한 띠 위 제목.
-class _ChipTitle extends StatelessWidget {
-  const _ChipTitle({required this.icon, required this.title});
+class StatsChipTitle extends StatelessWidget {
+  const StatsChipTitle({super.key, required this.icon, required this.title});
 
   final IconData icon;
   final String title;
@@ -243,11 +246,11 @@ class _HabitCard extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final rate = summary.habitRate;
     final pet = ref.watch(activePetProvider).value;
-    return _Card(
+    return StatsCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const _ChipTitle(icon: Icons.bar_chart_rounded, title: '습관 달성률'),
+          const StatsChipTitle(icon: Icons.bar_chart_rounded, title: '습관 달성률'),
           const SizedBox(height: 8),
           if (rate == null)
             Center(
@@ -518,12 +521,12 @@ class _CategoryCard extends StatelessWidget {
     final list = summary.categories;
     // 이름·숫자 칸은 글씨 크기 설정에 맞춰 넓힌다(고정 폭이면 '카테고리 없음'이 잘림)
     final scaler = MediaQuery.textScalerOf(context);
-    return _Card(
+    return StatsCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 10,
         children: [
-          const _ChipTitle(icon: Icons.sell_outlined, title: '카테고리별 완료'),
+          const StatsChipTitle(icon: Icons.sell_outlined, title: '카테고리별 완료'),
           if (list.isEmpty)
             Center(
               child: EmptyNotice(
