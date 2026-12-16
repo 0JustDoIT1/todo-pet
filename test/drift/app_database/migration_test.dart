@@ -20,6 +20,7 @@ import 'generated/schema_v13.dart' as v13;
 import 'generated/schema_v14.dart' as v14;
 import 'generated/schema_v15.dart' as v15;
 import 'generated/schema_v16.dart' as v16;
+import 'generated/schema_v17.dart' as v17;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -744,6 +745,62 @@ void main() {
             lockWallpaper: 0,
             notifyPet: 1,
             adsRemoved: 0,
+          ),
+        ]);
+      },
+    );
+  });
+
+  // v16 펫이 v17로 올라가도 그대로 남고, 하루 애정도 합계는 0, 생활 시간대는 비어 있음.
+  test('v16 → v17: 하루 애정도 합계 0, 생활 시간대 비어 있음', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 16,
+      newVersion: 17,
+      createOld: v16.DatabaseAtV16.new,
+      createNew: v17.DatabaseAtV17.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.pets,
+          const v16.PetsData(
+            id: 1,
+            speciesId: 'cat',
+            name: '냥이',
+            stage: 3,
+            exp: 520,
+            mood: 70,
+            hunger: 50,
+            lastUpdatedAt: 1765700000,
+            tapCount: 0,
+            favoriteFoodId: 'basic',
+            favoriteFoodKnown: 0,
+            favoriteBackgroundKnown: 0,
+            personality: 'calm',
+            favoriteCategoryId: 'work',
+            favoriteCategoryKnown: 0,
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.pets).get(), [
+          const v17.PetsData(
+            id: 1,
+            speciesId: 'cat',
+            name: '냥이',
+            stage: 3,
+            exp: 520,
+            mood: 70,
+            hunger: 50,
+            lastUpdatedAt: 1765700000,
+            tapCount: 0,
+            favoriteFoodId: 'basic',
+            favoriteFoodKnown: 0,
+            favoriteBackgroundKnown: 0,
+            personality: 'calm',
+            favoriteCategoryId: 'work',
+            favoriteCategoryKnown: 0,
+            foodAffectionToday: 0,
+            todoAffectionToday: 0,
           ),
         ]);
       },

@@ -422,4 +422,32 @@ void main() {
     );
     expect(await dump(target), before);
   });
+
+  test('v16 앱에서 내보낸 파일도 받고, 하루 애정도 합계는 0, 생활 시간대는 비어 있다', () async {
+    await fill(source, petName: '나비');
+    final json =
+        jsonDecode(await BackupService(source).exportJson(now()))
+            as Map<String, dynamic>;
+    // v16 파일 모양: 펫에 하루 애정도·생활 시간대 키가 없다
+    json['schemaVersion'] = 16;
+    final tables = json['tables'] as Map;
+    for (final p in tables['pets'] as List) {
+      (p as Map<String, dynamic>)
+        ..remove('affectionDate')
+        ..remove('foodAffectionToday')
+        ..remove('todoAffectionToday')
+        ..remove('lifeTime')
+        ..remove('lifeTimeChangedOn');
+    }
+
+    final service = BackupService(target);
+    await service.restore(service.parse(jsonEncode(json)));
+
+    final pet = await target.select(target.pets).getSingle();
+    expect(pet.affectionDate, isNull);
+    expect(pet.foodAffectionToday, 0);
+    expect(pet.todoAffectionToday, 0);
+    expect(pet.lifeTime, isNull);
+    expect(pet.lifeTimeChangedOn, isNull);
+  });
 }

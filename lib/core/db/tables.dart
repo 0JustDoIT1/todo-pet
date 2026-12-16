@@ -119,6 +119,24 @@ class Pets extends Table {
   /// 좋아하는 할일 카테고리를 알게 됐는지 (v15).
   BoolColumn get favoriteCategoryKnown =>
       boolean().withDefault(const Constant(false))();
+
+  // 하루 애정도 상한 (v17, PRD 3.3). [affectionDate]가 오늘이 아니면 두 합계는 0으로 본다.
+  /// 아래 두 합계의 날짜 (현지 'yyyy-MM-dd').
+  TextColumn get affectionDate => text().nullable()();
+
+  /// 그날 먹이로 오른 애정도 합계 (하루 최대 +20).
+  IntColumn get foodAffectionToday =>
+      integer().withDefault(const Constant(0))();
+
+  /// 그날 할 일 완료로 오른 애정도 합계 (하루 최대 +10).
+  IntColumn get todoAffectionToday =>
+      integer().withDefault(const Constant(0))();
+
+  /// 생활 시간대 id (v17, PRD 3.26). 비어 있으면 계열 처음 시간대.
+  TextColumn get lifeTime => text().nullable()();
+
+  /// 생활 시간대가 마지막으로 바뀐 날 (현지 'yyyy-MM-dd'). 바뀐 적 없으면 비어 있음.
+  TextColumn get lifeTimeChangedOn => text().nullable()();
 }
 
 /// 펫 이벤트 (v8, PRD 3.13). 일기장에 쓴다. 추가만 하고 수정·삭제하지 않는다.

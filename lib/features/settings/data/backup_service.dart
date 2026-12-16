@@ -195,6 +195,17 @@ class BackupService {
         (row as Map<String, dynamic>).putIfAbsent('adsRemoved', () => false);
       }
     }
+    if (from < 17) {
+      // v17: 하루 애정도 상한은 0부터, 생활 시간대는 비워 두면 계열 처음 시간대.
+      for (final row in tables['pets'] as List) {
+        (row as Map<String, dynamic>)
+          ..putIfAbsent('affectionDate', () => null)
+          ..putIfAbsent('foodAffectionToday', () => 0)
+          ..putIfAbsent('todoAffectionToday', () => 0)
+          ..putIfAbsent('lifeTime', () => null)
+          ..putIfAbsent('lifeTimeChangedOn', () => null);
+      }
+    }
   }
 
   /// 지금 데이터를 모두 지우고 [backup]으로 바꾼다. 한 트랜잭션이라 중간에 실패하면

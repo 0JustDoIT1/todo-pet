@@ -2187,6 +2187,62 @@ class $PetsTable extends Pets with TableInfo<$PetsTable, Pet> {
         ),
         defaultValue: const Constant(false),
       );
+  static const VerificationMeta _affectionDateMeta = const VerificationMeta(
+    'affectionDate',
+  );
+  @override
+  late final GeneratedColumn<String> affectionDate = GeneratedColumn<String>(
+    'affection_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _foodAffectionTodayMeta =
+      const VerificationMeta('foodAffectionToday');
+  @override
+  late final GeneratedColumn<int> foodAffectionToday = GeneratedColumn<int>(
+    'food_affection_today',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _todoAffectionTodayMeta =
+      const VerificationMeta('todoAffectionToday');
+  @override
+  late final GeneratedColumn<int> todoAffectionToday = GeneratedColumn<int>(
+    'todo_affection_today',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lifeTimeMeta = const VerificationMeta(
+    'lifeTime',
+  );
+  @override
+  late final GeneratedColumn<String> lifeTime = GeneratedColumn<String>(
+    'life_time',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lifeTimeChangedOnMeta = const VerificationMeta(
+    'lifeTimeChangedOn',
+  );
+  @override
+  late final GeneratedColumn<String> lifeTimeChangedOn =
+      GeneratedColumn<String>(
+        'life_time_changed_on',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2208,6 +2264,11 @@ class $PetsTable extends Pets with TableInfo<$PetsTable, Pet> {
     personality,
     favoriteCategoryId,
     favoriteCategoryKnown,
+    affectionDate,
+    foodAffectionToday,
+    todoAffectionToday,
+    lifeTime,
+    lifeTimeChangedOn,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2369,6 +2430,48 @@ class $PetsTable extends Pets with TableInfo<$PetsTable, Pet> {
         ),
       );
     }
+    if (data.containsKey('affection_date')) {
+      context.handle(
+        _affectionDateMeta,
+        affectionDate.isAcceptableOrUnknown(
+          data['affection_date']!,
+          _affectionDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('food_affection_today')) {
+      context.handle(
+        _foodAffectionTodayMeta,
+        foodAffectionToday.isAcceptableOrUnknown(
+          data['food_affection_today']!,
+          _foodAffectionTodayMeta,
+        ),
+      );
+    }
+    if (data.containsKey('todo_affection_today')) {
+      context.handle(
+        _todoAffectionTodayMeta,
+        todoAffectionToday.isAcceptableOrUnknown(
+          data['todo_affection_today']!,
+          _todoAffectionTodayMeta,
+        ),
+      );
+    }
+    if (data.containsKey('life_time')) {
+      context.handle(
+        _lifeTimeMeta,
+        lifeTime.isAcceptableOrUnknown(data['life_time']!, _lifeTimeMeta),
+      );
+    }
+    if (data.containsKey('life_time_changed_on')) {
+      context.handle(
+        _lifeTimeChangedOnMeta,
+        lifeTimeChangedOn.isAcceptableOrUnknown(
+          data['life_time_changed_on']!,
+          _lifeTimeChangedOnMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2454,6 +2557,26 @@ class $PetsTable extends Pets with TableInfo<$PetsTable, Pet> {
         DriftSqlType.bool,
         data['${effectivePrefix}favorite_category_known'],
       )!,
+      affectionDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}affection_date'],
+      ),
+      foodAffectionToday: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}food_affection_today'],
+      )!,
+      todoAffectionToday: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}todo_affection_today'],
+      )!,
+      lifeTime: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}life_time'],
+      ),
+      lifeTimeChangedOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}life_time_changed_on'],
+      ),
     );
   }
 
@@ -2499,6 +2622,21 @@ class Pet extends DataClass implements Insertable<Pet> {
 
   /// 좋아하는 할일 카테고리를 알게 됐는지 (v15).
   final bool favoriteCategoryKnown;
+
+  /// 아래 두 합계의 날짜 (현지 'yyyy-MM-dd').
+  final String? affectionDate;
+
+  /// 그날 먹이로 오른 애정도 합계 (하루 최대 +20).
+  final int foodAffectionToday;
+
+  /// 그날 할 일 완료로 오른 애정도 합계 (하루 최대 +10).
+  final int todoAffectionToday;
+
+  /// 생활 시간대 id (v17, PRD 3.26). 비어 있으면 계열 처음 시간대.
+  final String? lifeTime;
+
+  /// 생활 시간대가 마지막으로 바뀐 날 (현지 'yyyy-MM-dd'). 바뀐 적 없으면 비어 있음.
+  final String? lifeTimeChangedOn;
   const Pet({
     required this.id,
     required this.speciesId,
@@ -2519,6 +2657,11 @@ class Pet extends DataClass implements Insertable<Pet> {
     this.personality,
     this.favoriteCategoryId,
     required this.favoriteCategoryKnown,
+    this.affectionDate,
+    required this.foodAffectionToday,
+    required this.todoAffectionToday,
+    this.lifeTime,
+    this.lifeTimeChangedOn,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2556,6 +2699,17 @@ class Pet extends DataClass implements Insertable<Pet> {
       map['favorite_category_id'] = Variable<String>(favoriteCategoryId);
     }
     map['favorite_category_known'] = Variable<bool>(favoriteCategoryKnown);
+    if (!nullToAbsent || affectionDate != null) {
+      map['affection_date'] = Variable<String>(affectionDate);
+    }
+    map['food_affection_today'] = Variable<int>(foodAffectionToday);
+    map['todo_affection_today'] = Variable<int>(todoAffectionToday);
+    if (!nullToAbsent || lifeTime != null) {
+      map['life_time'] = Variable<String>(lifeTime);
+    }
+    if (!nullToAbsent || lifeTimeChangedOn != null) {
+      map['life_time_changed_on'] = Variable<String>(lifeTimeChangedOn);
+    }
     return map;
   }
 
@@ -2594,6 +2748,17 @@ class Pet extends DataClass implements Insertable<Pet> {
           ? const Value.absent()
           : Value(favoriteCategoryId),
       favoriteCategoryKnown: Value(favoriteCategoryKnown),
+      affectionDate: affectionDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(affectionDate),
+      foodAffectionToday: Value(foodAffectionToday),
+      todoAffectionToday: Value(todoAffectionToday),
+      lifeTime: lifeTime == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lifeTime),
+      lifeTimeChangedOn: lifeTimeChangedOn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lifeTimeChangedOn),
     );
   }
 
@@ -2630,6 +2795,13 @@ class Pet extends DataClass implements Insertable<Pet> {
       favoriteCategoryKnown: serializer.fromJson<bool>(
         json['favoriteCategoryKnown'],
       ),
+      affectionDate: serializer.fromJson<String?>(json['affectionDate']),
+      foodAffectionToday: serializer.fromJson<int>(json['foodAffectionToday']),
+      todoAffectionToday: serializer.fromJson<int>(json['todoAffectionToday']),
+      lifeTime: serializer.fromJson<String?>(json['lifeTime']),
+      lifeTimeChangedOn: serializer.fromJson<String?>(
+        json['lifeTimeChangedOn'],
+      ),
     );
   }
   @override
@@ -2657,6 +2829,11 @@ class Pet extends DataClass implements Insertable<Pet> {
       'personality': serializer.toJson<String?>(personality),
       'favoriteCategoryId': serializer.toJson<String?>(favoriteCategoryId),
       'favoriteCategoryKnown': serializer.toJson<bool>(favoriteCategoryKnown),
+      'affectionDate': serializer.toJson<String?>(affectionDate),
+      'foodAffectionToday': serializer.toJson<int>(foodAffectionToday),
+      'todoAffectionToday': serializer.toJson<int>(todoAffectionToday),
+      'lifeTime': serializer.toJson<String?>(lifeTime),
+      'lifeTimeChangedOn': serializer.toJson<String?>(lifeTimeChangedOn),
     };
   }
 
@@ -2680,6 +2857,11 @@ class Pet extends DataClass implements Insertable<Pet> {
     Value<String?> personality = const Value.absent(),
     Value<String?> favoriteCategoryId = const Value.absent(),
     bool? favoriteCategoryKnown,
+    Value<String?> affectionDate = const Value.absent(),
+    int? foodAffectionToday,
+    int? todoAffectionToday,
+    Value<String?> lifeTime = const Value.absent(),
+    Value<String?> lifeTimeChangedOn = const Value.absent(),
   }) => Pet(
     id: id ?? this.id,
     speciesId: speciesId ?? this.speciesId,
@@ -2709,6 +2891,15 @@ class Pet extends DataClass implements Insertable<Pet> {
         ? favoriteCategoryId.value
         : this.favoriteCategoryId,
     favoriteCategoryKnown: favoriteCategoryKnown ?? this.favoriteCategoryKnown,
+    affectionDate: affectionDate.present
+        ? affectionDate.value
+        : this.affectionDate,
+    foodAffectionToday: foodAffectionToday ?? this.foodAffectionToday,
+    todoAffectionToday: todoAffectionToday ?? this.todoAffectionToday,
+    lifeTime: lifeTime.present ? lifeTime.value : this.lifeTime,
+    lifeTimeChangedOn: lifeTimeChangedOn.present
+        ? lifeTimeChangedOn.value
+        : this.lifeTimeChangedOn,
   );
   Pet copyWithCompanion(PetsCompanion data) {
     return Pet(
@@ -2749,6 +2940,19 @@ class Pet extends DataClass implements Insertable<Pet> {
       favoriteCategoryKnown: data.favoriteCategoryKnown.present
           ? data.favoriteCategoryKnown.value
           : this.favoriteCategoryKnown,
+      affectionDate: data.affectionDate.present
+          ? data.affectionDate.value
+          : this.affectionDate,
+      foodAffectionToday: data.foodAffectionToday.present
+          ? data.foodAffectionToday.value
+          : this.foodAffectionToday,
+      todoAffectionToday: data.todoAffectionToday.present
+          ? data.todoAffectionToday.value
+          : this.todoAffectionToday,
+      lifeTime: data.lifeTime.present ? data.lifeTime.value : this.lifeTime,
+      lifeTimeChangedOn: data.lifeTimeChangedOn.present
+          ? data.lifeTimeChangedOn.value
+          : this.lifeTimeChangedOn,
     );
   }
 
@@ -2773,13 +2977,18 @@ class Pet extends DataClass implements Insertable<Pet> {
           ..write('skinId: $skinId, ')
           ..write('personality: $personality, ')
           ..write('favoriteCategoryId: $favoriteCategoryId, ')
-          ..write('favoriteCategoryKnown: $favoriteCategoryKnown')
+          ..write('favoriteCategoryKnown: $favoriteCategoryKnown, ')
+          ..write('affectionDate: $affectionDate, ')
+          ..write('foodAffectionToday: $foodAffectionToday, ')
+          ..write('todoAffectionToday: $todoAffectionToday, ')
+          ..write('lifeTime: $lifeTime, ')
+          ..write('lifeTimeChangedOn: $lifeTimeChangedOn')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     speciesId,
     name,
@@ -2799,7 +3008,12 @@ class Pet extends DataClass implements Insertable<Pet> {
     personality,
     favoriteCategoryId,
     favoriteCategoryKnown,
-  );
+    affectionDate,
+    foodAffectionToday,
+    todoAffectionToday,
+    lifeTime,
+    lifeTimeChangedOn,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2822,7 +3036,12 @@ class Pet extends DataClass implements Insertable<Pet> {
           other.skinId == this.skinId &&
           other.personality == this.personality &&
           other.favoriteCategoryId == this.favoriteCategoryId &&
-          other.favoriteCategoryKnown == this.favoriteCategoryKnown);
+          other.favoriteCategoryKnown == this.favoriteCategoryKnown &&
+          other.affectionDate == this.affectionDate &&
+          other.foodAffectionToday == this.foodAffectionToday &&
+          other.todoAffectionToday == this.todoAffectionToday &&
+          other.lifeTime == this.lifeTime &&
+          other.lifeTimeChangedOn == this.lifeTimeChangedOn);
 }
 
 class PetsCompanion extends UpdateCompanion<Pet> {
@@ -2845,6 +3064,11 @@ class PetsCompanion extends UpdateCompanion<Pet> {
   final Value<String?> personality;
   final Value<String?> favoriteCategoryId;
   final Value<bool> favoriteCategoryKnown;
+  final Value<String?> affectionDate;
+  final Value<int> foodAffectionToday;
+  final Value<int> todoAffectionToday;
+  final Value<String?> lifeTime;
+  final Value<String?> lifeTimeChangedOn;
   const PetsCompanion({
     this.id = const Value.absent(),
     this.speciesId = const Value.absent(),
@@ -2865,6 +3089,11 @@ class PetsCompanion extends UpdateCompanion<Pet> {
     this.personality = const Value.absent(),
     this.favoriteCategoryId = const Value.absent(),
     this.favoriteCategoryKnown = const Value.absent(),
+    this.affectionDate = const Value.absent(),
+    this.foodAffectionToday = const Value.absent(),
+    this.todoAffectionToday = const Value.absent(),
+    this.lifeTime = const Value.absent(),
+    this.lifeTimeChangedOn = const Value.absent(),
   });
   PetsCompanion.insert({
     this.id = const Value.absent(),
@@ -2886,6 +3115,11 @@ class PetsCompanion extends UpdateCompanion<Pet> {
     this.personality = const Value.absent(),
     this.favoriteCategoryId = const Value.absent(),
     this.favoriteCategoryKnown = const Value.absent(),
+    this.affectionDate = const Value.absent(),
+    this.foodAffectionToday = const Value.absent(),
+    this.todoAffectionToday = const Value.absent(),
+    this.lifeTime = const Value.absent(),
+    this.lifeTimeChangedOn = const Value.absent(),
   }) : speciesId = Value(speciesId),
        name = Value(name),
        mood = Value(mood),
@@ -2911,6 +3145,11 @@ class PetsCompanion extends UpdateCompanion<Pet> {
     Expression<String>? personality,
     Expression<String>? favoriteCategoryId,
     Expression<bool>? favoriteCategoryKnown,
+    Expression<String>? affectionDate,
+    Expression<int>? foodAffectionToday,
+    Expression<int>? todoAffectionToday,
+    Expression<String>? lifeTime,
+    Expression<String>? lifeTimeChangedOn,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2936,6 +3175,13 @@ class PetsCompanion extends UpdateCompanion<Pet> {
         'favorite_category_id': favoriteCategoryId,
       if (favoriteCategoryKnown != null)
         'favorite_category_known': favoriteCategoryKnown,
+      if (affectionDate != null) 'affection_date': affectionDate,
+      if (foodAffectionToday != null)
+        'food_affection_today': foodAffectionToday,
+      if (todoAffectionToday != null)
+        'todo_affection_today': todoAffectionToday,
+      if (lifeTime != null) 'life_time': lifeTime,
+      if (lifeTimeChangedOn != null) 'life_time_changed_on': lifeTimeChangedOn,
     });
   }
 
@@ -2959,6 +3205,11 @@ class PetsCompanion extends UpdateCompanion<Pet> {
     Value<String?>? personality,
     Value<String?>? favoriteCategoryId,
     Value<bool>? favoriteCategoryKnown,
+    Value<String?>? affectionDate,
+    Value<int>? foodAffectionToday,
+    Value<int>? todoAffectionToday,
+    Value<String?>? lifeTime,
+    Value<String?>? lifeTimeChangedOn,
   }) {
     return PetsCompanion(
       id: id ?? this.id,
@@ -2982,6 +3233,11 @@ class PetsCompanion extends UpdateCompanion<Pet> {
       favoriteCategoryId: favoriteCategoryId ?? this.favoriteCategoryId,
       favoriteCategoryKnown:
           favoriteCategoryKnown ?? this.favoriteCategoryKnown,
+      affectionDate: affectionDate ?? this.affectionDate,
+      foodAffectionToday: foodAffectionToday ?? this.foodAffectionToday,
+      todoAffectionToday: todoAffectionToday ?? this.todoAffectionToday,
+      lifeTime: lifeTime ?? this.lifeTime,
+      lifeTimeChangedOn: lifeTimeChangedOn ?? this.lifeTimeChangedOn,
     );
   }
 
@@ -3051,6 +3307,21 @@ class PetsCompanion extends UpdateCompanion<Pet> {
         favoriteCategoryKnown.value,
       );
     }
+    if (affectionDate.present) {
+      map['affection_date'] = Variable<String>(affectionDate.value);
+    }
+    if (foodAffectionToday.present) {
+      map['food_affection_today'] = Variable<int>(foodAffectionToday.value);
+    }
+    if (todoAffectionToday.present) {
+      map['todo_affection_today'] = Variable<int>(todoAffectionToday.value);
+    }
+    if (lifeTime.present) {
+      map['life_time'] = Variable<String>(lifeTime.value);
+    }
+    if (lifeTimeChangedOn.present) {
+      map['life_time_changed_on'] = Variable<String>(lifeTimeChangedOn.value);
+    }
     return map;
   }
 
@@ -3075,7 +3346,12 @@ class PetsCompanion extends UpdateCompanion<Pet> {
           ..write('skinId: $skinId, ')
           ..write('personality: $personality, ')
           ..write('favoriteCategoryId: $favoriteCategoryId, ')
-          ..write('favoriteCategoryKnown: $favoriteCategoryKnown')
+          ..write('favoriteCategoryKnown: $favoriteCategoryKnown, ')
+          ..write('affectionDate: $affectionDate, ')
+          ..write('foodAffectionToday: $foodAffectionToday, ')
+          ..write('todoAffectionToday: $todoAffectionToday, ')
+          ..write('lifeTime: $lifeTime, ')
+          ..write('lifeTimeChangedOn: $lifeTimeChangedOn')
           ..write(')'))
         .toString();
   }
@@ -7215,6 +7491,11 @@ typedef $$PetsTableCreateCompanionBuilder =
       Value<String?> personality,
       Value<String?> favoriteCategoryId,
       Value<bool> favoriteCategoryKnown,
+      Value<String?> affectionDate,
+      Value<int> foodAffectionToday,
+      Value<int> todoAffectionToday,
+      Value<String?> lifeTime,
+      Value<String?> lifeTimeChangedOn,
     });
 typedef $$PetsTableUpdateCompanionBuilder =
     PetsCompanion Function({
@@ -7237,6 +7518,11 @@ typedef $$PetsTableUpdateCompanionBuilder =
       Value<String?> personality,
       Value<String?> favoriteCategoryId,
       Value<bool> favoriteCategoryKnown,
+      Value<String?> affectionDate,
+      Value<int> foodAffectionToday,
+      Value<int> todoAffectionToday,
+      Value<String?> lifeTime,
+      Value<String?> lifeTimeChangedOn,
     });
 
 final class $$PetsTableReferences
@@ -7380,6 +7666,31 @@ class $$PetsTableFilterComposer extends Composer<_$AppDatabase, $PetsTable> {
 
   ColumnFilters<bool> get favoriteCategoryKnown => $composableBuilder(
     column: $table.favoriteCategoryKnown,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get affectionDate => $composableBuilder(
+    column: $table.affectionDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get foodAffectionToday => $composableBuilder(
+    column: $table.foodAffectionToday,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get todoAffectionToday => $composableBuilder(
+    column: $table.todoAffectionToday,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lifeTime => $composableBuilder(
+    column: $table.lifeTime,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lifeTimeChangedOn => $composableBuilder(
+    column: $table.lifeTimeChangedOn,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7536,6 +7847,31 @@ class $$PetsTableOrderingComposer extends Composer<_$AppDatabase, $PetsTable> {
     column: $table.favoriteCategoryKnown,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get affectionDate => $composableBuilder(
+    column: $table.affectionDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get foodAffectionToday => $composableBuilder(
+    column: $table.foodAffectionToday,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get todoAffectionToday => $composableBuilder(
+    column: $table.todoAffectionToday,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lifeTime => $composableBuilder(
+    column: $table.lifeTime,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lifeTimeChangedOn => $composableBuilder(
+    column: $table.lifeTimeChangedOn,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PetsTableAnnotationComposer
@@ -7619,6 +7955,29 @@ class $$PetsTableAnnotationComposer
 
   GeneratedColumn<bool> get favoriteCategoryKnown => $composableBuilder(
     column: $table.favoriteCategoryKnown,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get affectionDate => $composableBuilder(
+    column: $table.affectionDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get foodAffectionToday => $composableBuilder(
+    column: $table.foodAffectionToday,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get todoAffectionToday => $composableBuilder(
+    column: $table.todoAffectionToday,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lifeTime =>
+      $composableBuilder(column: $table.lifeTime, builder: (column) => column);
+
+  GeneratedColumn<String> get lifeTimeChangedOn => $composableBuilder(
+    column: $table.lifeTimeChangedOn,
     builder: (column) => column,
   );
 
@@ -7720,6 +8079,11 @@ class $$PetsTableTableManager
                 Value<String?> personality = const Value.absent(),
                 Value<String?> favoriteCategoryId = const Value.absent(),
                 Value<bool> favoriteCategoryKnown = const Value.absent(),
+                Value<String?> affectionDate = const Value.absent(),
+                Value<int> foodAffectionToday = const Value.absent(),
+                Value<int> todoAffectionToday = const Value.absent(),
+                Value<String?> lifeTime = const Value.absent(),
+                Value<String?> lifeTimeChangedOn = const Value.absent(),
               }) => PetsCompanion(
                 id: id,
                 speciesId: speciesId,
@@ -7740,6 +8104,11 @@ class $$PetsTableTableManager
                 personality: personality,
                 favoriteCategoryId: favoriteCategoryId,
                 favoriteCategoryKnown: favoriteCategoryKnown,
+                affectionDate: affectionDate,
+                foodAffectionToday: foodAffectionToday,
+                todoAffectionToday: todoAffectionToday,
+                lifeTime: lifeTime,
+                lifeTimeChangedOn: lifeTimeChangedOn,
               ),
           createCompanionCallback:
               ({
@@ -7762,6 +8131,11 @@ class $$PetsTableTableManager
                 Value<String?> personality = const Value.absent(),
                 Value<String?> favoriteCategoryId = const Value.absent(),
                 Value<bool> favoriteCategoryKnown = const Value.absent(),
+                Value<String?> affectionDate = const Value.absent(),
+                Value<int> foodAffectionToday = const Value.absent(),
+                Value<int> todoAffectionToday = const Value.absent(),
+                Value<String?> lifeTime = const Value.absent(),
+                Value<String?> lifeTimeChangedOn = const Value.absent(),
               }) => PetsCompanion.insert(
                 id: id,
                 speciesId: speciesId,
@@ -7782,6 +8156,11 @@ class $$PetsTableTableManager
                 personality: personality,
                 favoriteCategoryId: favoriteCategoryId,
                 favoriteCategoryKnown: favoriteCategoryKnown,
+                affectionDate: affectionDate,
+                foodAffectionToday: foodAffectionToday,
+                todoAffectionToday: todoAffectionToday,
+                lifeTime: lifeTime,
+                lifeTimeChangedOn: lifeTimeChangedOn,
               ),
           withReferenceMapper: (p0) => p0
               .map(
