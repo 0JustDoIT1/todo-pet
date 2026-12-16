@@ -99,6 +99,21 @@ void main() {
     );
   });
 
+  test('우정 레벨이 오른 날은 한 줄, Lv 10은 평생 친구 (PRD 3.7)', () {
+    expect(
+      DiaryRules.lines(
+        const DiaryDayInput(date: '2026-12-15', friendLevelTo: 3),
+      ),
+      ['우정 레벨 3! 날마다 더 가까워지고 있어.'],
+    );
+    expect(
+      DiaryRules.lines(
+        const DiaryDayInput(date: '2026-12-15', friendLevelTo: 10),
+      ),
+      ['우정 레벨 10! 우린 이제 평생 친구야.'],
+    );
+  });
+
   test('문장마다 종류가 붙고, 특별한 일이 있는 날만 special (일기 아이콘·도장)', () {
     const input = DiaryDayInput(
       date: '2026-12-04',

@@ -23,6 +23,12 @@ enum EmoteTrigger {
 
   /// 가만히 있다가 가끔
   idle,
+
+  /// 할 일 1개를 끝냈다 (PRD 3.22)
+  completed,
+
+  /// 할 일 2개 이상을 한꺼번에 끝냈거나 펫의 생활 시간대에 끝냈다 (PRD 3.22)
+  completedBig,
 }
 
 /// 단계별 움직임 (PRD 3.5): 클수록 빠르고 멀리, 3단계는 가끔 점프·빙글.
@@ -85,7 +91,10 @@ abstract final class PetExpressionRules {
     // 쓰다듬으면 수치가 오르든(쿨타임·하루 10회) 아니든 같은 하트. 오른 양은 게이지로 보인다.
     EmoteTrigger.tapGain ||
     EmoteTrigger.tapNoGain ||
-    EmoteTrigger.fed => stage >= 3 ? Emote.bigHeart : Emote.heart,
+    EmoteTrigger.fed ||
+    EmoteTrigger.completed => stage >= 3 ? Emote.bigHeart : Emote.heart,
+    // 반짝임은 3단계부터 (PRD 3.5). 그 전에는 하트.
+    EmoteTrigger.completedBig => stage >= 3 ? Emote.sparkle : Emote.heart,
     // 좋아하는 먹이는 단계와 상관없이 큰 하트 (PRD 3.12)
     EmoteTrigger.fedFavorite => Emote.bigHeart,
     EmoteTrigger.grewUp =>

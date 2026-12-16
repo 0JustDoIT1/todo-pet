@@ -219,6 +219,10 @@ abstract final class BehaviorRules {
     return math.min(c, 0.9);
   }
 
+  /// 우정 Lv 8 이상 (PRD 3.7): 멈출 때 계열 고유 모션이 이 확률로 더 나온다. 초기값.
+  static const friendSpecialChance = 0.10;
+  static const friendSpecialLevel = 8;
+
   /// 느긋한 펫이 낮에도 멈출 때 조는 확률.
   static const calmDayDozeChance = 0.10;
 

@@ -8,6 +8,7 @@ class DiaryDayInput {
     this.adopted = false,
     this.grewTo,
     this.bondTo,
+    this.friendLevelTo,
     this.foundFoodName,
     this.foundRoomName,
     this.foundCategoryName,
@@ -28,6 +29,9 @@ class DiaryDayInput {
 
   /// 이날 오른 가장 높은 단짝 단계 (1 친한 친구, 2 단짝).
   final int? bondTo;
+
+  /// 이날 오른 가장 높은 우정 레벨 (Phase 5).
+  final int? friendLevelTo;
 
   /// 이날 알게 된 좋아하는 먹이·방 이름.
   final String? foundFoodName;
@@ -102,6 +106,7 @@ abstract final class DiaryRules {
     final streak = d.attendanceStreak;
     final grewTo = d.grewTo;
     final bondTo = d.bondTo;
+    final friendLevel = d.friendLevelTo;
     final foundFood = d.foundFoodName;
     final foundRoom = d.foundRoomName;
     final foundCategory = d.foundCategoryName;
@@ -112,6 +117,13 @@ abstract final class DiaryRules {
       if (bondTo == 1) DiaryLine(DiaryKind.bond, '우리 이제 친한 친구야! 더 많이 놀아 줄게.'),
       if (bondTo != null && bondTo >= 2)
         DiaryLine(DiaryKind.bond, '오늘부터 우린 단짝이야! 언제나 함께할게.'),
+      if (friendLevel != null)
+        DiaryLine(
+          DiaryKind.bond,
+          friendLevel >= 10
+              ? '우정 레벨 10! 우린 이제 평생 친구야.'
+              : '우정 레벨 $friendLevel! 날마다 더 가까워지고 있어.',
+        ),
       if (foundFood != null)
         DiaryLine(
           DiaryKind.foundFood,

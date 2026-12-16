@@ -9,6 +9,7 @@ import '../data/diary_service.dart';
 import '../../../core/db/app_database.dart';
 import '../domain/diary_rules.dart';
 import '../domain/pet_expression_rules.dart';
+import '../domain/pet_rules.dart';
 import 'paw_print.dart';
 import 'pet_sprite.dart';
 
@@ -27,6 +28,9 @@ class DiaryScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final today = dateKey(ref.watch(nowProvider)());
     final palette = context.palette;
+    // 우정 Lv 6부터 일기 표지 (PRD 3.7): 금빛 테이프와 맨 위 표지 띠.
+    final friendLevel = PetRules.friendshipLevel(pet.exp);
+    final cover = friendLevel >= 6;
     return Scaffold(
       appBar: AppBar(title: Text('${pet.name}의 일기')),
       body: Stack(
@@ -35,7 +39,11 @@ class DiaryScreen extends ConsumerWidget {
           Positioned(
             right: -18,
             top: -6,
-            child: WashiTape(width: 110, angle: 0.55, color: palette.pink),
+            child: WashiTape(
+              width: 110,
+              angle: 0.55,
+              color: cover ? palette.coin : palette.pink,
+            ),
           ),
           Positioned(
             left: -22,
@@ -52,6 +60,7 @@ class DiaryScreen extends ConsumerWidget {
                     : ListView(
                         padding: const EdgeInsets.fromLTRB(12, 12, 16, 32),
                         children: [
+                          if (cover) _Cover(pet: pet, level: friendLevel),
                           for (final (i, day) in days.indexed)
                             _TimelineItem(
                               first: i == 0,
@@ -61,6 +70,48 @@ class DiaryScreen extends ConsumerWidget {
                         ],
                       ),
               ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 우정 Lv 6부터 일기 맨 위에 붙는 표지 띠 (PRD 3.7).
+class _Cover extends StatelessWidget {
+  const _Cover({required this.pet, required this.level});
+
+  final Pet pet;
+  final int level;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(4, 0, 0, 16),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: palette.paper,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: palette.coin, width: 3),
+      ),
+      child: Row(
+        spacing: 10,
+        children: [
+          PetSprite(
+            speciesId: pet.speciesId,
+            stage: pet.stage,
+            skinId: pet.skinId,
+            size: 48,
+          ),
+          Expanded(
+            child: Text(
+              level >= PetRules.maxFriendshipLevel
+                  ? '평생 친구 ${pet.name}의 일기'
+                  : '우정 Lv $level · ${pet.name}의 일기',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+          const EmoteIcon(Emote.sparkle, size: 22),
         ],
       ),
     );

@@ -9,6 +9,7 @@ import '../../../core/ui/main_tab.dart';
 import '../../home_widget/data/home_widget_service.dart';
 import '../../notifications/data/notification_service.dart';
 import '../../notifications/ui/exact_alarm_prompt.dart';
+import '../../pet/ui/pet_providers.dart';
 import '../../points/data/point_service.dart';
 import '../data/habit_service.dart';
 import '../data/todo_service.dart';
@@ -100,6 +101,9 @@ Future<void> runTodoAction(
   ref.invalidate(habitMonthProvider);
   ref.invalidate(attendanceStreakProvider);
   ref.invalidate(balanceProvider);
+  // 할 일을 끝내면 함께하는 펫 애정도가 오른다 (PRD 3.3).
+  ref.invalidate(activePetProvider);
+  ref.invalidate(ownedPetsProvider);
   // 오늘 남은 할일·습관 완료가 바뀌었으니 알림 예약을 다시 짠다 (PRD 3.9).
   unawaited(ref.read(notificationServiceProvider).sync());
   // 홈 위젯의 오늘 완료 수·남은 할일도 바뀐다 (PRD 3.16).

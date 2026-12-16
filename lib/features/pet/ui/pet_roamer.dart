@@ -37,6 +37,7 @@ class PetRoamer extends StatefulWidget {
     this.propSize = 72,
     this.skinId,
     this.bondLevel = 0,
+    this.friendshipLevel = 0,
     this.personality,
     this.moodValue = 70,
     this.isNight = false,
@@ -57,6 +58,9 @@ class PetRoamer extends StatefulWidget {
   final String speciesId;
   final String? skinId;
   final int bondLevel;
+
+  /// 우정 레벨 (PRD 3.7). 8 이상이면 고유 모션이 더 자주 나온다.
+  final int friendshipLevel;
   final int stage;
   final PetExpression expression;
   final VoidCallback onTap;
@@ -348,6 +352,15 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
       final next = _pickMove();
       if (next != null) {
         _startMove(next.$1, next.$2);
+        return;
+      }
+      // 우정 Lv 8부터 계열 고유 모션이 더 자주 나온다 (PRD 3.7).
+      final special = BehaviorRules.specialMoves[widget.speciesId];
+      if (special != null &&
+          widget.friendshipLevel >= BehaviorRules.friendSpecialLevel &&
+          PropPlayRules.canPlay(widget.expression) &&
+          _random.nextDouble() < BehaviorRules.friendSpecialChance) {
+        _startMove(special, null);
         return;
       }
       // 단짝은 가끔 그 자리에서 기쁨 춤을 춘다. 배고프거나 우울하면 안 한다.

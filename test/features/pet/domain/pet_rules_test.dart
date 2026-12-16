@@ -136,12 +136,13 @@ void main() {
       expect(PetRules.bondLevel(500), 2);
     });
 
-    test('게이지 목표: 단계 → 친한 친구 → 단짝 → 없음', () {
+    test('게이지 목표: 단계 → 친한 친구 → 단짝 → 우정 레벨 → Lv 10이면 없음', () {
       expect(PetRules.nextAffectionGoal(stage: 1, affection: 10), 50);
       expect(PetRules.nextAffectionGoal(stage: 2, affection: 60), 150);
       expect(PetRules.nextAffectionGoal(stage: 3, affection: 160), 300);
       expect(PetRules.nextAffectionGoal(stage: 3, affection: 300), 500);
-      expect(PetRules.nextAffectionGoal(stage: 3, affection: 500), isNull);
+      expect(PetRules.nextAffectionGoal(stage: 3, affection: 500), 700);
+      expect(PetRules.nextAffectionGoal(stage: 3, affection: 2500), isNull);
     });
 
     test('애정도가 아무리 높아도 3단계가 마지막이다', () {

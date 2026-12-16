@@ -114,6 +114,7 @@ class DiaryService {
       adopted: of(PetEventKind.adopted).isNotEmpty,
       grewTo: highest(PetEventKind.grew),
       bondTo: highest(PetEventKind.bonded),
+      friendLevelTo: highest(PetEventKind.friendLevel),
       foundFoodName: foodName(of(PetEventKind.foundFood).firstOrNull?.value),
       foundRoomName: room == null ? null : backgroundName(room),
       foundCategoryName: category?.name,

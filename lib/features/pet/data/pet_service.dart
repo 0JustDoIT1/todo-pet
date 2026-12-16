@@ -216,9 +216,17 @@ class PetService {
     final favorite = pet.favoriteFoodId == food.id;
     final effect = TasteRules.foodEffect(food, favorite: favorite);
     final after = PetRules.afterFood(stats, food, favorite: favorite);
-    final affection = pet.exp + effect.affection;
+    // 먹이로 오르는 애정도는 하루 상한까지만 (PRD 3.3). 넘으면 배고픔·기분만 오른다.
+    final daily = _daily(pet);
+    final gain = PetRules.cappedGain(
+      effect.affection,
+      usedToday: daily.food,
+      limit: PetRules.dailyFoodAffection,
+    );
+    final affection = pet.exp + gain;
     final stage = PetRules.stageFor(stage: pet.stage, affection: affection);
     await _save(pet.id, after, exp: affection, stage: stage);
+    await _saveDaily(pet.id, food: daily.food + gain, todo: daily.todo);
     await _event(pet.id, PetEventKind.fed, food.id);
     await _recordGrowth(pet.id, from: pet.stage, to: stage);
     await _recordBond(pet.id, from: pet.exp, to: affection);
@@ -235,6 +243,31 @@ class PetService {
       favorite: favorite,
       discoveredFavorite: discovered,
     );
+  });
+
+  /// 할 일 1개를 끝냈을 때 함께하는 펫의 애정도를 올린다 (PRD 3.3, Phase 5).
+  /// 하루 상한까지만 오르고, 완료를 취소해도 빼지 않는다. 오른 양을 돌려준다(펫이 없으면 0).
+  /// 배고픔·기분과 갱신 시각은 건드리지 않는다.
+  Future<int> gainFromTodo() => _db.transaction(() async {
+    final id = (await _profile()).activePetId;
+    if (id == null) return 0;
+    final pet = await _getPet(id);
+    final daily = _daily(pet);
+    final gain = PetRules.cappedGain(
+      PetRules.todoAffection,
+      usedToday: daily.todo,
+      limit: PetRules.dailyTodoAffection,
+    );
+    if (gain == 0) return 0;
+    final affection = pet.exp + gain;
+    final stage = PetRules.stageFor(stage: pet.stage, affection: affection);
+    await (_db.update(_db.pets)..where((p) => p.id.equals(pet.id))).write(
+      PetsCompanion(exp: Value(affection), stage: Value(stage)),
+    );
+    await _saveDaily(pet.id, food: daily.food, todo: daily.todo + gain);
+    await _recordGrowth(pet.id, from: pet.stage, to: stage);
+    await _recordBond(pet.id, from: pet.exp, to: affection);
+    return gain;
   });
 
   /// 탭 반응. 반응은 항상 하고, 기분·애정도는 1시간 쿨타임·하루 10회까지만 오른다.
@@ -479,7 +512,7 @@ class PetService {
     }
   }
 
-  /// 애정도가 [from]에서 [to]로 오르며 새로 된 단짝 단계마다 이벤트를 남긴다 (PRD 3.7).
+  /// 애정도가 [from]에서 [to]로 오르며 새로 된 단짝 단계·우정 레벨마다 이벤트를 남긴다 (PRD 3.7).
   Future<void> _recordBond(
     int petId, {
     required int from,
@@ -492,7 +525,40 @@ class PetService {
     ) {
       await _event(petId, PetEventKind.bonded, '$l');
     }
+    for (
+      var l = PetRules.friendshipLevel(from) + 1;
+      l <= PetRules.friendshipLevel(to);
+      l++
+    ) {
+      await _event(petId, PetEventKind.friendLevel, '$l');
+    }
   }
+
+  /// 오늘 먹이·할 일로 이미 오른 애정도 (날짜가 바뀌었으면 0).
+  ({int food, int todo}) _daily(Pet pet) {
+    final today = dateKey(_now());
+    return (
+      food: PetRules.usedToday(
+        date: pet.affectionDate,
+        sum: pet.foodAffectionToday,
+        today: today,
+      ),
+      todo: PetRules.usedToday(
+        date: pet.affectionDate,
+        sum: pet.todoAffectionToday,
+        today: today,
+      ),
+    );
+  }
+
+  Future<void> _saveDaily(int petId, {required int food, required int todo}) =>
+      (_db.update(_db.pets)..where((p) => p.id.equals(petId))).write(
+        PetsCompanion(
+          affectionDate: Value(dateKey(_now())),
+          foodAffectionToday: Value(food),
+          todoAffectionToday: Value(todo),
+        ),
+      );
 
   Future<void> _save(
     int petId,

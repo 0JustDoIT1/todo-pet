@@ -6,6 +6,7 @@ import '../../../core/date/now_provider.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/db/database_provider.dart';
 import '../../../core/error/app_exception.dart';
+import '../../pet/data/pet_service.dart';
 import '../../points/data/point_service.dart';
 import '../domain/streak_rules.dart';
 import '../domain/todo_enums.dart';
@@ -51,12 +52,21 @@ class CompletedTodo {
 }
 
 /// 할일 등록·수정·삭제·완료 (PRD 3.1). 포인트는 [PointService]가 처리한다.
+/// 완료하면 함께하는 펫의 애정도도 오른다 (PRD 3.3, [PetService.gainFromTodo]).
 class TodoService {
-  TodoService(this._db, this._points, this._now);
+  TodoService(this._db, this._points, this._now, [this._pets]);
 
   final AppDatabase _db;
   final PointService _points;
   final DateTime Function() _now;
+  final PetService? _pets;
+
+  /// 포인트 지급 + 펫 애정도. 지급한 포인트를 돌려준다.
+  Future<int> _completeAndCheer(int todoId) async {
+    final grant = await _points.complete(todoId);
+    await _pets?.gainFromTodo();
+    return grant;
+  }
 
   String get _today => dateKey(_now());
 
@@ -138,7 +148,7 @@ class TodoService {
   Future<int> complete(int todoId) => _db.transaction(() async {
     final todo = await _getTodo(todoId);
     _ensureDueToday(todo);
-    return _points.complete(todoId);
+    return _completeAndCheer(todoId);
   });
 
   /// 오늘 완료 취소. 차감액(음수)을 돌려준다.
@@ -162,7 +172,7 @@ class TodoService {
 
         final todo = await _getTodo(item.todoId);
         if (!_isDueToday(todo)) return null; // 미래 날짜는 체크만 하고 완료하지 않는다.
-        return _points.complete(item.todoId);
+        return _completeAndCheer(item.todoId);
       });
 
   /// 오늘 목록: 오늘 해당하는 반복 + 오늘·지난 날짜의 원타임·체크리스트.
@@ -386,5 +396,6 @@ final todoServiceProvider = Provider<TodoService>(
     ref.watch(appDatabaseProvider),
     ref.watch(pointServiceProvider),
     ref.watch(nowProvider),
+    ref.watch(petServiceProvider),
   ),
 );

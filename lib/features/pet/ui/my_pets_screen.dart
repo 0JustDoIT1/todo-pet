@@ -111,6 +111,8 @@ class _PetCardState extends ConsumerState<_PetCard> {
 
     final palette = context.palette;
     final roomId = _favoriteRoomId(pet);
+    // 우정 레벨 꾸밈 (PRD 3.7): Lv 2 카드 테두리, Lv 4 이름 장식, Lv 10 평생 친구 배지
+    final friendLevel = PetRules.friendshipLevel(pet.exp);
     Widget vline() => Container(
       width: 1,
       margin: const EdgeInsets.symmetric(horizontal: 6),
@@ -123,8 +125,12 @@ class _PetCardState extends ConsumerState<_PetCard> {
         color: palette.paper,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: active ? palette.pink.withValues(alpha: 0.45) : palette.line,
-          width: 1.5,
+          color: friendLevel >= 2
+              ? palette.coin
+              : active
+              ? palette.pink.withValues(alpha: 0.45)
+              : palette.line,
+          width: friendLevel >= 2 ? 3 : 1.5,
         ),
         boxShadow: [
           BoxShadow(
@@ -167,6 +173,8 @@ class _PetCardState extends ConsumerState<_PetCard> {
                       runSpacing: 4,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
+                        if (friendLevel >= 4)
+                          const EmoteIcon(Emote.sparkle, size: 20),
                         Text(
                           pet.name,
                           style: text.titleLarge,
@@ -186,6 +194,18 @@ class _PetCardState extends ConsumerState<_PetCard> {
                           ),
                         if (PetRules.bondLevel(pet.exp) > 0)
                           _BondBadge(level: PetRules.bondLevel(pet.exp)),
+                        if (friendLevel >= PetRules.maxFriendshipLevel)
+                          _Pill(
+                            '평생 친구',
+                            color: palette.coin,
+                            textColor: palette.ink,
+                          )
+                        else if (friendLevel > 0)
+                          _Pill(
+                            'Lv $friendLevel',
+                            color: palette.pinkSoft,
+                            textColor: palette.ink,
+                          ),
                         if (active) const _ActiveBadge(),
                       ],
                     ),

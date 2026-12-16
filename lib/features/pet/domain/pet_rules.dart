@@ -45,6 +45,17 @@ abstract final class PetRules {
   static const friendAffection = 300;
   static const bestieAffection = 500;
 
+  /// 우정 레벨 (PRD 3.7, Phase 5): 단짝(500) 뒤 200마다 Lv 하나, Lv 10(2,500)이 끝. 초기값.
+  static const friendshipStep = 200;
+  static const maxFriendshipLevel = 10;
+
+  /// 할 일 완료 1개마다 함께하는 펫 애정도 +2, 하루 최대 +10 (PRD 3.3, Phase 5). 초기값.
+  static const todoAffection = 2;
+  static const dailyTodoAffection = 10;
+
+  /// 먹이로 오르는 애정도는 하루 합계 최대 +20 (PRD 3.3, Phase 5). 초기값.
+  static const dailyFoodAffection = 20;
+
   static const nameMaxLength = 10;
 
   /// 시작 종 추가 입양 가격 (PRD 3.3 초기값).
@@ -137,14 +148,51 @@ abstract final class PetRules {
       ? 1
       : 0;
 
-  /// 애정도 게이지의 다음 목표 (PRD 3.7). 3단계 뒤에는 친한 친구·단짝, 단짝이면 null.
-  static int? nextAffectionGoal({required int stage, required int affection}) =>
-      nextStageAffection(stage) ??
-      switch (bondLevel(affection)) {
-        0 => friendAffection,
-        1 => bestieAffection,
-        _ => null,
-      };
+  /// 우정 레벨 0~10 (PRD 3.7). 단짝(500)이 되기 전과 단짝 뒤 첫 200 동안은 0.
+  /// 저장하지 않고 애정도에서 계산한다.
+  static int friendshipLevel(int affection) {
+    if (affection < bestieAffection) return 0;
+    final level = (affection - bestieAffection) ~/ friendshipStep;
+    return level > maxFriendshipLevel ? maxFriendshipLevel : level;
+  }
+
+  /// [level] 우정 레벨이 되는 애정도.
+  static int friendshipAffection(int level) =>
+      bestieAffection + level * friendshipStep;
+
+  /// 애정도 게이지의 다음 목표 (PRD 3.7). 3단계 뒤에는 친한 친구·단짝,
+  /// 그 뒤에는 다음 우정 레벨, Lv 10이면 null.
+  static int? nextAffectionGoal({required int stage, required int affection}) {
+    final byStage = nextStageAffection(stage);
+    if (byStage != null) return byStage;
+    switch (bondLevel(affection)) {
+      case 0:
+        return friendAffection;
+      case 1:
+        return bestieAffection;
+    }
+    final level = friendshipLevel(affection);
+    if (level >= maxFriendshipLevel) return null;
+    return friendshipAffection(level + 1);
+  }
+
+  /// 오늘 이미 오른 합계. [date]가 오늘이 아니면 0.
+  static int usedToday({
+    required String? date,
+    required int sum,
+    required String today,
+  }) => date == today ? sum : 0;
+
+  /// 하루 상한 안에서 실제로 오를 애정도. [usedToday]는 오늘 이미 오른 합계.
+  static int cappedGain(
+    int want, {
+    required int usedToday,
+    required int limit,
+  }) {
+    final left = limit - usedToday;
+    if (left <= 0 || want <= 0) return 0;
+    return want < left ? want : left;
+  }
 
   /// 배고픔 이 값 이하면 배고픈 표정, 기분 이 값 이하면 우울한 표정. 초기값.
   static const hungryAt = 30;
