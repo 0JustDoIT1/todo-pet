@@ -1638,3 +1638,202 @@ Genuinely transparent alpha background. Only the accessory itself: no head, no c
 It is drawn exactly as it would be worn around the neck of a small round cute pet seen from a three-quarter angle turned slightly to the viewer's left (same angle as the pets): a short gently curved front band, only the front half that would be visible, no back part, no neck inside it, wide and low (about three times wider than tall).
 Accessory: a small round collar made of overlapping soft pastel petals in pink, peach and cream, like a gentle flower ruff, only the front half.
 ```
+
+## 17. 계절·기념일 한정 (Phase 5-5, PRD 3.28)
+
+기간마다 소품 2개 + 액세서리 1개, 7기간 21장과 교환소 한정 소품 3장, 모두 24장이다. 소품은 13·15장, 액세서리는 16장과 같은 규칙·그림체 문장이다(소품 64×64, 액세서리 32×32, 투명 배경, 물건 하나만). 괄호 안은 소품의 펫 행동(PRD 3.15: 쉬기·냄새 맡기·콩콩·옆에서 쉬기)이나 액세서리 자리(머리·목).
+
+- 현실에 있는 물건만, 글자·숫자·로고 없이. 기념일 물건은 한국 명절 느낌(복주머니·윷·송편·조바위 등)으로, 무섭거나 종교 상징이 강한 것은 넣지 않는다.
+- 가격은 초기값(구현 승인 때 확정): 한정 소품 120~200P, 한정 액세서리 250P, 교환소 소품 20~30발자국. 기간은 결정 기록에 정한다(설날·추석은 음력이라 앱 안 날짜 표).
+- 파일은 소품은 원본 폴더 `소품\`, 액세서리는 `액세서리\`에 넣는다.
+
+### 17-1. 봄 (3~5월)
+
+### [ ] 튤립 화분 (냄새 맡기, 150P) — 상점 id `prop_tulips` — 원본 파일 이름 `prop_tulips.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+Item: a small round terracotta pot with three tulips in soft pink, yellow and red, green leaves.
+```
+
+### [ ] 피크닉 매트 (쉬기, 180P) — 상점 id `prop_picnic_mat` — 원본 파일 이름 `prop_picnic_mat.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+Item: a small square picnic blanket with a soft pink and white gingham check pattern, lying flat with one corner slightly folded, a tiny wicker basket on one corner.
+```
+
+### [ ] 벚꽃 머리핀 (머리, 250P) — id `acc_sakura_pin` — 원본 파일 이름 `acc_sakura_pin.png`
+```
+Cute kawaii pixel art game accessory: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy pastel colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable when shrunk to 32x32 pixels.
+Genuinely transparent alpha background. Only the accessory itself: no head, no character, no animal, no mannequin, no hands, no glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+It is drawn exactly as it would sit on top of a small round cute pet head seen from a three-quarter angle turned slightly to the viewer's left (same angle as the pets), so the bottom edge of the accessory is the part that rests on the head, gently curved like the top of a round head. The accessory is about as wide as a small round head, never wider than twice that.
+Accessory: a small cluster of three pale pink cherry blossoms with five rounded petals each and two tiny green leaves, like a hair clip tilted a little to one side.
+```
+
+### 17-2. 여름 (6~8월)
+
+### [ ] 팥빙수 (냄새 맡기, 150P) — 상점 id `prop_bingsu` — 원본 파일 이름 `prop_bingsu.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+Item: a glass bowl of Korean patbingsu shaved ice: a fluffy white snowy mound topped with red beans, a few strawberry pieces and a small rice cake cube, a little spoon in it.
+```
+
+### [ ] 비치볼 (콩콩, 120P) — 상점 id `prop_beach_ball` — 원본 파일 이름 `prop_beach_ball.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+Item: a round inflatable beach ball with soft pastel stripes in pink, yellow, mint and white, a tiny white highlight.
+```
+
+### [ ] 하와이 꽃목걸이 (목, 250P) — id `acc_flower_lei` — 원본 파일 이름 `acc_flower_lei.png`
+```
+Cute kawaii pixel art game accessory: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy pastel colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable when shrunk to 32x32 pixels.
+Genuinely transparent alpha background. Only the accessory itself: no head, no character, no animal, no mannequin, no hands, no glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+It is drawn exactly as it would be worn around the neck of a small round cute pet seen from a three-quarter angle turned slightly to the viewer's left (same angle as the pets): a short gently curved front band, only the front half that would be visible, no back part, no neck inside it, wide and low (about three times wider than tall).
+Accessory: a bright tropical flower lei made of small round hibiscus and plumeria flowers in pink, yellow and white, only the front half.
+```
+
+### 17-3. 가을 (9~11월)
+
+### [ ] 낙엽 더미 (콩콩, 150P) — 상점 id `prop_leaf_pile` — 원본 파일 이름 `prop_leaf_pile.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+Item: a small soft round pile of fallen autumn leaves in orange, red and golden yellow, a few leaves scattered at the edge.
+```
+
+### [ ] 호박 바구니 (냄새 맡기, 180P) — 상점 id `prop_pumpkins` — 원본 파일 이름 `prop_pumpkins.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+Item: a small woven wicker basket holding two round orange pumpkins and one small green squash, plain pumpkins with no faces.
+```
+
+### [ ] 단풍 베레모 (머리, 250P) — id `acc_beret` — 원본 파일 이름 `acc_beret.png`
+```
+Cute kawaii pixel art game accessory: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy pastel colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable when shrunk to 32x32 pixels.
+Genuinely transparent alpha background. Only the accessory itself: no head, no character, no animal, no mannequin, no hands, no glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+It is drawn exactly as it would sit on top of a small round cute pet head seen from a three-quarter angle turned slightly to the viewer's left (same angle as the pets), so the bottom edge of the accessory is the part that rests on the head, gently curved like the top of a round head. The accessory is about as wide as a small round head, never wider than twice that.
+Accessory: a soft round burgundy wool beret tilted a little to one side with a tiny stem on top and one small orange maple leaf pinned on the side.
+```
+
+### 17-4. 겨울 (12~2월)
+
+### [ ] 귤 바구니 (냄새 맡기, 150P) — 상점 id `prop_tangerines` — 원본 파일 이름 `prop_tangerines.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+Item: a small round woven basket full of bright orange tangerines, two of them with tiny green leaves, one tangerine half peeled beside it.
+```
+
+### [ ] 눈꽃 방석 (쉬기, 180P) — 상점 id `prop_snow_cushion` — 원본 파일 이름 `prop_snow_cushion.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+Item: a puffy round light blue floor cushion with a white snowflake pattern and four little tassels at the corners.
+```
+
+### [ ] 털방울 머리띠 (머리, 250P) — id `acc_pompom_band` — 원본 파일 이름 `acc_pompom_band.png`
+```
+Cute kawaii pixel art game accessory: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy pastel colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable when shrunk to 32x32 pixels.
+Genuinely transparent alpha background. Only the accessory itself: no head, no character, no animal, no mannequin, no hands, no glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+It is drawn exactly as it would sit on top of a small round cute pet head seen from a three-quarter angle turned slightly to the viewer's left (same angle as the pets), so the bottom edge of the accessory is the part that rests on the head, gently curved like the top of a round head. The accessory is about as wide as a small round head, never wider than twice that.
+Accessory: a thin soft cream headband with two fluffy white pom-poms on top, like a cozy winter hair band, seen as a gentle arc.
+```
+
+### 17-5. 설날 (설 앞뒤 기간)
+
+### [ ] 복주머니 (냄새 맡기, 150P) — 상점 id `prop_bokjumeoni` — 원본 파일 이름 `prop_bokjumeoni.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+Item: a round Korean bokjumeoni lucky pouch made of red silk with gold embroidered round patterns, tied at the top with a colorful knotted string, no letters.
+```
+
+### [ ] 윷놀이 (콩콩, 180P) — 상점 id `prop_yut` — 원본 파일 이름 `prop_yut.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+Item: four short round wooden Korean yut sticks lying on a small round red cloth mat, flat side up on some sticks and round side up on others, no letters.
+```
+
+### [ ] 조바위 (머리, 250P) — id `acc_jobawi` — 원본 파일 이름 `acc_jobawi.png`
+```
+Cute kawaii pixel art game accessory: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy pastel colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable when shrunk to 32x32 pixels.
+Genuinely transparent alpha background. Only the accessory itself: no head, no character, no animal, no mannequin, no hands, no glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+It is drawn exactly as it would sit on top of a small round cute pet head seen from a three-quarter angle turned slightly to the viewer's left (same angle as the pets), so the bottom edge of the accessory is the part that rests on the head, gently curved like the top of a round head. The accessory is about as wide as a small round head, never wider than twice that.
+Accessory: a small Korean traditional jobawi winter cap: a soft rounded black silk cap open at the top with pink and red trim, small colorful tassels and a tiny jade ornament at the front.
+```
+
+### 17-6. 추석 (추석 앞뒤 기간)
+
+### [ ] 송편 접시 (냄새 맡기, 150P) — 상점 id `prop_songpyeon` — 원본 파일 이름 `prop_songpyeon.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+Item: a small round wooden plate with half-moon shaped Korean songpyeon rice cakes in white, pink, green and yellow on a few pine needles.
+```
+
+### [ ] 보름달 등 (옆에서 쉬기, 200P) — 상점 id `prop_moon_lantern` — 원본 파일 이름 `prop_moon_lantern.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+Item: a small round paper lantern shaped like a full moon, glowing soft warm yellow, hanging from a short curved wooden stand, no face.
+```
+
+### [ ] 색동 옷고름 (목, 250P) — id `acc_otgoreum` — 원본 파일 이름 `acc_otgoreum.png`
+```
+Cute kawaii pixel art game accessory: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy pastel colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable when shrunk to 32x32 pixels.
+Genuinely transparent alpha background. Only the accessory itself: no head, no character, no animal, no mannequin, no hands, no glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+It is drawn exactly as it would be worn around the neck of a small round cute pet seen from a three-quarter angle turned slightly to the viewer's left (same angle as the pets): a short gently curved front band, only the front half that would be visible, no back part, no neck inside it, wide and low (about three times wider than tall).
+Accessory: a small Korean hanbok otgoreum bow: a soft collar band with a long ribbon tied in a single loop at the front and two hanging ribbon ends, saekdong rainbow stripes in red, yellow, green, blue and pink.
+```
+
+### 17-7. 크리스마스 (12월 1~25일)
+
+### [ ] 작은 트리 (옆에서 쉬기, 200P) — 상점 id `prop_xmas_tree` — 원본 파일 이름 `prop_xmas_tree.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+Item: a small round potted fir tree decorated with a few round baubles in red, gold and white, a tiny star on top, a little warm string light, no letters.
+```
+
+### [ ] 선물 상자 (콩콩, 150P) — 상점 id `prop_gift_box` — 원본 파일 이름 `prop_gift_box.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+Item: a square gift box wrapped in soft red paper with white polka dots and a big green ribbon bow on top.
+```
+
+### [ ] 산타 모자 (머리, 250P) — id `acc_santa_hat` — 원본 파일 이름 `acc_santa_hat.png`
+```
+Cute kawaii pixel art game accessory: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy pastel colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable when shrunk to 32x32 pixels.
+Genuinely transparent alpha background. Only the accessory itself: no head, no character, no animal, no mannequin, no hands, no glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+It is drawn exactly as it would sit on top of a small round cute pet head seen from a three-quarter angle turned slightly to the viewer's left (same angle as the pets), so the bottom edge of the accessory is the part that rests on the head, gently curved like the top of a round head. The accessory is about as wide as a small round head, never wider than twice that.
+Accessory: a small red Santa hat with a fluffy white brim, the tip flopping over to one side ending in a round white pom-pom.
+```
+
+### 17-8. 교환소 한정 소품 (발자국, PRD 3.25)
+
+### [ ] 별 무드등 (옆에서 쉬기, 20발자국) — 상점 id `prop_star_lamp` — 원본 파일 이름 `prop_star_lamp.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+Item: a small star-shaped night light glowing soft warm yellow, standing on a little round wooden base.
+```
+
+### [ ] 발자국 러그 (쉬기, 25발자국) — 상점 id `prop_paw_rug` — 원본 파일 이름 `prop_paw_rug.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+Item: a round soft cream rug shaped like a big paw print with four small round toe pads in pale pink around it.
+```
+
+### [ ] 펫 미니 하우스 (쉬기, 30발자국) — 상점 id `prop_pet_house` — 원본 파일 이름 `prop_pet_house.png`
+```
+Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
+Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+Item: a tiny wooden pet house with a rounded doorway, a soft pink roof and a little cushion visible inside, no letters, no name plate.
+```
