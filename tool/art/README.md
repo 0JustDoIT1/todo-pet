@@ -9,7 +9,7 @@ ChatGPT로 만든 원본 그림을 앱 규격으로 바꾸는 Pillow 스크립�
 
 | 스크립트 | 하는 일 | 예 |
 | --- | --- | --- |
-| `pet_sheet12.py` | 펫 12칸 원본 `<계열>_stage<N>_all.png`(4×3) → `stage<N>.png`(1×8, 먹기 칸 포함) + `stage<N>_moves.png`(1×4). 지금 펫 그림(A안)은 이것으로 만든다 | `python tool/art/pet_sheet12.py <원본>/캐릭터_A안 assets/pets pv.png cat fox` |
+| `pet_sheet12.py` | 펫 12칸 원본 `<계열>_stage<N>_all.png`(4×3) → `stage<N>.png`(1×8, 먹기 칸 포함) + `stage<N>_moves.png`(1×4). 지금 펫 그림(A안)은 이것으로 만든다. 배경에 옅은 얼룩이 깔린 원본은 `--alpha 계열:단계:200` | `python tool/art/pet_sheet12.py <원본>/캐릭터_A안 assets/pets pv.png cat fox` |
 | `pet_sheets.py` (예전 그림) | 펫 원본 `<계열>_stage<N>.png`(3×2) → `assets/pets/<계열>/stage<N>.png`(1×6, 64px, 발 맞춤, 효과선 제거) | `python tool/art/pet_sheets.py <원본> assets/pets pv.png hamster penguin` |
 | `pet_sad.py` (예전 그림) | 우울 칸 원본 `<계열>_stage<N>_sad.png` → 시트 7번째 칸 (`pet_sheets.py` 다음에) | `python tool/art/pet_sad.py <원본> assets/pets pv.png hamster penguin` |
 | `pet_moves.py` (예전 그림) | 모션 원본 `<계열>_stage<N>_moves.png`(2×2) → `assets/pets/<계열>/stage<N>_moves.png`(1×4 잠·기지개·점프·고유 칸, 기본 시트 크기에 맞춤, `pet_sheets.py` 다음에) | `python tool/art/pet_moves.py <원본> assets/pets pv.png cat dog rabbit hamster penguin` |
