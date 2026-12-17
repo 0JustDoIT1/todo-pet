@@ -23,6 +23,7 @@ import 'generated/schema_v16.dart' as v16;
 import 'generated/schema_v17.dart' as v17;
 import 'generated/schema_v18.dart' as v18;
 import 'generated/schema_v19.dart' as v19;
+import 'generated/schema_v20.dart' as v20;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -868,6 +869,61 @@ void main() {
           (await newDb.select(newDb.achievements).getSingle()).id,
           'ach:done_10',
         );
+      },
+    );
+  });
+
+  test('v19 → v20: 액세서리·카드 테두리가 비어 있고 색상은 그대로', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 19,
+      newVersion: 20,
+      createOld: v19.DatabaseAtV19.new,
+      createNew: v20.DatabaseAtV20.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.pets,
+          const v19.PetsData(
+            id: 1,
+            speciesId: 'cat',
+            name: '냥이',
+            stage: 3,
+            exp: 520,
+            mood: 70,
+            hunger: 50,
+            lastUpdatedAt: 1765700000,
+            tapCount: 0,
+            favoriteFoodKnown: 0,
+            favoriteBackgroundKnown: 0,
+            skinId: 'cat_gray',
+            favoriteCategoryKnown: 0,
+            foodAffectionToday: 0,
+            todoAffectionToday: 0,
+            lifeTime: 'night',
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.pets).get(), [
+          const v20.PetsData(
+            id: 1,
+            speciesId: 'cat',
+            name: '냥이',
+            stage: 3,
+            exp: 520,
+            mood: 70,
+            hunger: 50,
+            lastUpdatedAt: 1765700000,
+            tapCount: 0,
+            favoriteFoodKnown: 0,
+            favoriteBackgroundKnown: 0,
+            skinId: 'cat_gray',
+            favoriteCategoryKnown: 0,
+            foodAffectionToday: 0,
+            todoAffectionToday: 0,
+            lifeTime: 'night',
+          ),
+        ]);
       },
     );
   });

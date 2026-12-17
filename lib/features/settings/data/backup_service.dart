@@ -232,6 +232,14 @@ class BackupService {
       // v19: 도감에서 본 모션은 빈 채로 시작한다.
       tables.putIfAbsent('dex_seen', () => <Object>[]);
     }
+    if (from < 20) {
+      // v20: 액세서리·카드 테두리는 안 입은 채로.
+      for (final row in tables['pets'] as List) {
+        (row as Map<String, dynamic>)
+          ..putIfAbsent('accessoryId', () => null)
+          ..putIfAbsent('cardFrameId', () => null);
+      }
+    }
   }
 
   /// 지금 데이터를 모두 지우고 [backup]으로 바꾼다. 한 트랜잭션이라 중간에 실패하면

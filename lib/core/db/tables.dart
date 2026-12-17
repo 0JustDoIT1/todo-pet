@@ -138,6 +138,12 @@ class Pets extends Table {
 
   /// 생활 시간대가 마지막으로 바뀐 날 (현지 'yyyy-MM-dd'). 바뀐 적 없으면 비어 있음.
   TextColumn get lifeTimeChangedOn => text().nullable()();
+
+  /// 입은 액세서리 id (v20, PRD 3.27). 비어 있으면 안 입음.
+  TextColumn get accessoryId => text().nullable()();
+
+  /// 고른 내 펫 카드 테두리 id (v20, PRD 3.25). 비어 있으면 기본(우정 Lv2부터 금빛).
+  TextColumn get cardFrameId => text().nullable()();
 }
 
 /// 펫 이벤트 (v8, PRD 3.13). 일기장에 쓴다. 추가만 하고 수정·삭제하지 않는다.

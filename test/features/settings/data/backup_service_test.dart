@@ -541,4 +541,34 @@ void main() {
     await service.restore(service.parse(jsonEncode(json)));
     expect(await target.select(target.dexSeen).get(), isEmpty);
   });
+
+  test('입은 액세서리·카드 테두리를 되살리고, v19 파일은 안 입은 채로 받는다', () async {
+    await fill(source, petName: '나비');
+    await source
+        .update(source.pets)
+        .write(
+          const PetsCompanion(
+            accessoryId: Value('acc_red_scarf'),
+            cardFrameId: Value('frame_star'),
+          ),
+        );
+    final text = await BackupService(source).exportJson(now());
+    final service = BackupService(target);
+    await service.restore(service.parse(text));
+    final pet = await target.select(target.pets).getSingle();
+    expect(pet.accessoryId, 'acc_red_scarf');
+    expect(pet.cardFrameId, 'frame_star');
+
+    final json = jsonDecode(text) as Map<String, dynamic>;
+    json['schemaVersion'] = 19;
+    for (final row in (json['tables'] as Map)['pets'] as List) {
+      (row as Map)
+        ..remove('accessoryId')
+        ..remove('cardFrameId');
+    }
+    await service.restore(service.parse(jsonEncode(json)));
+    final old = await target.select(target.pets).getSingle();
+    expect(old.accessoryId, equals(null));
+    expect(old.cardFrameId, equals(null));
+  });
 }
