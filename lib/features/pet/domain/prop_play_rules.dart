@@ -43,6 +43,19 @@ abstract final class PropPlayRules {
     'prop_tea_table': PropAction.cozy,
     'prop_jar': PropAction.sniff,
     'prop_jegi': PropAction.push,
+    // 테마 2차 (PRD 3.8)
+    'prop_watermelon': PropAction.sniff,
+    'prop_swim_ring': PropAction.push,
+    'prop_fan': PropAction.cozy,
+    'prop_slide': PropAction.push,
+    'prop_ball_pit': PropAction.rest,
+    'prop_blocks': PropAction.sniff,
+    'prop_beanbag': PropAction.rest,
+    'prop_books': PropAction.sniff,
+    'prop_record_player': PropAction.cozy,
+    'prop_watering_can': PropAction.push,
+    'prop_flower_basket': PropAction.sniff,
+    'prop_garden_bench': PropAction.rest,
   };
 
   static PropAction? actionFor(String propId) => actions[propId];

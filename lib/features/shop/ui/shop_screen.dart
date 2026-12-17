@@ -364,6 +364,10 @@ IconData _themeIcon(ItemTheme theme) => switch (theme) {
   ItemTheme.camping => Icons.park_outlined,
   ItemTheme.winter => Icons.ac_unit,
   ItemTheme.hanok => Icons.temple_buddhist_outlined,
+  ItemTheme.summer => Icons.pool_outlined,
+  ItemTheme.playroom => Icons.toys_outlined,
+  ItemTheme.study => Icons.menu_book_outlined,
+  ItemTheme.greenhouse => Icons.local_florist_outlined,
 };
 
 /// 프리즈 탭 (PRD 3.6): 최대 2개, 날짜 넘김 때 자동으로 쓴다.

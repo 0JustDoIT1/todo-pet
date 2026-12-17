@@ -75,6 +75,15 @@ const petSkins = [
     variant: 'pink',
     name: '분홍',
   ),
+  PetSkin(id: 'fox_white', speciesId: 'fox', variant: 'white', name: '하양'),
+  PetSkin(id: 'fox_silver', speciesId: 'fox', variant: 'silver', name: '은회색'),
+  PetSkin(id: 'fox_choco', speciesId: 'fox', variant: 'choco', name: '초코'),
+  PetSkin(id: 'chick_white', speciesId: 'chick', variant: 'white', name: '하양'),
+  PetSkin(id: 'chick_brown', speciesId: 'chick', variant: 'brown', name: '갈색'),
+  PetSkin(id: 'chick_gray', speciesId: 'chick', variant: 'gray', name: '회색'),
+  PetSkin(id: 'bear_black', speciesId: 'bear', variant: 'black', name: '까망'),
+  PetSkin(id: 'bear_white', speciesId: 'bear', variant: 'white', name: '하양'),
+  PetSkin(id: 'bear_honey', speciesId: 'bear', variant: 'honey', name: '꿀색'),
 ];
 
 PetSkin? skinById(String? id) {

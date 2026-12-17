@@ -31,6 +31,10 @@ const starterSpecies = [
 const shopSpecies = [
   PetSpecies('hamster', '햄스터', '햄찌', shopOnly: true),
   PetSpecies('penguin', '펭귄', '펭이', shopOnly: true),
+  // F26 새 펫 (Phase 4). 고슴도치(도치)는 그림이 정해지면 넣는다.
+  PetSpecies('fox', '여우', '여울', shopOnly: true),
+  PetSpecies('chick', '병아리', '삐약', shopOnly: true),
+  PetSpecies('bear', '곰', '곰곰', shopOnly: true),
 ];
 
 const allSpecies = [...starterSpecies, ...shopSpecies];

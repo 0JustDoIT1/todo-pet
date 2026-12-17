@@ -21,13 +21,13 @@ void main() {
   });
 
   test('그림을 기다리는 새 펫 4종(여울·삐약·곰곰·도치)도 자기 발자국이 있다', () {
-    final ids = [
+    final ids = {
       for (final s in allSpecies) s.id,
       'fox',
       'chick',
       'bear',
       'hedgehog',
-    ];
+    };
     final patterns = {for (final id in ids) pawPattern(id).join('/')};
     expect(patterns, hasLength(ids.length));
   });

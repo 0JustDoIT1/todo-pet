@@ -53,7 +53,11 @@ props = [save(fit_icon(src(p), 64), f'props/{p}.png')
                    'prop_coffee_sack', 'prop_cafe_table', 'prop_rattan_bed',
                    'prop_campfire', 'prop_log_stool', 'prop_pinecones',
                    'prop_yarn_basket', 'prop_blanket', 'prop_stove',
-                   'prop_tea_table', 'prop_jar', 'prop_jegi')]
+                   'prop_tea_table', 'prop_jar', 'prop_jegi',
+                   'prop_watermelon', 'prop_swim_ring', 'prop_fan',
+                   'prop_slide', 'prop_ball_pit', 'prop_blocks',
+                   'prop_beanbag', 'prop_books', 'prop_record_player',
+                   'prop_watering_can', 'prop_flower_basket', 'prop_garden_bench')]
 
 def drop_edge_bits(cell):
     """칸 경계에 닿은 조각(옆 칸에서 넘어온 그림)을 지운다."""

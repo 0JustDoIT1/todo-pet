@@ -8,7 +8,13 @@ import 'package:todo_pet/features/shop/domain/shop_items.dart';
 /// Phase 3 새 펫·희귀 아이템 (PRD 3.3·3.8).
 void main() {
   test('새 펫 햄스터·펭귄은 상점에서만 입양하고, id로 찾을 수 있다', () {
-    expect(shopSpecies.map((s) => s.id), ['hamster', 'penguin']);
+    expect(shopSpecies.map((s) => s.id), [
+      'hamster',
+      'penguin',
+      'fox',
+      'chick',
+      'bear',
+    ]);
     expect(shopSpecies.every((s) => s.shopOnly), isTrue);
     expect(starterSpecies.any((s) => s.shopOnly), isFalse);
     expect(speciesById('hamster')?.defaultName, '햄찌');

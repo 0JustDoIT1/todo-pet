@@ -43,4 +43,9 @@ const _bottomColor = {
   'bg_camp': Color(0xFFADD063),
   'bg_cabin': Color(0xFF903D23),
   'bg_hanok': Color(0xFFDA7B34),
+  // 테마 2차
+  'bg_valley': Color(0xFFE48D5A),
+  'bg_playroom': Color(0xFFE5D4BE),
+  'bg_study': Color(0xFF904524),
+  'bg_greenhouse': Color(0xFFF78F62),
 };

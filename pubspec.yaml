@@ -78,6 +78,9 @@ flutter:
     - assets/pets/rabbit/
     - assets/pets/hamster/
     - assets/pets/penguin/
+    - assets/pets/fox/
+    - assets/pets/chick/
+    - assets/pets/bear/
     - assets/food/
     - assets/emotes/
     - assets/props/
