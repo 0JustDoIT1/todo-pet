@@ -27,6 +27,8 @@ SRC = {
     'fox': dict(mode='hue', hue=(8, 28), main='#f1753f'),
     'chick': dict(mode='hue', hue=(36, 56), main='#fdd158'),
     'bear': dict(mode='hue', hue=(8, 27), main='#c86f43'),
+    # 도치: 갈색 가시만. 밝은 볼터치·빨간 사과는 vmax·smax로 뺀다.
+    'hedgehog': dict(mode='hue', hue=(2, 19), main='#b26953', vmin=0.35, vmax=0.85, smax=0.7),
 }
 # (variant, 새 진한털, 새 밝은털). hue 방식은 새 색 하나.
 SKINS = {
@@ -38,6 +40,7 @@ SKINS = {
     'fox': [('white', '#ece6e0', None), ('silver', '#a7abb8', None), ('choco', '#9a5f44', None)],
     'chick': [('white', '#f4efe6', None), ('brown', '#c08a5a', None), ('gray', '#b3adb5', None)],
     'bear': [('black', '#4f4650', None), ('white', '#ece6df', None), ('honey', '#e8a94a', None)],
+    'hedgehog': [('white', '#e8e1da', None), ('choco', '#7a4a36', None), ('gray', '#9d98a3', None)],
 }
 
 
@@ -83,6 +86,8 @@ def recolor(im, species, dmain, dlight):
                 c = [base[i] * k for i in range(3)]
             else:
                 if not (s['hue'][0] <= hd <= s['hue'][1] and S > 0.12):
+                    continue
+                if V > s.get('vmax', 1) or S > s.get('smax', 1) or V < s.get('vmin', 0):
                     continue
                 k = V / sm[2]
                 ns = min(1, tm[1] * S / sm[1])

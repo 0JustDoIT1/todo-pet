@@ -15,7 +15,9 @@
 4. 발은 칸 바닥, 가로 위치는 공통 영역 기준(걷기 칸이 옆으로 튀지 않게), 면적 평균 축소 → 투명도 이진화.
 색상 시트는 그다음 pet_skins.py로 만든다.
 
-사용: python tool/art/pet_sheet12.py <원본 폴더> assets/pets <미리보기 png> <계열...>
+사용: python tool/art/pet_sheet12.py <원본 폴더> assets/pets <미리보기 png> <계열...> [--alpha 계열:단계:값,...]
+배경에 옅은 얼룩(반투명)이 깔려 나온 원본은 --alpha로 그 시트만 그림으로 볼 투명도 기준을 올린다
+(예: 도치 2단계 --alpha hedgehog:2:200).
 예: python tool/art/pet_sheet12.py "D:/Project/01. 기획용/todopet_이미지/픽셀아트/캐릭터_A안" assets/pets pv.png cat chick
 """
 import os
@@ -53,12 +55,14 @@ def label(mask):
     return lab, n
 
 
-def split(path):
+def split(path, alpha_on=ALPHA_ON):
     """칸마다 (그림 RGBA 배열 전체 크기, 상자 x0,y0,x1,y1(전체 좌표), 칸 원점, 메모)."""
     a = np.array(Image.open(path).convert('RGBA'))
     h, w = a.shape[:2]
     cw, ch = w / COLS, h / ROWS
-    lab, n = label(a[:, :, 3] >= ALPHA_ON)
+    if alpha_on > ALPHA_ON:
+        a[a[:, :, 3] < alpha_on] = 0  # 옅은 얼룩은 지운다
+    lab, n = label(a[:, :, 3] >= alpha_on)
     ys, xs = np.nonzero(lab)
     ls = lab[ys, xs]
     area = np.bincount(ls, minlength=n + 1)
@@ -116,8 +120,8 @@ def binarize(im):
     return Image.fromarray(a)
 
 
-def make(src, dst, sp, st):
-    cells = split(os.path.join(src, f'{sp}_stage{st}_all.png'))
+def make(src, dst, sp, st, alpha_on=ALPHA_ON):
+    cells = split(os.path.join(src, f'{sp}_stage{st}_all.png'), alpha_on)
     # 칸 원점 기준 좌표
     local = []
     for _, (x0, y0, x1, y1), (ox, oy), _ in cells:
@@ -160,8 +164,17 @@ def make(src, dst, sp, st):
 
 
 def main():
-    src, dst, pv = sys.argv[1:4]
-    rows = [make(src, dst, sp, st) for sp in sys.argv[4:] for st in (1, 2, 3)]
+    args = sys.argv[1:]
+    alpha = {}
+    if '--alpha' in args:
+        i = args.index('--alpha')
+        for item in args[i + 1].split(','):
+            sp, st, v = item.split(':')
+            alpha[(sp, int(st))] = int(v)
+        del args[i:i + 2]
+    src, dst, pv = args[:3]
+    rows = [make(src, dst, sp, st, alpha.get((sp, st), ALPHA_ON))
+            for sp in args[3:] for st in (1, 2, 3)]
     gap = 4
     W = 12 * CELL + gap
     canvas = Image.new('RGBA', (W, CELL * len(rows)), (238, 232, 222, 255))

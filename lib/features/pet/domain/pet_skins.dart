@@ -84,6 +84,24 @@ const petSkins = [
   PetSkin(id: 'bear_black', speciesId: 'bear', variant: 'black', name: '까망'),
   PetSkin(id: 'bear_white', speciesId: 'bear', variant: 'white', name: '하양'),
   PetSkin(id: 'bear_honey', speciesId: 'bear', variant: 'honey', name: '꿀색'),
+  PetSkin(
+    id: 'hedgehog_white',
+    speciesId: 'hedgehog',
+    variant: 'white',
+    name: '하양',
+  ),
+  PetSkin(
+    id: 'hedgehog_choco',
+    speciesId: 'hedgehog',
+    variant: 'choco',
+    name: '초코',
+  ),
+  PetSkin(
+    id: 'hedgehog_gray',
+    speciesId: 'hedgehog',
+    variant: 'gray',
+    name: '회색',
+  ),
 ];
 
 PetSkin? skinById(String? id) {

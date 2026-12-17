@@ -14,6 +14,7 @@ void main() {
       'fox',
       'chick',
       'bear',
+      'hedgehog',
     ]);
     expect(shopSpecies.every((s) => s.shopOnly), isTrue);
     expect(starterSpecies.any((s) => s.shopOnly), isFalse);

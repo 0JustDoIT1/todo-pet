@@ -34,6 +34,7 @@ const petMoveArtSpecies = {
   'fox',
   'chick',
   'bear',
+  'hedgehog',
 };
 
 /// 펫 시트 파일 경로. 단계는 그림이 있는 단계로 맞추고, [skinId]가 이 계열 색상이면 그 색 시트.
