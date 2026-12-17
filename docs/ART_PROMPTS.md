@@ -1079,7 +1079,7 @@ Item: a Korean jegi shuttlecock toy: a small round coin-like base wrapped in pap
 
 ### 14-1. 고양이 '냥이' (`cat`)
 
-### [ ] 냥이 1단계 12칸 (고유 칸 그루밍) — 원본 파일 이름 `cat_stage1_all.png`
+### [x] 냥이 1단계 12칸 (고유 칸 그루밍) — 원본 파일 이름 `cat_stage1_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1090,7 +1090,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a newborn kitten shaped like a soft round bun, wider than tall, with tiny stub paws and the tip of a tiny tail. Warm apricot-orange fur (#fdab58), cream face and belly (#fde1c4), two small rounded triangle ears, one short darker orange stripe on the forehead. Birth mark: it is curled around its keepsake, a small soft lavender (#b9acef) yarn ball with one loose strand, about half its body size. Face: big glossy round eyes, a tiny pink nose dot and a small "ω" mouth, two short whisker marks on each cheek, soft pink blush. Personality: sleepy and snuggly. Apart from this birth mark, no symbols or markings drawn on the body (no moon, sun, star or flower marks). No collar, no bell, no scarf, no jewelry, no snacks.
 ```
 
-### [ ] 냥이 2단계 12칸 (고유 칸 그루밍) — 원본 파일 이름 `cat_stage2_all.png`
+### [x] 냥이 2단계 12칸 (고유 칸 그루밍) — 원본 파일 이름 `cat_stage2_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1101,7 +1101,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a playful little kitten, big round head, oversized triangle ears with cream insides. Warm apricot-orange fur (#fdab58), two or three soft darker orange stripes on the forehead, cream muzzle and chest (#fde1c4), a thin curly orange tail. Face: big glossy round eyes with a mischievous look, a tiny pink nose dot, a small "ω" mouth, short whisker marks, soft pink blush. Personality: a curious troublemaker, always ready to pounce. Keepsake: a small soft lavender (#b9acef) yarn ball with one loose strand. In this sheet it appears ONLY in cells 3 (happy), 9 (sleeping) and 12 (special move): held in the paws, hugged, or lying right beside it. In every other cell the paws are empty and it is not drawn. Keep it small (smaller than the head) and the same design as the baby stage. No symbols or markings drawn on the body (no moon, sun, star or flower marks), nothing added just to show a theme. No collar, no bell, no scarf, no jewelry, no clothing.
 ```
 
-### [ ] 냥이 3단계 12칸 (고유 칸 그루밍) — 원본 파일 이름 `cat_stage3_all.png`
+### [x] 냥이 3단계 12칸 (고유 칸 그루밍) — 원본 파일 이름 `cat_stage3_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1114,7 +1114,7 @@ The character: a grown, fluffy chibi cat, still round-faced and cute. Large poin
 
 ### 14-2. 강아지 '멍이' (`dog`)
 
-### [ ] 멍이 1단계 12칸 (고유 칸 배 보이기) — 원본 파일 이름 `dog_stage1_all.png`
+### [x] 멍이 1단계 12칸 (고유 칸 배 보이기) — 원본 파일 이름 `dog_stage1_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1125,7 +1125,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a newborn puppy shaped like a soft round bun. Warm caramel-tan fur (#efaa79), cream face and muzzle (#fcd3b5), a smooth rounded head with no tuft, no curls and no hair sticking up. The smooth round head and the two long floppy ears (left light tan, right chocolate brown) are its look in every stage. Birth mark: its two big floppy ears wrap down around its round body like a little blanket so only the face and tiny stub paws peek out: the ear on the viewer's left light tan, the ear on the viewer's right chocolate brown (#8d5744). Face: big glossy round eyes, a small dark round nose, a small open smiling mouth, small eyebrow dots, soft pink blush. Personality: cuddly and clingy. Apart from this birth mark, no symbols or markings drawn on the body (no moon, sun, star or flower marks). No collar, no bell, no scarf, no jewelry, no snacks.
 ```
 
-### [ ] 멍이 2단계 12칸 (고유 칸 배 보이기) — 원본 파일 이름 `dog_stage2_all.png`
+### [x] 멍이 2단계 12칸 (고유 칸 배 보이기) — 원본 파일 이름 `dog_stage2_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1136,7 +1136,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a rambunctious little puppy with a big head, a round body and a short curled tail. Warm caramel-tan fur (#efaa79), cream muzzle and chest (#fcd3b5), the same smooth rounded head as the baby with no tuft or curls. The same long floppy ears as the baby, both hanging down (never pointed or standing up): the ear on the viewer's left light tan, the ear on the viewer's right chocolate brown (#8d5744); they flap when it moves. Face: big sparkling glossy eyes, a small dark round nose, an open grin with a little pink tongue poking out, small eyebrow dots, soft pink blush. Personality: over-excited and bouncy, happy about everything. No symbols or markings drawn on the body (no moon, sun, star or flower marks), nothing added just to show a theme. No collar, no bell, no scarf, no jewelry, no clothing, no snacks.
 ```
 
-### [ ] 멍이 3단계 12칸 (고유 칸 배 보이기) — 원본 파일 이름 `dog_stage3_all.png`
+### [x] 멍이 3단계 12칸 (고유 칸 배 보이기) — 원본 파일 이름 `dog_stage3_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1149,7 +1149,7 @@ The character: a grown, fluffy chibi dog, still round-faced and cute. Warm caram
 
 ### 14-3. 토끼 '토리' (`rabbit`)
 
-### [ ] 토리 1단계 12칸 (고유 칸 두 발로 서서 코 씰룩) — 원본 파일 이름 `rabbit_stage1_all.png`
+### [x] 토리 1단계 12칸 (고유 칸 두 발로 서서 코 씰룩) — 원본 파일 이름 `rabbit_stage1_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1160,7 +1160,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a newborn bunny shaped like a fluffy cotton ball, with tiny stub paws and a round puff tail. Soft white fur (#fdf4f3) with lavender-gray lower shading (#dbc9d2). Birth mark: its short ears are still folded back over its head like a soft little bow with pink insides, and it hugs a single small four-leaf clover leaf (#8fd08a) to its chest. Face: round glossy eyes, a tiny pink rounded nose like a small dot, and a separate small soft "ω" mouth drawn just below it with a clear gap between them; the nose and mouth never touch or cross and never form an x or cross shape, in every cell including the worried, sad and eating faces (there use a small soft curved mouth), soft pink blush. Personality: timid and sweet. Apart from this birth mark, no symbols or markings drawn on the body (no moon, sun, star or flower marks). No collar, no bell, no scarf, no jewelry, no snacks.
 ```
 
-### [ ] 토리 2단계 12칸 (고유 칸 두 발로 서서 코 씰룩) — 원본 파일 이름 `rabbit_stage2_all.png`
+### [x] 토리 2단계 12칸 (고유 칸 두 발로 서서 코 씰룩) — 원본 파일 이름 `rabbit_stage2_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1171,7 +1171,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a little bunny with a big head and a big round fluffy cotton tail. Soft white fur (#fdf4f3) with lavender-gray shading (#dbc9d2), little front paws. One ear standing up, the other ear still folded over, pink insides. Face: round glossy eyes with a shy look, a tiny pink rounded nose like a small dot, and a separate small soft "ω" mouth drawn just below it with a clear gap between them; the nose and mouth never touch or cross and never form an x or cross shape, in every cell including the worried, sad and eating faces (there use a small soft curved mouth), soft pink blush. Personality: shy but secretly bouncy. Keepsake: a single small four-leaf clover (#8fd08a) on a short stem. In this sheet it appears ONLY in cells 3 (happy), 9 (sleeping) and 12 (special move): held in the paws, hugged, or lying right beside it. In every other cell the paws are empty and it is not drawn. Keep it small (smaller than the head) and the same design as the baby stage. No symbols or markings drawn on the body (no moon, sun, star or flower marks), nothing added just to show a theme. No collar, no bell, no scarf, no jewelry, no clothing.
 ```
 
-### [ ] 토리 3단계 12칸 (고유 칸 두 발로 서서 코 씰룩) — 원본 파일 이름 `rabbit_stage3_all.png`
+### [x] 토리 3단계 12칸 (고유 칸 두 발로 서서 코 씰룩) — 원본 파일 이름 `rabbit_stage3_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1184,7 +1184,7 @@ The character: a grown, fluffy chibi bunny, still round-faced and cute. Long sof
 
 ### 14-4. 햄스터 '햄찌' (`hamster`)
 
-### [ ] 햄찌 1단계 12칸 (고유 칸 볼 빵빵) — 원본 파일 이름 `hamster_stage1_all.png`
+### [x] 햄찌 1단계 12칸 (고유 칸 볼 빵빵) — 원본 파일 이름 `hamster_stage1_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1195,7 +1195,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a newborn hamster shaped like a tiny plump grain of rice, with tiny pink stub paws. Honey-gold fur (#f4b55f) on the head and back, cream face and belly (#fde8c8), tiny round ears with pink insides. Birth mark: it hugs its keepsake, a whole sunflower seed almost as big as itself, dark gray (#5b5560) with cream stripes (#efe6d6), held in both tiny paws against its belly (not worn on the head). Face: small shiny black bead eyes, a tiny pink nose, a tiny "ω" mouth, soft pink blush. Personality: tiny and fidgety. Apart from this birth mark, no symbols or markings drawn on the body (no moon, sun, star or flower marks). No collar, no bell, no scarf, no jewelry, no snacks.
 ```
 
-### [ ] 햄찌 2단계 12칸 (고유 칸 볼 빵빵) — 원본 파일 이름 `hamster_stage2_all.png`
+### [x] 햄찌 2단계 12칸 (고유 칸 볼 빵빵) — 원본 파일 이름 `hamster_stage2_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1206,7 +1206,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a chubby little hamster with hugely stuffed round cheek pouches. Honey-gold fur (#f4b55f) on the head and back, cream face, cheeks and belly (#fde8c8), round ears with pink insides, tiny pink paws. Face: small shiny black bead eyes, a tiny pink nose, two tiny front teeth showing in a grin, soft pink blush. Personality: a hungry little foodie. Keepsake: a single sunflower seed, dark gray (#5b5560) with cream stripes (#efe6d6). In this sheet it appears ONLY in cells 3 (happy), 9 (sleeping) and 12 (special move): held in the paws, hugged, or lying right beside it. In every other cell the paws are empty and it is not drawn. Keep it small (smaller than the head) and the same design as the baby stage. No symbols or markings drawn on the body (no moon, sun, star or flower marks), nothing added just to show a theme. No collar, no bell, no scarf, no jewelry, no clothing.
 ```
 
-### [ ] 햄찌 3단계 12칸 (고유 칸 볼 빵빵) — 원본 파일 이름 `hamster_stage3_all.png`
+### [x] 햄찌 3단계 12칸 (고유 칸 볼 빵빵) — 원본 파일 이름 `hamster_stage3_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1219,7 +1219,7 @@ The character: a grown, fluffy, very chubby chibi hamster, round as a ball. Hone
 
 ### 14-5. 펭귄 '펭이' (`penguin`)
 
-### [ ] 펭이 1단계 12칸 (고유 칸 배 미끄럼) — 원본 파일 이름 `penguin_stage1_all.png`
+### [x] 펭이 1단계 12칸 (고유 칸 배 미끄럼) — 원본 파일 이름 `penguin_stage1_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1230,7 +1230,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a newborn penguin chick, a round ball of thick fluffy baby down. Birth mark: the fluffy down is soft pale gray-periwinkle (#b4b8e6) all over like a winter puffball, with a white face, tiny stub flippers and tiny yellow feet (#f7c35a). Face: small shiny black bead eyes and a tiny yellow beak only (no mouth line, no nose), soft pink blush. Personality: wobbly and dozy. Apart from this birth mark, no symbols or markings drawn on the body (no moon, sun, star or flower marks). No collar, no bell, no scarf, no jewelry, no snacks.
 ```
 
-### [ ] 펭이 2단계 12칸 (고유 칸 배 미끄럼) — 원본 파일 이름 `penguin_stage2_all.png`
+### [x] 펭이 2단계 12칸 (고유 칸 배 미끄럼) — 원본 파일 이름 `penguin_stage2_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1241,7 +1241,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a young penguin standing, smooth periwinkle-blue feathers (#8a8fd0) with a few leftover tufts of pale fluffy down, a creamy white face and belly (#f8e8e2), stubby flippers, small yellow feet (#f7c35a). Face: small shiny black bead eyes with a serious look and a tiny yellow beak only (no mouth line, no nose), soft pink blush. Personality: very serious and earnest, but clumsy. No symbols or markings drawn on the body (no moon, sun, star or flower marks), nothing added just to show a theme. No collar, no bell, no scarf, no jewelry, no clothing, no snacks.
 ```
 
-### [ ] 펭이 3단계 12칸 (고유 칸 배 미끄럼) — 원본 파일 이름 `penguin_stage3_all.png`
+### [x] 펭이 3단계 12칸 (고유 칸 배 미끄럼) — 원본 파일 이름 `penguin_stage3_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1254,7 +1254,7 @@ The character: a grown chibi penguin standing upright, still round and cute, smo
 
 ### 14-6. 여우 '여울' (`fox`)
 
-### [ ] 여울 1단계 12칸 (고유 칸 덮치기) — 원본 파일 이름 `fox_stage1_all.png`
+### [x] 여울 1단계 12칸 (고유 칸 덮치기) — 원본 파일 이름 `fox_stage1_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1265,7 +1265,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a newborn fox kit. Birth mark: it is curled up so its own huge fluffy tail (bigger than its body, white tip) wraps all the way around it like a blanket, only the face, two small pointed ears with dark brown tips (#5a2e1c) and tiny stub paws peeking out. Warm rusty red-orange fur (#e8743b), creamy white muzzle and cheeks (#fdeee0). Face: glossy round eyes, a small black nose, a small sly smile, soft pink blush. Personality: curious and cozy. Apart from this birth mark, no symbols or markings drawn on the body (no moon, sun, star or flower marks). No collar, no bell, no scarf, no jewelry, no snacks.
 ```
 
-### [ ] 여울 2단계 12칸 (고유 칸 덮치기) — 원본 파일 이름 `fox_stage2_all.png`
+### [x] 여울 2단계 12칸 (고유 칸 덮치기) — 원본 파일 이름 `fox_stage2_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1276,7 +1276,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a little fox kit with a big head, extra-big pointed ears with dark brown tips (#5a2e1c). Warm rusty red-orange fur (#e8743b), creamy white muzzle, cheeks and chest (#fdeee0), short dark brown socks on the front paws, one big fluffy tail with a white tip. Face: sly almond-shaped glossy eyes, a small black nose, a mischievous grin, soft pink blush. Personality: a sly little trickster. No symbols or markings drawn on the body (no moon, sun, star or flower marks), nothing added just to show a theme. No collar, no bell, no scarf, no jewelry, no clothing, no snacks.
 ```
 
-### [ ] 여울 3단계 12칸 (고유 칸 덮치기) — 원본 파일 이름 `fox_stage3_all.png`
+### [x] 여울 3단계 12칸 (고유 칸 덮치기) — 원본 파일 이름 `fox_stage3_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1289,7 +1289,7 @@ The character: a grown, fluffy chibi fox, still round-faced and cute. Large poin
 
 ### 14-7. 병아리 '삐약' (`chick`)
 
-### [ ] 삐약 1단계 12칸 (고유 칸 콕콕 쪼기) — 원본 파일 이름 `chick_stage1_all.png`
+### [x] 삐약 1단계 12칸 (고유 칸 콕콕 쪼기) — 원본 파일 이름 `chick_stage1_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1300,7 +1300,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a newborn chick still half inside its egg. Birth mark: the bottom half of a white eggshell (#fbf6ec) with a zigzag cracked edge worn like round little pants, and a small zigzag piece of the top shell sitting on its head like a tiny cap. Fluffy lemon-yellow down (#ffd95a), tiny stub wings poking out of the shell, tiny orange feet (#f59a3c) peeking out at the bottom. Face: two small shiny black bead eyes and a small orange beak only (no mouth line, no nose, no teeth), soft pink blush. Personality: bright, curious and a little clumsy. Apart from this birth mark, no symbols or markings drawn on the body (no moon, sun, star or flower marks). No collar, no bell, no scarf, no jewelry, no snacks.
 ```
 
-### [ ] 삐약 2단계 12칸 (고유 칸 콕콕 쪼기) — 원본 파일 이름 `chick_stage2_all.png`
+### [x] 삐약 2단계 12칸 (고유 칸 콕콕 쪼기) — 원본 파일 이름 `chick_stage2_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1311,7 +1311,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a rambunctious round chick with messy fluffy lemon-yellow down (#ffd95a) sticking up in tufts, a creamy belly (#fff2b8), little wings, sturdy orange feet (#f59a3c). Only a small zigzag ring of white eggshell (#fbf6ec) is left around its bottom. Face: two shiny black bead eyes and a small orange beak only (no mouth line, no nose, no teeth), soft pink blush. Personality: noisy and energetic, always puffing its chest out. No symbols or markings drawn on the body (no moon, sun, star or flower marks), nothing added just to show a theme. No collar, no bell, no scarf, no jewelry, no clothing, no snacks.
 ```
 
-### [ ] 삐약 3단계 12칸 (고유 칸 콕콕 쪼기) — 원본 파일 이름 `chick_stage3_all.png`
+### [x] 삐약 3단계 12칸 (고유 칸 콕콕 쪼기) — 원본 파일 이름 `chick_stage3_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1324,7 +1324,7 @@ The character: a plump young bird standing upright, smooth lemon-yellow feathers
 
 ### 14-8. 곰 '곰곰' (`bear`)
 
-### [ ] 곰곰 1단계 12칸 (고유 칸 발 잡고 흔들흔들) — 원본 파일 이름 `bear_stage1_all.png`
+### [x] 곰곰 1단계 12칸 (고유 칸 발 잡고 흔들흔들) — 원본 파일 이름 `bear_stage1_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1335,7 +1335,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a newborn bear cub shaped like a tiny soft bean-shaped bun, with tiny stub paws. Soft chestnut-brown fur (#a8683c), small round ears with cream insides. Birth mark: it hugs its keepsake, a small round honey pot (warm clay brown #c98a4b) about as big as its head, with a little golden honey drip (#f6c445) over the rim, and a dab of honey on its muzzle. No label, no letters on the pot. Face: small round black eyes, a cream muzzle with a dark brown nose, a tiny smile, soft pink blush. Personality: sleepy and calm. Apart from this birth mark, no symbols or markings drawn on the body (no moon, sun, star or flower marks). No collar, no bell, no scarf, no jewelry, no snacks.
 ```
 
-### [ ] 곰곰 2단계 12칸 (고유 칸 발 잡고 흔들흔들) — 원본 파일 이름 `bear_stage2_all.png`
+### [x] 곰곰 2단계 12칸 (고유 칸 발 잡고 흔들흔들) — 원본 파일 이름 `bear_stage2_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1346,7 +1346,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a chubby bear cub with an oversized round head, soft chestnut-brown fur (#a8683c), round ears with cream insides, soft paws, a round cream belly patch (#f3d9b1). Face: small round black eyes, a cream muzzle with a big dark brown nose, an easygoing grin, soft pink blush. Personality: easygoing and a little clumsy. Keepsake: a small round honey pot, warm clay brown (#c98a4b) with a golden honey drip (#f6c445), no label or letters. In this sheet it appears ONLY in cells 3 (happy), 9 (sleeping) and 12 (special move): held in the paws, hugged, or lying right beside it. In every other cell the paws are empty and it is not drawn. Keep it small (smaller than the head) and the same design as the baby stage. No symbols or markings drawn on the body (no moon, sun, star or flower marks), nothing added just to show a theme. No collar, no bell, no scarf, no jewelry, no clothing.
 ```
 
-### [ ] 곰곰 3단계 12칸 (고유 칸 발 잡고 흔들흔들) — 원본 파일 이름 `bear_stage3_all.png`
+### [x] 곰곰 3단계 12칸 (고유 칸 발 잡고 흔들흔들) — 원본 파일 이름 `bear_stage3_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1359,7 +1359,7 @@ The character: a grown, big chubby chibi bear, still round-faced and cute, fluff
 
 ### 14-9. 고슴도치 '도치' (`hedgehog`)
 
-### [ ] 도치 1단계 12칸 (고유 칸 부끄러워 몸 반쯤 말기) — 원본 파일 이름 `hedgehog_stage1_all.png`
+### [x] 도치 1단계 12칸 (고유 칸 부끄러워 몸 반쯤 말기) — 원본 파일 이름 `hedgehog_stage1_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1370,7 +1370,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a newborn hedgehog shaped like a small round bun, with a soft cream face (#fbe6cf), tiny round ears, and tiny stub feet. Its back is a smooth soft pale-brown hood (#c9a787) with only a gently wavy edge, no spikes yet. Birth mark: its keepsake, a tiny shiny red apple (#e8604c) with one green leaf, sits balanced on top of its back. Face: small shiny black eyes, a tiny black button nose, a tiny mouth, soft pink blush. Personality: tiny and timid. Apart from this birth mark, no symbols or markings drawn on the body (no moon, sun, star or flower marks). No collar, no bell, no scarf, no jewelry, no snacks.
 ```
 
-### [ ] 도치 2단계 12칸 (고유 칸 부끄러워 몸 반쯤 말기) — 원본 파일 이름 `hedgehog_stage2_all.png`
+### [x] 도치 2단계 12칸 (고유 칸 부끄러워 몸 반쯤 말기) — 원본 파일 이름 `hedgehog_stage2_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1381,7 +1381,7 @@ Genuinely transparent alpha background. No glow, no ground shadow, no motion lin
 The character: a little hedgehog, clearly bigger and longer than the baby: its body is now an oval, longer than tall, with short legs visible under it (the baby was a small round bun with legs hidden). A soft cream face and belly (#fbe6cf), round ears, tiny pink paws. Its back is one simple rounded warm brown spine coat (#9c7356), outlined by a zigzag edge of about 7 short rounded points standing up (the baby had a smooth hood with no points), with only 2 or 3 simple spine lines inside. Its silhouette must look clearly different from the baby: an oval with a zigzag back, not a round bun. No light dots, no speckles, not hairy, not sharp. Face: small shiny black eyes with a shy look, a tiny black button nose, a tiny mouth, deep pink blush. Personality: very shy, easily startled. Keepsake: a tiny shiny red apple (#e8604c) with one green leaf. In this sheet it appears ONLY in cells 3 (happy), 9 (sleeping) and 12 (special move): on its back, held in the paws, or lying right beside it. In the other nine cells (1, 2, 4, 5, 6, 7, 8, 10, 11) there is NO apple at all, not on the back and not nearby. Keep it small (smaller than the head) and the same design as the baby stage. No symbols or markings drawn on the body (no moon, sun, star or flower marks), nothing added just to show a theme. No collar, no bell, no scarf, no jewelry, no clothing.
 ```
 
-### [ ] 도치 3단계 12칸 (고유 칸 부끄러워 몸 반쯤 말기) — 원본 파일 이름 `hedgehog_stage3_all.png`
+### [x] 도치 3단계 12칸 (고유 칸 부끄러워 몸 반쯤 말기) — 원본 파일 이름 `hedgehog_stage3_all.png`
 ```
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
 Style: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle cel shading with small white highlights, warm cozy colors, cute chibi proportions with a big head, smooth simplified fur or feathers. Readable when shrunk to 64x64 pixels.
@@ -1398,7 +1398,7 @@ The character: a grown, plump chibi hedgehog, clearly larger than the child, sti
 
 ### 15-1. 피서
 
-### [ ] 계곡 평상 (희귀) — 상점 id `bg_valley` — 원본 파일 이름 `bg_valley.png`
+### [x] 계곡 평상 (희귀) — 상점 id `bg_valley` — 원본 파일 이름 `bg_valley.png`
 ```
 Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
 Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty outdoor spot for a virtual pet home screen, seen from slightly above at a three-quarter angle.
@@ -1407,21 +1407,21 @@ Keep the ground completely empty and plain so small pets can walk around: no fur
 Scene: a cool summer valley: a clear shallow stream with smooth round rocks and green maple trees in the background under a bright sky, a wide wooden Korean pyeongsang platform deck as the ground with long horizontal boards, a few small green leaves near the edge.
 ```
 
-### [ ] 수박 반통 (일반, 냄새 맡기) — 상점 id `prop_watermelon` — 원본 파일 이름 `prop_watermelon.png`
+### [x] 수박 반통 (일반, 냄새 맡기) — 상점 id `prop_watermelon` — 원본 파일 이름 `prop_watermelon.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: half of a round watermelon lying cut side up, bright red flesh with black seeds and a striped green rind.
 ```
 
-### [ ] 물놀이 튜브 (일반, 콩콩) — 상점 id `prop_swim_ring` — 원본 파일 이름 `prop_swim_ring.png`
+### [x] 물놀이 튜브 (일반, 콩콩) — 상점 id `prop_swim_ring` — 원본 파일 이름 `prop_swim_ring.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a round inflatable swim ring with pastel pink and white stripes, lying flat on the ground.
 ```
 
-### [ ] 선풍기 (희귀, 옆에서 쉬기) — 상점 id `prop_fan` — 원본 파일 이름 `prop_fan.png`
+### [x] 선풍기 (희귀, 옆에서 쉬기) — 상점 id `prop_fan` — 원본 파일 이름 `prop_fan.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
@@ -1431,7 +1431,7 @@ Item: a small retro electric floor fan with a mint-green round cage and soft cre
 
 ### 15-2. 놀이방
 
-### [ ] 놀이방 (일반) — 상점 id `bg_playroom` — 원본 파일 이름 `bg_playroom.png`
+### [x] 놀이방 (일반) — 상점 id `bg_playroom` — 원본 파일 이름 `bg_playroom.png`
 ```
 Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
 Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty room for a virtual pet home screen, seen from slightly above at a three-quarter angle.
@@ -1440,21 +1440,21 @@ Keep the floor completely empty and plain so small pets can walk around: no furn
 Room: pastel butter-yellow wall with soft white cloud and star shapes painted on it, a round window with a rainbow-striped curtain, a soft floor of pastel puzzle foam mats in mint, pink, yellow and blue squares laid in a simple straight grid.
 ```
 
-### [ ] 미끄럼틀 (희귀, 콩콩) — 상점 id `prop_slide` — 원본 파일 이름 `prop_slide.png`
+### [x] 미끄럼틀 (희귀, 콩콩) — 상점 id `prop_slide` — 원본 파일 이름 `prop_slide.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small pastel plastic toddler slide with a short mint ladder and a pink slide, rounded edges.
 ```
 
-### [ ] 볼풀 (일반, 쉬기) — 상점 id `prop_ball_pit` — 원본 파일 이름 `prop_ball_pit.png`
+### [x] 볼풀 (일반, 쉬기) — 상점 id `prop_ball_pit` — 원본 파일 이름 `prop_ball_pit.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small round inflatable ball pit with a soft blue rim, filled with little pastel balls in pink, yellow, mint and white, big enough for a small pet to sit in.
 ```
 
-### [ ] 블록 더미 (일반, 냄새 맡기) — 상점 id `prop_blocks` — 원본 파일 이름 `prop_blocks.png`
+### [x] 블록 더미 (일반, 냄새 맡기) — 상점 id `prop_blocks` — 원본 파일 이름 `prop_blocks.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
@@ -1464,7 +1464,7 @@ Item: a small stack of chunky wooden toy blocks in pastel red, yellow, blue and 
 
 ### 15-3. 서재
 
-### [ ] 서재 (일반) — 상점 id `bg_study` — 원본 파일 이름 `bg_study.png`
+### [x] 서재 (일반) — 상점 id `bg_study` — 원본 파일 이름 `bg_study.png`
 ```
 Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
 Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty room for a virtual pet home screen, seen from slightly above at a three-quarter angle.
@@ -1473,21 +1473,21 @@ Keep the floor completely empty and plain so small pets can walk around: no furn
 Room: warm deep-green wall with a tall wooden bookshelf full of colorful book spines (no letters), a window with soft afternoon light and a small framed landscape painting, warm walnut wooden floor with long horizontal boards.
 ```
 
-### [ ] 빈백 소파 (일반, 쉬기) — 상점 id `prop_beanbag` — 원본 파일 이름 `prop_beanbag.png`
+### [x] 빈백 소파 (일반, 쉬기) — 상점 id `prop_beanbag` — 원본 파일 이름 `prop_beanbag.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a soft round mustard-yellow bean bag chair, slightly squished in the middle, big enough for a small pet to curl up on.
 ```
 
-### [ ] 책 더미 (일반, 냄새 맡기) — 상점 id `prop_books` — 원본 파일 이름 `prop_books.png`
+### [x] 책 더미 (일반, 냄새 맡기) — 상점 id `prop_books` — 원본 파일 이름 `prop_books.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small stack of four hardcover books in muted red, green, blue and cream, slightly uneven, plain covers with no letters.
 ```
 
-### [ ] 레코드 플레이어 (희귀, 옆에서 쉬기) — 상점 id `prop_record_player` — 원본 파일 이름 `prop_record_player.png`
+### [x] 레코드 플레이어 (희귀, 옆에서 쉬기) — 상점 id `prop_record_player` — 원본 파일 이름 `prop_record_player.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
@@ -1497,7 +1497,7 @@ Item: a small vintage record player in a wooden case with an open lid, a black v
 
 ### 15-4. 온실
 
-### [ ] 유리 온실 (희귀) — 상점 id `bg_greenhouse` — 원본 파일 이름 `bg_greenhouse.png`
+### [x] 유리 온실 (희귀) — 상점 id `bg_greenhouse` — 원본 파일 이름 `bg_greenhouse.png`
 ```
 Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
 Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty room for a virtual pet home screen, seen from slightly above at a three-quarter angle.
@@ -1506,23 +1506,135 @@ Keep the floor completely empty and plain so small pets can walk around: no furn
 Room: a sunny glass greenhouse: white-framed glass panes on the back wall showing a soft blue sky, hanging pots with trailing green plants and shelves of small potted plants along the wall, a warm terracotta tile floor laid in a simple straight grid.
 ```
 
-### [ ] 물뿌리개 (일반, 콩콩) — 상점 id `prop_watering_can` — 원본 파일 이름 `prop_watering_can.png`
+### [x] 물뿌리개 (일반, 콩콩) — 상점 id `prop_watering_can` — 원본 파일 이름 `prop_watering_can.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small vintage metal watering can in soft sage green with a long spout and a round handle.
 ```
 
-### [ ] 꽃 바구니 (일반, 냄새 맡기) — 상점 id `prop_flower_basket` — 원본 파일 이름 `prop_flower_basket.png`
+### [x] 꽃 바구니 (일반, 냄새 맡기) — 상점 id `prop_flower_basket` — 원본 파일 이름 `prop_flower_basket.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small woven basket full of fresh flowers in pink, yellow and white with green leaves.
 ```
 
-### [ ] 나무 벤치 (희귀, 쉬기) — 상점 id `prop_garden_bench` — 원본 파일 이름 `prop_garden_bench.png`
+### [x] 나무 벤치 (희귀, 쉬기) — 상점 id `prop_garden_bench` — 원본 파일 이름 `prop_garden_bench.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small low wooden garden bench with slatted seat and back in warm light wood, big enough for a small pet to sit on.
+```
+
+
+## 16. 펫 액세서리 (Phase 5-4, PRD 3.27)
+
+
+펫 그림 위에 앱이 겹쳐 그리는 액세서리 12개다(포인트 8개, 발자국 교환 4개). 펫 그림에는 넣지 않는다. 안경처럼 얼굴 위에 놓이는 것은 계열마다 얼굴(부리 등)·칸마다 눈 위치가 달라 넣지 않고, **머리 위(모자·리본·관)**와 **목(목도리·넥타이·목걸이)** 두 자리만 쓴다.
+
+
+- 규격: 정사각형 1024×1024, 투명 배경, 액세서리 하나만(머리·캐릭터 없이). 앱 규격 32×32(먹이 아이콘과 같은 방식으로 줄임, `tool/art/icons.py`).
+- 각도: 펫과 같은 3/4 자세(보는 사람 기준 왼쪽으로 살짝 돌림). 펫이 오른쪽으로 걸을 때는 앱이 펫과 함께 좌우 반전한다.
+- 머리 자리: 그림 아래 끝이 머리에 닿는 부분(둥근 머리 윗면처럼 살짝 둥글게). 크기는 작은 둥근 머리 폭 정도.
+- 목 자리: 앞쪽 반만 보이는 낮고 넓은 띠(가로가 세로의 약 3배). 뒤쪽·목 안쪽은 그리지 않는다.
+- 앱이 칸마다 머리 위·목 위치 표(스크립트로 만듦)에 맞춰 크기·위치를 정한다. 누운 칸(잠·배 보이기 등)에서는 목 액세서리를 숨길 수 있다.
+- 하나씩 만든다(12장). 펫 시트와 같은 대화창에서 만들 필요는 없지만, 같은 그림체 문장(`Cute kawaii pixel art game accessory:` 줄)은 고치지 않는다.
+- 가격·이름은 초기값(PRD 3.27·결정 기록에 확정할 때 함께 정함). 파일은 원본 폴더 `액세서리\`에 넣는다.
+
+
+### [ ] 딸기 꼭지 모자 (머리, 포인트 150P) — id `acc_strawberry_cap` — 원본 파일 이름 `acc_strawberry_cap.png`
+```
+Cute kawaii pixel art game accessory: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy pastel colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable when shrunk to 32x32 pixels.
+Genuinely transparent alpha background. Only the accessory itself: no head, no character, no animal, no mannequin, no hands, no glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+It is drawn exactly as it would sit on top of a small round cute pet head seen from a three-quarter angle turned slightly to the viewer's left (same angle as the pets), so the bottom edge of the accessory is the part that rests on the head, gently curved like the top of a round head. The accessory is about as wide as a small round head, never wider than twice that.
+Accessory: a tiny cap made of a green strawberry calyx: five short rounded green leaves spreading out flat with a little green stem standing up in the middle.
+```
+
+### [ ] 분홍 리본 (머리, 포인트 150P) — id `acc_pink_ribbon` — 원본 파일 이름 `acc_pink_ribbon.png`
+```
+Cute kawaii pixel art game accessory: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy pastel colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable when shrunk to 32x32 pixels.
+Genuinely transparent alpha background. Only the accessory itself: no head, no character, no animal, no mannequin, no hands, no glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+It is drawn exactly as it would sit on top of a small round cute pet head seen from a three-quarter angle turned slightly to the viewer's left (same angle as the pets), so the bottom edge of the accessory is the part that rests on the head, gently curved like the top of a round head. The accessory is about as wide as a small round head, never wider than twice that.
+Accessory: a soft pastel pink satin bow ribbon with two rounded loops and two short tails, a small knot in the middle, tilted a little to one side.
+```
+
+### [ ] 데이지 화관 (머리, 포인트 200P) — id `acc_daisy_crown` — 원본 파일 이름 `acc_daisy_crown.png`
+```
+Cute kawaii pixel art game accessory: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy pastel colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable when shrunk to 32x32 pixels.
+Genuinely transparent alpha background. Only the accessory itself: no head, no character, no animal, no mannequin, no hands, no glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+It is drawn exactly as it would sit on top of a small round cute pet head seen from a three-quarter angle turned slightly to the viewer's left (same angle as the pets), so the bottom edge of the accessory is the part that rests on the head, gently curved like the top of a round head. The accessory is about as wide as a small round head, never wider than twice that.
+Accessory: a small ring-shaped flower crown of five white daisies with yellow centers and a few tiny green leaves, seen from the front so it looks like a gentle arc of flowers.
+```
+
+### [ ] 방울 니트 비니 (머리, 포인트 250P) — id `acc_knit_beanie` — 원본 파일 이름 `acc_knit_beanie.png`
+```
+Cute kawaii pixel art game accessory: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy pastel colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable when shrunk to 32x32 pixels.
+Genuinely transparent alpha background. Only the accessory itself: no head, no character, no animal, no mannequin, no hands, no glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+It is drawn exactly as it would sit on top of a small round cute pet head seen from a three-quarter angle turned slightly to the viewer's left (same angle as the pets), so the bottom edge of the accessory is the part that rests on the head, gently curved like the top of a round head. The accessory is about as wide as a small round head, never wider than twice that.
+Accessory: a small cozy knitted beanie in warm mustard yellow with a folded cream ribbed brim and a big fluffy cream pom-pom on top, simple knit texture lines.
+```
+
+### [ ] 밀짚모자 (머리, 포인트 300P) — id `acc_straw_hat` — 원본 파일 이름 `acc_straw_hat.png`
+```
+Cute kawaii pixel art game accessory: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy pastel colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable when shrunk to 32x32 pixels.
+Genuinely transparent alpha background. Only the accessory itself: no head, no character, no animal, no mannequin, no hands, no glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+It is drawn exactly as it would sit on top of a small round cute pet head seen from a three-quarter angle turned slightly to the viewer's left (same angle as the pets), so the bottom edge of the accessory is the part that rests on the head, gently curved like the top of a round head. The accessory is about as wide as a small round head, never wider than twice that.
+Accessory: a small round straw sun hat with a wide gently drooping brim and a soft red ribbon band around the crown, simple woven straw texture.
+```
+
+### [ ] 빨간 목도리 (목, 포인트 200P) — id `acc_red_scarf` — 원본 파일 이름 `acc_red_scarf.png`
+```
+Cute kawaii pixel art game accessory: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy pastel colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable when shrunk to 32x32 pixels.
+Genuinely transparent alpha background. Only the accessory itself: no head, no character, no animal, no mannequin, no hands, no glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+It is drawn exactly as it would be worn around the neck of a small round cute pet seen from a three-quarter angle turned slightly to the viewer's left (same angle as the pets): a short gently curved front band, only the front half that would be visible, no back part, no neck inside it, wide and low (about three times wider than tall).
+Accessory: a cozy knitted red scarf wrapped once, with one short fringed end hanging down at the front, simple knit stripes in a slightly darker red.
+```
+
+### [ ] 나비넥타이 (목, 포인트 200P) — id `acc_bow_tie` — 원본 파일 이름 `acc_bow_tie.png`
+```
+Cute kawaii pixel art game accessory: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy pastel colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable when shrunk to 32x32 pixels.
+Genuinely transparent alpha background. Only the accessory itself: no head, no character, no animal, no mannequin, no hands, no glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+It is drawn exactly as it would be worn around the neck of a small round cute pet seen from a three-quarter angle turned slightly to the viewer's left (same angle as the pets): a short gently curved front band, only the front half that would be visible, no back part, no neck inside it, wide and low (about three times wider than tall).
+Accessory: a small navy blue bow tie with tiny white polka dots and a thin navy band, just the front bow and a little of the band on each side.
+```
+
+### [ ] 작은 금관 (머리, 포인트 400P) — id `acc_gold_crown` — 원본 파일 이름 `acc_gold_crown.png`
+```
+Cute kawaii pixel art game accessory: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy pastel colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable when shrunk to 32x32 pixels.
+Genuinely transparent alpha background. Only the accessory itself: no head, no character, no animal, no mannequin, no hands, no glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+It is drawn exactly as it would sit on top of a small round cute pet head seen from a three-quarter angle turned slightly to the viewer's left (same angle as the pets), so the bottom edge of the accessory is the part that rests on the head, gently curved like the top of a round head. The accessory is about as wide as a small round head, never wider than twice that.
+Accessory: a tiny shiny gold crown with five rounded points, each tipped with a small round bead, a small pink gem in the middle front, soft gold highlights.
+```
+
+### [ ] 별 고깔 모자 (머리, 교환소 발자국 25개) — id `acc_star_hat` — 원본 파일 이름 `acc_star_hat.png`
+```
+Cute kawaii pixel art game accessory: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy pastel colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable when shrunk to 32x32 pixels.
+Genuinely transparent alpha background. Only the accessory itself: no head, no character, no animal, no mannequin, no hands, no glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+It is drawn exactly as it would sit on top of a small round cute pet head seen from a three-quarter angle turned slightly to the viewer's left (same angle as the pets), so the bottom edge of the accessory is the part that rests on the head, gently curved like the top of a round head. The accessory is about as wide as a small round head, never wider than twice that.
+Accessory: a small soft pointed party-style cone hat in deep periwinkle blue with tiny cream stars, the tip drooping a little to one side with a small cream pom-pom.
+```
+
+### [ ] 하트 목걸이 (목, 교환소 발자국 15개) — id `acc_heart_locket` — 원본 파일 이름 `acc_heart_locket.png`
+```
+Cute kawaii pixel art game accessory: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy pastel colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable when shrunk to 32x32 pixels.
+Genuinely transparent alpha background. Only the accessory itself: no head, no character, no animal, no mannequin, no hands, no glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+It is drawn exactly as it would be worn around the neck of a small round cute pet seen from a three-quarter angle turned slightly to the viewer's left (same angle as the pets): a short gently curved front band, only the front half that would be visible, no back part, no neck inside it, wide and low (about three times wider than tall).
+Accessory: a thin delicate gold chain with a small rounded gold heart locket hanging in the middle front, a tiny pink highlight on the heart.
+```
+
+### [ ] 도토리 모자 (머리, 교환소 발자국 10개) — id `acc_acorn_cap` — 원본 파일 이름 `acc_acorn_cap.png`
+```
+Cute kawaii pixel art game accessory: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy pastel colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable when shrunk to 32x32 pixels.
+Genuinely transparent alpha background. Only the accessory itself: no head, no character, no animal, no mannequin, no hands, no glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+It is drawn exactly as it would sit on top of a small round cute pet head seen from a three-quarter angle turned slightly to the viewer's left (same angle as the pets), so the bottom edge of the accessory is the part that rests on the head, gently curved like the top of a round head. The accessory is about as wide as a small round head, never wider than twice that.
+Accessory: a tiny acorn cap used as a hat: a rounded brown scaly cup shape upside down with a short curly stem on top, warm chestnut browns.
+```
+
+### [ ] 꽃잎 깃 (목, 교환소 발자국 20개) — id `acc_petal_collar` — 원본 파일 이름 `acc_petal_collar.png`
+```
+Cute kawaii pixel art game accessory: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy pastel colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable when shrunk to 32x32 pixels.
+Genuinely transparent alpha background. Only the accessory itself: no head, no character, no animal, no mannequin, no hands, no glow, no vignette, no ground shadow, no text, no letters, no logos, no watermark.
+It is drawn exactly as it would be worn around the neck of a small round cute pet seen from a three-quarter angle turned slightly to the viewer's left (same angle as the pets): a short gently curved front band, only the front half that would be visible, no back part, no neck inside it, wide and low (about three times wider than tall).
+Accessory: a small round collar made of overlapping soft pastel petals in pink, peach and cream, like a gentle flower ruff, only the front half.
 ```
