@@ -32,6 +32,7 @@ Future<void> deleteAllUserData(AppDatabase db) async {
   await db.delete(db.footprintHistory).go();
   await db.delete(db.weeklyGoals).go();
   await db.delete(db.achievements).go();
+  await db.delete(db.dexSeen).go();
   await db.delete(db.userProfile).go();
   await db.delete(db.pets).go();
 }

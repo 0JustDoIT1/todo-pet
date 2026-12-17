@@ -22,6 +22,7 @@ import 'generated/schema_v15.dart' as v15;
 import 'generated/schema_v16.dart' as v16;
 import 'generated/schema_v17.dart' as v17;
 import 'generated/schema_v18.dart' as v18;
+import 'generated/schema_v19.dart' as v19;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -844,6 +845,29 @@ void main() {
         expect(await newDb.select(newDb.footprintHistory).get(), isEmpty);
         expect(await newDb.select(newDb.weeklyGoals).get(), isEmpty);
         expect(await newDb.select(newDb.achievements).get(), isEmpty);
+      },
+    );
+  });
+
+  test('v18 → v19: 도감 표가 비어 있고 업적은 그대로', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 18,
+      newVersion: 19,
+      createOld: v18.DatabaseAtV18.new,
+      createNew: v19.DatabaseAtV19.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.achievements,
+          const v18.AchievementsData(id: 'ach:done_10', achievedAt: 1765700000),
+        );
+      },
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.dexSeen).get(), isEmpty);
+        expect(
+          (await newDb.select(newDb.achievements).getSingle()).id,
+          'ach:done_10',
+        );
       },
     );
   });

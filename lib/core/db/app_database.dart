@@ -27,6 +27,7 @@ part 'app_database.g.dart';
     FootprintHistory,
     WeeklyGoals,
     Achievements,
+    DexSeen,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -36,7 +37,7 @@ class AppDatabase extends _$AppDatabase {
 
   // 스키마를 바꾸면 버전을 올리고 `dart run drift_dev make-migrations`를 실행한다.
   @override
-  int get schemaVersion => 18;
+  int get schemaVersion => 19;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -142,6 +143,10 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(schema.weeklyGoals);
         await m.createTable(schema.achievements);
         await m.addColumn(schema.userProfile, schema.userProfile.titleId);
+      },
+      // v19: 도감에서 본 모션 (PRD 3.26)
+      from18To19: (m, schema) async {
+        await m.createTable(schema.dexSeen);
       },
     ),
     beforeOpen: (details) async {

@@ -48,6 +48,7 @@ class BackupService {
       'footprint_history': rows(await _db.select(_db.footprintHistory).get()),
       'weekly_goals': rows(await _db.select(_db.weeklyGoals).get()),
       'achievements': rows(await _db.select(_db.achievements).get()),
+      'dex_seen': rows(await _db.select(_db.dexSeen).get()),
     };
     return jsonEncode({
       'app': appId,
@@ -104,6 +105,7 @@ class BackupService {
         ),
         weeklyGoals: read('weekly_goals', WeeklyGoal.fromJson),
         achievements: read('achievements', Achievement.fromJson),
+        dexSeen: read('dex_seen', DexSeenData.fromJson),
       );
       // 프로필은 항상 1행(id = 1)
       if (backup.userProfile.length != 1 || backup.userProfile.single.id != 1) {
@@ -226,6 +228,10 @@ class BackupService {
         (row as Map<String, dynamic>).putIfAbsent('titleId', () => null);
       }
     }
+    if (from < 19) {
+      // v19: 도감에서 본 모션은 빈 채로 시작한다.
+      tables.putIfAbsent('dex_seen', () => <Object>[]);
+    }
   }
 
   /// 지금 데이터를 모두 지우고 [backup]으로 바꾼다. 한 트랜잭션이라 중간에 실패하면
@@ -262,6 +268,7 @@ class BackupService {
         await put(_db.footprintHistory, backup.footprintHistory);
         await put(_db.weeklyGoals, backup.weeklyGoals);
         await put(_db.achievements, backup.achievements);
+        await put(_db.dexSeen, backup.dexSeen);
       });
     } on AppException {
       rethrow;
@@ -288,6 +295,7 @@ class Backup {
     required this.footprintHistory,
     required this.weeklyGoals,
     required this.achievements,
+    required this.dexSeen,
   });
 
   final List<Todo> todos;
@@ -303,6 +311,7 @@ class Backup {
   final List<FootprintHistoryData> footprintHistory;
   final List<WeeklyGoal> weeklyGoals;
   final List<Achievement> achievements;
+  final List<DexSeenData> dexSeen;
 }
 
 final backupServiceProvider = Provider<BackupService>(

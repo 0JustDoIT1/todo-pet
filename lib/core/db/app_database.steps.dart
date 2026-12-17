@@ -4725,6 +4725,321 @@ i1.GeneratedColumn<int> _column_83(String aliasedName) =>
       type: i1.DriftSqlType.int,
       $customConstraints: 'NOT NULL',
     );
+
+final class Schema19 extends i0.VersionedSchema {
+  Schema19({required super.database}) : super(version: 19);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    todos,
+    checklistItems,
+    todoOccurrences,
+    pointHistory,
+    pets,
+    userProfile,
+    ownedItems,
+    streakFreezes,
+    petEvents,
+    foodStock,
+    footprintHistory,
+    weeklyGoals,
+    achievements,
+    dexSeen,
+    todosDate,
+    todoOccurrencesDate,
+    pointHistoryDate,
+    petEventsPet,
+  ];
+  late final Shape14 todos = Shape14(
+    source: i0.VersionedTable(
+      entityName: 'todos',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_58,
+        _column_8,
+        _column_9,
+        _column_10,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape1 checklistItems = Shape1(
+    source: i0.VersionedTable(
+      entityName: 'checklist_items',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [_column_0, _column_11, _column_2, _column_12, _column_13],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape2 todoOccurrences = Shape2(
+    source: i0.VersionedTable(
+      entityName: 'todo_occurrences',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['UNIQUE(todo_id, date)'],
+      columns: [_column_0, _column_11, _column_14, _column_15, _column_16],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape21 pointHistory = Shape21(
+    source: i0.VersionedTable(
+      entityName: 'point_history',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_17,
+        _column_18,
+        _column_14,
+        _column_19,
+        _column_20,
+        _column_9,
+        _column_69,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape23 pets = Shape23(
+    source: i0.VersionedTable(
+      entityName: 'pets',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_21,
+        _column_22,
+        _column_23,
+        _column_24,
+        _column_25,
+        _column_26,
+        _column_27,
+        _column_28,
+        _column_29,
+        _column_41,
+        _column_51,
+        _column_52,
+        _column_53,
+        _column_54,
+        _column_57,
+        _column_64,
+        _column_66,
+        _column_67,
+        _column_71,
+        _column_72,
+        _column_73,
+        _column_74,
+        _column_75,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape24 userProfile = Shape24(
+    source: i0.VersionedTable(
+      entityName: 'user_profile',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [
+        _column_30,
+        _column_31,
+        _column_32,
+        _column_33,
+        _column_34,
+        _column_42,
+        _column_43,
+        _column_44,
+        _column_45,
+        _column_46,
+        _column_47,
+        _column_48,
+        _column_49,
+        _column_50,
+        _column_59,
+        _column_60,
+        _column_61,
+        _column_65,
+        _column_68,
+        _column_70,
+        _column_76,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape6 ownedItems = Shape6(
+    source: i0.VersionedTable(
+      entityName: 'owned_items',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(item_id)'],
+      columns: [_column_35, _column_36, _column_37, _column_38, _column_39],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape7 streakFreezes = Shape7(
+    source: i0.VersionedTable(
+      entityName: 'streak_freezes',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(date)'],
+      columns: [_column_14, _column_40],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape12 petEvents = Shape12(
+    source: i0.VersionedTable(
+      entityName: 'pet_events',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_55,
+        _column_36,
+        _column_56,
+        _column_14,
+        _column_9,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape16 foodStock = Shape16(
+    source: i0.VersionedTable(
+      entityName: 'food_stock',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(food_id)'],
+      columns: [_column_62, _column_63],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape25 footprintHistory = Shape25(
+    source: i0.VersionedTable(
+      entityName: 'footprint_history',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_17,
+        _column_18,
+        _column_77,
+        _column_14,
+        _column_9,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape26 weeklyGoals = Shape26(
+    source: i0.VersionedTable(
+      entityName: 'weekly_goals',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(week_start)'],
+      columns: [_column_78, _column_79, _column_80, _column_81],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape27 achievements = Shape27(
+    source: i0.VersionedTable(
+      entityName: 'achievements',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [_column_82, _column_83],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape28 dexSeen = Shape28(
+    source: i0.VersionedTable(
+      entityName: 'dex_seen',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(species_id, kind, value)'],
+      columns: [_column_84, _column_36, _column_85, _column_86],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index todosDate = i1.Index(
+    'todos_date',
+    'CREATE INDEX todos_date ON todos (date)',
+  );
+  final i1.Index todoOccurrencesDate = i1.Index(
+    'todo_occurrences_date',
+    'CREATE INDEX todo_occurrences_date ON todo_occurrences (date)',
+  );
+  final i1.Index pointHistoryDate = i1.Index(
+    'point_history_date',
+    'CREATE INDEX point_history_date ON point_history (date)',
+  );
+  final i1.Index petEventsPet = i1.Index(
+    'pet_events_pet',
+    'CREATE INDEX pet_events_pet ON pet_events (pet_id)',
+  );
+}
+
+class Shape28 extends i0.VersionedTable {
+  Shape28({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get speciesId =>
+      columnsByName['species_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get kind =>
+      columnsByName['kind']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get value =>
+      columnsByName['value']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get seenAt =>
+      columnsByName['seen_at']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<String> _column_84(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'species_id',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<String> _column_85(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'value',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<int> _column_86(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'seen_at',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NOT NULL',
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
@@ -4743,6 +5058,7 @@ i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema16 schema) from15To16,
   required Future<void> Function(i1.Migrator m, Schema17 schema) from16To17,
   required Future<void> Function(i1.Migrator m, Schema18 schema) from17To18,
+  required Future<void> Function(i1.Migrator m, Schema19 schema) from18To19,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -4831,6 +5147,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from17To18(migrator, schema);
         return 18;
+      case 18:
+        final schema = Schema19(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from18To19(migrator, schema);
+        return 19;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -4855,6 +5176,7 @@ i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema16 schema) from15To16,
   required Future<void> Function(i1.Migrator m, Schema17 schema) from16To17,
   required Future<void> Function(i1.Migrator m, Schema18 schema) from17To18,
+  required Future<void> Function(i1.Migrator m, Schema19 schema) from18To19,
 }) => i0.VersionedSchema.stepByStepHelper(
   step: migrationSteps(
     from1To2: from1To2,
@@ -4874,5 +5196,6 @@ i1.OnUpgrade stepByStep({
     from15To16: from15To16,
     from16To17: from16To17,
     from17To18: from17To18,
+    from18To19: from18To19,
   ),
 );

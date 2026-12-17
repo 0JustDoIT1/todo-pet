@@ -293,3 +293,18 @@ class Achievements extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+/// 도감에서 본 것 (v19, PRD 3.26). 지금은 모션만 남긴다. 한 번 보면 지우지 않는다.
+class DexSeen extends Table {
+  TextColumn get speciesId => text()();
+
+  /// 종류. 'move'(모션).
+  TextColumn get kind => text()();
+
+  /// 종류마다 다름. 모션은 PetMove 이름.
+  TextColumn get value => text()();
+  DateTimeColumn get seenAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {speciesId, kind, value};
+}

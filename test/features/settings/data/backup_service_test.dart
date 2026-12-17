@@ -517,4 +517,28 @@ void main() {
       isNull,
     );
   });
+
+  test('도감에서 본 모션을 되살리고, v18 파일은 빈 채로 받는다', () async {
+    await fill(source, petName: '나비');
+    await source
+        .into(source.dexSeen)
+        .insert(
+          DexSeenCompanion.insert(
+            speciesId: 'cat',
+            kind: 'move',
+            value: 'groom',
+            seenAt: now(),
+          ),
+        );
+    final text = await BackupService(source).exportJson(now());
+    final service = BackupService(target);
+    await service.restore(service.parse(text));
+    expect((await target.select(target.dexSeen).getSingle()).value, 'groom');
+
+    final json = jsonDecode(text) as Map<String, dynamic>;
+    json['schemaVersion'] = 18;
+    (json['tables'] as Map).remove('dex_seen');
+    await service.restore(service.parse(jsonEncode(json)));
+    expect(await target.select(target.dexSeen).get(), isEmpty);
+  });
 }

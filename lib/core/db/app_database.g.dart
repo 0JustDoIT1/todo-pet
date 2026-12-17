@@ -6634,7 +6634,7 @@ class $AchievementsTable extends Achievements
 }
 
 class Achievement extends DataClass implements Insertable<Achievement> {
-  /// 'ach:<id>' 또는 'mission:<id>'.
+  /// `ach:업적 id` 또는 `mission:미션 id`.
   final String id;
   final DateTime achievedAt;
   const Achievement({required this.id, required this.achievedAt});
@@ -6764,6 +6764,318 @@ class AchievementsCompanion extends UpdateCompanion<Achievement> {
   }
 }
 
+class $DexSeenTable extends DexSeen with TableInfo<$DexSeenTable, DexSeenData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DexSeenTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _speciesIdMeta = const VerificationMeta(
+    'speciesId',
+  );
+  @override
+  late final GeneratedColumn<String> speciesId = GeneratedColumn<String>(
+    'species_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<String> value = GeneratedColumn<String>(
+    'value',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _seenAtMeta = const VerificationMeta('seenAt');
+  @override
+  late final GeneratedColumn<DateTime> seenAt = GeneratedColumn<DateTime>(
+    'seen_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [speciesId, kind, value, seenAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'dex_seen';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DexSeenData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('species_id')) {
+      context.handle(
+        _speciesIdMeta,
+        speciesId.isAcceptableOrUnknown(data['species_id']!, _speciesIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_speciesIdMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_valueMeta);
+    }
+    if (data.containsKey('seen_at')) {
+      context.handle(
+        _seenAtMeta,
+        seenAt.isAcceptableOrUnknown(data['seen_at']!, _seenAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_seenAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {speciesId, kind, value};
+  @override
+  DexSeenData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DexSeenData(
+      speciesId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}species_id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value'],
+      )!,
+      seenAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}seen_at'],
+      )!,
+    );
+  }
+
+  @override
+  $DexSeenTable createAlias(String alias) {
+    return $DexSeenTable(attachedDatabase, alias);
+  }
+}
+
+class DexSeenData extends DataClass implements Insertable<DexSeenData> {
+  final String speciesId;
+
+  /// 종류. 'move'(모션).
+  final String kind;
+
+  /// 종류마다 다름. 모션은 PetMove 이름.
+  final String value;
+  final DateTime seenAt;
+  const DexSeenData({
+    required this.speciesId,
+    required this.kind,
+    required this.value,
+    required this.seenAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['species_id'] = Variable<String>(speciesId);
+    map['kind'] = Variable<String>(kind);
+    map['value'] = Variable<String>(value);
+    map['seen_at'] = Variable<DateTime>(seenAt);
+    return map;
+  }
+
+  DexSeenCompanion toCompanion(bool nullToAbsent) {
+    return DexSeenCompanion(
+      speciesId: Value(speciesId),
+      kind: Value(kind),
+      value: Value(value),
+      seenAt: Value(seenAt),
+    );
+  }
+
+  factory DexSeenData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DexSeenData(
+      speciesId: serializer.fromJson<String>(json['speciesId']),
+      kind: serializer.fromJson<String>(json['kind']),
+      value: serializer.fromJson<String>(json['value']),
+      seenAt: serializer.fromJson<DateTime>(json['seenAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'speciesId': serializer.toJson<String>(speciesId),
+      'kind': serializer.toJson<String>(kind),
+      'value': serializer.toJson<String>(value),
+      'seenAt': serializer.toJson<DateTime>(seenAt),
+    };
+  }
+
+  DexSeenData copyWith({
+    String? speciesId,
+    String? kind,
+    String? value,
+    DateTime? seenAt,
+  }) => DexSeenData(
+    speciesId: speciesId ?? this.speciesId,
+    kind: kind ?? this.kind,
+    value: value ?? this.value,
+    seenAt: seenAt ?? this.seenAt,
+  );
+  DexSeenData copyWithCompanion(DexSeenCompanion data) {
+    return DexSeenData(
+      speciesId: data.speciesId.present ? data.speciesId.value : this.speciesId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      value: data.value.present ? data.value.value : this.value,
+      seenAt: data.seenAt.present ? data.seenAt.value : this.seenAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DexSeenData(')
+          ..write('speciesId: $speciesId, ')
+          ..write('kind: $kind, ')
+          ..write('value: $value, ')
+          ..write('seenAt: $seenAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(speciesId, kind, value, seenAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DexSeenData &&
+          other.speciesId == this.speciesId &&
+          other.kind == this.kind &&
+          other.value == this.value &&
+          other.seenAt == this.seenAt);
+}
+
+class DexSeenCompanion extends UpdateCompanion<DexSeenData> {
+  final Value<String> speciesId;
+  final Value<String> kind;
+  final Value<String> value;
+  final Value<DateTime> seenAt;
+  final Value<int> rowid;
+  const DexSeenCompanion({
+    this.speciesId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.value = const Value.absent(),
+    this.seenAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DexSeenCompanion.insert({
+    required String speciesId,
+    required String kind,
+    required String value,
+    required DateTime seenAt,
+    this.rowid = const Value.absent(),
+  }) : speciesId = Value(speciesId),
+       kind = Value(kind),
+       value = Value(value),
+       seenAt = Value(seenAt);
+  static Insertable<DexSeenData> custom({
+    Expression<String>? speciesId,
+    Expression<String>? kind,
+    Expression<String>? value,
+    Expression<DateTime>? seenAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (speciesId != null) 'species_id': speciesId,
+      if (kind != null) 'kind': kind,
+      if (value != null) 'value': value,
+      if (seenAt != null) 'seen_at': seenAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DexSeenCompanion copyWith({
+    Value<String>? speciesId,
+    Value<String>? kind,
+    Value<String>? value,
+    Value<DateTime>? seenAt,
+    Value<int>? rowid,
+  }) {
+    return DexSeenCompanion(
+      speciesId: speciesId ?? this.speciesId,
+      kind: kind ?? this.kind,
+      value: value ?? this.value,
+      seenAt: seenAt ?? this.seenAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (speciesId.present) {
+      map['species_id'] = Variable<String>(speciesId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(value.value);
+    }
+    if (seenAt.present) {
+      map['seen_at'] = Variable<DateTime>(seenAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DexSeenCompanion(')
+          ..write('speciesId: $speciesId, ')
+          ..write('kind: $kind, ')
+          ..write('value: $value, ')
+          ..write('seenAt: $seenAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6784,6 +7096,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $WeeklyGoalsTable weeklyGoals = $WeeklyGoalsTable(this);
   late final $AchievementsTable achievements = $AchievementsTable(this);
+  late final $DexSeenTable dexSeen = $DexSeenTable(this);
   late final Index todosDate = Index(
     'todos_date',
     'CREATE INDEX todos_date ON todos (date)',
@@ -6818,6 +7131,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     footprintHistory,
     weeklyGoals,
     achievements,
+    dexSeen,
     todosDate,
     todoOccurrencesDate,
     pointHistoryDate,
@@ -11312,6 +11626,193 @@ typedef $$AchievementsTableProcessedTableManager =
       Achievement,
       PrefetchHooks Function()
     >;
+typedef $$DexSeenTableCreateCompanionBuilder =
+    DexSeenCompanion Function({
+      required String speciesId,
+      required String kind,
+      required String value,
+      required DateTime seenAt,
+      Value<int> rowid,
+    });
+typedef $$DexSeenTableUpdateCompanionBuilder =
+    DexSeenCompanion Function({
+      Value<String> speciesId,
+      Value<String> kind,
+      Value<String> value,
+      Value<DateTime> seenAt,
+      Value<int> rowid,
+    });
+
+class $$DexSeenTableFilterComposer
+    extends Composer<_$AppDatabase, $DexSeenTable> {
+  $$DexSeenTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get speciesId => $composableBuilder(
+    column: $table.speciesId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get seenAt => $composableBuilder(
+    column: $table.seenAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DexSeenTableOrderingComposer
+    extends Composer<_$AppDatabase, $DexSeenTable> {
+  $$DexSeenTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get speciesId => $composableBuilder(
+    column: $table.speciesId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get seenAt => $composableBuilder(
+    column: $table.seenAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DexSeenTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DexSeenTable> {
+  $$DexSeenTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get speciesId =>
+      $composableBuilder(column: $table.speciesId, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get seenAt =>
+      $composableBuilder(column: $table.seenAt, builder: (column) => column);
+}
+
+class $$DexSeenTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DexSeenTable,
+          DexSeenData,
+          $$DexSeenTableFilterComposer,
+          $$DexSeenTableOrderingComposer,
+          $$DexSeenTableAnnotationComposer,
+          $$DexSeenTableCreateCompanionBuilder,
+          $$DexSeenTableUpdateCompanionBuilder,
+          (
+            DexSeenData,
+            BaseReferences<_$AppDatabase, $DexSeenTable, DexSeenData>,
+          ),
+          DexSeenData,
+          PrefetchHooks Function()
+        > {
+  $$DexSeenTableTableManager(_$AppDatabase db, $DexSeenTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DexSeenTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DexSeenTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DexSeenTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> speciesId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> value = const Value.absent(),
+                Value<DateTime> seenAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DexSeenCompanion(
+                speciesId: speciesId,
+                kind: kind,
+                value: value,
+                seenAt: seenAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String speciesId,
+                required String kind,
+                required String value,
+                required DateTime seenAt,
+                Value<int> rowid = const Value.absent(),
+              }) => DexSeenCompanion.insert(
+                speciesId: speciesId,
+                kind: kind,
+                value: value,
+                seenAt: seenAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DexSeenTable, DexSeenData>(table),
+                  BaseReferences<_$AppDatabase, $DexSeenTable, DexSeenData>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DexSeenTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DexSeenTable,
+      DexSeenData,
+      $$DexSeenTableFilterComposer,
+      $$DexSeenTableOrderingComposer,
+      $$DexSeenTableAnnotationComposer,
+      $$DexSeenTableCreateCompanionBuilder,
+      $$DexSeenTableUpdateCompanionBuilder,
+      (DexSeenData, BaseReferences<_$AppDatabase, $DexSeenTable, DexSeenData>),
+      DexSeenData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -11341,4 +11842,6 @@ class $AppDatabaseManager {
       $$WeeklyGoalsTableTableManager(_db, _db.weeklyGoals);
   $$AchievementsTableTableManager get achievements =>
       $$AchievementsTableTableManager(_db, _db.achievements);
+  $$DexSeenTableTableManager get dexSeen =>
+      $$DexSeenTableTableManager(_db, _db.dexSeen);
 }
