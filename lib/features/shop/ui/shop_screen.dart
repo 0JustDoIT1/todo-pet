@@ -16,10 +16,14 @@ import '../../pet/ui/pet_actions.dart';
 import '../../pet/ui/pet_picker_sheet.dart';
 import '../../pet/ui/pet_providers.dart';
 import '../../pet/ui/pet_sprite.dart';
+import '../../rewards/ui/reward_providers.dart';
+import '../../rewards/ui/reward_widgets.dart';
 import '../../store/ui/point_shop_tab.dart';
 import '../../todo/ui/todo_providers.dart';
 import '../data/item_service.dart';
+import '../domain/pet_wear.dart';
 import '../domain/shop_items.dart';
+import 'card_frame.dart';
 import 'item_preview_screen.dart';
 import 'item_images.dart';
 import 'shop_providers.dart';
@@ -137,6 +141,7 @@ class _PetTab extends ConsumerWidget {
       for (final i in ref.watch(ownedItemsProvider).value ?? const []) i.itemId,
     };
     final adoptable = allSpecies.where((s) => !owned.contains(s.id));
+    final footprints = ref.watch(footprintBalanceProvider).value ?? 0;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
@@ -196,9 +201,91 @@ class _PetTab extends ConsumerWidget {
             ],
           ),
         ],
+        // 액세서리 (PRD 3.27): 포인트로 사는 것. 그림이 들어온 것만 보인다.
+        if (_pointAccessories.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          const MenuTitle('액세서리'),
+          const SizedBox(height: 8),
+          _Grid(
+            children: [
+              for (final a in _pointAccessories)
+                _ItemCard(
+                  image: Image.asset(
+                    a.asset,
+                    width: 64,
+                    height: 64,
+                    filterQuality: FilterQuality.none,
+                  ),
+                  name: a.name,
+                  price: a.price!,
+                  buttonLabel: ownedItems.contains(a.id) ? '보유 중' : '구매',
+                  onBuy: ownedItems.contains(a.id) || balance < a.price!
+                      ? null
+                      : () => runItemAction(context, ref, () async {
+                          await ref
+                              .read(itemServiceProvider)
+                              .buyAccessory(a.id);
+                          return '${a.name} -${a.price}P';
+                        }),
+                ),
+            ],
+          ),
+        ],
+        // 교환소 (PRD 3.25): 할 일로 모은 발자국으로만 바꾼다. 같은 것은 한 번만.
+        const SizedBox(height: 16),
+        const Row(
+          children: [
+            Expanded(child: MenuTitle('교환')),
+            FootprintCount(),
+          ],
+        ),
+        const SizedBox(height: 8),
+        _Grid(
+          children: [
+            for (final e in exchangeItems())
+              _ItemCard(
+                image: switch ((cardFrameById(e.id), accessoryById(e.id))) {
+                  (final f?, _) => CardFramePreview(f.style, size: 72),
+                  (_, final a?) => Image.asset(
+                    a.asset,
+                    width: 64,
+                    height: 64,
+                    filterQuality: FilterQuality.none,
+                  ),
+                  _ => const SizedBox.shrink(),
+                },
+                name: e.name,
+                detail: cardFrameById(e.id) != null ? '내 펫 카드 테두리' : null,
+                price: e.footprints,
+                priceWidget: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 3,
+                  children: [
+                    const FootprintIcon(size: 14),
+                    Text(
+                      '${e.footprints}',
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                  ],
+                ),
+                buttonLabel: ownedItems.contains(e.id) ? '보유 중' : '교환',
+                onBuy: ownedItems.contains(e.id) || footprints < e.footprints
+                    ? null
+                    : () => runItemAction(context, ref, () async {
+                        await ref.read(itemServiceProvider).exchange(e.id);
+                        return '${e.name} 교환 · 발자국 -${e.footprints}';
+                      }),
+              ),
+          ],
+        ),
       ],
     );
   }
+
+  static final _pointAccessories = [
+    for (final a in petAccessories)
+      if (a.price != null && accessoryArtReady.contains(a.id)) a,
+  ];
 
   /// 입양 자세히 보기: 1단계 → 2단계 → 3단계(2·3단계는 실루엣), 가격, 입양 버튼.
   Future<void> _showDetail(
@@ -518,7 +605,11 @@ class _ItemCard extends StatelessWidget {
     this.rarity = ItemRarity.common,
     this.onPreview,
     this.owned,
+    this.priceWidget,
   });
+
+  /// 가격 자리에 보일 것 (교환소는 발자국). 없으면 'N P'.
+  final Widget? priceWidget;
 
   /// 가진 개수 (먹이). 있으면 그림 오른쪽 위에 '×N'.
   final int? owned;
@@ -620,7 +711,7 @@ class _ItemCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 6),
-          Text('$price P', style: textTheme.titleSmall),
+          priceWidget ?? Text('$price P', style: textTheme.titleSmall),
           const SizedBox(height: 6),
           SizedBox(
             width: double.infinity,

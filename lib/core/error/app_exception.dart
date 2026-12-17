@@ -29,6 +29,11 @@ class InsufficientPoints extends AppException {
   const InsufficientPoints() : super('포인트가 부족해요.');
 }
 
+/// 교환소에서 바꾸기에 발자국이 모자람 (PRD 3.25).
+class InsufficientFootprints extends AppException {
+  const InsufficientFootprints() : super('발자국이 부족해요.');
+}
+
 /// 할일 입력에서 문제가 된 칸. 화면이 그 칸에 빨간 테두리와 문구를 보여준다.
 enum TodoField { title, category, date, items, weekdays }
 

@@ -15,6 +15,9 @@ import '../domain/behavior_rules.dart';
 import '../domain/foods.dart';
 import '../domain/pet_rules.dart';
 import '../domain/pet_skins.dart';
+import '../../shop/data/item_service.dart';
+import '../../shop/domain/pet_wear.dart';
+import '../../shop/ui/card_frame.dart';
 import '../../shop/ui/shop_providers.dart';
 import 'pet_providers.dart';
 import 'dex_screen.dart';
@@ -120,6 +123,16 @@ class _PetCardState extends ConsumerState<_PetCard> {
           in ref.watch(ownedItemsProvider).value ?? const <OwnedItem>[])
         i.itemId,
     };
+    // 카드 테두리·액세서리 (PRD 3.25·3.27): 산 것은 모든 펫이 함께 쓰고, 펫마다 따로 고른다.
+    final ownedFrames = [
+      for (final f in cardFrames)
+        if (ownedIds.contains(f.id)) f,
+    ];
+    final ownedAccessories = [
+      for (final a in petAccessories)
+        if (ownedIds.contains(a.id) && accessoryArtReady.contains(a.id)) a,
+    ];
+    final frame = cardFrameById(pet.cardFrameId);
     final ownedSkins = [
       for (final s in skinsFor(pet.speciesId))
         if (ownedIds.contains(s.id)) s,
@@ -140,13 +153,16 @@ class _PetCardState extends ConsumerState<_PetCard> {
       decoration: BoxDecoration(
         color: palette.paper,
         borderRadius: BorderRadius.circular(22),
+        // 고른 테두리가 있으면 그 테두리를 그리고(아래 CustomPaint), 없으면 우정 Lv 2 금빛
         border: Border.all(
-          color: friendLevel >= 2
+          color: frame != null
+              ? Colors.transparent
+              : friendLevel >= 2
               ? palette.coin
               : active
               ? palette.pink.withValues(alpha: 0.45)
               : palette.line,
-          width: friendLevel >= 2 ? 3 : 1.5,
+          width: frame != null || friendLevel >= 2 ? 3 : 1.5,
         ),
         boxShadow: [
           BoxShadow(
@@ -360,6 +376,43 @@ class _PetCardState extends ConsumerState<_PetCard> {
                     ),
                 ],
               ),
+            // 카드 테두리: 기본 + 교환소에서 바꾼 테두리
+            if (ownedFrames.isNotEmpty)
+              _WearRow(
+                icon: Icons.crop_din_rounded,
+                children: [
+                  for (final f in <CardFrame?>[null, ...ownedFrames])
+                    _WearTile(
+                      label: f?.name ?? '기본 테두리',
+                      selected: f?.id == frame?.id,
+                      onTap: () => _setFrame(context, ref, pet, f?.id),
+                      child: f == null
+                          ? Icon(Icons.block_rounded, color: palette.inkSoft)
+                          : CardFramePreview(f.style, size: 36),
+                    ),
+                ],
+              ),
+            // 액세서리: 안 입음 + 가진 것 (그림이 있는 것만)
+            if (ownedAccessories.isNotEmpty)
+              _WearRow(
+                icon: Icons.checkroom_rounded,
+                children: [
+                  for (final a in <PetAccessory?>[null, ...ownedAccessories])
+                    _WearTile(
+                      label: a?.name ?? '안 입음',
+                      selected: a?.id == accessoryById(pet.accessoryId)?.id,
+                      onTap: () => _setAccessory(context, ref, pet, a?.id),
+                      child: a == null
+                          ? Icon(Icons.block_rounded, color: palette.inkSoft)
+                          : Image.asset(
+                              a.asset,
+                              width: 32,
+                              height: 32,
+                              filterQuality: FilterQuality.none,
+                            ),
+                    ),
+                ],
+              ),
             Divider(height: 1, color: palette.line),
             IntrinsicHeight(
               child: Row(
@@ -402,14 +455,20 @@ class _PetCardState extends ConsumerState<_PetCard> {
         ],
       ),
     );
-    if (active) return card;
+    final framed = frame == null
+        ? card
+        : CustomPaint(
+            foregroundPainter: CardFramePainter(frame.style),
+            child: card,
+          );
+    if (active) return framed;
     return Semantics(
       button: true,
       expanded: _open,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => setState(() => _open = !_open),
-        child: card,
+        child: framed,
       ),
     );
   }
@@ -451,6 +510,45 @@ class _PetCardState extends ConsumerState<_PetCard> {
     final messenger = ScaffoldMessenger.of(context);
     try {
       await ref.read(petServiceProvider).wearSkin(pet.id, skinId);
+    } on AppException catch (e) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(e.message)));
+    }
+    ref.invalidate(activePetProvider);
+    ref.invalidate(ownedPetsProvider);
+  }
+
+  Future<void> _setFrame(
+    BuildContext context,
+    WidgetRef ref,
+    Pet pet,
+    String? frameId,
+  ) => _runWear(
+    context,
+    ref,
+    () => ref.read(itemServiceProvider).setCardFrame(pet.id, frameId),
+  );
+
+  Future<void> _setAccessory(
+    BuildContext context,
+    WidgetRef ref,
+    Pet pet,
+    String? accessoryId,
+  ) => _runWear(
+    context,
+    ref,
+    () => ref.read(itemServiceProvider).wearAccessory(pet.id, accessoryId),
+  );
+
+  Future<void> _runWear(
+    BuildContext context,
+    WidgetRef ref,
+    Future<void> Function() action,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await action();
     } on AppException catch (e) {
       messenger
         ..hideCurrentSnackBar()
@@ -702,6 +800,69 @@ class _SkinTile extends StatelessWidget {
               size: 36,
             ),
           ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// 카드 테두리·액세서리 고르는 줄: 아이콘 + 가로로 넘기는 칸.
+class _WearRow extends StatelessWidget {
+  const _WearRow({required this.icon, required this.children});
+
+  final IconData icon;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: 6,
+    children: [
+      Icon(icon, size: 18, color: context.palette.ink),
+      Expanded(
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(spacing: 6, children: children),
+        ),
+      ),
+    ],
+  );
+}
+
+/// 고르는 칸 하나. 고른 것은 분홍 테두리 (색상 칸과 같은 모양).
+class _WearTile extends StatelessWidget {
+  const _WearTile({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    required this.child,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: selected,
+    label: label,
+    excludeSemantics: true,
+    child: Tooltip(
+      message: label,
+      child: Material(
+        color: selected ? context.palette.pinkSoft : context.palette.cream,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(
+            color: selected ? context.palette.pink : context.palette.line,
+            width: selected ? 3 : 1.5,
+          ),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: SizedBox.square(dimension: 44, child: Center(child: child)),
         ),
       ),
     ),

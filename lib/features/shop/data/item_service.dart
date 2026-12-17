@@ -9,6 +9,9 @@ import '../../pet/data/pet_service.dart';
 import '../../pet/domain/pet_skins.dart';
 import '../../points/data/point_service.dart';
 import '../../points/domain/point_reason.dart';
+import '../../rewards/domain/footprint_reason.dart';
+import '../../../core/date/date_key.dart';
+import '../domain/pet_wear.dart';
 import '../domain/shop_items.dart';
 
 /// 배경·소품·프리즈 구매와 장착·배치 (PRD 3.6·3.8).
@@ -74,6 +77,78 @@ class ItemService {
           ),
         );
   });
+
+  /// 액세서리를 포인트로 산다 (PRD 3.27). 교환소 한정은 포인트로 살 수 없다.
+  Future<void> buyAccessory(String accessoryId) => _db.transaction(() async {
+    final acc = accessoryById(accessoryId);
+    final price = acc?.price;
+    if (acc == null || price == null) throw const ItemNotFound();
+    if (await _find(acc.id) != null) throw const ItemAlreadyOwned();
+    await _points.spend(price: price, reason: PointReason.item, itemId: acc.id);
+    await _addOwned(acc.id, ItemKind.accessory);
+  });
+
+  /// 교환소 (PRD 3.25): 발자국으로 한정 액세서리·카드 테두리를 받는다. 같은 것은 한 번만
+  /// (발자국 이력 키 `exchange:<id>`).
+  Future<void> exchange(String itemId) => _db.transaction(() async {
+    final cost = exchangeCost(itemId);
+    if (cost == null) throw const ItemNotFound();
+    if (await _find(itemId) != null) throw const ItemAlreadyOwned();
+    final sum = _db.footprintHistory.amount.sum();
+    final balance =
+        (await (_db.selectOnly(
+          _db.footprintHistory,
+        )..addColumns([sum])).getSingle()).read(sum) ??
+        0;
+    if (balance < cost) throw const InsufficientFootprints();
+    await _db
+        .into(_db.footprintHistory)
+        .insert(
+          FootprintHistoryCompanion.insert(
+            amount: -cost,
+            reason: FootprintReason.exchange,
+            refKey: 'exchange:$itemId',
+            date: dateKey(_now()),
+            createdAt: _now(),
+          ),
+        );
+    await _addOwned(
+      itemId,
+      cardFrameById(itemId) != null ? ItemKind.frame : ItemKind.accessory,
+    );
+  });
+
+  /// 펫에게 액세서리를 입힌다. null이면 벗긴다. 산 것은 모든 펫이 같이 쓴다 (PRD 3.27).
+  Future<void> wearAccessory(int petId, String? accessoryId) async {
+    if (accessoryId != null) {
+      final owned = await _find(accessoryId);
+      if (owned == null || owned.kind != ItemKind.accessory) {
+        throw const ItemNotOwned();
+      }
+    }
+    await (_db.update(_db.pets)..where((p) => p.id.equals(petId))).write(
+      PetsCompanion(accessoryId: Value(accessoryId)),
+    );
+  }
+
+  /// 펫 카드 테두리를 고른다. null이면 기본 (PRD 3.25).
+  Future<void> setCardFrame(int petId, String? frameId) async {
+    if (frameId != null) {
+      final owned = await _find(frameId);
+      if (owned == null || owned.kind != ItemKind.frame) {
+        throw const ItemNotOwned();
+      }
+    }
+    await (_db.update(_db.pets)..where((p) => p.id.equals(petId))).write(
+      PetsCompanion(cardFrameId: Value(frameId)),
+    );
+  }
+
+  Future<void> _addOwned(String id, ItemKind kind) => _db
+      .into(_db.ownedItems)
+      .insert(
+        OwnedItemsCompanion.insert(itemId: id, kind: kind, acquiredAt: _now()),
+      );
 
   /// 배경 장착. [itemId]가 null이거나 기본 방이면 기본 방으로 되돌린다.
   /// 활성 펫이 이 방을 좋아하는 걸 이번에 알게 됐으면 펫 이름을 돌려준다 (PRD 3.12).

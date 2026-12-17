@@ -1,5 +1,6 @@
 /// 상점 아이템 종류 (PRD 3.8). DB `owned_items.kind`에 문자열로 저장한다.
-enum ItemKind { background, prop, skin }
+/// 액세서리·카드 테두리는 Phase 5-4 (PRD 3.25·3.27).
+enum ItemKind { background, prop, skin, accessory, frame }
 
 /// 아이템 등급 (PRD 3.8, Phase 3). 모양과 가격만 다르고 효과는 같다.
 enum ItemRarity { common, rare, epic }

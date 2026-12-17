@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/error/app_exception.dart';
 import '../../pet/ui/pet_providers.dart';
+import '../../rewards/ui/reward_providers.dart';
 import '../../todo/ui/todo_providers.dart';
 import '../data/item_service.dart';
 
@@ -39,6 +40,7 @@ Future<void> runItemAction(
   ref.invalidate(equippedBackgroundProvider);
   ref.invalidate(freezeCountProvider);
   ref.invalidate(balanceProvider);
+  ref.invalidate(footprintBalanceProvider);
   // 배경을 바꾸면 기분 감소·취향 발견이 바뀐다 (PRD 3.12).
   ref.invalidate(activePetProvider);
   ref.invalidate(ownedPetsProvider);
