@@ -134,6 +134,9 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
   bool _blinking = false;
   bool _cheering = false;
   Timer? _cheerTimer;
+
+  /// 먹이를 받아 먹는 중(먹기 칸). 끝나면 잠깐 기쁨 칸.
+  bool _eating = false;
   Size _area = Size.zero;
 
   /// 펫 칸 위의 감정 아이콘 자리.
@@ -193,6 +196,11 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
         _startMove(PetMove.shyShiver, null);
         return;
       }
+      // 먹이를 받으면 먼저 먹기 칸을 보여 주고 기뻐한다.
+      if (old.fullSignal != widget.fullSignal) {
+        _eat();
+        return;
+      }
       _jump.forward(from: 0);
       // 친한 친구부터는 가끔 빙글 돈다.
       if (widget.bondLevel >= 1 && _random.nextDouble() < _bondSpinChance) {
@@ -231,6 +239,24 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     setState(() => _cheering = true);
     _cheerTimer = Timer(d, () {
       if (mounted) setState(() => _cheering = false);
+    });
+  }
+
+  /// 먹이 반응: 먹기 칸 [_eatMs] → 기쁨 칸 + 콩 뛰기.
+  static const _eatMs = 1400;
+
+  void _eat() {
+    _cheerTimer?.cancel();
+    setState(() {
+      _cheering = false;
+      _eating = true;
+    });
+    _pauseUntil = _last + const Duration(milliseconds: _eatMs + 900);
+    _cheerTimer = Timer(const Duration(milliseconds: _eatMs), () {
+      if (!mounted) return;
+      setState(() => _eating = false);
+      _jump.forward(from: 0);
+      _cheer(const Duration(milliseconds: 700));
     });
   }
 
@@ -583,6 +609,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
           return SpriteCell.neutral;
       }
     }
+    if (_eating) return SpriteCell.eat;
     if (_cheering) return SpriteCell.happy;
     if (_playing != null && !_walking) {
       return switch (_playing!) {

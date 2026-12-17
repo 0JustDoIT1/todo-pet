@@ -5,7 +5,7 @@
 - range: 털 hue 범위 안 픽셀을 원본 진한털~밝은털 사이 위치(채도로 판단)로 새 진한털~밝은털에
   옮기고 밝기 비율을 유지한다 (고양이·강아지·햄스터). 고양이·강아지는 털 hue 아래쪽의 진하고 채도 높은 픽셀(줄무늬·그늘)도 같이 바꾼다.
 - gray: 채도 낮고 밝은 흰 털을 밝기 위치로 새 색에 옮긴다 (토끼).
-- hue: 등 깃털 hue 범위 픽셀의 색조를 새 색으로 바꾸고 원본 대비 채도·밝기 비율을 유지한다 (펭귄).
+- hue: 털(깃털) hue 범위 픽셀의 색조를 새 색으로 바꾸고 원본 대비 채도·밝기 비율을 유지한다 (펭귄·여우·병아리·곰).
   새 색이 어두우면 그늘이 외곽선과 섞이지 않게 밝기 비율을 0.7제곱으로 덜 어둡게 한다.
 
 모션 시트 stage<N>_moves.png가 있으면 stage<N>_moves_<색>.png도 같이 만든다.
@@ -19,11 +19,14 @@ import sys
 from PIL import Image
 
 SRC = {
-    'cat': dict(mode='range', hue=(21, 48), stripe=True, main='#fca449', light='#fcddbb'),
-    'dog': dict(mode='range', hue=(18, 40), stripe=True, main='#e99d68', light='#fbd0b1'),
-    'rabbit': dict(mode='gray', main='#dbc9d2', light='#fdf5f3'),
-    'hamster': dict(mode='range', hue=(20, 40), main='#fcb974', light='#fdddc1'),
-    'penguin': dict(mode='hue', hue=(215, 300), main='#8a8fd0'),
+    'cat': dict(mode='range', hue=(21, 48), stripe=True, main='#fca45a', light='#fdd9b9'),
+    'dog': dict(mode='range', hue=(18, 40), stripe=True, main='#fbb379', light='#fcdebc'),
+    'rabbit': dict(mode='gray', main='#d8bac2', light='#fce9e5'),
+    'hamster': dict(mode='range', hue=(20, 40), main='#faac52', light='#fddab0'),
+    'penguin': dict(mode='hue', hue=(215, 300), main='#8780b6'),
+    'fox': dict(mode='hue', hue=(8, 28), main='#f1753f'),
+    'chick': dict(mode='hue', hue=(36, 56), main='#fdd158'),
+    'bear': dict(mode='hue', hue=(8, 27), main='#c86f43'),
 }
 # (variant, 새 진한털, 새 밝은털). hue 방식은 새 색 하나.
 SKINS = {
@@ -32,6 +35,9 @@ SKINS = {
     'rabbit': [('gray', '#9d99a8', '#d6d3dd'), ('brown', '#b98a66', '#ecd2b8'), ('black', '#57515e', '#857d8c')],
     'hamster': [('gray', '#aaa4b0', '#efebf1'), ('choco', '#a26b4c', '#e6c7ab'), ('white', '#ebe2d8', '#fffbf5')],
     'penguin': [('black', '#5a5c70', None), ('sky', '#7cc1ea', None), ('pink', '#f2a5bf', None)],
+    'fox': [('white', '#ece6e0', None), ('silver', '#a7abb8', None), ('choco', '#9a5f44', None)],
+    'chick': [('white', '#f4efe6', None), ('brown', '#c08a5a', None), ('gray', '#b3adb5', None)],
+    'bear': [('black', '#4f4650', None), ('white', '#ece6df', None), ('honey', '#e8a94a', None)],
 }
 
 
