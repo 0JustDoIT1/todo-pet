@@ -15,6 +15,7 @@ import '../../../core/ui/point_pill.dart';
 import '../../../core/text/josa.dart';
 import '../../account/data/cloud_backup_service.dart';
 import '../../account/ui/account_section.dart';
+import '../../pet/data/dex_service.dart';
 import '../../pet/data/pet_service.dart';
 import '../../pet/domain/behavior_rules.dart';
 import '../../pet/domain/pet_rules.dart';
@@ -166,6 +167,7 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
         _maybeAskLogin();
         // 처음 쓴 날을 채운 뒤 주간 목표·미션·업적을 확인한다 (PRD 3.23~3.25).
         ref.read(rewardCheckProvider.notifier).check();
+        unawaited(_adaptRhythm());
       }
     }, fireImmediately: true);
     // 새로 받은 보상은 홈에 있을 때 알려 준다.
@@ -313,6 +315,18 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
       stage: result.view.pet.stage,
     );
     unawaited(ref.read(rewardCheckProvider.notifier).check());
+  }
+
+  /// 생활 리듬 맞추기 (PRD 3.26): 함께하는 펫의 시간대가 바뀌었으면 알려 준다.
+  Future<void> _adaptRhythm() async {
+    final changed = await ref.read(petServiceProvider).adaptRhythm();
+    if (changed == null || !mounted) return;
+    ref.invalidate(activePetProvider);
+    ref.invalidate(ownedPetsProvider);
+    _toast(
+      '${Josa.subject(changed.petName)} '
+      '${RhythmRules.typeLabel(changed.lifeTime)}이 됐어요!',
+    );
   }
 
   /// 새로 받은 주간 목표·미션·업적·우정 레벨 발자국을 알려 준다 (PRD 3.23~3.25).
@@ -675,6 +689,18 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
                     DayPhaseRules.at(ref.read(nowProvider)()) == DayPhase.night,
                 fullSignal: _full,
                 celebrateSignal: _celebrate,
+                inLifeTime:
+                    LifeTimeRules.at(ref.read(nowProvider)().hour) ==
+                    LifeTimeRules.of(
+                      speciesId: view.pet.speciesId,
+                      stored: view.pet.lifeTime,
+                    ),
+                // 본 모션을 도감에 남긴다 (PRD 3.26)
+                onMove: (move) => unawaited(
+                  ref
+                      .read(dexServiceProvider)
+                      .recordMove(view.pet.speciesId, move),
+                ),
                 jumpSignal: _jump,
                 emote: _emote,
                 emoteSignal: _emoteSignal,

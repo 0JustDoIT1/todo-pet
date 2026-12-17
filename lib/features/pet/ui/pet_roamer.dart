@@ -43,7 +43,15 @@ class PetRoamer extends StatefulWidget {
     this.isNight = false,
     this.fullSignal = 0,
     this.celebrateSignal = 0,
+    this.inLifeTime = false,
+    this.onMove,
   });
+
+  /// 지금이 펫의 생활 시간대인지 (PRD 3.26). 그때는 멈춰 있을 때 가끔 고유 모션 + 반짝임.
+  final bool inLifeTime;
+
+  /// 모션을 시작할 때마다 알린다 (도감 기록, PRD 3.26).
+  final ValueChanged<PetMove>? onMove;
 
   final Personality? personality;
 
@@ -228,6 +236,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
 
   void _startMove(PetMove move, BehaviorMood? mood) {
     setState(() => _move = move);
+    widget.onMove?.call(move);
     _moveCtl
       ..duration = Duration(milliseconds: BehaviorRules.durationMs(move))
       ..forward(from: 0);
@@ -354,8 +363,18 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
         _startMove(next.$1, next.$2);
         return;
       }
-      // 우정 Lv 8부터 계열 고유 모션이 더 자주 나온다 (PRD 3.7).
       final special = BehaviorRules.specialMoves[widget.speciesId];
+      // 펫의 생활 시간대에는 가끔 고유 모션 + 반짝임 (PRD 3.26, 분위기만).
+      if (special != null &&
+          widget.inLifeTime &&
+          PropPlayRules.canPlay(widget.expression) &&
+          _random.nextDouble() < BehaviorRules.lifeTimeChance) {
+        _startMove(special, null);
+        final have = PetExpressionRules.available(widget.stage);
+        _popOwnEmote(have.contains(Emote.sparkle) ? Emote.sparkle : Emote.note);
+        return;
+      }
+      // 우정 Lv 8부터 계열 고유 모션이 더 자주 나온다 (PRD 3.7).
       if (special != null &&
           widget.friendshipLevel >= BehaviorRules.friendSpecialLevel &&
           PropPlayRules.canPlay(widget.expression) &&
@@ -434,13 +453,21 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     if (action == null) return false;
     _playing = action;
     _playUntil =
-        elapsed + Duration(milliseconds: PropPlayRules.durationMs(action));
+        elapsed +
+        Duration(
+          milliseconds: PropPlayRules.durationFor(widget.speciesId, action),
+        );
     _nextBeat = elapsed + const Duration(milliseconds: 600);
     // 소품 쪽을 본다.
     final propCenter = _propRect(spot).center.dx;
     final petCenter = _pos.dx * _area.width + _motion.size / 2;
     _facingLeft = propCenter < petCenter;
-    _popOwnEmote(PropPlayRules.emoteFor(action, widget.stage));
+    // 좋아하는 놀이는 하트로 시작한다 (PRD 3.26).
+    _popOwnEmote(
+      PropPlayRules.isFavorite(widget.speciesId, action)
+          ? Emote.heart
+          : PropPlayRules.emoteFor(action, widget.stage),
+    );
     return true;
   }
 

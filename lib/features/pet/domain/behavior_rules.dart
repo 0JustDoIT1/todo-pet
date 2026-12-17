@@ -68,6 +68,12 @@ enum PetMove {
   waddle('뒤뚱 춤'),
   spin('빙글'),
 
+  // 새 펫 고유 모션 (Phase 4 F26, docs/ART_PROMPTS.md 14장)
+  pounce('덮치기'),
+  peck('콕콕 쪼기'),
+  rock('흔들흔들'),
+  shyCurl('몸 말기'),
+
   /// 수줍은 펫이 탭받았을 때
   shyShiver('부끄러워 떨기');
 
@@ -141,6 +147,34 @@ abstract final class BehaviorRules {
       BehaviorMood.full: [PetMove.bellyPat, PetMove.waddle],
       BehaviorMood.celebrate: [PetMove.flapJump, PetMove.spin],
     },
+    'fox': {
+      BehaviorMood.excited: [PetMove.pounce, PetMove.zoomies],
+      BehaviorMood.calm: [PetMove.lookAround, PetMove.groom],
+      BehaviorMood.sleepy: [PetMove.doze, PetMove.curl],
+      BehaviorMood.full: [PetMove.sway, PetMove.bellyPat],
+      BehaviorMood.celebrate: [PetMove.backflip, PetMove.tailChase3],
+    },
+    'chick': {
+      BehaviorMood.excited: [PetMove.flap, PetMove.hops],
+      BehaviorMood.calm: [PetMove.peck, PetMove.lookAround],
+      BehaviorMood.sleepy: [PetMove.doze, PetMove.standDoze],
+      BehaviorMood.full: [PetMove.bellyPat, PetMove.peck],
+      BehaviorMood.celebrate: [PetMove.flapJump, PetMove.highJump3],
+    },
+    'bear': {
+      BehaviorMood.excited: [PetMove.rock, PetMove.roll],
+      BehaviorMood.calm: [PetMove.lookAround, PetMove.sway],
+      BehaviorMood.sleepy: [PetMove.doze, PetMove.curl],
+      BehaviorMood.full: [PetMove.bellyPat, PetMove.rock],
+      BehaviorMood.celebrate: [PetMove.highJump, PetMove.spin],
+    },
+    'hedgehog': {
+      BehaviorMood.excited: [PetMove.hops, PetMove.roll],
+      BehaviorMood.calm: [PetMove.noseTwitch, PetMove.lookAround],
+      BehaviorMood.sleepy: [PetMove.doze, PetMove.shyCurl],
+      BehaviorMood.full: [PetMove.bellyPat, PetMove.sway],
+      BehaviorMood.celebrate: [PetMove.roll, PetMove.highJump],
+    },
   };
 
   /// 계열마다 모션 시트 고유 칸을 쓰는 모션 (docs/ART_PROMPTS.md 12장).
@@ -150,6 +184,10 @@ abstract final class BehaviorRules {
     'rabbit': PetMove.noseTwitch,
     'hamster': PetMove.cheekPuff,
     'penguin': PetMove.bellySlide,
+    'fox': PetMove.pounce,
+    'chick': PetMove.peck,
+    'bear': PetMove.rock,
+    'hedgehog': PetMove.shyCurl,
   };
 
   /// [speciesId] 펫이 [move]의 [t] 순간 보여줄 칸. 고유 칸은 그 계열의 고유 모션일 때만 쓰고,
@@ -159,7 +197,11 @@ abstract final class BehaviorRules {
     if (face != MoveFace.special || specialMoves[speciesId] == move) {
       return face;
     }
-    return move == PetMove.noseTwitch ? MoveFace.neutral : MoveFace.happy;
+    return switch (move) {
+      PetMove.noseTwitch || PetMove.peck || PetMove.pounce => MoveFace.neutral,
+      PetMove.shyCurl => MoveFace.blink,
+      _ => MoveFace.happy,
+    };
   }
 
   /// 모션 시트가 없을 때 쓸 기본 시트 칸.
@@ -222,6 +264,9 @@ abstract final class BehaviorRules {
   /// 우정 Lv 8 이상 (PRD 3.7): 멈출 때 계열 고유 모션이 이 확률로 더 나온다. 초기값.
   static const friendSpecialChance = 0.10;
   static const friendSpecialLevel = 8;
+
+  /// 생활 시간대에 멈출 때 고유 모션이 나오는 확률 (PRD 3.26). 초기값.
+  static const lifeTimeChance = 0.15;
 
   /// 느긋한 펫이 낮에도 멈출 때 조는 확률.
   static const calmDayDozeChance = 0.10;
@@ -292,6 +337,10 @@ abstract final class BehaviorRules {
     PetMove.waddle => 1800,
     PetMove.spin => 900,
     PetMove.shyShiver => 900,
+    PetMove.pounce => 1200,
+    PetMove.peck => 1400,
+    PetMove.rock => 1800,
+    PetMove.shyCurl => 2400,
   };
 
   /// [move]의 [t](0~1) 순간 자세. t가 0과 1일 때는 원래 자세로 돌아온다.
@@ -421,6 +470,26 @@ abstract final class BehaviorRules {
         dx: 0.03 * math.sin(2 * pi * 10 * t),
         scaleY: 1 - 0.05 * env,
         face: MoveFace.blink,
+      ),
+      // 웅크렸다가 앞으로 폴짝 덮친다
+      PetMove.pounce => MovePose(
+        dx: t < 0.35 ? 0 : 0.5 * math.sin(pi * (t - 0.35) / 0.65),
+        dy: t < 0.35 ? 0 : jump((t - 0.35) / 0.65, 0.35),
+        scaleY: t < 0.35 ? 1 - 0.08 * math.sin(pi * t / 0.35) : 1,
+        face: t > 0.4 && t < 0.9 ? MoveFace.special : MoveFace.neutral,
+      ),
+      PetMove.peck => MovePose(
+        angle: 0.18 * math.max(0.0, math.sin(2 * pi * 4 * t)),
+        dy: 0.03 * math.max(0.0, math.sin(2 * pi * 4 * t)),
+        face: t > 0.1 && t < 0.9 ? MoveFace.special : MoveFace.neutral,
+      ),
+      PetMove.rock => MovePose(
+        angle: 0.14 * math.sin(2 * pi * 2 * t) * hold,
+        face: t > 0.1 && t < 0.9 ? MoveFace.special : MoveFace.happy,
+      ),
+      PetMove.shyCurl => MovePose(
+        scaleY: 1 - 0.06 * hold,
+        face: t > 0.1 && t < 0.9 ? MoveFace.special : MoveFace.blink,
       ),
     };
   }

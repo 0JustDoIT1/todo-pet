@@ -38,10 +38,10 @@ void main() {
   });
 
   group('업적', () {
-    test('24개, 키가 겹치지 않고 칭호도 겹치지 않는다', () {
-      expect(AchievementRules.all, hasLength(24));
-      expect({for (final a in AchievementRules.all) a.key}, hasLength(24));
-      expect({for (final a in AchievementRules.all) a.title}, hasLength(24));
+    test('26개, 키가 겹치지 않고 칭호도 겹치지 않는다', () {
+      expect(AchievementRules.all, hasLength(26));
+      expect({for (final a in AchievementRules.all) a.key}, hasLength(26));
+      expect({for (final a in AchievementRules.all) a.title}, hasLength(26));
       expect(AchievementRules.byKey('ach:done_100')!.footprints, 2);
       expect(AchievementRules.byKey('ach:nope'), isNull);
     });

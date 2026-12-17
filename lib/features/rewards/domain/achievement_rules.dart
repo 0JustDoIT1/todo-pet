@@ -6,7 +6,8 @@ enum AchievementGroup {
   streak('출석 스트릭'),
   category('카테고리'),
   weekly('주간 목표'),
-  bond('단짝');
+  bond('단짝'),
+  dex('도감');
 
   const AchievementGroup(this.label);
   final String label;
@@ -51,6 +52,7 @@ class AchievementStats {
     required this.categoryCompleted,
     required this.weeklyStreak,
     required this.bondedPets,
+    this.dexPercent = 0,
   });
 
   final int totalCompleted;
@@ -64,6 +66,9 @@ class AchievementStats {
 
   /// 애정도 500(단짝) 이상인 펫 수.
   final int bondedPets;
+
+  /// 도감 채운 비율 (0~100, Phase 5-3).
+  final int dexPercent;
 }
 
 /// 업적 목록·보상·칭호 (docs/decisions.md '업적·발자국'). 수치는 초기값.
@@ -149,6 +154,18 @@ abstract final class AchievementRules {
         title: title,
         label: '단짝 펫 $goal마리',
       ),
+    for (final (goal, fp, title) in const [
+      (50, 3, '도감 수집가'),
+      (100, 5, '도감 완성'),
+    ])
+      AchievementDef(
+        id: 'dex_$goal',
+        group: AchievementGroup.dex,
+        goal: goal,
+        footprints: fp,
+        title: title,
+        label: '도감 $goal% 채우기',
+      ),
   ];
 
   /// 업적 키(`ach:…`)로 찾는다.
@@ -167,6 +184,7 @@ abstract final class AchievementRules {
         AchievementGroup.category => s.categoryCompleted[a.categoryId] ?? 0,
         AchievementGroup.weekly => s.weeklyStreak,
         AchievementGroup.bond => s.bondedPets,
+        AchievementGroup.dex => s.dexPercent,
       };
 
   /// 아직 달성하지 않았고 이번에 기준을 넘은 업적.

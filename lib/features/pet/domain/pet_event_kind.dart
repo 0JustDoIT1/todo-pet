@@ -27,4 +27,7 @@ enum PetEventKind {
   /// 오늘 할 일을 모두 끝내 축하 모션을 보냄 (Phase 4, PRD 3.18). value 없음.
   /// 하루 한 번만 보내려고 남긴다(앱을 다시 켜도). 일기 문장에는 쓰지 않는다.
   celebrated,
+
+  /// 생활 리듬에 맞춰 생활 시간대가 바뀜 (Phase 5, PRD 3.26). value = LifeTime 이름
+  lifeTimeChanged,
 }

@@ -17,6 +17,7 @@ import '../domain/pet_rules.dart';
 import '../domain/pet_skins.dart';
 import '../../shop/ui/shop_providers.dart';
 import 'pet_providers.dart';
+import 'dex_screen.dart';
 import 'diary_screen.dart';
 import '../../home/ui/room_background.dart';
 import '../../todo/domain/categories.dart';
@@ -41,7 +42,19 @@ class MyPetsScreen extends ConsumerWidget {
       ...pets.where((p) => p.id != activeId),
     ];
     return Scaffold(
-      appBar: AppBar(title: const Text('내 펫')),
+      appBar: AppBar(
+        title: const Text('내 펫'),
+        actions: [
+          // 도감 (PRD 3.26)
+          TextButton.icon(
+            icon: const Icon(Icons.menu_book_rounded),
+            label: const Text('도감'),
+            onPressed: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute<void>(builder: (_) => const DexScreen())),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [

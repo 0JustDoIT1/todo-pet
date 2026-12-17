@@ -12,6 +12,8 @@ class DiaryDayInput {
     this.foundFoodName,
     this.foundRoomName,
     this.foundCategoryName,
+    this.rhythmTypeName,
+    this.lifeTimeName,
     this.attendanceStreak,
     this.completed = 0,
     this.bestFoodName,
@@ -40,6 +42,12 @@ class DiaryDayInput {
   /// 이날 알게 된 좋아하는 할일 카테고리 이름 (Phase 4).
   final String? foundCategoryName;
 
+  /// 이날 생활 리듬에 맞춰 바뀐 시간대 이름 (예: '아침형', Phase 5).
+  final String? rhythmTypeName;
+
+  /// 이날 펫의 생활 시간대에 할 일을 많이(3개 이상) 끝냈으면 그 시간대 이름 (예: '아침').
+  final String? lifeTimeName;
+
   /// 이날 기준 출석 스트릭 (완료한 날만). 기념일(3·7·30)일 때만 문장이 된다.
   final int? attendanceStreak;
 
@@ -60,8 +68,10 @@ enum DiaryKind {
   foundFood,
   foundRoom,
   foundCategory,
+  rhythm,
   streak,
   completed,
+  lifeTime,
   ate,
 }
 
@@ -83,7 +93,10 @@ class DiaryDay {
 
   /// 특별한 일(입양·성장·단짝·취향 발견·스트릭 기념)이 있던 날. 화면에서 펫 도장을 기쁜 얼굴로 찍는다.
   bool get special => entries.any(
-    (e) => e.kind != DiaryKind.ate && e.kind != DiaryKind.completed,
+    (e) =>
+        e.kind != DiaryKind.ate &&
+        e.kind != DiaryKind.completed &&
+        e.kind != DiaryKind.lifeTime,
   );
 }
 
@@ -94,6 +107,9 @@ abstract final class DiaryRules {
 
   /// 출석 스트릭 기념일.
   static const streakMilestones = {3, 7, 30};
+
+  /// 생활 시간대 문장을 쓰는 그 시간대 완료 수.
+  static const lifeTimeLineCount = 3;
 
   /// 하루치 문장. 특별한 일(입양·성장·단짝·취향 발견·스트릭 기념) → 완료 → 먹이 순으로
   /// [maxLines]개까지. 쓸 것이 없으면 빈 목록.
@@ -111,6 +127,8 @@ abstract final class DiaryRules {
     final foundRoom = d.foundRoomName;
     final foundCategory = d.foundCategoryName;
     final bestFood = d.bestFoodName;
+    final rhythm = d.rhythmTypeName;
+    final lifeTime = d.lifeTimeName;
     final lines = <DiaryLine>[
       if (d.adopted) DiaryLine(DiaryKind.adopted, '오늘부터 함께하게 됐어! 앞으로 잘 부탁해.'),
       if (grewTo != null) DiaryLine(DiaryKind.grew, '오늘 $grewTo단계로 쑥 자랐어!'),
@@ -133,6 +151,8 @@ abstract final class DiaryRules {
         DiaryLine(DiaryKind.foundRoom, '$foundRoom에 있으면 기분이 정말 좋아!'),
       if (foundCategory != null)
         DiaryLine(DiaryKind.foundCategory, '$foundCategory 할 일을 같이 하면 제일 신나!'),
+      if (rhythm != null)
+        DiaryLine(DiaryKind.rhythm, '요즘 같이 지내다 보니 나도 $rhythm이 됐어!'),
       if (streak != null && streakMilestones.contains(streak))
         DiaryLine(DiaryKind.streak, '벌써 $streak일 연속으로 함께 해냈어!'),
       if (d.completed >= 5)
@@ -142,6 +162,8 @@ abstract final class DiaryRules {
         )
       else if (d.completed > 0)
         DiaryLine(DiaryKind.completed, '오늘 할 일 ${d.completed}개를 같이 끝냈어!'),
+      if (lifeTime != null)
+        DiaryLine(DiaryKind.lifeTime, '오늘 $lifeTime에 같이 할 일을 많이 했어!'),
       if (bestFood != null)
         DiaryLine(
           DiaryKind.ate,

@@ -13,7 +13,9 @@ import '../../points/domain/point_reason.dart';
 import '../../shop/domain/shop_items.dart';
 import '../../todo/domain/categories.dart';
 import '../domain/behavior_rules.dart';
+import '../../todo/domain/todo_enums.dart';
 import '../domain/foods.dart';
+import '../domain/life_time_rules.dart';
 import '../domain/pet_event_kind.dart';
 import '../domain/pet_rules.dart';
 import '../domain/pet_skins.dart';
@@ -349,6 +351,61 @@ class PetService {
     await _event(id, PetEventKind.celebrated);
     return true;
   });
+
+  /// 생활 리듬 맞추기 (PRD 3.26). 이번 주 월요일 전 14일 동안 할 일을 가장 많이 끝낸
+  /// 시간대로 함께하는 펫의 생활 시간대를 바꾸고 펫 이벤트를 남긴다. 일주일에 한 번까지.
+  /// 바뀌었으면 펫 이름과 새 시간대, 아니면 null.
+  Future<({String petName, LifeTime lifeTime})?> adaptRhythm() =>
+      _db.transaction(() async {
+        final id = (await _profile()).activePetId;
+        if (id == null) return null;
+        final pet = await _getPet(id);
+        final now = _now();
+        if (!RhythmRules.canChange(
+          changedOn: pet.lifeTimeChangedOn,
+          today: now,
+        )) {
+          return null;
+        }
+        // 어느 요일에 열어도 이번 주 월요일 기준(그 전 14일)으로 본다.
+        final monday = DateTime(
+          now.year,
+          now.month,
+          now.day - (now.weekday - DateTime.monday),
+        );
+        final from = DateTime(
+          monday.year,
+          monday.month,
+          monday.day - RhythmRules.lookbackDays,
+        );
+        final done =
+            await (_db.select(_db.todoOccurrences)..where(
+                  (o) =>
+                      o.status.equalsValue(OccurrenceStatus.completed) &
+                      o.completedAt.isBiggerOrEqualValue(from) &
+                      o.completedAt.isSmallerThanValue(monday),
+                ))
+                .get();
+        final next = RhythmRules.adapt(
+          completedHours: [
+            for (final o in done)
+              if (o.completedAt case final at?) at.hour,
+          ],
+          current: LifeTimeRules.of(
+            speciesId: pet.speciesId,
+            stored: pet.lifeTime,
+          ),
+        );
+        if (next == null) return null;
+        await (_db.update(_db.pets)..where((p) => p.id.equals(pet.id))).write(
+          PetsCompanion(
+            lifeTime: Value(next.name),
+            lifeTimeChangedOn: Value(dateKey(now)),
+          ),
+        );
+        await _event(pet.id, PetEventKind.lifeTimeChanged, next.name);
+        return (petName: pet.name, lifeTime: next);
+      });
 
   /// 활성 펫의 지금 수치를 저장한다. 배경을 바꾸기 직전에 불러, 바꾸기 전까지의
   /// 기분 감소를 그때 배경 기준으로 확정한다 (PRD 3.12).

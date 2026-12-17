@@ -212,12 +212,12 @@ class _DayCard extends StatelessWidget {
 
   static Emote _emoteFor(DiaryKind kind) => switch (kind) {
     DiaryKind.adopted => Emote.bigHeart,
-    DiaryKind.grew || DiaryKind.streak => Emote.sparkle,
+    DiaryKind.grew || DiaryKind.streak || DiaryKind.rhythm => Emote.sparkle,
     DiaryKind.bond => Emote.heart,
     DiaryKind.foundFood ||
     DiaryKind.foundRoom ||
     DiaryKind.foundCategory => Emote.exclaim,
-    DiaryKind.completed => Emote.note,
+    DiaryKind.completed || DiaryKind.lifeTime => Emote.note,
     DiaryKind.ate => Emote.food,
   };
 

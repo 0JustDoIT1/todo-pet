@@ -16,6 +16,10 @@ abstract final class Josa {
   static String object(String word) =>
       '$word${hasFinalConsonant(word) ? '을' : '를'}';
 
+  /// '이/가': 콩이, 냥이가.
+  static String subject(String word) =>
+      '$word${hasFinalConsonant(word) ? '이' : '가'}';
+
   /// '과/와': 콩과, 냥이와.
   static String and(String word) =>
       '$word${hasFinalConsonant(word) ? '과' : '와'}';

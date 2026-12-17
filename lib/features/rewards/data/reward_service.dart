@@ -5,6 +5,7 @@ import '../../../core/date/date_key.dart';
 import '../../../core/date/now_provider.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/db/database_provider.dart';
+import '../../pet/data/dex_service.dart';
 import '../../pet/domain/pet_event_kind.dart';
 import '../../pet/domain/pet_rules.dart';
 import '../../todo/domain/streak_rules.dart';
@@ -442,6 +443,7 @@ class RewardService {
         WeeklyGoalRules.weekStart(_today),
       ),
       bondedPets: pets.where((p) => p.exp >= PetRules.bestieAffection).length,
+      dexPercent: await DexService(_db, _now).percent(),
     );
   }
 }

@@ -12,6 +12,7 @@ import '../../todo/domain/streak_rules.dart';
 import '../../todo/domain/todo_enums.dart';
 import '../domain/diary_rules.dart';
 import '../domain/foods.dart';
+import '../domain/life_time_rules.dart';
 import '../domain/pet_event_kind.dart';
 
 /// 펫 일기장 (PRD 3.13). 저장하지 않고 열 때마다 기록으로 만든다.
@@ -43,6 +44,7 @@ class DiaryService {
       innerJoin(_db.todos, _db.todos.id.equalsExp(_db.todoOccurrences.todoId)),
     ])).get();
     final completed = <String, int>{};
+    final completedHours = <String, List<int>>{};
     final habitRecords = <DayRecord>[];
     final habitDoneDates = <String>{};
     for (final r in rows) {
@@ -51,6 +53,9 @@ class DiaryService {
       if (isHabit) habitRecords.add((date: o.date, status: o.status));
       if (o.status != OccurrenceStatus.completed || !inRange(o.date)) continue;
       completed[o.date] = (completed[o.date] ?? 0) + 1;
+      if (o.completedAt case final at?) {
+        (completedHours[o.date] ??= []).add(at.hour);
+      }
       if (isHabit) habitDoneDates.add(o.date);
     }
     final frozen = {
@@ -71,6 +76,11 @@ class DiaryService {
           date: date,
           events: byDate[date] ?? const [],
           completed: completed[date] ?? 0,
+          lifeTimeCount: _countIn(
+            completedHours[date] ?? const [],
+            _lifeTimeOn(date, events, pet),
+          ),
+          lifeTime: _lifeTimeOn(date, events, pet),
           streak: habitDoneDates.contains(date)
               ? StreakRules.attendanceStreak(
                   habitRecords,
@@ -87,6 +97,8 @@ class DiaryService {
     required String date,
     required List<PetEvent> events,
     required int completed,
+    required int lifeTimeCount,
+    required LifeTime lifeTime,
     required int? streak,
     required int stage,
   }) {
@@ -108,6 +120,9 @@ class DiaryService {
     final category = categoryById(
       of(PetEventKind.foundCategory).firstOrNull?.value,
     );
+    final rhythm = LifeTime.byId(
+      of(PetEventKind.lifeTimeChanged).lastOrNull?.value,
+    );
 
     return DiaryDayInput(
       date: date,
@@ -118,12 +133,30 @@ class DiaryService {
       foundFoodName: foodName(of(PetEventKind.foundFood).firstOrNull?.value),
       foundRoomName: room == null ? null : backgroundName(room),
       foundCategoryName: category?.name,
+      rhythmTypeName: rhythm == null ? null : RhythmRules.typeLabel(rhythm),
+      lifeTimeName: lifeTimeCount >= DiaryRules.lifeTimeLineCount
+          ? lifeTime.label
+          : null,
       attendanceStreak: streak,
       completed: completed,
       bestFoodName: fed.isEmpty ? null : fed.first.nameFor(stage),
       fedCount: fed.length,
     );
   }
+
+  /// [date] 그날 펫의 생활 시간대: 그날까지 마지막으로 바뀐 시간대, 없으면 계열 처음 시간대.
+  LifeTime _lifeTimeOn(String date, List<PetEvent> events, Pet pet) {
+    LifeTime? last;
+    for (final e in events) {
+      if (e.kind != PetEventKind.lifeTimeChanged) continue;
+      if (e.date.compareTo(date) > 0) break;
+      last = LifeTime.byId(e.value) ?? last;
+    }
+    return last ?? LifeTimeRules.speciesDefault(pet.speciesId);
+  }
+
+  int _countIn(List<int> hours, LifeTime t) =>
+      hours.where((h) => LifeTimeRules.at(h) == t).length;
 
   /// 함께하기 시작한 날: 입양 이벤트 날짜. v8 전에 들어온 펫은 상점 입양 기록 날짜,
   /// 그것도 없으면(온보딩 펫) 처음부터.

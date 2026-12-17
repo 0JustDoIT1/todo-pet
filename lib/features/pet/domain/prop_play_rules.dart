@@ -47,6 +47,33 @@ abstract final class PropPlayRules {
 
   static PropAction? actionFor(String propId) => actions[propId];
 
+  /// 계열마다 좋아하는 놀이 (PRD 3.26). 수치 효과 없이 더 오래 하고 하트를 띄운다.
+  static const favorites = <String, PropAction>{
+    'cat': PropAction.rest,
+    'dog': PropAction.push,
+    'rabbit': PropAction.sniff,
+    'hamster': PropAction.push,
+    'penguin': PropAction.cozy,
+    'fox': PropAction.push,
+    'chick': PropAction.sniff,
+    'bear': PropAction.rest,
+    'hedgehog': PropAction.cozy,
+  };
+
+  /// 좋아하는 놀이는 이만큼 더 오래 한다.
+  static const favoriteLength = 1.5;
+
+  static bool isFavorite(String speciesId, PropAction action) =>
+      favorites[speciesId] == action;
+
+  /// [speciesId] 펫이 [action]을 하는 시간(ms). 좋아하는 놀이면 1.5배.
+  static int durationFor(String speciesId, PropAction action) {
+    final base = durationMs(action);
+    return isFavorite(speciesId, action)
+        ? (base * favoriteLength).round()
+        : base;
+  }
+
   /// 배고프거나 우울할 때는 하지 않는다.
   static bool canPlay(PetExpression expression) =>
       expression == PetExpression.neutral || expression == PetExpression.happy;
