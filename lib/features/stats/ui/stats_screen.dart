@@ -215,6 +215,7 @@ class _PetComment extends ConsumerWidget {
               speciesId: pet.pet.speciesId,
               stage: pet.pet.stage,
               skinId: pet.pet.skinId,
+              accessoryId: pet.pet.accessoryId,
               size: 56,
               cell: switch (weekRate) {
                 null => SpriteCell.neutral,
@@ -261,6 +262,7 @@ class _HabitCard extends ConsumerWidget {
                         speciesId: pet.pet.speciesId,
                         stage: pet.pet.stage,
                         skinId: pet.pet.skinId,
+                        accessoryId: pet.pet.accessoryId,
                         cell: SpriteCell.happy,
                         size: 96,
                       ),

@@ -47,6 +47,11 @@ class HomeWidgetService {
             stage: pet.pet.stage,
             skinId: pet.pet.skinId,
           ),
+          accessory: (
+            speciesId: pet.pet.speciesId,
+            stage: pet.pet.stage,
+            accessoryId: pet.pet.accessoryId,
+          ),
         );
         await _bridge.save(daysKey, jsonEncode(await days(today)));
       }

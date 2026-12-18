@@ -36,6 +36,7 @@ class PetRoamer extends StatefulWidget {
     this.props = const [],
     this.propSize = 72,
     this.skinId,
+    this.accessoryId,
     this.bondLevel = 0,
     this.friendshipLevel = 0,
     this.personality,
@@ -65,6 +66,9 @@ class PetRoamer extends StatefulWidget {
 
   final String speciesId;
   final String? skinId;
+
+  /// 입은 액세서리 (PRD 3.27).
+  final String? accessoryId;
   final int bondLevel;
 
   /// 우정 레벨 (PRD 3.7). 8 이상이면 고유 모션이 더 자주 나온다.
@@ -730,6 +734,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
                     speciesId: widget.speciesId,
                     stage: widget.stage,
                     skinId: widget.skinId,
+                    accessoryId: widget.accessoryId,
                     cell: _cell,
                     moveCell: _moveCell,
                     size: size,

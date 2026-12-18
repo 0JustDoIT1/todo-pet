@@ -82,6 +82,7 @@ void main() {
       speciesId: 'cat',
       stage: 1,
       skinId: null,
+      accessoryId: null,
     ));
     expect(await service.sync(1080, 2280), LockWallpaperResult.unchanged);
     expect(bridge.applied, hasLength(1));

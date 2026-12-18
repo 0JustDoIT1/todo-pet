@@ -59,6 +59,39 @@ props = [save(fit_icon(src(p), 64), f'props/{p}.png')
                    'prop_beanbag', 'prop_books', 'prop_record_player',
                    'prop_watering_can', 'prop_flower_basket', 'prop_garden_bench')]
 
+# 계절·기념일 한정 소품과 교환소 한정 소품 (Phase 5-5, ART_PROMPTS 17장)
+props += [save(fit_icon(src(p), 64), f'props/{p}.png')
+          for p in ('prop_tulips', 'prop_picnic_mat', 'prop_bingsu', 'prop_beach_ball',
+                    'prop_leaf_pile', 'prop_pumpkins', 'prop_tangerines', 'prop_snow_cushion',
+                    'prop_bokjumeoni', 'prop_yut', 'prop_songpyeon', 'prop_moon_lantern',
+                    'prop_xmas_tree', 'prop_gift_box',
+                    'prop_star_lamp', 'prop_paw_rug', 'prop_pet_house')]
+
+
+def fit_tight(im, size):
+    """액세서리: 그림 영역만 잘라 긴 변을 [size]로 (정사각형으로 채우지 않음, 펫 위에 겹쳐 그릴 때 아래 끝을 맞추려고)."""
+    im = im.convert('RGBA')
+    a = np.array(im)[:, :, 3]
+    ys, xs = np.nonzero(a >= 40)
+    crop = im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+    s = size / max(crop.size)
+    w, h = max(1, round(crop.width * s)), max(1, round(crop.height * s))
+    small = crop.convert('RGBa').resize((w, h), Image.BOX).convert('RGBA')
+    arr = np.array(small)
+    arr[:, :, 3] = np.where(arr[:, :, 3] >= 128, 255, 0)
+    arr[arr[:, :, 3] == 0] = 0
+    return Image.fromarray(arr)
+
+
+# 액세서리 (Phase 5-4·5-5, ART_PROMPTS 16·17장): 원본 폴더 옆 '액세서리' 폴더 → assets/accessories/<id>.png (긴 변 32)
+ACC = os.path.join(os.path.dirname(os.path.abspath(SRC)), '액세서리')
+accs = []
+if os.path.isdir(ACC):
+    for f in sorted(os.listdir(ACC)):
+        if f.startswith('acc_') and f.endswith('.png'):
+            accs.append(save(fit_tight(Image.open(os.path.join(ACC, f)), 32), f'accessories/{f}'))
+
+
 def drop_edge_bits(cell):
     """칸 경계에 닿은 조각(옆 칸에서 넘어온 그림)을 지운다."""
     from collections import deque
@@ -113,4 +146,6 @@ def board(imgs, cell):
 board(icons, 32).save(os.path.join(PV, 'pv_icons.png'))
 board(props, 64).save(os.path.join(PV, 'pv_props.png'))
 board([sheet], 256).save(os.path.join(PV, 'pv_emotes.png'))
+if accs:
+    board(accs, 32).save(os.path.join(PV, 'pv_accessories.png'))
 print('ok')

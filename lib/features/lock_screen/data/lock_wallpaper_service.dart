@@ -13,6 +13,7 @@ typedef LockWallpaperArt = ({
   String speciesId,
   int stage,
   String? skinId,
+  String? accessoryId,
 });
 
 /// [art]로 [width]×[height] 잠금화면 PNG를 만든다 (ui/lock_wallpaper_painter.dart).
@@ -68,6 +69,7 @@ class LockWallpaperService {
       speciesId: pet.pet.speciesId,
       stage: pet.pet.stage,
       skinId: pet.pet.skinId,
+      accessoryId: pet.pet.accessoryId,
     );
   }
 
@@ -86,6 +88,7 @@ class LockWallpaperService {
         speciesId: art.speciesId,
         stage: art.stage,
         skinId: art.skinId,
+        accessoryId: art.accessoryId,
         width: width,
         height: height,
       );

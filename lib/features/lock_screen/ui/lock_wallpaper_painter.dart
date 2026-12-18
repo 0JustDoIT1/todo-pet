@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 
 import '../../home/ui/room_background.dart';
+import '../../pet/ui/pet_cell_image.dart';
 import '../../pet/ui/pet_sprite.dart';
 import '../data/lock_wallpaper_service.dart';
 import '../domain/lock_wallpaper_rules.dart';
@@ -88,6 +89,15 @@ Future<Uint8List> renderLockWallpaper(
     ),
     ui.Rect.fromLTWH(left, top, size, size),
     pixel,
+  );
+  // 입은 액세서리 (PRD 3.27): 자는 칸이라 목 액세서리는 숨는다
+  await drawPetAccessory(
+    canvas,
+    speciesId: art.speciesId,
+    stage: art.stage,
+    accessoryId: art.accessoryId,
+    cellIndex: petSheetCells + MoveCell.sleep.index,
+    dst: ui.Rect.fromLTWH(left, top, size, size),
   );
 
   final image = await recorder.endRecording().toImage(width, height);

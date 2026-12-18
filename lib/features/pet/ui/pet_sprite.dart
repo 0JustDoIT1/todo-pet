@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/ui/app_theme.dart';
+import '../../shop/domain/pet_wear.dart';
+import '../domain/accessory_anchors.dart';
 import '../domain/foods.dart';
 import '../domain/pet_expression_rules.dart';
 import '../domain/pet_skins.dart';
@@ -72,7 +74,12 @@ class PetSprite extends StatelessWidget {
     this.silhouette = false,
     this.skinId,
     this.moveCell,
+    this.accessoryId,
   });
+
+  /// 입은 액세서리 (PRD 3.27). 칸마다 머리 위·목 자리(`accessoryAnchors`)에 겹쳐 그린다.
+  /// 실루엣이면 그리지 않는다.
+  final String? accessoryId;
 
   final String speciesId;
 
@@ -108,6 +115,20 @@ class PetSprite extends StatelessWidget {
                 : cell.index,
             size: size,
           );
+    final acc = accessoryById(accessoryId);
+    if (acc != null && !silhouette && accessoryArtReady.contains(acc.id)) {
+      final useMove = move != null && petMoveArtSpecies.contains(speciesId);
+      final overlay = _accessoryOverlay(
+        acc,
+        useMove ? petSheetCells + move.index : cell.index,
+      );
+      if (overlay != null) {
+        image = SizedBox.square(
+          dimension: size,
+          child: Stack(clipBehavior: Clip.none, children: [image, overlay]),
+        );
+      }
+    }
     if (silhouette) {
       image = ColorFiltered(
         // 실루엣은 그림의 일부라 테마와 상관없이 진한 갈색
@@ -116,6 +137,34 @@ class PetSprite extends StatelessWidget {
       );
     }
     return image;
+  }
+}
+
+extension on PetSprite {
+  /// 액세서리를 칸의 머리 위(아래 끝 25%가 머리에 묻히게)나 목(그림 위 30%가 목 줄에 오게)에 둔다.
+  Widget? _accessoryOverlay(PetAccessory acc, int index) {
+    final cells = accessoryAnchors[speciesId]?[stage.clamp(1, petArtMaxStage)];
+    if (cells == null || index >= cells.length) return null;
+    final a = cells[index];
+    final head = acc.slot == AccessorySlot.head;
+    final base = head ? a.hw : a.nw;
+    if (base <= 0) return null;
+    final k = size / 64;
+    final width = base * acc.scale * k;
+    return Positioned(
+      left: (head ? a.hx : a.nx) * k - width / 2,
+      top: (head ? a.hy : a.ny) * k,
+      width: width,
+      child: FractionalTranslation(
+        translation: Offset(0, head ? -0.75 : -0.3),
+        child: Image.asset(
+          acc.asset,
+          width: width,
+          fit: BoxFit.fitWidth,
+          filterQuality: FilterQuality.none,
+        ),
+      ),
+    );
   }
 }
 

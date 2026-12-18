@@ -192,6 +192,7 @@ class _PetCardState extends ConsumerState<_PetCard> {
                   speciesId: pet.speciesId,
                   stage: pet.stage,
                   skinId: pet.skinId,
+                  accessoryId: pet.accessoryId,
                   size: 64,
                 ),
               ),

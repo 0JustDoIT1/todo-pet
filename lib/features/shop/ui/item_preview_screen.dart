@@ -65,6 +65,7 @@ class ItemPreviewScreen extends ConsumerWidget {
                           speciesId: pet.pet.speciesId,
                           stage: pet.pet.stage,
                           skinId: pet.pet.skinId,
+                          accessoryId: pet.pet.accessoryId,
                           cell: SpriteCell.happy,
                           size: PetExpressionRules.motion(pet.pet.stage).size,
                         ),

@@ -680,6 +680,7 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
                 speciesId: view.pet.speciesId,
                 stage: view.pet.stage,
                 skinId: view.pet.skinId,
+                accessoryId: view.pet.accessoryId,
                 bondLevel: PetRules.bondLevel(view.pet.exp),
                 friendshipLevel: PetRules.friendshipLevel(view.pet.exp),
                 expression: view.expression,

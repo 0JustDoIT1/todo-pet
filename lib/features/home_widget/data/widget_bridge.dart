@@ -14,7 +14,12 @@ abstract interface class WidgetBridge {
   Future<void> save(String key, String? value);
 
   /// 펫 시트 [assetPath]의 첫 칸(기본 표정)을 잘라 위젯 그림으로 저장한다.
-  Future<void> savePetImage(String key, String assetPath);
+  /// [accessory]가 있으면 입은 액세서리도 겹쳐 그린다 (PRD 3.27).
+  Future<void> savePetImage(
+    String key,
+    String assetPath, {
+    ({String speciesId, int stage, String? accessoryId})? accessory,
+  });
 
   /// 위젯을 다시 그리게 한다.
   Future<void> update();
@@ -37,9 +42,13 @@ class HomeWidgetBridge implements WidgetBridge {
   }
 
   @override
-  Future<void> savePetImage(String key, String assetPath) async {
+  Future<void> savePetImage(
+    String key,
+    String assetPath, {
+    ({String speciesId, int stage, String? accessoryId})? accessory,
+  }) async {
     // 위젯이 늘려 그려도 덜 흐리게 4배로 넘긴다.
-    final png = await petFirstCellPng(assetPath);
+    final png = await petFirstCellPng(assetPath, accessory: accessory);
     await HomeWidget.saveFile(key, png, extension: 'png');
   }
 
