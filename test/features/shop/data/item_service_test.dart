@@ -7,11 +7,6 @@ import 'package:todo_pet/features/points/data/point_service.dart';
 import 'package:todo_pet/features/points/domain/point_reason.dart';
 import 'package:todo_pet/features/shop/data/item_service.dart';
 import 'package:todo_pet/features/shop/domain/shop_items.dart';
-import 'package:todo_pet/features/todo/data/day_rollover_service.dart';
-import 'package:todo_pet/features/todo/data/habit_service.dart';
-import 'package:todo_pet/features/todo/data/todo_service.dart';
-import 'package:todo_pet/features/todo/domain/todo_enums.dart';
-import 'package:todo_pet/features/todo/domain/todo_rules.dart';
 
 import '../../../helpers/no_taste.dart';
 
@@ -93,42 +88,5 @@ void main() {
     await items.removeProp('prop_plant');
     plant = (await items.owned()).single;
     expect(plant.placedX, isNull);
-  });
-
-  test('프리즈는 최대 2개까지 산다', () async {
-    await give(200);
-    await items.buyFreeze();
-    await items.buyFreeze();
-    expect(await items.freezeCount(), 2);
-    await expectLater(items.buyFreeze(), throwsA(isA<FreezeFull>()));
-    expect(await points.balance(), 100);
-  });
-
-  test('반복 할일을 하나도 안 한 날은 프리즈를 써서 출석 스트릭을 지킨다', () async {
-    final todos = TodoService(db, points, () => now);
-    final habits = HabitService(db, () => now);
-    Future<void> nextDay() async {
-      now = now.add(const Duration(days: 1));
-      await DayRolloverService(db, () => now).run();
-    }
-
-    await give(50);
-    await items.buyFreeze();
-    final id = await todos.add(
-      const TodoDraft(
-        type: TodoType.repeat,
-        title: '물 마시기',
-        repeatWeekdays: TodoRules.everyDay,
-      ),
-    );
-    await todos.complete(id); // 25일 완료
-    await nextDay();
-    await nextDay(); // 26일 안 함 → 프리즈 사용
-    await todos.complete(id); // 27일 완료
-
-    expect(await items.freezeCount(), 0);
-    expect(await habits.attendanceStreak(), 3);
-    // 습관 스트릭은 프리즈로 지켜지지 않는다 (PRD 3.6).
-    expect((await habits.habits()).single.streak, 1);
   });
 }

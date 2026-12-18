@@ -514,15 +514,14 @@ ShopItem? shopItemById(String id) {
   return null;
 }
 
-/// 프리즈 (PRD 3.6). 보유 개수는 저장하지 않고 구매 이력 수 − 사용한 날 수로 계산한다.
+/// 프리즈 (예전 PRD 3.6, 2026-12-18 판매 중단). 이미 쓴 날은 출석 스트릭에 그대로 남고,
+/// 쓰지 않고 남은 것은 한 번만 포인트로 돌려준다. 남은 개수 = 구매 이력 수 − 사용한 날 수.
 abstract final class FreezeRules {
   static const itemId = 'freeze';
+  static const refundId = 'freeze_refund';
   static const price = 50;
-  static const maxOwned = 2;
 
   static int owned({required int bought, required int used}) => bought - used;
-
-  static bool canBuy({required int owned}) => owned < maxOwned;
 }
 
 /// 배경 이름. 기본 방도 포함한다.

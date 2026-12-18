@@ -7,7 +7,6 @@ import 'package:todo_pet/features/points/data/point_service.dart';
 import 'package:todo_pet/features/settings/data/data_reset_service.dart';
 import 'package:todo_pet/features/settings/data/settings_service.dart';
 import 'package:todo_pet/features/settings/domain/display_settings.dart';
-import 'package:todo_pet/features/shop/data/item_service.dart';
 import 'package:todo_pet/features/todo/data/todo_service.dart';
 import 'package:todo_pet/features/todo/domain/todo_enums.dart';
 import 'package:todo_pet/features/todo/domain/todo_rules.dart';
@@ -50,7 +49,6 @@ void main() {
     );
     await todos.complete(habit.todo.id);
     expect(await points.balance(), greaterThan(0));
-    await ItemService(db, points, pets, now).buyFreeze().catchError((_) {});
     await settings.setTheme(ThemeSetting.dark);
     expect(id, isPositive);
 

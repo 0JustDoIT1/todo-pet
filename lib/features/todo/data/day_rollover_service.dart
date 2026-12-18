@@ -31,8 +31,8 @@ class DayRolloverService {
     if (days.isNotEmpty) {
       await _carryOver(today);
       await _recordAbsences(days);
-      await _useFreezes(days);
     }
+    await _refundFreezes(today);
 
     // 처음 실행이거나 날짜가 앞으로 갔을 때만 기록한다(기기 시계가 뒤로 가도 되돌리지 않음).
     final last = profile.lastProcessedDate;
@@ -70,9 +70,17 @@ class DayRolloverService {
     }
   }
 
-  /// 반복 할일이 있었는데 하나도 완료하지 않은 날을 프리즈로 채운다 (PRD 3.4·3.6).
-  /// 하루에 1개씩, 가진 만큼만 쓴다. 출석 스트릭만 보호하고 결석 기록은 그대로 둔다.
-  Future<void> _useFreezes(List<String> days) async {
+  /// 판매를 멈춘 프리즈 중 쓰지 않고 남은 것을 한 번만 포인트로 돌려준다 (2026-12-18).
+  /// 돌려준 기록(itemId [FreezeRules.refundId])이 있으면 다시 하지 않는다. 하루 상한과는 따로다.
+  Future<void> _refundFreezes(String today) async {
+    final refunded =
+        await (_db.select(_db.pointHistory)..where(
+              (p) =>
+                  p.reason.equalsValue(PointReason.refund) &
+                  p.itemId.equals(FreezeRules.refundId),
+            ))
+            .get();
+    if (refunded.isNotEmpty) return;
     final bought =
         await (_db.select(_db.pointHistory)..where(
               (p) =>
@@ -80,36 +88,21 @@ class DayRolloverService {
                   p.itemId.equals(FreezeRules.itemId),
             ))
             .get();
+    if (bought.isEmpty) return;
     final used = await _db.select(_db.streakFreezes).get();
-    var owned = FreezeRules.owned(bought: bought.length, used: used.length);
-    final usedDates = {for (final f in used) f.date};
-
-    for (final day in days) {
-      if (owned <= 0) break;
-      if (usedDates.contains(day)) continue;
-      final rows =
-          await (_db.select(_db.todoOccurrences).join([
-                innerJoin(
-                  _db.todos,
-                  _db.todos.id.equalsExp(_db.todoOccurrences.todoId),
-                ),
-              ])..where(
-                _db.todoOccurrences.date.equals(day) &
-                    _db.todos.type.equalsValue(TodoType.repeat),
-              ))
-              .get();
-      if (rows.isEmpty) continue; // 해당하는 습관이 없던 날
-      final anyDone = rows.any(
-        (r) =>
-            r.readTable(_db.todoOccurrences).status ==
-            OccurrenceStatus.completed,
-      );
-      if (anyDone) continue;
-      await _db
-          .into(_db.streakFreezes)
-          .insert(StreakFreezesCompanion.insert(date: day, usedAt: _now()));
-      owned--;
-    }
+    final left = FreezeRules.owned(bought: bought.length, used: used.length);
+    if (left <= 0) return;
+    await _db
+        .into(_db.pointHistory)
+        .insert(
+          PointHistoryCompanion.insert(
+            amount: left * FreezeRules.price,
+            reason: PointReason.refund,
+            date: today,
+            itemId: const Value(FreezeRules.refundId),
+            createdAt: _now(),
+          ),
+        );
   }
 
   /// 반복 할일의 지난 회차 중 완료하지 않은 날을 결석으로 기록한다.

@@ -15,7 +15,7 @@ import '../domain/limited_rules.dart';
 import '../domain/pet_wear.dart';
 import '../domain/shop_items.dart';
 
-/// 배경·소품·프리즈 구매와 장착·배치 (PRD 3.6·3.8).
+/// 배경·소품 구매와 장착·배치 (PRD 3.8).
 /// 구매는 포인트 지출과 보유 기록을 한 트랜잭션으로 묶는다.
 class ItemService {
   ItemService(this._db, this._points, this._pets, this._now);
@@ -211,31 +211,6 @@ class ItemService {
       const OwnedItemsCompanion(placedX: Value(null), placedY: Value(null)),
     );
   }
-
-  /// 보유 프리즈 개수 = 구매 이력 수 − 사용한 날 수.
-  Future<int> freezeCount() async {
-    final bought =
-        await (_db.select(_db.pointHistory)..where(
-              (p) =>
-                  p.reason.equalsValue(PointReason.item) &
-                  p.itemId.equals(FreezeRules.itemId),
-            ))
-            .get();
-    final used = await _db.select(_db.streakFreezes).get();
-    return FreezeRules.owned(bought: bought.length, used: used.length);
-  }
-
-  /// 프리즈 구매. 최대 2개.
-  Future<void> buyFreeze() => _db.transaction(() async {
-    if (!FreezeRules.canBuy(owned: await freezeCount())) {
-      throw const FreezeFull();
-    }
-    await _points.spend(
-      price: FreezeRules.price,
-      reason: PointReason.item,
-      itemId: FreezeRules.itemId,
-    );
-  });
 
   Future<OwnedItem?> _find(String itemId) => (_db.select(
     _db.ownedItems,

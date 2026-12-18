@@ -18,11 +18,6 @@ final equippedBackgroundProvider = FutureProvider<String>(
   (ref) => ref.watch(itemServiceProvider).equippedBackground(),
 );
 
-/// 보유 프리즈 개수.
-final freezeCountProvider = FutureProvider<int>(
-  (ref) => ref.watch(itemServiceProvider).freezeCount(),
-);
-
 /// 아이템 동작을 실행하고 결과 문구나 오류 문구를 SnackBar로 보여준 뒤 관련 값을 새로 고친다.
 Future<void> runItemAction(
   BuildContext context,
@@ -38,7 +33,6 @@ Future<void> runItemAction(
   }
   ref.invalidate(ownedItemsProvider);
   ref.invalidate(equippedBackgroundProvider);
-  ref.invalidate(freezeCountProvider);
   ref.invalidate(balanceProvider);
   ref.invalidate(footprintBalanceProvider);
   // 배경을 바꾸면 기분 감소·취향 발견이 바뀐다 (PRD 3.12).
