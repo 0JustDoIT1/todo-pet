@@ -11,7 +11,6 @@ import '../../../core/error/app_exception.dart';
 import '../../../core/ui/app_theme.dart';
 import '../../../core/ui/day_change_watcher.dart';
 import '../../../core/ui/main_tab.dart';
-import '../../../core/ui/point_pill.dart';
 import '../../../core/text/josa.dart';
 import '../../account/data/cloud_backup_service.dart';
 import '../../account/ui/account_section.dart';
@@ -43,6 +42,7 @@ import '../../todo/domain/categories.dart';
 import '../../todo/ui/todo_providers.dart';
 import '../../todo/ui/todo_screen.dart' show addTodo;
 import '../../stats/ui/stats_screen.dart';
+import '../../store/ui/point_shop_sheet.dart';
 import 'decor_layer.dart';
 import 'room_background.dart';
 
@@ -763,7 +763,7 @@ class _TopBar extends StatelessWidget {
         Icon(Icons.pets, color: context.palette.pink, size: 28),
         Text('투두펫', style: Theme.of(context).textTheme.headlineSmall),
         const Spacer(),
-        if (balance != null) PointPill(balance!, key: pointKey),
+        if (balance != null) PointPillButton(balance!, pillKey: pointKey),
         // 내 펫: 보유 펫 함께하기·이름·좋아하는 것·일기
         IconButton(
           tooltip: '내 펫',

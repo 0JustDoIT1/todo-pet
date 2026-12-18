@@ -13,7 +13,7 @@ final storePricesProvider = FutureProvider<Map<String, String>>(
   (ref) => ref.watch(storeServiceProvider).prices(),
 );
 
-/// 상점 '포인트' 탭 (PRD 3.20): 포인트 묶음 4가지와 광고 제거.
+/// 포인트 창 내용 (PRD 3.20): 포인트 묶음 4가지와 광고 제거. 포인트 칩을 누르면 연다.
 class PointShopTab extends ConsumerWidget {
   const PointShopTab({super.key});
 

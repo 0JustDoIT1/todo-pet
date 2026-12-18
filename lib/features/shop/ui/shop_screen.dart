@@ -7,7 +7,6 @@ import '../../../core/error/app_exception.dart';
 import '../../../core/ui/app_theme.dart';
 import '../../../core/ui/decor.dart';
 import '../../../core/ui/pill_tab_bar.dart';
-import '../../../core/ui/point_pill.dart';
 import '../../pet/data/pet_service.dart';
 import '../../pet/domain/pet_skins.dart';
 import '../../pet/domain/foods.dart';
@@ -19,7 +18,7 @@ import '../../pet/ui/pet_providers.dart';
 import '../../pet/ui/pet_sprite.dart';
 import '../../rewards/ui/reward_providers.dart';
 import '../../rewards/ui/reward_widgets.dart';
-import '../../store/ui/point_shop_tab.dart';
+import '../../store/ui/point_shop_sheet.dart';
 import '../../todo/ui/todo_providers.dart';
 import '../data/item_service.dart';
 import '../domain/limited_rules.dart';
@@ -30,8 +29,9 @@ import 'item_preview_screen.dart';
 import 'item_images.dart';
 import 'shop_providers.dart';
 
-/// 상점 (PRD 3.8): 먹이(사서 보관, 홈 돌보기에서 줌) / 배경 / 소품 / 프리즈 / 펫(입양. 교체·이름 변경은 내 펫 화면)
-/// / 포인트(Phase 4, 포인트 묶음·광고 제거, PRD 3.20).
+/// 상점 (PRD 3.8): 먹이(사서 보관, 홈 돌보기에서 줌) / 꾸미기(한정·테마 카드 → 묶음 화면에서 배경·소품)
+/// / 펫(입양·색상·액세서리. 교체·이름 변경은 내 펫 화면) / 교환소(발자국).
+/// 포인트 묶음·광고 제거는 오른쪽 위 포인트 칩을 누르면 (PRD 3.20).
 /// 배경 장착과 소품 배치는 홈 '꾸미기'에서 한다.
 class ShopScreen extends ConsumerWidget {
   const ShopScreen({super.key});
@@ -41,29 +41,25 @@ class ShopScreen extends ConsumerWidget {
     final balance = ref.watch(balanceProvider).value ?? 0;
 
     return DefaultTabController(
-      length: 6,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('상점'),
           actions: [
             Padding(
               padding: const EdgeInsets.only(right: 16),
-              child: PointPill(balance),
+              child: PointPillButton(balance),
             ),
           ],
-          bottom: const PillTabBar(
-            labels: ['먹이', '배경', '소품', '프리즈', '펫', '포인트'],
-          ),
+          bottom: const PillTabBar(labels: ['먹이', '꾸미기', '펫', '교환소']),
         ),
         body: _TabRequestListener(
           child: TabBarView(
             children: [
               _FoodTab(balance: balance),
-              _ItemTab(kind: ItemKind.background, balance: balance),
-              _ItemTab(kind: ItemKind.prop, balance: balance),
-              _FreezeTab(balance: balance),
+              const _DecorTab(),
               _PetTab(balance: balance),
-              const PointShopTab(),
+              const _ExchangeTab(),
             ],
           ),
         ),
@@ -143,7 +139,6 @@ class _PetTab extends ConsumerWidget {
       for (final i in ref.watch(ownedItemsProvider).value ?? const []) i.itemId,
     };
     final adoptable = allSpecies.where((s) => !owned.contains(s.id));
-    final footprints = ref.watch(footprintBalanceProvider).value ?? 0;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
@@ -153,8 +148,6 @@ class _PetTab extends ConsumerWidget {
         if (adoptable.isEmpty)
           const _Notice('모두 함께하고 있어요')
         else ...[
-          if (balance < PetRules.adoptionPrice)
-            _Notice('입양까지 ${PetRules.adoptionPrice - balance}P 남았어요'),
           _Grid(
             children: [
               for (final s in adoptable)
@@ -241,61 +234,6 @@ class _PetTab extends ConsumerWidget {
             ],
           ),
         ],
-        // 교환소 (PRD 3.25): 할 일로 모은 발자국으로만 바꾼다. 같은 것은 한 번만.
-        const SizedBox(height: 16),
-        const Row(
-          children: [
-            Expanded(child: MenuTitle('교환')),
-            FootprintCount(),
-          ],
-        ),
-        const SizedBox(height: 8),
-        _Grid(
-          children: [
-            for (final e in [
-              ...exchangeItems(),
-              for (final p in exchangeProps)
-                (id: p.id, name: p.name, footprints: p.footprints!),
-            ])
-              _ItemCard(
-                image: switch ((cardFrameById(e.id), accessoryById(e.id))) {
-                  (final f?, _) => CardFramePreview(f.style, size: 72),
-                  (_, final a?) => Image.asset(
-                    a.asset,
-                    width: 64,
-                    height: 64,
-                    filterQuality: FilterQuality.none,
-                  ),
-                  _ => PropImage(e.id),
-                },
-                name: e.name,
-                detail: cardFrameById(e.id) != null
-                    ? '내 펫 카드 테두리'
-                    : accessoryById(e.id) != null
-                    ? null
-                    : '소품',
-                price: e.footprints,
-                priceWidget: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 3,
-                  children: [
-                    const FootprintIcon(size: 14),
-                    Text(
-                      '${e.footprints}',
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                  ],
-                ),
-                buttonLabel: ownedItems.contains(e.id) ? '보유 중' : '교환',
-                onBuy: ownedItems.contains(e.id) || footprints < e.footprints
-                    ? null
-                    : () => runItemAction(context, ref, () async {
-                        await ref.read(itemServiceProvider).exchange(e.id);
-                        return '${e.name} 교환 · 발자국 -${e.footprints}';
-                      }),
-              ),
-          ],
-        ),
       ],
     );
   }
@@ -413,64 +351,327 @@ class _PetTab extends ConsumerWidget {
   }
 }
 
-/// 배경·소품 탭. 산 아이템은 '보유 중'. 장착·배치는 홈 '꾸미기'에서.
-class _ItemTab extends ConsumerWidget {
-  const _ItemTab({required this.kind, required this.balance});
+/// 교환소 탭 (PRD 3.25): 할 일로 모은 발자국으로만 바꾼다. 같은 것은 한 번만.
+class _ExchangeTab extends ConsumerWidget {
+  const _ExchangeTab();
 
-  final ItemKind kind;
-  final int balance;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ownedItems = {
+      for (final i in ref.watch(ownedItemsProvider).value ?? const []) i.itemId,
+    };
+    final footprints = ref.watch(footprintBalanceProvider).value ?? 0;
+    final all = [
+      ...exchangeItems(),
+      for (final p in exchangeProps)
+        (id: p.id, name: p.name, footprints: p.footprints!),
+    ];
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      children: [
+        // 발자국 잔액만 오른쪽 위에 (안내 문장 없음, 2026-12-18)
+        const Align(alignment: Alignment.centerRight, child: FootprintCount()),
+        // 펫에 입히는 것 / 내 펫 카드 / 방에 놓는 것으로 구역을 나눈다.
+        for (final (title, list) in [
+          (
+            '액세서리',
+            [
+              for (final e in all)
+                if (accessoryById(e.id) != null) e,
+            ],
+          ),
+          (
+            '카드 테두리',
+            [
+              for (final e in all)
+                if (cardFrameById(e.id) != null) e,
+            ],
+          ),
+          (
+            '소품',
+            [
+              for (final e in all)
+                if (accessoryById(e.id) == null && cardFrameById(e.id) == null)
+                  e,
+            ],
+          ),
+        ])
+          if (list.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            MenuTitle(title),
+            const SizedBox(height: 8),
+            _Grid(
+              children: [
+                for (final e in list)
+                  _ItemCard(
+                    image: switch ((cardFrameById(e.id), accessoryById(e.id))) {
+                      (final f?, _) => CardFramePreview(f.style, size: 72),
+                      (_, final a?) => Image.asset(
+                        a.asset,
+                        width: 64,
+                        height: 64,
+                        filterQuality: FilterQuality.none,
+                      ),
+                      _ => PropImage(e.id),
+                    },
+                    name: e.name,
+                    price: e.footprints,
+                    priceWidget: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 3,
+                      children: [
+                        const FootprintIcon(size: 14),
+                        Text(
+                          '${e.footprints}',
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                      ],
+                    ),
+                    buttonLabel: ownedItems.contains(e.id) ? '보유 중' : '교환',
+                    onBuy:
+                        ownedItems.contains(e.id) || footprints < e.footprints
+                        ? null
+                        : () => runItemAction(context, ref, () async {
+                            await ref.read(itemServiceProvider).exchange(e.id);
+                            return '${e.name} 교환 · 발자국 -${e.footprints}';
+                          }),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+          ],
+      ],
+    );
+  }
+}
+
+/// 꾸미기 탭 묶음 하나: 지금 열린 계절·기념일 한정(PRD 3.28)이나 테마(PRD 3.8).
+typedef _DecorGroup = ({
+  String title,
+  IconData icon,
+  bool limited,
+  List<ShopItem> items,
+});
+
+bool _inTheme(ShopItem i, ItemTheme t) =>
+    i.limited == null && i.footprints == null && i.theme == t;
+
+List<_DecorGroup> _decorGroups(DateTime now) => [
+  for (final p in LimitedRules.open(now))
+    if (shopItems.any((i) => i.limited == p))
+      (
+        title: '${p.label} 한정',
+        icon: _periodIcon(p),
+        limited: true,
+        items: [
+          for (final i in shopItems)
+            if (i.limited == p) i,
+        ],
+      ),
+  for (final t in ItemTheme.values)
+    if (shopItems.any((i) => _inTheme(i, t)))
+      (
+        title: t.label,
+        icon: _themeIcon(t),
+        limited: false,
+        items: [
+          // 배경 먼저, 그다음 소품
+          for (final kind in [ItemKind.background, ItemKind.prop])
+            for (final i in shopItems)
+              if (i.kind == kind && _inTheme(i, t)) i,
+        ],
+      ),
+];
+
+/// 꾸미기 탭 (PRD 3.8): 한정 묶음과 테마 카드. 누르면 그 묶음의 배경·소품 화면으로 들어간다.
+class _DecorTab extends ConsumerWidget {
+  const _DecorTab();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final owned = {
       for (final i in ref.watch(ownedItemsProvider).value ?? const []) i.itemId,
     };
-    // 계절·기념일 한정은 맨 위 (PRD 3.28), 나머지는 테마 소제목 아래에 묶어 보여 준다 (PRD 3.8, Phase 4).
-    final sections = [
-      for (final (period, list) in limitedItemsOpen(
-        kind,
-        ref.read(nowProvider)(),
-      ))
-        ('${period.label} 한정', _periodIcon(period), list),
-      for (final (theme, list) in itemsByTheme(kind))
-        (theme.label, _themeIcon(theme), list),
-    ];
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+    final groups = _decorGroups(ref.read(nowProvider)());
+    return GridView.count(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      crossAxisCount: 2,
+      mainAxisSpacing: 12,
+      crossAxisSpacing: 12,
+      childAspectRatio: 0.82,
       children: [
-        for (final (title, icon, list) in sections) ...[
-          const SizedBox(height: 12),
-          SectionHeader(title: title, icon: icon),
-          const SizedBox(height: 10),
-          _Grid(
+        for (final g in groups)
+          _DecorGroupCard(
+            group: g,
+            ownedCount: g.items.where((i) => owned.contains(i.id)).length,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => _DecorGroupScreen(g)),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _DecorGroupCard extends StatelessWidget {
+  const _DecorGroupCard({
+    required this.group,
+    required this.ownedCount,
+    required this.onTap,
+  });
+
+  final _DecorGroup group;
+  final int ownedCount;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final background = group.items
+        .where((i) => i.kind == ItemKind.background)
+        .firstOrNull;
+    final props = group.items.where((i) => i.kind == ItemKind.prop).take(2);
+    return Material(
+      color: context.palette.paper,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: context.palette.line, width: 1.5),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 8,
             children: [
-              for (final item in list)
-                _ItemCard(
-                  image: kind == ItemKind.background
-                      ? BackgroundPreview(item.id)
-                      : PropImage(item.id),
-                  name: item.name,
-                  detail: kind == ItemKind.background ? '배경' : '소품',
-                  rarity: item.rarity,
-                  // 사기 전에 내 방에 놓아 본다 (PRD 3.8)
-                  onPreview: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => ItemPreviewScreen(item: item),
+              Expanded(
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: background != null
+                          ? LayoutBuilder(
+                              builder: (_, c) => Center(
+                                child: BackgroundPreview(
+                                  background.id,
+                                  size: c.biggest.shortestSide,
+                                ),
+                              ),
+                            )
+                          : Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                for (final p in props)
+                                  PropImage(p.id, size: 60),
+                              ],
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+              Row(
+                spacing: 4,
+                children: [
+                  Icon(group.icon, size: 18, color: context.palette.inkSoft),
+                  Expanded(
+                    child: Text(
+                      group.title,
+                      style: text.titleSmall,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  price: item.price,
-                  buttonLabel: owned.contains(item.id) ? '보유 중' : '구매',
-                  onBuy: owned.contains(item.id) || balance < item.price
-                      ? null
-                      : () => runItemAction(context, ref, () async {
-                          await ref.read(itemServiceProvider).buy(item.id);
-                          return '${item.name} -${item.price}P';
-                        }),
-                ),
+                  Text(
+                    '$ownedCount/${group.items.length}',
+                    style: text.labelMedium?.copyWith(
+                      color: context.palette.inkSoft,
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 묶음 하나의 배경·소품 화면. 산 아이템은 '보유 중'. 장착·배치는 홈 '꾸미기'에서.
+class _DecorGroupScreen extends ConsumerWidget {
+  const _DecorGroupScreen(this.group);
+
+  final _DecorGroup group;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final balance = ref.watch(balanceProvider).value ?? 0;
+    final owned = {
+      for (final i in ref.watch(ownedItemsProvider).value ?? const []) i.itemId,
+    };
+    final sections = [
+      for (final (kind, title) in [
+        (ItemKind.background, '배경'),
+        (ItemKind.prop, '소품'),
+      ])
+        if (group.items.any((i) => i.kind == kind))
+          (
+            title,
+            [
+              for (final i in group.items)
+                if (i.kind == kind) i,
+            ],
+          ),
+    ];
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(group.title),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: PointPillButton(balance),
+          ),
         ],
-      ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        children: [
+          for (final (title, list) in sections) ...[
+            const SizedBox(height: 8),
+            MenuTitle(title),
+            const SizedBox(height: 8),
+            _Grid(
+              children: [
+                for (final item in list)
+                  _ItemCard(
+                    image: item.kind == ItemKind.background
+                        ? BackgroundPreview(item.id)
+                        : PropImage(item.id),
+                    name: item.name,
+                    detail: item.limited != null
+                        ? '${item.limited!.label} 한정'
+                        : null,
+                    rarity: item.rarity,
+                    // 사기 전에 내 방에 놓아 본다 (PRD 3.8)
+                    onPreview: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ItemPreviewScreen(item: item),
+                      ),
+                    ),
+                    price: item.price,
+                    buttonLabel: owned.contains(item.id) ? '보유 중' : '구매',
+                    onBuy: owned.contains(item.id) || balance < item.price
+                        ? null
+                        : () => runItemAction(context, ref, () async {
+                            await ref.read(itemServiceProvider).buy(item.id);
+                            return '${item.name} -${item.price}P';
+                          }),
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -496,45 +697,6 @@ IconData _themeIcon(ItemTheme theme) => switch (theme) {
   ItemTheme.study => Icons.menu_book_outlined,
   ItemTheme.greenhouse => Icons.local_florist_outlined,
 };
-
-/// 프리즈 탭 (PRD 3.6): 최대 2개, 날짜 넘김 때 자동으로 쓴다.
-class _FreezeTab extends ConsumerWidget {
-  const _FreezeTab({required this.balance});
-
-  final int balance;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final count = ref.watch(freezeCountProvider).value ?? 0;
-    final full = !FreezeRules.canBuy(owned: count);
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-      children: [
-        _Notice(
-          '보유 $count/${FreezeRules.maxOwned}개. 습관을 하나도 못 한 날, '
-          '다음 날 앱을 열 때 1개를 자동으로 써서 출석 스트릭을 지켜 줘요.',
-        ),
-        _Grid(
-          children: [
-            _ItemCard(
-              image: const FreezeIcon(),
-              name: '프리즈',
-              detail: '출석 스트릭\n지키기',
-              price: FreezeRules.price,
-              buttonLabel: full ? '가득 참' : '구매',
-              onBuy: full || balance < FreezeRules.price
-                  ? null
-                  : () => runItemAction(context, ref, () async {
-                      await ref.read(itemServiceProvider).buyFreeze();
-                      return '프리즈 -${FreezeRules.price}P';
-                    }),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
 
 /// 자세히 보기의 펫 그림 + 아래 이름표.
 class _DetailPet extends StatelessWidget {

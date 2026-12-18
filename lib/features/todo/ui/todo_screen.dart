@@ -6,7 +6,6 @@ import '../../../core/date/now_provider.dart';
 import '../../../core/ui/app_theme.dart';
 import '../../../core/ui/decor.dart';
 import '../../../core/ui/pill_tab_bar.dart';
-import '../../../core/ui/point_pill.dart';
 import '../../pet/ui/pet_providers.dart';
 import '../../pet/ui/pet_sprite.dart';
 import '../../points/domain/point_rules.dart';
@@ -14,6 +13,7 @@ import '../data/habit_service.dart';
 import '../data/todo_service.dart';
 import '../domain/categories.dart';
 import '../domain/todo_enums.dart';
+import '../../store/ui/point_shop_sheet.dart';
 import 'category_style.dart';
 import 'date_label.dart';
 import 'habit_detail_screen.dart';
@@ -40,7 +40,7 @@ class TodoScreen extends ConsumerWidget {
             if (balance != null)
               Padding(
                 padding: const EdgeInsets.only(right: 16),
-                child: PointPill(balance),
+                child: PointPillButton(balance),
               ),
           ],
           bottom: const PillTabBar(labels: ['오늘', '캘린더', '습관', '완료']),

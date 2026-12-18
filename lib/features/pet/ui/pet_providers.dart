@@ -22,7 +22,7 @@ final foodStockProvider = FutureProvider<Map<String, int>>((ref) async {
   return ref.watch(petServiceProvider).foodStock();
 });
 
-/// 상점에서 열 탭 (0 먹이 · 1 배경 · 2 소품 · 3 프리즈 · 4 펫). 다른 화면에서 상점의 특정 탭으로
+/// 상점에서 열 탭 (0 먹이 · 1 배경 · 2 소품 · 3 펫). 다른 화면에서 상점의 특정 탭으로
 /// 보낼 때 정하고, 상점이 그 탭으로 옮긴 뒤 null로 되돌린다.
 class ShopTabRequest extends Notifier<int?> {
   @override
