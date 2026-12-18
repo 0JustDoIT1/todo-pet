@@ -1,3 +1,5 @@
+import 'limited_rules.dart';
+
 /// 상점 아이템 종류 (PRD 3.8). DB `owned_items.kind`에 문자열로 저장한다.
 /// 액세서리·카드 테두리는 Phase 5-4 (PRD 3.25·3.27).
 enum ItemKind { background, prop, skin, accessory, frame }
@@ -32,7 +34,15 @@ class ShopItem {
     required this.price,
     this.rarity = ItemRarity.common,
     this.theme = ItemTheme.basic,
+    this.limited,
+    this.footprints,
   });
+
+  /// 계절·기념일 한정 (PRD 3.28). 있으면 그 기간에만 상점 '한정' 묶음에 나온다.
+  final LimitedPeriod? limited;
+
+  /// 교환소 한정 (PRD 3.25). 있으면 포인트로 못 사고 발자국으로만 바꾼다.
+  final int? footprints;
 
   final String id;
   final ItemKind kind;
@@ -335,6 +345,146 @@ const shopItems = [
     rarity: ItemRarity.rare,
     theme: ItemTheme.greenhouse,
   ),
+  // 계절·기념일 한정 소품 (Phase 5-5, PRD 3.28, docs/ART_PROMPTS.md 17장)
+  ShopItem(
+    id: 'prop_tulips',
+    kind: ItemKind.prop,
+    name: '튤립 화분',
+    price: 150,
+    limited: LimitedPeriod.spring,
+  ),
+  ShopItem(
+    id: 'prop_picnic_mat',
+    kind: ItemKind.prop,
+    name: '피크닉 매트',
+    price: 180,
+    limited: LimitedPeriod.spring,
+  ),
+  ShopItem(
+    id: 'prop_bingsu',
+    kind: ItemKind.prop,
+    name: '팥빙수',
+    price: 150,
+    limited: LimitedPeriod.summer,
+  ),
+  ShopItem(
+    id: 'prop_beach_ball',
+    kind: ItemKind.prop,
+    name: '비치볼',
+    price: 120,
+    limited: LimitedPeriod.summer,
+  ),
+  ShopItem(
+    id: 'prop_leaf_pile',
+    kind: ItemKind.prop,
+    name: '낙엽 더미',
+    price: 150,
+    limited: LimitedPeriod.autumn,
+  ),
+  ShopItem(
+    id: 'prop_pumpkins',
+    kind: ItemKind.prop,
+    name: '호박 바구니',
+    price: 180,
+    limited: LimitedPeriod.autumn,
+  ),
+  ShopItem(
+    id: 'prop_tangerines',
+    kind: ItemKind.prop,
+    name: '귤 바구니',
+    price: 150,
+    limited: LimitedPeriod.winter,
+  ),
+  ShopItem(
+    id: 'prop_snow_cushion',
+    kind: ItemKind.prop,
+    name: '눈꽃 방석',
+    price: 180,
+    limited: LimitedPeriod.winter,
+  ),
+  ShopItem(
+    id: 'prop_bokjumeoni',
+    kind: ItemKind.prop,
+    name: '복주머니',
+    price: 150,
+    limited: LimitedPeriod.seollal,
+  ),
+  ShopItem(
+    id: 'prop_yut',
+    kind: ItemKind.prop,
+    name: '윷놀이',
+    price: 180,
+    limited: LimitedPeriod.seollal,
+  ),
+  ShopItem(
+    id: 'prop_songpyeon',
+    kind: ItemKind.prop,
+    name: '송편 접시',
+    price: 150,
+    limited: LimitedPeriod.chuseok,
+  ),
+  ShopItem(
+    id: 'prop_moon_lantern',
+    kind: ItemKind.prop,
+    name: '보름달 등',
+    price: 200,
+    limited: LimitedPeriod.chuseok,
+  ),
+  ShopItem(
+    id: 'prop_xmas_tree',
+    kind: ItemKind.prop,
+    name: '작은 트리',
+    price: 200,
+    limited: LimitedPeriod.christmas,
+  ),
+  ShopItem(
+    id: 'prop_gift_box',
+    kind: ItemKind.prop,
+    name: '선물 상자',
+    price: 150,
+    limited: LimitedPeriod.christmas,
+  ),
+  // 교환소 한정 소품 (Phase 5-5, PRD 3.25). 포인트 가격 없음(0), 발자국으로만.
+  ShopItem(
+    id: 'prop_star_lamp',
+    kind: ItemKind.prop,
+    name: '별 무드등',
+    price: 0,
+    footprints: 20,
+  ),
+  ShopItem(
+    id: 'prop_paw_rug',
+    kind: ItemKind.prop,
+    name: '발자국 러그',
+    price: 0,
+    footprints: 25,
+  ),
+  ShopItem(
+    id: 'prop_pet_house',
+    kind: ItemKind.prop,
+    name: '펫 미니 하우스',
+    price: 0,
+    footprints: 30,
+  ),
+];
+
+/// 늘 파는 아이템인지 (한정·교환소가 아님).
+bool _regular(ShopItem i) => i.limited == null && i.footprints == null;
+
+/// [now]에 상점 '한정' 묶음에 나오는 [kind] 소품·배경 (PRD 3.28), 기간 순서대로.
+List<(LimitedPeriod, List<ShopItem>)> limitedItemsOpen(
+  ItemKind kind,
+  DateTime now,
+) => [
+  for (final p in LimitedRules.open(now))
+    if (shopItems.any((i) => i.kind == kind && i.limited == p))
+      (
+        p,
+        [
+          for (final i in shopItems)
+            if (i.kind == kind && i.limited == p) i,
+        ],
+      ),
 ];
 
 /// 기본 방을 포함한 모든 배경 id (취향 후보, PRD 3.12).
@@ -347,12 +497,12 @@ List<String> get allBackgroundIds => [
 /// [kind] 아이템을 테마 순서대로 묶는다. 아이템이 없는 테마는 뺀다 (PRD 3.8).
 List<(ItemTheme, List<ShopItem>)> itemsByTheme(ItemKind kind) => [
   for (final t in ItemTheme.values)
-    if (shopItems.any((i) => i.kind == kind && i.theme == t))
+    if (shopItems.any((i) => _regular(i) && i.kind == kind && i.theme == t))
       (
         t,
         [
           for (final i in shopItems)
-            if (i.kind == kind && i.theme == t) i,
+            if (_regular(i) && i.kind == kind && i.theme == t) i,
         ],
       ),
 ];

@@ -148,6 +148,41 @@ void main() {
     expect((await read(catId)).cardFrameId, equals(null));
   });
 
+  group('계절·기념일 한정 (PRD 3.28)', () {
+    test('한정 소품은 그 기간에만 산다', () async {
+      await givePoints(1000);
+      now = DateTime(2027, 7, 1); // 여름
+      expect(() => items.buy('prop_tulips'), throwsA(isA<ItemNotOnSale>()));
+      await items.buy('prop_bingsu');
+      expect((await items.owned()).single.itemId, 'prop_bingsu');
+    });
+
+    test('한정 액세서리도 그 기간에만, 산 것은 기간이 지나도 입힌다', () async {
+      final petId = await pets.create(speciesId: 'cat', name: '냥이');
+      await givePoints(1000);
+      now = DateTime(2027, 12, 10); // 크리스마스·겨울
+      expect(
+        () => items.buyAccessory('acc_sakura_pin'),
+        throwsA(isA<ItemNotOnSale>()),
+      );
+      await items.buyAccessory('acc_santa_hat');
+      now = DateTime(2028, 4, 1);
+      await items.wearAccessory(petId, 'acc_santa_hat');
+      final pet = await (db.select(db.pets)).getSingle();
+      expect(pet.accessoryId, 'acc_santa_hat');
+    });
+
+    test('교환소 소품은 포인트로 못 사고 발자국으로 바꾸면 소품으로 들어온다', () async {
+      await givePoints(1000);
+      await giveFootprints(30);
+      expect(() => items.buy('prop_paw_rug'), throwsA(isA<ItemNotFound>()));
+      await items.exchange('prop_paw_rug');
+      final owned = (await items.owned()).single;
+      expect(owned.kind, ItemKind.prop);
+      expect(await RewardService(db, () => now).balance(), 5);
+    });
+  });
+
   group('목록', () {
     test('액세서리 12개: 포인트 8개, 발자국 4개, id가 겹치지 않는다', () {
       expect(petAccessories, hasLength(12));

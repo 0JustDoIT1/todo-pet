@@ -56,6 +56,24 @@ abstract final class PropPlayRules {
     'prop_watering_can': PropAction.push,
     'prop_flower_basket': PropAction.sniff,
     'prop_garden_bench': PropAction.rest,
+    // 계절·기념일 한정·교환소 소품 (Phase 5-5)
+    'prop_tulips': PropAction.sniff,
+    'prop_picnic_mat': PropAction.rest,
+    'prop_bingsu': PropAction.sniff,
+    'prop_beach_ball': PropAction.push,
+    'prop_leaf_pile': PropAction.push,
+    'prop_pumpkins': PropAction.sniff,
+    'prop_tangerines': PropAction.sniff,
+    'prop_snow_cushion': PropAction.rest,
+    'prop_bokjumeoni': PropAction.sniff,
+    'prop_yut': PropAction.push,
+    'prop_songpyeon': PropAction.sniff,
+    'prop_moon_lantern': PropAction.cozy,
+    'prop_xmas_tree': PropAction.cozy,
+    'prop_gift_box': PropAction.push,
+    'prop_star_lamp': PropAction.cozy,
+    'prop_paw_rug': PropAction.rest,
+    'prop_pet_house': PropAction.rest,
   };
 
   static PropAction? actionFor(String propId) => actions[propId];

@@ -13,10 +13,15 @@ void main() {
         expect(list, isNotEmpty, reason: '$kind $theme');
         expect(list.every((i) => i.kind == kind && i.theme == theme), isTrue);
       }
-      // 빠진 아이템 없이 모두 들어간다.
+      // 빠진 일반 아이템 없이 모두 들어간다(한정·교환소 아이템은 테마 묶음에 없음).
       expect(
         groups.expand((g) => g.$2).length,
-        shopItems.where((i) => i.kind == kind).length,
+        shopItems
+            .where(
+              (i) =>
+                  i.kind == kind && i.limited == null && i.footprints == null,
+            )
+            .length,
       );
     }
   });

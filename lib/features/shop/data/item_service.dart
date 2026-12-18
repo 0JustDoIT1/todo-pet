@@ -11,6 +11,7 @@ import '../../points/data/point_service.dart';
 import '../../points/domain/point_reason.dart';
 import '../../rewards/domain/footprint_reason.dart';
 import '../../../core/date/date_key.dart';
+import '../domain/limited_rules.dart';
 import '../domain/pet_wear.dart';
 import '../domain/shop_items.dart';
 
@@ -35,8 +36,13 @@ class ItemService {
   /// 배경·소품 구매. 같은 아이템은 한 번만 산다.
   Future<void> buy(String itemId) => _db.transaction(() async {
     final item = shopItemById(itemId);
-    if (item == null) throw const ItemNotFound();
+    // 교환소 한정 소품은 포인트로 못 산다 (PRD 3.25)
+    if (item == null || item.footprints != null) throw const ItemNotFound();
     if (await _find(itemId) != null) throw const ItemAlreadyOwned();
+    // 계절·기념일 한정은 그 기간에만 판다 (PRD 3.28)
+    if (item.limited case final p? when !LimitedRules.isOpen(p, _now())) {
+      throw const ItemNotOnSale();
+    }
     await _points.spend(
       price: item.price,
       reason: PointReason.item,
@@ -84,11 +90,14 @@ class ItemService {
     final price = acc?.price;
     if (acc == null || price == null) throw const ItemNotFound();
     if (await _find(acc.id) != null) throw const ItemAlreadyOwned();
+    if (acc.limited case final p? when !LimitedRules.isOpen(p, _now())) {
+      throw const ItemNotOnSale();
+    }
     await _points.spend(price: price, reason: PointReason.item, itemId: acc.id);
     await _addOwned(acc.id, ItemKind.accessory);
   });
 
-  /// 교환소 (PRD 3.25): 발자국으로 한정 액세서리·카드 테두리를 받는다. 같은 것은 한 번만
+  /// 교환소 (PRD 3.25): 발자국으로 한정 액세서리·카드 테두리·소품을 받는다. 같은 것은 한 번만
   /// (발자국 이력 키 `exchange:<id>`).
   Future<void> exchange(String itemId) => _db.transaction(() async {
     final cost = exchangeCost(itemId);
@@ -114,7 +123,11 @@ class ItemService {
         );
     await _addOwned(
       itemId,
-      cardFrameById(itemId) != null ? ItemKind.frame : ItemKind.accessory,
+      cardFrameById(itemId) != null
+          ? ItemKind.frame
+          : accessoryById(itemId) != null
+          ? ItemKind.accessory
+          : ItemKind.prop,
     );
   });
 

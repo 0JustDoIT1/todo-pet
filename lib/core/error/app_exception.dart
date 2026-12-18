@@ -84,6 +84,10 @@ class ItemNotFound extends AppException {
   const ItemNotFound() : super('없는 아이템이에요.');
 }
 
+class ItemNotOnSale extends AppException {
+  const ItemNotOnSale() : super('지금은 팔지 않는 한정 아이템이에요.');
+}
+
 class ItemAlreadyOwned extends AppException {
   const ItemAlreadyOwned() : super('이미 가지고 있는 아이템이에요.');
 }

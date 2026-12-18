@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/date/now_provider.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/error/app_exception.dart';
 import '../../../core/ui/app_theme.dart';
@@ -21,6 +22,7 @@ import '../../rewards/ui/reward_widgets.dart';
 import '../../store/ui/point_shop_tab.dart';
 import '../../todo/ui/todo_providers.dart';
 import '../data/item_service.dart';
+import '../domain/limited_rules.dart';
 import '../domain/pet_wear.dart';
 import '../domain/shop_items.dart';
 import 'card_frame.dart';
@@ -202,14 +204,22 @@ class _PetTab extends ConsumerWidget {
           ),
         ],
         // 액세서리 (PRD 3.27): 포인트로 사는 것. 그림이 들어온 것만 보인다.
+        // 계절·기념일 한정 액세서리(PRD 3.28)는 그 기간에만 앞에 나온다.
         if (_pointAccessories.isNotEmpty) ...[
           const SizedBox(height: 16),
           const MenuTitle('액세서리'),
           const SizedBox(height: 8),
           _Grid(
             children: [
-              for (final a in _pointAccessories)
+              for (final a in [
+                ...limitedAccessoriesOpen(ref.read(nowProvider)()),
+                ..._pointAccessories,
+              ])
                 _ItemCard(
+                  rarity: a.limited != null
+                      ? ItemRarity.rare
+                      : ItemRarity.common,
+                  detail: a.limited != null ? '${a.limited!.label} 한정' : null,
                   image: Image.asset(
                     a.asset,
                     width: 64,
@@ -242,7 +252,11 @@ class _PetTab extends ConsumerWidget {
         const SizedBox(height: 8),
         _Grid(
           children: [
-            for (final e in exchangeItems())
+            for (final e in [
+              ...exchangeItems(),
+              for (final p in exchangeProps)
+                (id: p.id, name: p.name, footprints: p.footprints!),
+            ])
               _ItemCard(
                 image: switch ((cardFrameById(e.id), accessoryById(e.id))) {
                   (final f?, _) => CardFramePreview(f.style, size: 72),
@@ -252,10 +266,14 @@ class _PetTab extends ConsumerWidget {
                     height: 64,
                     filterQuality: FilterQuality.none,
                   ),
-                  _ => const SizedBox.shrink(),
+                  _ => PropImage(e.id),
                 },
                 name: e.name,
-                detail: cardFrameById(e.id) != null ? '내 펫 카드 테두리' : null,
+                detail: cardFrameById(e.id) != null
+                    ? '내 펫 카드 테두리'
+                    : accessoryById(e.id) != null
+                    ? null
+                    : '소품',
                 price: e.footprints,
                 priceWidget: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -284,7 +302,10 @@ class _PetTab extends ConsumerWidget {
 
   static final _pointAccessories = [
     for (final a in petAccessories)
-      if (a.price != null && accessoryArtReady.contains(a.id)) a,
+      if (a.price != null &&
+          a.limited == null &&
+          accessoryArtReady.contains(a.id))
+        a,
   ];
 
   /// 입양 자세히 보기: 1단계 → 2단계 → 3단계(2·3단계는 실루엣), 가격, 입양 버튼.
@@ -404,13 +425,22 @@ class _ItemTab extends ConsumerWidget {
     final owned = {
       for (final i in ref.watch(ownedItemsProvider).value ?? const []) i.itemId,
     };
-    // 테마 소제목 아래에 묶어 보여 준다 (PRD 3.8, Phase 4).
+    // 계절·기념일 한정은 맨 위 (PRD 3.28), 나머지는 테마 소제목 아래에 묶어 보여 준다 (PRD 3.8, Phase 4).
+    final sections = [
+      for (final (period, list) in limitedItemsOpen(
+        kind,
+        ref.read(nowProvider)(),
+      ))
+        ('${period.label} 한정', _periodIcon(period), list),
+      for (final (theme, list) in itemsByTheme(kind))
+        (theme.label, _themeIcon(theme), list),
+    ];
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
-        for (final (theme, list) in itemsByTheme(kind)) ...[
+        for (final (title, icon, list) in sections) ...[
           const SizedBox(height: 12),
-          SectionHeader(title: theme.label, icon: _themeIcon(theme)),
+          SectionHeader(title: title, icon: icon),
           const SizedBox(height: 10),
           _Grid(
             children: [
@@ -444,6 +474,16 @@ class _ItemTab extends ConsumerWidget {
     );
   }
 }
+
+IconData _periodIcon(LimitedPeriod period) => switch (period) {
+  LimitedPeriod.spring => Icons.local_florist_outlined,
+  LimitedPeriod.summer => Icons.wb_sunny_outlined,
+  LimitedPeriod.autumn => Icons.eco_outlined,
+  LimitedPeriod.winter => Icons.ac_unit,
+  LimitedPeriod.seollal => Icons.celebration_outlined,
+  LimitedPeriod.chuseok => Icons.nightlight_outlined,
+  LimitedPeriod.christmas => Icons.park_outlined,
+};
 
 IconData _themeIcon(ItemTheme theme) => switch (theme) {
   ItemTheme.basic => Icons.home_outlined,
