@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../../core/ui/app_theme.dart';
+import '../domain/accessory_anchors.dart';
 import '../domain/behavior_rules.dart';
 import '../domain/pet_expression_rules.dart';
 import '../domain/pet_rules.dart';
@@ -697,6 +698,18 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     final emoteT = _emotePop.value;
     final emote = _ownEmote ?? widget.emote;
     final showEmote = emote != null && _emotePop.isAnimating;
+    // 감정 아이콘은 그 칸 그림의 실제 머리 위에 띄운다 (칸 위쪽 빈자리 때문에 떠 보이지 않게).
+    final moveCell = _moveCell;
+    final cellIndex = moveCell != null
+        ? petSheetCells + moveCell.index
+        : _cell.index;
+    final anchor = accessoryAnchors[widget.speciesId]?[widget.stage]
+        ?.elementAtOrNull(cellIndex);
+    final flipped = (_facingLeft != petArtFacesLeft) != pose.flip;
+    final headTop = (anchor?.hy ?? 0) * size / 64;
+    final headX = anchor == null
+        ? 0.0
+        : (anchor.hx - 32) * size / 64 * (flipped ? -1 : 1);
 
     return Stack(
       clipBehavior: Clip.none,
@@ -729,7 +742,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
                 angle: _spin.value * 2 * math.pi + pose.angle,
                 child: Transform.flip(
                   // 그림이 보는 방향과 가는 방향이 다를 때만 뒤집는다.
-                  flipX: (_facingLeft != petArtFacesLeft) != pose.flip,
+                  flipX: flipped,
                   child: PetSprite(
                     speciesId: widget.speciesId,
                     stage: widget.stage,
@@ -746,18 +759,62 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
         ),
         if (showEmote)
           Positioned(
-            bottom: size + 4 + jump.abs() * 0.5,
+            // 펫 칸 바닥(size * 0.04) + 머리 윗면까지, 뛰면 같이 올라간다.
+            bottom: size * 0.04 + size - headTop - (hop + jump),
             child: Transform.translate(
-              offset: Offset(pose.dx * size, 0),
+              offset: Offset(pose.dx * size + headX, 0),
               child: Opacity(
                 opacity: emoteT < 0.8 ? 1 : (1 - emoteT) / 0.2,
                 child: Transform.scale(
                   scale: emoteT < 0.15 ? emoteT / 0.15 : 1,
-                  child: EmoteIcon(emote),
+                  alignment: Alignment.bottomCenter,
+                  child: _ThoughtBubble(emote),
                 ),
               ),
             ),
           ),
+      ],
+    );
+  }
+}
+
+/// 펫이 생각하는 감정 아이콘: 동그란 말풍선 + 머리 쪽으로 이어지는 작은 점 두 개.
+/// 방 그림 위라 테마와 상관없이 밝은 색.
+class _ThoughtBubble extends StatelessWidget {
+  const _ThoughtBubble(this.emote);
+
+  final Emote emote;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = AppPalette.light.ink;
+    final paper = Colors.white.withValues(alpha: 0.92);
+    Widget dot(double d) => Container(
+      width: d,
+      height: d,
+      decoration: BoxDecoration(
+        color: paper,
+        shape: BoxShape.circle,
+        border: Border.all(color: ink, width: 1.2),
+      ),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+            color: paper,
+            shape: BoxShape.circle,
+            border: Border.all(color: ink, width: 1.5),
+          ),
+          child: EmoteIcon(emote, size: 28),
+        ),
+        const SizedBox(height: 2),
+        dot(7),
+        const SizedBox(height: 1),
+        dot(4),
+        const SizedBox(height: 1),
       ],
     );
   }
