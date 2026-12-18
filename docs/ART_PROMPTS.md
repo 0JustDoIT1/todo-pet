@@ -30,7 +30,7 @@ Claude가 하는 일: 투명 배경 확인 → 효과선 등 잔여물 지우기
   | 먹이 | `assets/food/<등급>.png`(2단계), `<등급>_s1.png`·`<등급>_s3.png` | 32×32 | 투명 |
   | 배경 | `assets/backgrounds/<id>.png` | 256×512 (위 384는 원래 그림, 아래는 바닥 무늬를 이어 붙임) | 채움 |
   | 소품 | `assets/props/<id>.png` | 64×64 | 투명 |
-  | 프리즈 | `assets/items/freeze.png` | 32×32 | 투명 |
+  | 프리즈 (앱에서 뺌) | (없음) | 32×32 | 투명 |
   | 앱 아이콘 | `assets/icon/app_icon.png` | 1024×1024 | 채움 |
   | 시작·펫 고르기 배경 | `assets/onboarding/bg_intro_top·bottom.png`, `bg_pick_top·bottom.png` | 폭 256 위·아래 장식 띠(가운데 종이는 앱이 같은 색으로 채움) | 띠 밖 투명 |
   | 시작 장면 | `assets/onboarding/scene_intro.png` | 384×230 (그림 영역) | 투명 |
@@ -436,7 +436,7 @@ Genuinely transparent alpha background. No glow, no vignette, no ground shadow, 
 Item: a small floor lamp with a cream round lampshade and a light-wood stand, its bulb drawn bright but with no glow effect around it.
 ```
 
-## 7. 프리즈 아이콘 1장
+## 7. 프리즈 아이콘 1장 (2026-12-18 프리즈 판매 중단으로 앱에서 뺌)
 
 ### [x] 프리즈 — 원본 파일 이름 `item_freeze.png`
 ```
