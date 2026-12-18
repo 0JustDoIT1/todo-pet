@@ -23,10 +23,14 @@ final pastWeeksProvider = FutureProvider<List<WeekProgress>>((ref) async {
   return ref.watch(rewardServiceProvider).pastWeeks();
 });
 
+/// 끝낸 시작 미션 키 (PRD 3.24).
+final doneMissionKeysProvider = FutureProvider<Set<String>>(
+  (ref) => ref.watch(rewardServiceProvider).doneMissionKeys(),
+);
+
 /// 홈에 보여줄 다음 시작 미션. 모두 했으면 null (PRD 3.24).
 final nextMissionProvider = FutureProvider<StartMission?>((ref) async {
-  final done = await ref.watch(rewardServiceProvider).doneMissionKeys();
-  return MissionRules.next(done);
+  return MissionRules.next(await ref.watch(doneMissionKeysProvider.future));
 });
 
 /// 업적 진행·달성 (기록 탭).
@@ -64,7 +68,7 @@ class RewardCheck extends Notifier<List<RewardResult>> {
           ..invalidate(footprintBalanceProvider)
           ..invalidate(weekProgressProvider)
           ..invalidate(pastWeeksProvider)
-          ..invalidate(nextMissionProvider)
+          ..invalidate(doneMissionKeysProvider)
           ..invalidate(achievementStatusesProvider);
         if (result.weeklyAchieved) ref.invalidate(foodStockProvider);
         if (!result.isEmpty) state = [...state, result];

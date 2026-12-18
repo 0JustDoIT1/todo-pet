@@ -4,12 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/ui/app_theme.dart';
 import '../../rewards/data/reward_service.dart';
 import '../../rewards/domain/achievement_rules.dart';
+import '../../rewards/domain/mission_rules.dart';
 import '../../rewards/domain/weekly_goal_rules.dart';
 import '../../rewards/ui/reward_providers.dart';
 import '../../rewards/ui/reward_widgets.dart';
 import 'stats_screen.dart';
 
-/// 통계 '기록' 탭 (PRD 3.24): 이번 주 목표(한 번 바꾸기), 칭호, 업적 진행, 지난 주간 목표.
+/// 통계 '기록' 탭 (PRD 3.24): 이번 주 목표(한 번 바꾸기), 시작 미션(모두 끝내면 숨김), 칭호, 업적 진행, 지난 주간 목표.
 class RecordTab extends ConsumerWidget {
   const RecordTab({super.key});
 
@@ -17,11 +18,17 @@ class RecordTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final statuses = ref.watch(achievementStatusesProvider).value ?? const [];
     final past = ref.watch(pastWeeksProvider).value ?? const [];
+    final missionsDone = ref.watch(doneMissionKeysProvider).value;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
         const _WeekCard(),
         const SizedBox(height: 14),
+        if (missionsDone != null &&
+            MissionRules.next(missionsDone) != null) ...[
+          _MissionCard(done: missionsDone),
+          const SizedBox(height: 14),
+        ],
         _TitleCard(statuses: statuses),
         const SizedBox(height: 14),
         _AchievementCard(statuses: statuses),
@@ -128,6 +135,87 @@ class _WeekCard extends ConsumerWidget {
     await ref.read(rewardServiceProvider).adjustTarget(picked);
     // 목표를 낮춰 바로 채웠을 수도 있다.
     await ref.read(rewardCheckProvider.notifier).check();
+  }
+}
+
+/// 시작 미션 6개 (PRD 3.24). 끝낸 것은 체크, 다음 미션은 굵게. 모두 끝내면 카드를 숨긴다.
+class _MissionCard extends StatelessWidget {
+  const _MissionCard({required this.done});
+
+  final Set<String> done;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final next = MissionRules.next(done);
+    final count = StartMission.values.where((m) => done.contains(m.key)).length;
+    return StatsCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const StatsChipTitle(
+                icon: Icons.checklist_rounded,
+                title: '시작 미션',
+              ),
+              const Spacer(),
+              Text(
+                '$count / ${StartMission.values.length}',
+                style: text.titleMedium,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          for (final m in StartMission.values)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                spacing: 10,
+                children: [
+                  Icon(
+                    done.contains(m.key)
+                        ? Icons.check_circle_rounded
+                        : Icons.radio_button_unchecked,
+                    size: 22,
+                    color: done.contains(m.key)
+                        ? context.palette.sage
+                        : context.palette.line,
+                  ),
+                  Expanded(
+                    child: Text(
+                      m.label,
+                      style: m == next
+                          ? text.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            )
+                          : text.bodyMedium?.copyWith(
+                              color: done.contains(m.key)
+                                  ? context.palette.inkSoft
+                                  : null,
+                            ),
+                    ),
+                  ),
+                  Opacity(
+                    opacity: done.contains(m.key) ? 0.45 : 1,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 2,
+                      children: [
+                        const FootprintIcon(size: 16),
+                        Text(
+                          '+${MissionRules.footprints}',
+                          style: text.labelLarge,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }
 
