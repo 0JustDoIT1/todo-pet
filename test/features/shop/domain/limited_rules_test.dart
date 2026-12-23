@@ -147,13 +147,19 @@ void main() {
       }
     });
 
-    test('봄에는 봄 소품만 한정 묶음에 나온다', () {
-      final open = limitedItemsOpen(ItemKind.prop, DateTime(2027, 4, 1));
-      expect(open.map((e) => e.$1), [LimitedPeriod.spring]);
-      expect(open.single.$2.map((i) => i.id), [
+    test('계절 테마는 모두 나오고, 지금 기간(봄)이 맨 앞', () {
+      final order = seasonThemesOrdered(DateTime(2027, 4, 1));
+      expect(order.first, LimitedPeriod.spring);
+      expect(order.toSet(), LimitedPeriod.values.toSet());
+      expect(seasonItems(LimitedPeriod.spring).map((i) => i.id), [
         'prop_tulips',
         'prop_picnic_mat',
       ]);
+      // 크리스마스 기간에는 크리스마스·겨울이 앞
+      expect(seasonThemesOrdered(DateTime(2027, 12, 10)).take(2).toSet(), {
+        LimitedPeriod.christmas,
+        LimitedPeriod.winter,
+      });
       expect(limitedAccessoriesOpen(DateTime(2027, 4, 1)).map((a) => a.id), [
         'acc_sakura_pin',
       ]);

@@ -8,7 +8,6 @@ import '../../../core/ui/app_theme.dart';
 import '../../../core/ui/decor.dart';
 import '../../../core/ui/pill_tab_bar.dart';
 import '../../pet/data/pet_service.dart';
-import '../../pet/domain/pet_skins.dart';
 import '../../pet/domain/foods.dart';
 import '../../pet/domain/pet_rules.dart';
 import '../../pet/domain/species.dart';
@@ -29,7 +28,7 @@ import 'item_preview_screen.dart';
 import 'item_images.dart';
 import 'shop_providers.dart';
 
-/// 상점 (PRD 3.8): 먹이(사서 보관, 홈 돌보기에서 줌) / 꾸미기(한정·테마 카드 → 묶음 화면에서 배경·소품)
+/// 상점 (PRD 3.8): 먹이(사서 보관, 홈 돌보기에서 줌) / 꾸미기(계절·테마 카드 → 묶음 화면에서 배경·소품)
 /// / 펫(입양·색상·액세서리. 교체·이름 변경은 내 펫 화면) / 교환소(발자국).
 /// 포인트 묶음·광고 제거는 오른쪽 위 포인트 칩을 누르면 (PRD 3.20).
 /// 배경 장착과 소품 배치는 홈 '꾸미기'에서 한다.
@@ -159,40 +158,6 @@ class _PetTab extends ConsumerWidget {
                   // 자세히 보기에서 자라는 모습(2·3단계 실루엣)을 보고 입양한다 (PRD 3.3).
                   onBuy: () => _showDetail(context, ref, s, owned),
                 ),
-            ],
-          ),
-        ],
-        // 색상 (PRD 3.8): 함께하고 있는 펫 계열의 색상만. 지금 단계 그림으로 보여준다.
-        if (pets.any((p) => skinsFor(p.speciesId).isNotEmpty)) ...[
-          const SizedBox(height: 16),
-          const MenuTitle('색상'),
-          const SizedBox(height: 8),
-          _Grid(
-            children: [
-              for (final pet in pets)
-                for (final skin in skinsFor(pet.speciesId))
-                  _ItemCard(
-                    image: PetSprite(
-                      speciesId: pet.speciesId,
-                      stage: pet.stage,
-                      skinId: skin.id,
-                      size: 72,
-                    ),
-                    name: skin.name,
-                    detail: pet.name,
-                    price: PetSkinRules.price,
-                    buttonLabel: ownedItems.contains(skin.id) ? '보유 중' : '구매',
-                    onBuy:
-                        ownedItems.contains(skin.id) ||
-                            balance < PetSkinRules.price
-                        ? null
-                        : () => runItemAction(context, ref, () async {
-                            await ref
-                                .read(itemServiceProvider)
-                                .buySkin(skin.id);
-                            return '${skin.name} -${PetSkinRules.price}P';
-                          }),
-                  ),
             ],
           ),
         ],
@@ -445,7 +410,7 @@ class _ExchangeTab extends ConsumerWidget {
   }
 }
 
-/// 꾸미기 탭 묶음 하나: 지금 열린 계절·기념일 한정(PRD 3.28)이나 테마(PRD 3.8).
+/// 꾸미기 탭 묶음 하나: 계절·기념일 테마(PRD 3.28)나 테마(PRD 3.8).
 typedef _DecorGroup = ({
   String title,
   IconData icon,
@@ -456,18 +421,24 @@ typedef _DecorGroup = ({
 bool _inTheme(ShopItem i, ItemTheme t) =>
     i.limited == null && i.footprints == null && i.theme == t;
 
-List<_DecorGroup> _decorGroups(DateTime now) => [
-  for (final p in LimitedRules.open(now))
-    if (shopItems.any((i) => i.limited == p))
-      (
-        title: '${p.label} 한정',
-        icon: _periodIcon(p),
-        limited: true,
-        items: [
-          for (final i in shopItems)
-            if (i.limited == p) i,
-        ],
-      ),
+List<_DecorGroup> _decorGroups(DateTime now) {
+  // 계절·기념일 테마 (PRD 3.28): 지금 기간 것은 맨 앞, 나머지는 일반 테마 뒤. 늘 판다.
+  final seasons = seasonThemesOrdered(now);
+  final open = LimitedRules.open(now).length;
+  _DecorGroup season(LimitedPeriod p) => (
+    title: p.label,
+    icon: _periodIcon(p),
+    limited: true,
+    items: seasonItems(p),
+  );
+  return [
+    for (final p in seasons.take(open)) season(p),
+    ..._themeGroups(),
+    for (final p in seasons.skip(open)) season(p),
+  ];
+}
+
+List<_DecorGroup> _themeGroups() => [
   for (final t in ItemTheme.values)
     if (shopItems.any((i) => _inTheme(i, t)))
       (
@@ -483,7 +454,7 @@ List<_DecorGroup> _decorGroups(DateTime now) => [
       ),
 ];
 
-/// 꾸미기 탭 (PRD 3.8): 한정 묶음과 테마 카드. 누르면 그 묶음의 배경·소품 화면으로 들어간다.
+/// 꾸미기 탭 (PRD 3.8): 계절·기념일 테마와 테마 카드. 누르면 그 묶음의 배경·소품 화면으로 들어간다.
 class _DecorTab extends ConsumerWidget {
   const _DecorTab();
 
@@ -648,9 +619,6 @@ class _DecorGroupScreen extends ConsumerWidget {
                         ? BackgroundPreview(item.id)
                         : PropImage(item.id),
                     name: item.name,
-                    detail: item.limited != null
-                        ? '${item.limited!.label} 한정'
-                        : null,
                     rarity: item.rarity,
                     // 사기 전에 내 방에 놓아 본다 (PRD 3.8)
                     onPreview: () => Navigator.of(context).push(

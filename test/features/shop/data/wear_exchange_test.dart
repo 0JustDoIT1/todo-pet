@@ -149,12 +149,15 @@ void main() {
   });
 
   group('계절·기념일 한정 (PRD 3.28)', () {
-    test('한정 소품은 그 기간에만 산다', () async {
+    test('계절 소품은 기간이 아니어도 산다 (2026-12-23 한정 → 일반 테마)', () async {
       await givePoints(1000);
       now = DateTime(2027, 7, 1); // 여름
-      expect(() => items.buy('prop_tulips'), throwsA(isA<ItemNotOnSale>()));
+      await items.buy('prop_tulips'); // 봄 소품
       await items.buy('prop_bingsu');
-      expect((await items.owned()).single.itemId, 'prop_bingsu');
+      expect((await items.owned()).map((i) => i.itemId).toSet(), {
+        'prop_tulips',
+        'prop_bingsu',
+      });
     });
 
     test('한정 액세서리도 그 기간에만, 산 것은 기간이 지나도 입힌다', () async {

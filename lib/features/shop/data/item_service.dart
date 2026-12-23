@@ -39,10 +39,7 @@ class ItemService {
     // 교환소 한정 소품은 포인트로 못 산다 (PRD 3.25)
     if (item == null || item.footprints != null) throw const ItemNotFound();
     if (await _find(itemId) != null) throw const ItemAlreadyOwned();
-    // 계절·기념일 한정은 그 기간에만 판다 (PRD 3.28)
-    if (item.limited case final p? when !LimitedRules.isOpen(p, _now())) {
-      throw const ItemNotOnSale();
-    }
+    // 계절·기념일 소품도 늘 판다 (PRD 3.28, 2026-12-23 한정에서 일반 테마로)
     await _points.spend(
       price: item.price,
       reason: PointReason.item,

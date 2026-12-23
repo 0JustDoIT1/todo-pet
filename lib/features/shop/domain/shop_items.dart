@@ -38,7 +38,7 @@ class ShopItem {
     this.footprints,
   });
 
-  /// 계절·기념일 한정 (PRD 3.28). 있으면 그 기간에만 상점 '한정' 묶음에 나온다.
+  /// 계절·기념일 테마 (PRD 3.28). 늘 팔고, 그 기간에는 꾸미기 탭 맨 앞에 나온다.
   final LimitedPeriod? limited;
 
   /// 교환소 한정 (PRD 3.25). 있으면 포인트로 못 사고 발자국으로만 바꾼다.
@@ -345,7 +345,7 @@ const shopItems = [
     rarity: ItemRarity.rare,
     theme: ItemTheme.greenhouse,
   ),
-  // 계절·기념일 한정 소품 (Phase 5-5, PRD 3.28, docs/ART_PROMPTS.md 17장)
+  // 계절·기념일 테마 소품 (Phase 5-5, PRD 3.28, docs/ART_PROMPTS.md 17장)
   ShopItem(
     id: 'prop_tulips',
     kind: ItemKind.prop,
@@ -468,23 +468,24 @@ const shopItems = [
   ),
 ];
 
-/// 늘 파는 아이템인지 (한정·교환소가 아님).
+/// 일반 테마 아이템인지 (계절·기념일 테마·교환소가 아님).
 bool _regular(ShopItem i) => i.limited == null && i.footprints == null;
 
-/// [now]에 상점 '한정' 묶음에 나오는 [kind] 소품·배경 (PRD 3.28), 기간 순서대로.
-List<(LimitedPeriod, List<ShopItem>)> limitedItemsOpen(
-  ItemKind kind,
-  DateTime now,
-) => [
-  for (final p in LimitedRules.open(now))
-    if (shopItems.any((i) => i.kind == kind && i.limited == p))
-      (
-        p,
-        [
-          for (final i in shopItems)
-            if (i.kind == kind && i.limited == p) i,
-        ],
-      ),
+/// 계절·기념일 테마 순서 (PRD 3.28): [now]에 해당하는 기간(기념일 먼저)이 앞, 나머지는 그 뒤.
+/// 늘 살 수 있고 표시는 없다. 순서만 지금 계절을 앞에 둔다.
+List<LimitedPeriod> seasonThemesOrdered(DateTime now) {
+  final open = LimitedRules.open(now);
+  return [
+    ...open,
+    for (final p in LimitedPeriod.values)
+      if (!open.contains(p)) p,
+  ];
+}
+
+/// [period] 계절·기념일 테마의 소품·배경.
+List<ShopItem> seasonItems(LimitedPeriod period) => [
+  for (final i in shopItems)
+    if (i.limited == period) i,
 ];
 
 /// 기본 방을 포함한 모든 배경 id (취향 후보, PRD 3.12).

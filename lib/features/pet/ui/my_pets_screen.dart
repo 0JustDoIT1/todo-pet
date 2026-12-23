@@ -1,3 +1,4 @@
+import '../../todo/ui/todo_providers.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -362,18 +363,25 @@ class _PetCardState extends ConsumerState<_PetCard> {
               name: category?.name,
               hint: '할 일을 끝내다 보면 좋아하는 할 일을 알게 돼요',
             ),
-            // 색상: 기본색 + 산 색상. 고른 것은 분홍 테두리 (PRD 3.8)
-            if (ownedSkins.isNotEmpty)
+            // 색상 (PRD 3.8): 기본색 + 3색을 모두 보여 주고, 안 산 색은 자물쇠와 가격.
+            // 누르면 미리 보고 사서 바로 입는다. 고른 것은 분홍 테두리.
+            if (skinsFor(pet.speciesId).isNotEmpty)
               Row(
                 spacing: 6,
                 children: [
                   Icon(Icons.palette_outlined, size: 18, color: palette.ink),
-                  for (final skin in <PetSkin?>[null, ...ownedSkins])
+                  for (final skin in <PetSkin?>[
+                    null,
+                    ...skinsFor(pet.speciesId),
+                  ])
                     _SkinTile(
                       pet: pet,
                       skin: skin,
+                      locked: skin != null && !ownedSkins.contains(skin),
                       selected: skin?.id == skinById(pet.skinId)?.id,
-                      onTap: () => _wear(context, ref, pet, skin?.id),
+                      onTap: skin != null && !ownedSkins.contains(skin)
+                          ? () => _buySkin(context, ref, pet, skin)
+                          : () => _wear(context, ref, pet, skin?.id),
                     ),
                 ],
               ),
@@ -518,6 +526,53 @@ class _PetCardState extends ConsumerState<_PetCard> {
     }
     ref.invalidate(activePetProvider);
     ref.invalidate(ownedPetsProvider);
+  }
+
+  /// 안 산 색상: 그 색으로 미리 보고 사서 바로 입힌다 (PRD 3.8).
+  Future<void> _buySkin(
+    BuildContext context,
+    WidgetRef ref,
+    Pet pet,
+    PetSkin skin,
+  ) async {
+    final balance = ref.read(balanceProvider).value ?? 0;
+    const price = PetSkinRules.price;
+    final enough = balance >= price;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(skin.name),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 12,
+          children: [
+            PetSprite(
+              speciesId: pet.speciesId,
+              stage: pet.stage,
+              skinId: skin.id,
+              size: 112,
+            ),
+            Text(enough ? '$price P로 사서 바로 입혀요' : '포인트가 부족해요 ($price P)'),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('취소'),
+          ),
+          FilledButton(
+            onPressed: enough ? () => Navigator.pop(context, true) : null,
+            child: const Text('사고 입히기'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    await runItemAction(context, ref, () async {
+      await ref.read(itemServiceProvider).buySkin(skin.id);
+      await ref.read(petServiceProvider).wearSkin(pet.id, skin.id);
+      return '${skin.name} -${price}P';
+    });
   }
 
   Future<void> _setFrame(
@@ -764,6 +819,7 @@ class _SkinTile extends StatelessWidget {
     required this.skin,
     required this.selected,
     required this.onTap,
+    this.locked = false,
   });
 
   final Pet pet;
@@ -771,13 +827,18 @@ class _SkinTile extends StatelessWidget {
   /// null이면 기본색.
   final PetSkin? skin;
   final bool selected;
+
+  /// 아직 안 산 색: 흐리게 + 자물쇠·가격.
+  final bool locked;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
     selected: selected,
-    label: skin?.name ?? '기본색',
+    label: locked
+        ? '${skin?.name} ${PetSkinRules.price}P'
+        : skin?.name ?? '기본색',
     excludeSemantics: true,
     child: Material(
       color: selected ? context.palette.pinkSoft : context.palette.cream,
@@ -793,13 +854,29 @@ class _SkinTile extends StatelessWidget {
         onTap: onTap,
         child: SizedBox.square(
           dimension: 44,
-          child: Center(
-            child: PetSprite(
-              speciesId: pet.speciesId,
-              stage: pet.stage,
-              skinId: skin?.id,
-              size: 36,
-            ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Opacity(
+                opacity: locked ? 0.45 : 1,
+                child: PetSprite(
+                  speciesId: pet.speciesId,
+                  stage: pet.stage,
+                  skinId: skin?.id,
+                  size: 36,
+                ),
+              ),
+              if (locked)
+                Positioned(
+                  right: 2,
+                  bottom: 2,
+                  child: Icon(
+                    Icons.lock_rounded,
+                    size: 14,
+                    color: context.palette.ink,
+                  ),
+                ),
+            ],
           ),
         ),
       ),
