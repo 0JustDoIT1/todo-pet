@@ -153,7 +153,7 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(schema.pets, schema.pets.accessoryId);
         await m.addColumn(schema.pets, schema.pets.cardFrameId);
       },
-      // v21: 펫 꾸밈(걸음 자국·주변 반짝임·생각 풍선·전용 자리)
+      // v21: 펫 꾸밈(톡톡 효과·주변 반짝임·생각 풍선·전용 자리)
       from20To21: (m, schema) async {
         await m.addColumn(schema.pets, schema.pets.trailId);
         await m.addColumn(schema.pets, schema.pets.auraId);

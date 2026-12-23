@@ -78,7 +78,7 @@ class PetRoamer extends StatefulWidget {
   final String speciesId;
   final String? skinId;
 
-  /// 펫 꾸밈 (PRD 3.27): 걸음 자국·주변 반짝임·생각 풍선 id, 전용 자리 소품 id.
+  /// 펫 꾸밈 (PRD 3.27): 톡톡 효과·주변 반짝임·생각 풍선 id, 전용 자리 소품 id.
   final String? trailId;
   final String? auraId;
   final String? bubbleId;
@@ -230,6 +230,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
       if (widget.personality == Personality.shy &&
           old.fullSignal == widget.fullSignal) {
         _startMove(PetMove.shyShiver, null);
+        _burst();
         return;
       }
       // 먹이를 받으면 먼저 먹기 칸을 보여 주고 기뻐한다.
@@ -238,6 +239,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
         return;
       }
       _jump.forward(from: 0);
+      _burst();
       // 친한 친구부터는 가끔 빙글 돈다.
       if (widget.bondLevel >= 1 && _random.nextDouble() < _bondSpinChance) {
         _spin.forward(from: 0);
@@ -301,6 +303,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
       if (!mounted) return;
       setState(() => _eating = false);
       _jump.forward(from: 0);
+      _burst();
       _cheer(const Duration(milliseconds: 700));
       _gainCtl.forward(from: 0).whenComplete(() {
         if (mounted) setState(() => _feedShow = null);
@@ -329,6 +332,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
 
   void _startMove(PetMove move, BehaviorMood? mood) {
     setState(() => _move = move);
+    if (mood == BehaviorMood.celebrate) _burst();
     widget.onMove?.call(move);
     _moveCtl
       ..duration = Duration(milliseconds: BehaviorRules.durationMs(move))
@@ -390,6 +394,20 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
   }
 
   void _tick(Duration elapsed) {
+    _tickMain(elapsed);
+    if (!mounted || _area.isEmpty) return;
+    // 톡톡 효과가 남아 있거나 반짝임이 있으면 서 있을 때도 매 프레임 다시 그린다
+    // (걷지 않을 때는 위에서 다시 그리지 않아 멈춘 채로 보인다).
+    if (_walking) return;
+    if (_sparks.isNotEmpty) {
+      _sparks.removeWhere((s) => elapsed - s.born > _sparkLife);
+      setState(() {});
+    } else if (widget.auraId != null) {
+      setState(() {});
+    }
+  }
+
+  void _tickMain(Duration elapsed) {
     final dtMs = (elapsed - _last).inMicroseconds / 1000;
     _last = elapsed;
     if (_area.isEmpty) return;
@@ -447,7 +465,6 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
           dir.dy * step / _area.height,
         );
         _walkClockMs += dtMs;
-        _dropTrail(elapsed);
       }
       setState(() {});
     } else if (elapsed >= _pauseUntil && !_jump.isAnimating) {
@@ -548,32 +565,51 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     setState(() {});
   }
 
-  // 걸음 자국 (PRD 3.27)
-  /// 남아 있는 자국: 영역 좌표(펫 칸 Stack 기준)의 바닥 가운데, 찍힌 시각, 몇 번째인지.
-  final _stamps = <({Offset at, Duration born, int n})>[];
-  Offset? _lastStampAt;
-  int _stampCount = 0;
-  static const _stampLife = Duration(milliseconds: 2600);
+  // 톡톡 효과 (PRD 3.27): 누를 때·기쁜 순간(할 일 완료 반응·먹이를 다 먹음·축하) 몸 둘레로
+  // 입자가 퍼졌다가 사라진다.
+  /// 떠 있는 입자: 나온 자리(펫 칸 Stack 기준), 나온 시각, 몇 번째, 퍼지는 방향·거리, 돌기, 크기.
+  final _sparks =
+      <
+        ({
+          Offset at,
+          Duration born,
+          int n,
+          Offset drift,
+          double spin,
+          double scale,
+        })
+      >[];
+  int _sparkCount = 0;
+  static const _sparkLife = Duration(milliseconds: 800);
 
-  void _dropTrail(Duration now) {
-    _stamps.removeWhere((s) => now - s.born > _stampLife);
-    if (flairById(widget.trailId)?.particle == null) return;
+  void _burst() {
+    if (flairById(widget.trailId)?.particle == null || _area.isEmpty) return;
     final size = _motion.size;
-    // 발 자리: 펫 칸 아래 가운데. 걸은 거리(몸 폭의 약 1/3)마다 하나, 좌우 번갈아.
-    final feet = Offset(
+    final r = _random;
+    // 몸 가운데쯤에서 7개가 고르게(조금씩 흔들어) 퍼지고, 위쪽으로 조금 더 간다.
+    final center = Offset(
       _pos.dx * _area.width + size / 2,
-      _pos.dy * _area.height + _emoteSpace + size * 0.97,
+      _pos.dy * _area.height + _emoteSpace + size * 0.55,
     );
-    final last = _lastStampAt;
-    if (last != null && (feet - last).distance < size * 0.34) return;
-    _lastStampAt = feet;
-    final side = _stampCount.isEven ? -1.0 : 1.0;
-    _stamps.add((
-      at: feet + Offset(0, side * size * 0.05),
-      born: now,
-      n: _stampCount++,
-    ));
-    if (_stamps.length > 16) _stamps.removeAt(0);
+    const count = 7;
+    final turn = r.nextDouble() * math.pi * 2;
+    for (var k = 0; k < count; k++) {
+      final a = turn + k * math.pi * 2 / count + (r.nextDouble() - 0.5) * 0.5;
+      final dist = size * (0.5 + r.nextDouble() * 0.25);
+      _sparks.add((
+        at: center + Offset(math.cos(a), math.sin(a)) * size * 0.22,
+        born: _last,
+        n: _sparkCount++,
+        drift: Offset(
+          math.cos(a) * dist,
+          math.sin(a) * dist * 0.8 - size * 0.18,
+        ),
+        spin: (r.nextDouble() - 0.5) * 1.6,
+        scale: 0.75 + r.nextDouble() * 0.4,
+      ));
+    }
+    if (_sparks.length > 21) _sparks.removeRange(0, _sparks.length - 21);
+    setState(() {});
   }
 
   /// 소품에 도착했으면 행동을 시작한다. 시작했으면 true.
@@ -764,7 +800,6 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
         return Stack(
           clipBehavior: Clip.none,
           children: [
-            ..._trailLayer(),
             Positioned(
               left: _pos.dx * _area.width,
               top: _pos.dy * _area.height,
@@ -786,6 +821,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
                 ),
               ),
             ),
+            ..._burstLayer(),
           ],
         );
       },
@@ -902,35 +938,41 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     );
   }
 
-  /// 바닥에 남은 걸음 자국. 마지막 1초 동안 옅어진다.
-  List<Widget> _trailLayer() {
+  /// 톡톡 효과 입자: 톡 커지며 퍼지고, 절반쯤부터 옅어지며 작아진다. 펫보다 앞에 그린다.
+  List<Widget> _burstLayer() {
     final particle = flairById(widget.trailId)?.particle;
-    if (particle == null || _stamps.isEmpty) return const [];
-    const s = 16.0;
+    if (particle == null || _sparks.isEmpty) return const [];
+    const base = 18.0;
+    final life = _sparkLife.inMilliseconds;
     return [
-      for (final st in _stamps)
-        Positioned(
-          left: st.at.dx - s / 2,
-          top: st.at.dy - s / 2,
-          child: IgnorePointer(
-            child: Opacity(
-              opacity:
-                  (1 -
-                          ((_last - st.born).inMilliseconds - 1600).clamp(
-                                0,
-                                1000,
-                              ) /
-                              1000)
-                      .clamp(0.0, 1.0),
-              child: ParticleIcon(
-                particle,
-                size: s,
-                speciesId: widget.speciesId,
-                index: st.n,
+      for (final sp in _sparks)
+        if ((_last - sp.born).inMilliseconds case final age when age < life)
+          () {
+            final t = age / life;
+            // 처음엔 빨리, 끝에선 천천히 멈추듯
+            final ease = Curves.easeOutCubic.transform(t);
+            final pop = t < 0.15 ? Curves.easeOutBack.transform(t / 0.15) : 1.0;
+            final s =
+                base * sp.scale * pop * (1 - (t - 0.45).clamp(0, 1) * 0.6);
+            return Positioned(
+              left: sp.at.dx + sp.drift.dx * ease - s / 2,
+              top: sp.at.dy + sp.drift.dy * ease - s / 2,
+              child: IgnorePointer(
+                child: Opacity(
+                  opacity: (1 - (t - 0.45) / 0.55).clamp(0.0, 1.0),
+                  child: Transform.rotate(
+                    angle: sp.spin * t,
+                    child: ParticleIcon(
+                      particle,
+                      size: s,
+                      speciesId: widget.speciesId,
+                      index: sp.n,
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ),
-        ),
+            );
+          }(),
     ];
   }
 

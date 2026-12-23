@@ -82,7 +82,7 @@ class ItemService {
         );
   });
 
-  /// 펫 꾸밈(걸음 자국·주변 반짝임)을 포인트로 산다 (PRD 3.27). 교환소 것은 포인트로 살 수 없다.
+  /// 펫 꾸밈(톡톡 효과·주변 반짝임)을 포인트로 산다 (PRD 3.27). 교환소 것은 포인트로 살 수 없다.
   Future<void> buyFlair(String flairId) => _db.transaction(() async {
     final flair = flairById(flairId);
     final price = flair?.price;

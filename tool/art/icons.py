@@ -45,7 +45,7 @@ for grade in ('basic', 'snack', 'special'):
     icons.append(save(fit_icon(src(f'food_{grade}'), 32), f'food/{grade}.png'))
     icons.append(save(fit_icon(src(f'food_{grade}_s1'), 32), f'food/{grade}_s1.png'))
     icons.append(save(fit_icon(src(f'food_{grade}_s3'), 32), f'food/{grade}_s3.png'))
-icons.append(save(fit_icon(src('item_freeze'), 32), 'items/freeze.png'))
+# 프리즈는 2026-12-18 판매 중단으로 더 만들지 않는다
 props = [save(fit_icon(src(p), 64), f'props/{p}.png')
          for p in ('prop_cushion', 'prop_plant', 'prop_ball', 'prop_lamp',
                    'prop_tent', 'prop_aquarium', 'prop_musicbox',
@@ -83,14 +83,22 @@ def fit_tight(im, size):
     return Image.fromarray(arr)
 
 
-# 액세서리 (Phase 5-4·5-5, ART_PROMPTS 16·17장): 원본 폴더 옆 '액세서리' 폴더 → assets/accessories/<id>.png (긴 변 32)
-ACC = os.path.join(os.path.dirname(os.path.abspath(SRC)), '액세서리')
+# 계열 발자국 (ART_PROMPTS 18장): 원본 옆 '발자국' 폴더 <계열>_paw|foot.png → assets/paws/<계열>.png (16x16, 한 색, 앱이 색을 칠함)
+# 입자 (ART_PROMPTS 19장): 원본 옆 '입자' 폴더 pt_<이름>.png → assets/particles/<이름>.png (16x16)
+# (액세서리 '액세서리' 폴더는 2026-12-23 앱에서 빼서 더 만들지 않는다)
+ROOT = os.path.dirname(os.path.abspath(SRC))
 accs = []
-if os.path.isdir(ACC):
-    for f in sorted(os.listdir(ACC)):
-        if f.startswith('acc_') and f.endswith('.png'):
-            accs.append(save(fit_tight(Image.open(os.path.join(ACC, f)), 32), f'accessories/{f}'))
-
+PAWS = os.path.join(ROOT, '발자국')
+if os.path.isdir(PAWS):
+    for f in sorted(os.listdir(PAWS)):
+        if f.endswith('.png'):
+            species = f.split('_')[0]
+            accs.append(save(fit_icon(Image.open(os.path.join(PAWS, f)), 16), f'paws/{species}.png'))
+PTS = os.path.join(ROOT, '입자')
+if os.path.isdir(PTS):
+    for f in sorted(os.listdir(PTS)):
+        if f.startswith('pt_') and f.endswith('.png'):
+            accs.append(save(fit_icon(Image.open(os.path.join(PTS, f)), 16), f'particles/{f[3:]}'))
 
 def drop_edge_bits(cell):
     """칸 경계에 닿은 조각(옆 칸에서 넘어온 그림)을 지운다."""
@@ -147,5 +155,5 @@ board(icons, 32).save(os.path.join(PV, 'pv_icons.png'))
 board(props, 64).save(os.path.join(PV, 'pv_props.png'))
 board([sheet], 256).save(os.path.join(PV, 'pv_emotes.png'))
 if accs:
-    board(accs, 32).save(os.path.join(PV, 'pv_accessories.png'))
+    board(accs, 16).save(os.path.join(PV, 'pv_paws_particles.png'))
 print('ok')

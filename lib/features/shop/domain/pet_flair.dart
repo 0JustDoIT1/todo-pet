@@ -1,5 +1,5 @@
 /// 펫 꾸밈 (PRD 3.27, 2026-12-23 액세서리 대신): 펫 그림에 얹지 않아 어떤 동작에서도 어색하지
-/// 않은 것들. 걸음 자국(걸을 때 바닥에 남았다 사라짐)·주변 반짝임(몸 바깥에 떠돎)·생각 풍선
+/// 않은 것들. 톡톡 효과(누를 때·기쁜 순간 몸 둘레로 퍼짐)·주변 반짝임(몸 바깥에 떠돎)·생각 풍선
 /// (감정 아이콘 풍선 모양). 전용 자리는 가진 소품을 고르는 것이라 여기 목록에 없다.
 /// id는 DB(보유 아이템·포인트·발자국 이력·pets 칸)에 저장되므로 바꾸지 않는다. 가격은 초기값.
 library;
@@ -57,7 +57,7 @@ class PetFlair {
   /// 교환소에서 바꿀 때 발자국 수. 포인트로 사면 null.
   final int? footprints;
 
-  /// 걸음 자국·주변 반짝임에 쓰는 입자.
+  /// 톡톡 효과·주변 반짝임에 쓰는 입자.
   final Particle? particle;
 
   /// 생각 풍선 모양.
@@ -68,45 +68,45 @@ class PetFlair {
 }
 
 const petFlairs = [
-  // 걸음 자국 (포인트)
+  // 톡톡 효과 (포인트)
   PetFlair(
     id: 'trail_heart',
-    name: '하트 자국',
+    name: '하트 톡톡',
     slot: FlairSlot.trail,
     price: 150,
     particle: Particle.heart,
   ),
   PetFlair(
     id: 'trail_petal',
-    name: '꽃잎 자국',
+    name: '꽃잎 톡톡',
     slot: FlairSlot.trail,
     price: 150,
     particle: Particle.petal,
   ),
   PetFlair(
     id: 'trail_leaf',
-    name: '나뭇잎 자국',
+    name: '나뭇잎 톡톡',
     slot: FlairSlot.trail,
     price: 150,
     particle: Particle.leaf,
   ),
   PetFlair(
     id: 'trail_note',
-    name: '음표 자국',
+    name: '음표 톡톡',
     slot: FlairSlot.trail,
     price: 200,
     particle: Particle.note,
   ),
   PetFlair(
     id: 'trail_droplet',
-    name: '물방울 자국',
+    name: '물방울 톡톡',
     slot: FlairSlot.trail,
     price: 200,
     particle: Particle.droplet,
   ),
   PetFlair(
     id: 'trail_star',
-    name: '별 자국',
+    name: '별 톡톡',
     slot: FlairSlot.trail,
     price: 250,
     particle: Particle.star,
@@ -118,10 +118,10 @@ const petFlairs = [
     price: 300,
     particle: Particle.rainbowPaw,
   ),
-  // 걸음 자국 (계절·기념일 테마, PRD 3.28)
+  // 톡톡 효과 (계절·기념일 테마, PRD 3.28)
   PetFlair(
     id: 'trail_cherry',
-    name: '벚꽃 자국',
+    name: '벚꽃 톡톡',
     slot: FlairSlot.trail,
     price: 250,
     particle: Particle.cherryBlossom,
@@ -129,7 +129,7 @@ const petFlairs = [
   ),
   PetFlair(
     id: 'trail_shell',
-    name: '조개 자국',
+    name: '조개 톡톡',
     slot: FlairSlot.trail,
     price: 250,
     particle: Particle.shell,
@@ -137,7 +137,7 @@ const petFlairs = [
   ),
   PetFlair(
     id: 'trail_maple',
-    name: '단풍 자국',
+    name: '단풍 톡톡',
     slot: FlairSlot.trail,
     price: 250,
     particle: Particle.mapleLeaf,
@@ -145,7 +145,7 @@ const petFlairs = [
   ),
   PetFlair(
     id: 'trail_snow',
-    name: '눈송이 자국',
+    name: '눈송이 톡톡',
     slot: FlairSlot.trail,
     price: 250,
     particle: Particle.snowflake,
@@ -153,7 +153,7 @@ const petFlairs = [
   ),
   PetFlair(
     id: 'trail_coin',
-    name: '엽전 자국',
+    name: '엽전 톡톡',
     slot: FlairSlot.trail,
     price: 250,
     particle: Particle.coin,
@@ -161,7 +161,7 @@ const petFlairs = [
   ),
   PetFlair(
     id: 'trail_moon',
-    name: '보름달 자국',
+    name: '보름달 톡톡',
     slot: FlairSlot.trail,
     price: 250,
     particle: Particle.moon,
@@ -169,16 +169,16 @@ const petFlairs = [
   ),
   PetFlair(
     id: 'trail_bell',
-    name: '종 자국',
+    name: '종 톡톡',
     slot: FlairSlot.trail,
     price: 250,
     particle: Particle.bell,
     season: LimitedPeriod.christmas,
   ),
-  // 걸음 자국 (교환소)
+  // 톡톡 효과 (교환소)
   PetFlair(
     id: 'trail_sparkle',
-    name: '반짝이 자국',
+    name: '반짝이 톡톡',
     slot: FlairSlot.trail,
     footprints: 20,
     particle: Particle.sparkle,

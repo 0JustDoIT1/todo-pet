@@ -417,7 +417,7 @@ class _PetCardState extends ConsumerState<_PetCard> {
                     ),
                 ],
               ),
-            // 걸음 자국·주변 반짝임·생각 풍선: 없음(기본) + 가진 것
+            // 톡톡 효과·주변 반짝임·생각 풍선: 없음(기본) + 가진 것
             for (final (slot, icon, current, none) in flairRows)
               if (ownedFlairs(slot).isNotEmpty)
                 _WearRow(

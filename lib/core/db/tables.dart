@@ -146,7 +146,7 @@ class Pets extends Table {
   /// 고른 내 펫 카드 테두리 id (v20, PRD 3.25). 비어 있으면 기본(우정 Lv2부터 금빛).
   TextColumn get cardFrameId => text().nullable()();
 
-  /// 펫 꾸밈 (v21, PRD 3.27): 걸음 자국·주변 반짝임·생각 풍선 id. 비어 있으면 없음(풍선은 기본).
+  /// 펫 꾸밈 (v21, PRD 3.27): 톡톡 효과·주변 반짝임·생각 풍선 id. 비어 있으면 없음(풍선은 기본).
   TextColumn get trailId => text().nullable()();
   TextColumn get auraId => text().nullable()();
   TextColumn get bubbleId => text().nullable()();

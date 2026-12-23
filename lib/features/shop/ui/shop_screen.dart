@@ -166,9 +166,9 @@ class _PetTab extends ConsumerWidget {
             ],
           ),
         ],
-        // 펫 꾸밈 (PRD 3.27): 걸음 자국·주변 반짝임. 지금 계절 것은 맨 앞, 다른 계절은 뒤.
+        // 펫 꾸밈 (PRD 3.27): 톡톡 효과·주변 반짝임. 지금 계절 것은 맨 앞, 다른 계절은 뒤.
         for (final (title, slot) in [
-          ('걸음 자국', FlairSlot.trail),
+          ('톡톡 효과', FlairSlot.trail),
           ('주변 반짝임', FlairSlot.aura),
         ]) ...[
           const SizedBox(height: 16),
@@ -364,7 +364,7 @@ class _ExchangeTab extends ConsumerWidget {
             ],
           ),
           (
-            '걸음 자국·반짝임',
+            '톡톡 효과·반짝임',
             [
               for (final e in all)
                 if (flairById(e.id) case final f?

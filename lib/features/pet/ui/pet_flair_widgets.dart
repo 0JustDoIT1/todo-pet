@@ -8,12 +8,16 @@ import '../domain/pet_expression_rules.dart';
 import 'paw_print.dart';
 import 'pet_sprite.dart';
 
-/// 그림이 들어온 입자 (docs/ART_PROMPTS.md 19장, `assets/particles/<이름>.png`). 그림을 넣으면
-/// 여기에 더한다. 없는 것은 비슷한 아이콘으로 대신 그린다.
-const particleArtReady = <Particle>{};
+/// 그림이 있는 입자 (docs/ART_PROMPTS.md 19장, `assets/particles/<이름>.png`, 16×16).
+/// 반딧불·무지개 발자국은 코드로 그린다. 그림이 없는 것은 비슷한 아이콘으로 대신 그린다.
+final particleArtReady = {
+  for (final p in Particle.values)
+    if (p != Particle.firefly && p != Particle.rainbowPaw) p,
+};
 
-/// 입자 그림 경로.
-String particleAsset(Particle p) => 'assets/particles/${p.name}.png';
+/// 입자 그림 경로 (파일 이름은 snake_case).
+String particleAsset(Particle p) =>
+    'assets/particles/${p.name.replaceAllMapped(RegExp('[A-Z]'), (m) => '_${m[0]!.toLowerCase()}')}.png';
 
 /// 그림이 오기 전 대신 쓰는 아이콘과 색 (방 그림 위라 테마와 상관없음).
 const _fallback = <Particle, (IconData, Color)>{
@@ -278,21 +282,24 @@ class FlairPreview extends StatelessWidget {
           ),
         );
       case FlairSlot.trail:
-        // 비스듬히 이어지는 자국 세 개
-        final s = size * 0.3;
+        // 가운데에서 톡 퍼져 나가는 입자 여섯 개
+        final s = size * 0.26;
         return SizedBox.square(
           dimension: size,
           child: Stack(
             children: [
-              for (var k = 0; k < 3; k++)
+              for (var k = 0; k < 6; k++)
                 Positioned(
-                  left: k * size * 0.33,
+                  left:
+                      size / 2 +
+                      math.cos(k * math.pi / 3 - math.pi / 2) * size * 0.33 -
+                      s / 2,
                   top:
-                      size * 0.6 -
-                      k * size * 0.28 +
-                      (k.isOdd ? size * 0.06 : 0),
-                  child: Opacity(
-                    opacity: 0.45 + k * 0.27,
+                      size / 2 +
+                      math.sin(k * math.pi / 3 - math.pi / 2) * size * 0.33 -
+                      s / 2,
+                  child: Transform.rotate(
+                    angle: (k - 2.5) * 0.25,
                     child: ParticleIcon(
                       p!,
                       size: s,
