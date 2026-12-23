@@ -1,3 +1,4 @@
+import '../../shop/domain/prop_scale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -32,6 +33,17 @@ class PlacedPropsLayer extends ConsumerStatefulWidget {
 
   @override
   ConsumerState<PlacedPropsLayer> createState() => _PlacedPropsLayerState();
+}
+
+/// 소품 크기 배율을 그림 바닥 가운데 기준으로 적용한다 (칸 자리·저장 위치는 그대로).
+Widget _scaled(String propId, Widget image) {
+  final k = propScale(propId);
+  if (k == 1.0) return image;
+  return Transform.scale(
+    scale: k,
+    alignment: Alignment.bottomCenter,
+    child: image,
+  );
 }
 
 class _PlacedPropsLayerState extends ConsumerState<PlacedPropsLayer> {
@@ -73,7 +85,7 @@ class _PlacedPropsLayerState extends ConsumerState<PlacedPropsLayer> {
                 top: 0.5 * area.height,
                 width: size,
                 height: size,
-                child: PropImage(preview, size: size),
+                child: _scaled(preview, PropImage(preview, size: size)),
               ),
           ],
         );
@@ -83,7 +95,7 @@ class _PlacedPropsLayerState extends ConsumerState<PlacedPropsLayer> {
 
   Widget _prop(OwnedItem item, Size area, Offset pos) {
     const size = PlacedPropsLayer.propSize;
-    final image = PropImage(item.itemId, size: size);
+    final image = _scaled(item.itemId, PropImage(item.itemId, size: size));
     final selectedId = widget.selectedId;
     final Widget child;
     if (!widget.editing) {

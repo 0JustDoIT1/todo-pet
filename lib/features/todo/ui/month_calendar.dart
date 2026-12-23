@@ -80,12 +80,9 @@ class _MonthCalendarState extends State<MonthCalendar> {
                 ),
                 Expanded(
                   child: Center(
-                    child: HandUnderline(
-                      color: palette.pink.withValues(alpha: 0.45),
-                      child: Text(
-                        '${_month.year}년 ${_month.month}월',
-                        style: text.titleLarge,
-                      ),
+                    child: Text(
+                      '${_month.year}년 ${_month.month}월',
+                      style: text.titleLarge,
                     ),
                   ),
                 ),

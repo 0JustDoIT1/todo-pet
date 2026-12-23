@@ -1,3 +1,4 @@
+import '../../shop/domain/prop_scale.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -538,11 +539,19 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
       _area.height + _motion.size + _emoteSpace,
     );
     final s = widget.propSize;
-    return Rect.fromLTWH(
+    final slot = Rect.fromLTWH(
       spot.pos.dx * math.max(1, full.width - s),
       spot.pos.dy * math.max(1, full.height - s),
       s,
       s,
+    );
+    // 방에 그릴 때처럼 바닥 가운데 기준으로 크기 배율을 적용한다.
+    final k = propScale(spot.id);
+    return Rect.fromLTRB(
+      slot.center.dx - s * k / 2,
+      slot.bottom - s * k,
+      slot.center.dx + s * k / 2,
+      slot.bottom,
     );
   }
 

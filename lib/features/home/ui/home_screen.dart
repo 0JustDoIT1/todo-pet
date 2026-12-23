@@ -1,3 +1,5 @@
+import '../../shop/domain/pet_wear.dart';
+import '../../shop/ui/card_frame.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -787,28 +789,30 @@ class _TopBar extends StatelessWidget {
   );
 }
 
-/// 출석 스트릭 "연속 N일" (PRD F8)과 발자국 잔액. 상태 카드 맨 아래 줄, 스트릭 0일이면 그 부분만 숨긴다.
-/// (맨 위 줄에 두면 좁은 휴대폰에서 내 펫·통계 버튼이 밀려나서 옮김, 2026-12-08)
-class _AttendanceLine extends ConsumerWidget {
-  const _AttendanceLine();
+/// 출석 스트릭 "연속 N일" (PRD F8)과 발자국 잔액. 상태 카드 이름 줄 오른쪽, 스트릭 0일이면
+/// 그 부분만 숨긴다. (맨 위 줄은 좁고, 따로 한 줄을 두면 카드가 길어져서 이름 줄에 둔다)
+class _StatusBadges extends ConsumerWidget {
+  const _StatusBadges();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final days = ref.watch(attendanceStreakProvider).value ?? 0;
-    // 오른쪽 끝에 발자국 잔액 (PRD 3.25, 맨 위 줄은 좁아서 여기 둔다)
+    final small = Theme.of(context).textTheme.labelLarge;
     return Row(
-      spacing: 4,
+      mainAxisSize: MainAxisSize.min,
+      spacing: 2,
       children: [
         if (days > 0) ...[
           const Icon(
             Icons.local_fire_department,
-            size: 18,
+            size: 16,
             color: Color(0xFFF07B3F),
           ),
-          Text('연속 $days일', style: Theme.of(context).textTheme.titleSmall),
+          Text('$days일', style: small),
+          const SizedBox(width: 6),
         ],
-        const Spacer(),
-        const FootprintCount(),
+        FootprintCount(style: small),
+        const SizedBox(width: 6),
       ],
     );
   }
@@ -828,13 +832,23 @@ class _StatusCard extends StatelessWidget {
       stage: view.pet.stage,
       affection: view.pet.exp,
     );
+    // 내 펫 카드와 같은 테두리 (PRD 3.25): 고른 테두리, 없으면 우정 Lv 2부터 금빛.
+    final frame = cardFrameById(view.pet.cardFrameId);
+    final gold = PetRules.friendshipLevel(view.pet.exp) >= 2;
     final card = Container(
       width: 210,
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
       decoration: BoxDecoration(
         color: context.palette.paper.withValues(alpha: 0.94),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.palette.line, width: 1.5),
+        border: Border.all(
+          color: frame != null
+              ? Colors.transparent
+              : gold
+              ? context.palette.coin
+              : context.palette.line,
+          width: frame != null || gold ? 3 : 1.5,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -849,6 +863,7 @@ class _StatusCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
+              const _StatusBadges(),
               Icon(
                 Icons.menu_book_rounded,
                 size: 18,
@@ -881,7 +896,6 @@ class _StatusCard extends StatelessWidget {
                 : '${view.affection}/$next',
           ),
           const WeeklyGoalBar(),
-          const _AttendanceLine(),
         ],
       ),
     );
@@ -890,7 +904,12 @@ class _StatusCard extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
-        child: card,
+        child: frame == null
+            ? card
+            : CustomPaint(
+                foregroundPainter: CardFramePainter(frame.style, radius: 20),
+                child: card,
+              ),
       ),
     );
   }
