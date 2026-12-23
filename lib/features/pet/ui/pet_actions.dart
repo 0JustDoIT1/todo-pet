@@ -8,7 +8,8 @@ import '../data/pet_service.dart';
 import '../domain/foods.dart';
 import 'pet_providers.dart';
 
-/// 가진 먹이 하나를 활성 펫에게 주고 결과를 SnackBar로 알린다 (홈 돌보기, PRD 3.5).
+/// 가진 먹이 하나를 활성 펫에게 준다 (홈 돌보기, PRD 3.5). 먹은 모습은 홈의 펫이 보여 주고,
+/// SnackBar는 자랐을 때·좋아하는 먹이를 처음 알았을 때·못 줬을 때만 띄운다.
 /// 성공하면 결과를, 실패하면 null을 돌려준다.
 Future<FeedResult?> feedPet(
   BuildContext context,
@@ -17,27 +18,31 @@ Future<FeedResult?> feedPet(
 ) async {
   final messenger = ScaffoldMessenger.of(context);
   FeedResult? result;
-  String message;
+  String? message;
   try {
     result = await ref.read(petServiceProvider).feed(food.id);
     // 먹기 전 단계의 메뉴 이름으로 알린다(자라면 다음부터 새 메뉴).
     final name = food.nameFor(
       result.grewUp ? result.view.pet.stage - 1 : result.view.pet.stage,
     );
-    message = result.grewUp ? '$name 냠냠 · 쑥 자랐어요!' : '$name 냠냠';
     // 처음 좋아하는 먹이를 알게 되면 알려준다 (PRD 3.12).
-    if (result.discoveredFavorite) {
-      message += ' · ${Josa.topic(result.view.pet.name)} 이걸 정말 좋아해요!';
-    }
+    final notes = [
+      if (result.grewUp) '쑥 자랐어요!',
+      if (result.discoveredFavorite)
+        '${Josa.topic(result.view.pet.name)} ${Josa.object(name)} 정말 좋아해요!',
+    ];
+    if (notes.isNotEmpty) message = notes.join(' · ');
   } on AppException catch (e) {
     message = e.message;
   }
   ref.invalidate(activePetProvider);
   ref.invalidate(ownedPetsProvider);
   ref.invalidate(foodStockProvider);
-  messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+  if (message != null) {
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
   return result;
 }
 

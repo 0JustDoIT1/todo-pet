@@ -89,6 +89,7 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
 
   /// 먹이를 줄 때(배부름 모션), 오늘 할 일을 다 끝냈을 때(축하 모션) 올린다 (PRD 3.18).
   int _full = 0;
+  FeedShow? _feedShow;
   int _celebrate = 0;
 
   /// 축하 모션을 보낸 날. 하루 한 번만 보낸다.
@@ -301,13 +302,23 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
       case FeedFood(food: final f):
         food = f;
     }
+    final stage = pet.pet.stage;
     final result = await feedPet(context, ref, food);
     if (result == null || !mounted) return;
     _lastInteraction = DateTime.now();
     setState(() {
+      // 펫 앞에 먹이가 나타나 먹고, 다 먹으면 오른 수치가 떠오른다 (PRD 3.5).
+      _feedShow = (
+        food: FoodIcon(food, stage: stage, size: 40),
+        hunger: result.hungerGain,
+        affection: result.affectionGain,
+      );
       _jump++;
       _full++;
     });
+    // 감정 아이콘은 다 먹은 뒤에 띄운다.
+    await Future<void>.delayed(const Duration(milliseconds: 1900));
+    if (!mounted) return;
     _showEmote(
       result.grewUp
           ? EmoteTrigger.grewUp
@@ -691,6 +702,7 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
                 isNight:
                     DayPhaseRules.at(ref.read(nowProvider)()) == DayPhase.night,
                 fullSignal: _full,
+                feed: _feedShow,
                 celebrateSignal: _celebrate,
                 inLifeTime:
                     LifeTimeRules.at(ref.read(nowProvider)().hour) ==

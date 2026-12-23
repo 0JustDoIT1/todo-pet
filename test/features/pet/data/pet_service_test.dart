@@ -99,6 +99,20 @@ void main() {
     expect(await points.balance(), 0);
   });
 
+  test('먹이 결과에 오른 배고픔·애정도가 담긴다 (먹는 모습 숫자)', () async {
+    await givePoints(10);
+    final id = await pets.create(speciesId: 'cat', name: '나비');
+    await pets.buyFood('basic');
+    await (db.update(db.pets)..where((p) => p.id.equals(id))).write(
+      const PetsCompanion(hunger: Value(90)),
+    );
+
+    final result = await pets.feed('basic');
+    // 배고픔은 100을 넘지 않으니 실제로 오른 만큼(10)만
+    expect(result.hungerGain, 10);
+    expect(result.affectionGain, 5);
+  });
+
   test('가진 먹이가 없으면 줄 수 없고 펫도 그대로다', () async {
     await pets.create(speciesId: 'cat', name: '나비');
     await expectLater(pets.feed('basic'), throwsA(isA<NoFoodInStock>()));

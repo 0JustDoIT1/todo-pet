@@ -45,6 +45,7 @@ class PetRoamer extends StatefulWidget {
     this.moodValue = 70,
     this.isNight = false,
     this.fullSignal = 0,
+    this.feed,
     this.celebrateSignal = 0,
     this.inLifeTime = false,
     this.onMove,
@@ -64,6 +65,9 @@ class PetRoamer extends StatefulWidget {
   /// 밤(19~05시)이면 졸림 모션, 걸음도 느리게.
   final bool isNight;
   final int fullSignal;
+
+  /// 먹이를 줄 때([fullSignal]과 함께) 펫 앞에 보일 먹이 그림과 오른 수치.
+  final FeedShow? feed;
   final int celebrateSignal;
 
   final String speciesId;
@@ -96,6 +100,9 @@ class PetRoamer extends StatefulWidget {
 /// (PlacedPropsLayer와 같은 방식).
 typedef PropSpot = ({String id, Offset pos});
 
+/// 먹는 모습 (PRD 3.5): 펫 앞에 놓일 먹이 그림과 먹은 뒤 떠오를 배고픔·애정도.
+typedef FeedShow = ({Widget food, int hunger, int affection});
+
 class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
   final _random = math.Random();
   late final Ticker _ticker;
@@ -119,6 +126,21 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
       }
     });
   late final Timer _blinkTimer;
+
+  /// 먹는 모습: 먹이가 나타나 세 입에 줄어든다 (0~1).
+  late final AnimationController _eatCtl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: _eatMs),
+  );
+
+  /// 다 먹은 뒤 '+배고픔 +애정도' 숫자가 떠오른다 (0~1).
+  late final AnimationController _gainCtl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1300),
+  );
+
+  /// 지금 먹고 있는 먹이(먹는 동안·숫자가 떠오르는 동안 유지).
+  FeedShow? _feedShow;
 
   // 행동 패턴 (PRD 3.18)
   /// 지금 하는 모션. 끝나면 null.
@@ -230,6 +252,8 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     _spin.dispose();
     _moveCtl.dispose();
     _emotePop.dispose();
+    _eatCtl.dispose();
+    _gainCtl.dispose();
     _blinkTimer.cancel();
     _cheerTimer?.cancel();
     super.dispose();
@@ -248,22 +272,51 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     });
   }
 
-  /// 먹이 반응: 먹기 칸 [_eatMs] → 기쁨 칸 + 콩 뛰기.
-  static const _eatMs = 1400;
+  /// 먹이 반응 (PRD 3.5): 펫 앞에 먹이가 나타나고 먹기 칸으로 세 입에 먹는다([_eatMs])
+  /// → 기쁨 칸 + 콩 뛰기 + 오른 수치가 떠오른다.
+  static const _eatMs = 1900;
+
+  /// 먹이가 한 입씩 줄어드는 때(먹는 모습 0~1 중).
+  static const _bites = [0.42, 0.64, 0.86];
 
   void _eat() {
     _cheerTimer?.cancel();
     setState(() {
       _cheering = false;
       _eating = true;
+      _feedShow = widget.feed;
     });
-    _pauseUntil = _last + const Duration(milliseconds: _eatMs + 900);
+    _pauseUntil = _last + const Duration(milliseconds: _eatMs + 1100);
+    _gainCtl.value = 0;
+    _eatCtl.forward(from: 0);
     _cheerTimer = Timer(const Duration(milliseconds: _eatMs), () {
       if (!mounted) return;
       setState(() => _eating = false);
       _jump.forward(from: 0);
       _cheer(const Duration(milliseconds: 700));
+      _gainCtl.forward(from: 0).whenComplete(() {
+        if (mounted) setState(() => _feedShow = null);
+      });
     });
+  }
+
+  /// 남은 먹이 크기 비율: 나타날 때 커지고 한 입마다 1/3씩 준다.
+  double get _foodLeft {
+    final t = _eatCtl.value;
+    if (!_eating) return 0;
+    if (t < 0.14) return Curves.easeOutBack.transform(t / 0.14);
+    final eaten = _bites.where((b) => t >= b).length;
+    return 1 - eaten / _bites.length;
+  }
+
+  /// 방금 한 입 먹었는지(0~1, 한 입 직후 짧게). 부스러기와 오물오물에 쓴다.
+  double get _biteT {
+    final t = _eatCtl.value;
+    for (final b in _bites) {
+      final d = (t - b) / 0.12;
+      if (d >= 0 && d < 1) return d;
+    }
+    return -1;
   }
 
   void _startMove(PetMove move, BehaviorMood? mood) {
@@ -675,6 +728,8 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
                     _spin,
                     _emotePop,
                     _moveCtl,
+                    _eatCtl,
+                    _gainCtl,
                   ]),
                   builder: (context, _) => _buildPet(size),
                 ),
@@ -697,7 +752,11 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     final pose = _move == null
         ? const MovePose()
         : BehaviorRules.pose(_move!, _moveCtl.value);
-    final breathe = _walking || _move != null
+    // 먹는 동안은 한 입마다 몸을 살짝 눌렀다 편다(오물오물).
+    final bite = _biteT;
+    final breathe = _eating
+        ? (bite >= 0 ? 1 - math.sin(bite * math.pi) * 0.06 : 1.0)
+        : _walking || _move != null
         ? 1.0
         : 1 + math.sin(t * math.pi * 1.25) * 0.025;
     final jump =
@@ -766,6 +825,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
             ),
           ),
         ),
+        ..._feedLayer(size, flipped),
         if (showEmote)
           Positioned(
             // 펫 칸 바닥(size * 0.04) + 머리 윗면까지, 뛰면 같이 올라간다.
@@ -784,6 +844,65 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
           ),
       ],
     );
+  }
+
+  /// 먹는 모습: 펫 앞(보는 쪽) 바닥의 먹이, 한 입마다 튀는 부스러기, 다 먹은 뒤 떠오르는 수치.
+  List<Widget> _feedLayer(double size, bool flipped) {
+    final show = _feedShow;
+    if (show == null) return const [];
+    // 그림은 기본으로 왼쪽을 본다. 뒤집혔으면 오른쪽 앞.
+    final facesLeft = petArtFacesLeft != flipped;
+    final foodSize = size * 0.46;
+    final dx = (facesLeft ? -1 : 1) * size * 0.38;
+    final left = _foodLeft;
+    final bite = _biteT;
+    final crumb = AppPalette.light.ink.withValues(alpha: 0.55);
+    final widgets = <Widget>[
+      if (left > 0)
+        Positioned(
+          bottom: 0,
+          child: Transform.translate(
+            offset: Offset(dx, 0),
+            child: SizedBox.square(
+              dimension: foodSize,
+              child: Transform.scale(
+                scale: left,
+                alignment: Alignment.bottomCenter,
+                child: show.food,
+              ),
+            ),
+          ),
+        ),
+      if (bite >= 0)
+        for (var k = 0; k < 3; k++)
+          Positioned(
+            bottom: foodSize * 0.5 + math.sin(bite * math.pi) * 10,
+            child: Transform.translate(
+              offset: Offset(dx + (k - 1) * (6 + bite * 10), 0),
+              child: Opacity(
+                opacity: 1 - bite,
+                child: Container(width: 3, height: 3, color: crumb),
+              ),
+            ),
+          ),
+    ];
+    final g = _gainCtl.value;
+    if (_gainCtl.isAnimating && (show.hunger > 0 || show.affection > 0)) {
+      widgets.add(
+        // 머리 위 감정 풍선과 겹치지 않게 먹이가 있던 자리에서 떠오른다.
+        Positioned(
+          bottom: foodSize * 0.6 + g * 30,
+          child: Transform.translate(
+            offset: Offset(dx * 1.3, 0),
+            child: Opacity(
+              opacity: g < 0.7 ? 1 : (1 - g) / 0.3,
+              child: _GainChip(hunger: show.hunger, affection: show.affection),
+            ),
+          ),
+        ),
+      );
+    }
+    return widgets;
   }
 }
 
@@ -825,6 +944,48 @@ class _ThoughtBubble extends StatelessWidget {
         dot(4),
         const SizedBox(height: 1),
       ],
+    );
+  }
+}
+
+/// 먹은 뒤 떠오르는 '배고픔 +N · 애정도 +N' (방 그림 위라 테마와 상관없이 밝은 색).
+class _GainChip extends StatelessWidget {
+  const _GainChip({required this.hunger, required this.affection});
+
+  final int hunger;
+  final int affection;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPalette.light;
+    final style = TextStyle(
+      fontFamily: 'Jua',
+      fontSize: 14,
+      color: palette.ink,
+      height: 1,
+    );
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: palette.ink, width: 1.5),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 3,
+        children: [
+          if (hunger > 0) ...[
+            Icon(Icons.restaurant, size: 13, color: palette.hunger),
+            Text('+$hunger', style: style),
+          ],
+          if (hunger > 0 && affection > 0) const SizedBox(width: 4),
+          if (affection > 0) ...[
+            Icon(Icons.favorite, size: 13, color: palette.affection),
+            Text('+$affection', style: style),
+          ],
+        ],
+      ),
     );
   }
 }

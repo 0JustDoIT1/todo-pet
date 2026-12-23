@@ -42,9 +42,15 @@ class FeedResult {
     required this.grewUp,
     this.favorite = false,
     this.discoveredFavorite = false,
+    this.hungerGain = 0,
+    this.affectionGain = 0,
   });
 
   final PetView view;
+
+  /// 이번 먹이로 오른 배고픔·애정도 (화면 숫자, 먹는 모습 뒤에 떠오름).
+  final int hungerGain;
+  final int affectionGain;
 
   /// 이번 먹이로 단계가 올랐는지.
   final bool grewUp;
@@ -244,6 +250,8 @@ class PetService {
       grewUp: stage > pet.stage,
       favorite: favorite,
       discoveredFavorite: discovered,
+      hungerGain: after.hungerValue - stats.hungerValue,
+      affectionGain: gain,
     );
   });
 
