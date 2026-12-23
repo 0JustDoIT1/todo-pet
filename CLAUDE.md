@@ -115,7 +115,7 @@ android/, ios/: 플랫폼 폴더 (패키지명 com.justdoit.todopet). Android �
 assets/pets/<species>/stage<N>.png: 펫 시트 1×8 512×64 (표정 4 + 걷기 2 + 우울 1 + 먹기 1, 원본은 12칸 한 장 → tool/art/pet_sheet12.py, 그림은 왼쪽을 봄. lib/features/pet/ui/pet_sprite.dart가 칸을 잘라 보여줌). 색상은 stage<N>_<색>.png (털색만 바꾼 시트, lib/features/pet/domain/pet_skins.dart). 행동 패턴 모션 시트는 stage<N>_moves.png 1×4 256×64 (잠·기지개·점프·고유 칸, 색상은 stage<N>_moves_<색>.png)
 assets/food/<id>.png, <id>_s1.png, <id>_s3.png: 먹이 아이콘 32×32 (2단계·1단계·3단계 메뉴)
 assets/emotes/emotes.png: 감정 아이콘 시트 1×8 256×32
-assets/props/<id>.png: 소품 64×64, assets/accessories/<id>.png: 액세서리(긴 변 32, 펫 칸별 위치 표 lib/features/pet/domain/accessory_anchors.dart는 tool/art/accessory_anchors.py 생성 파일)
+assets/props/<id>.png: 소품 64×64, assets/particles/<id>.png: 걸음 자국·반짝임 입자 16×16(그림 대기, 오기 전에는 아이콘). 감정 아이콘 머리 위치 표 lib/features/pet/domain/accessory_anchors.dart는 tool/art/accessory_anchors.py 생성 파일
 assets/backgrounds/<id>.png: 방 배경 256×512 (위 384가 원래 그림·위쪽 약 30% 벽, 아래는 이어 붙인 바닥. 홈은 맨 위 줄 아래부터 화면 폭에 맞춰 그림)
 assets/onboarding/: 시작·펫 고르기·스플래시 배경 위·아래 장식 띠(가운데 종이색은 코드), 시작 장면·스플래시 잔디(펫은 코드로 위에 그림, 정수 배율)
 assets/fonts/: Jua 글꼴(제목·버튼·숫자용)과 라이선스 OFL.txt

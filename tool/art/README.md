@@ -15,8 +15,8 @@ ChatGPT로 만든 원본 그림을 앱 규격으로 바꾸는 Pillow 스크립�
 | `pet_moves.py` (예전 그림) | 모션 원본 `<계열>_stage<N>_moves.png`(2×2) → `assets/pets/<계열>/stage<N>_moves.png`(1×4 잠·기지개·점프·고유 칸, 기본 시트 크기에 맞춤, `pet_sheets.py` 다음에) | `python tool/art/pet_moves.py <원본> assets/pets pv.png cat dog rabbit hamster penguin` |
 | `pet_skins.py` | 기본색 시트의 털색만 바꿔 색상 시트 `stage<N>_<색>.png`(모션 시트가 있으면 `stage<N>_moves_<색>.png`도) (색 표는 파일 안 `SKINS`, `lib/features/pet/domain/pet_skins.dart`와 맞춤) | `python tool/art/pet_skins.py assets/pets pv.png hamster` |
 | `backgrounds.py` | 방 배경 1024×1536 → 256×512 (바닥 무늬를 이어 붙여 늘림, `--mirror`는 뒤집어 붙임, `--perspective 이름:x:y`는 소실점으로 모이는 마루 결을 원근대로 이어 붙임 — 한옥 방 `bg_hanok:462:135`) | `python tool/art/backgrounds.py <원본> assets/backgrounds pv.png bg_cloud --mirror bg_cloud` |
-| `icons.py` | 먹이·프리즈(32px)·소품(64px)·감정 아이콘 시트(1×8)·액세서리(원본 옆 `액세서리` 폴더, 바짝 잘라 긴 변 32px → `assets/accessories/`) | `python tool/art/icons.py <원본> assets pv_dir` |
-| `accessory_anchors.py` | 펫 시트(기본 8칸 + 모션 4칸)마다 머리 위·목 위치와 폭을 찾아 `lib/features/pet/domain/accessory_anchors.dart`(생성 파일)를 씀. 잠 칸은 목 액세서리를 숨김, 칸별 손 보정은 파일 안 `OVERRIDES`, 계열 배율은 `HEAD_SCALE` | `python tool/art/accessory_anchors.py assets lib/features/pet/domain/accessory_anchors.dart pv.png` |
+| `icons.py` | 먹이·프리즈(32px)·소품(64px)·감정 아이콘 시트(1×8)·액세서리(원본 옆 `액세서리` 폴더, 바짝 잘라 긴 변 32px → `assets/accessories/`, 2026-12-23 앱에서 뺌) | `python tool/art/icons.py <원본> assets pv_dir` |
+| `accessory_anchors.py` | 펫 시트(기본 8칸 + 모션 4칸)마다 머리 위·목 위치와 폭을 찾아(지금은 감정 아이콘 머리 위치에만 씀) `lib/features/pet/domain/accessory_anchors.dart`(생성 파일)를 씀. 잠 칸은 목 액세서리를 숨김, 칸별 손 보정은 파일 안 `OVERRIDES`, 계열 배율은 `HEAD_SCALE` | `python tool/art/accessory_anchors.py assets lib/features/pet/domain/accessory_anchors.dart pv.png` |
 | `onboarding.py` | 시작·펫 고르기 배경의 위·아래 장식 띠, 시작 장면, 첫 할일 그림 | `python tool/art/onboarding.py <원본> assets pv_dir` |
 | `splash.py` | 스플래시 배경 띠·잔디 | `python tool/art/splash.py <원본> assets` |
 | `app_icon.py` | 앱 아이콘 → `assets/icon/app_icon.png` + Android·iOS 아이콘 파일(지금 크기 그대로) + 적응형 아이콘 배경색 | `python tool/art/app_icon.py <원본>/app_icon.png .` |
