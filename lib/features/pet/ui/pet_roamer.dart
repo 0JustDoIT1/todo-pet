@@ -1,3 +1,4 @@
+import '../../shop/domain/pet_flair.dart';
 import '../../shop/domain/prop_scale.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -11,6 +12,7 @@ import '../domain/behavior_rules.dart';
 import '../domain/pet_expression_rules.dart';
 import '../domain/pet_rules.dart';
 import '../domain/prop_play_rules.dart';
+import 'pet_flair_widgets.dart';
 import 'pet_sprite.dart';
 
 /// 홈 방 바닥을 돌아다니는 펫 (PRD 3.5). 부모가 정한 영역(바닥) 안에서 움직인다.
@@ -38,7 +40,10 @@ class PetRoamer extends StatefulWidget {
     this.props = const [],
     this.propSize = 72,
     this.skinId,
-    this.accessoryId,
+    this.trailId,
+    this.auraId,
+    this.bubbleId,
+    this.bedPropId,
     this.bondLevel = 0,
     this.friendshipLevel = 0,
     this.personality,
@@ -73,8 +78,11 @@ class PetRoamer extends StatefulWidget {
   final String speciesId;
   final String? skinId;
 
-  /// 입은 액세서리 (PRD 3.27).
-  final String? accessoryId;
+  /// 펫 꾸밈 (PRD 3.27): 걸음 자국·주변 반짝임·생각 풍선 id, 전용 자리 소품 id.
+  final String? trailId;
+  final String? auraId;
+  final String? bubbleId;
+  final String? bedPropId;
   final int bondLevel;
 
   /// 우정 레벨 (PRD 3.7). 8 이상이면 고유 모션이 더 자주 나온다.
@@ -439,12 +447,21 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
           dir.dy * step / _area.height,
         );
         _walkClockMs += dtMs;
+        _dropTrail(elapsed);
       }
       setState(() {});
     } else if (elapsed >= _pauseUntil && !_jump.isAnimating) {
       // 상태·성격에 따른 모션 (PRD 3.18)
       final next = _pickMove();
       if (next != null) {
+        // 졸리면 전용 자리가 방에 있을 때 그 위로 가서 잔다 (PRD 3.27).
+        final bed = widget.props
+            .where((p) => p.id == widget.bedPropId)
+            .firstOrNull;
+        if (next.$2 == BehaviorMood.sleepy && bed != null) {
+          _goTo(bed, elapsed);
+          return;
+        }
         _startMove(next.$1, next.$2);
         return;
       }
@@ -486,18 +503,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
             if (PropPlayRules.actionFor(p.id) != null) p,
         ];
         if (spots.isNotEmpty) {
-          final spot = spots[_random.nextInt(spots.length)];
-          final target = _standPoint(spot, PropPlayRules.actionFor(spot.id)!);
-          _goingTo = spot;
-          _target = target;
-          if ((_target - _pos).distance > 0.01) {
-            _facingLeft = _target.dx < _pos.dx;
-            _walking = true;
-            _walkClockMs = 0;
-          } else {
-            _startPlay(elapsed);
-          }
-          setState(() {});
+          _goTo(spots[_random.nextInt(spots.length)], elapsed);
           return;
         }
       }
@@ -524,6 +530,50 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
         _pauseUntil = elapsed + const Duration(seconds: 1);
       }
     }
+  }
+
+  /// 소품으로 걸어가기 시작한다(이미 옆이면 바로 행동).
+  void _goTo(PropSpot spot, Duration elapsed) {
+    final action = PropPlayRules.actionFor(spot.id);
+    if (action == null) return;
+    _goingTo = spot;
+    _target = _standPoint(spot, action);
+    if ((_target - _pos).distance > 0.01) {
+      _facingLeft = _target.dx < _pos.dx;
+      _walking = true;
+      _walkClockMs = 0;
+    } else {
+      _startPlay(elapsed);
+    }
+    setState(() {});
+  }
+
+  // 걸음 자국 (PRD 3.27)
+  /// 남아 있는 자국: 영역 좌표(펫 칸 Stack 기준)의 바닥 가운데, 찍힌 시각, 몇 번째인지.
+  final _stamps = <({Offset at, Duration born, int n})>[];
+  Offset? _lastStampAt;
+  int _stampCount = 0;
+  static const _stampLife = Duration(milliseconds: 2600);
+
+  void _dropTrail(Duration now) {
+    _stamps.removeWhere((s) => now - s.born > _stampLife);
+    if (flairById(widget.trailId)?.particle == null) return;
+    final size = _motion.size;
+    // 발 자리: 펫 칸 아래 가운데. 걸은 거리(몸 폭의 약 1/3)마다 하나, 좌우 번갈아.
+    final feet = Offset(
+      _pos.dx * _area.width + size / 2,
+      _pos.dy * _area.height + _emoteSpace + size * 0.97,
+    );
+    final last = _lastStampAt;
+    if (last != null && (feet - last).distance < size * 0.34) return;
+    _lastStampAt = feet;
+    final side = _stampCount.isEven ? -1.0 : 1.0;
+    _stamps.add((
+      at: feet + Offset(0, side * size * 0.05),
+      born: now,
+      n: _stampCount++,
+    ));
+    if (_stamps.length > 16) _stamps.removeAt(0);
   }
 
   /// 소품에 도착했으면 행동을 시작한다. 시작했으면 true.
@@ -714,6 +764,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
         return Stack(
           clipBehavior: Clip.none,
           children: [
+            ..._trailLayer(),
             Positioned(
               left: _pos.dx * _area.width,
               top: _pos.dy * _area.height,
@@ -815,7 +866,6 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
                     speciesId: widget.speciesId,
                     stage: widget.stage,
                     skinId: widget.skinId,
-                    accessoryId: widget.accessoryId,
                     cell: _cell,
                     moveCell: _moveCell,
                     size: size,
@@ -826,6 +876,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
           ),
         ),
         ..._feedLayer(size, flipped),
+        ..._auraLayer(size),
         if (showEmote)
           Positioned(
             // 펫 칸 바닥(size * 0.04) + 머리 윗면까지, 뛰면 같이 올라간다.
@@ -837,13 +888,84 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
                 child: Transform.scale(
                   scale: emoteT < 0.15 ? emoteT / 0.15 : 1,
                   alignment: Alignment.bottomCenter,
-                  child: _ThoughtBubble(emote),
+                  child: ThoughtBubble(
+                    emote,
+                    style:
+                        flairById(widget.bubbleId)?.bubbleStyle ??
+                        BubbleStyle.round,
+                  ),
                 ),
               ),
             ),
           ),
       ],
     );
+  }
+
+  /// 바닥에 남은 걸음 자국. 마지막 1초 동안 옅어진다.
+  List<Widget> _trailLayer() {
+    final particle = flairById(widget.trailId)?.particle;
+    if (particle == null || _stamps.isEmpty) return const [];
+    const s = 16.0;
+    return [
+      for (final st in _stamps)
+        Positioned(
+          left: st.at.dx - s / 2,
+          top: st.at.dy - s / 2,
+          child: IgnorePointer(
+            child: Opacity(
+              opacity:
+                  (1 -
+                          ((_last - st.born).inMilliseconds - 1600).clamp(
+                                0,
+                                1000,
+                              ) /
+                              1000)
+                      .clamp(0.0, 1.0),
+              child: ParticleIcon(
+                particle,
+                size: s,
+                speciesId: widget.speciesId,
+                index: st.n,
+              ),
+            ),
+          ),
+        ),
+    ];
+  }
+
+  /// 주변 반짝임: 몸 바깥 둘레를 천천히 도는 입자 네 개(위아래로 살랑, 깜빡).
+  List<Widget> _auraLayer(double size) {
+    final particle = flairById(widget.auraId)?.particle;
+    if (particle == null) return const [];
+    final t = _last.inMilliseconds / 1000;
+    final s = size * 0.22;
+    return [
+      for (var k = 0; k < 4; k++)
+        () {
+          final a = t * 0.5 + k * math.pi / 2;
+          final dx = math.cos(a) * size * 0.55;
+          final dy = math.sin(a) * size * 0.22;
+          final blink = 0.55 + 0.45 * math.sin(t * 2.2 + k * 1.7);
+          return Positioned(
+            // 몸 가운데(바닥에서 0.45) 둘레의 납작한 타원
+            bottom: size * 0.45 + dy - s / 2,
+            child: Transform.translate(
+              offset: Offset(dx, math.sin(t * 1.6 + k) * 3),
+              child: IgnorePointer(
+                child: Opacity(
+                  opacity: blink.clamp(0.0, 1.0),
+                  child: ParticleIcon(
+                    particle,
+                    size: s,
+                    speciesId: widget.speciesId,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }(),
+    ];
   }
 
   /// 먹는 모습: 펫 앞(보는 쪽) 바닥의 먹이, 한 입마다 튀는 부스러기, 다 먹은 뒤 떠오르는 수치.
@@ -903,48 +1025,6 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
       );
     }
     return widgets;
-  }
-}
-
-/// 펫이 생각하는 감정 아이콘: 동그란 말풍선 + 머리 쪽으로 이어지는 작은 점 두 개.
-/// 방 그림 위라 테마와 상관없이 밝은 색.
-class _ThoughtBubble extends StatelessWidget {
-  const _ThoughtBubble(this.emote);
-
-  final Emote emote;
-
-  @override
-  Widget build(BuildContext context) {
-    final ink = AppPalette.light.ink;
-    final paper = Colors.white.withValues(alpha: 0.92);
-    Widget dot(double d) => Container(
-      width: d,
-      height: d,
-      decoration: BoxDecoration(
-        color: paper,
-        shape: BoxShape.circle,
-        border: Border.all(color: ink, width: 1.2),
-      ),
-    );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(
-            color: paper,
-            shape: BoxShape.circle,
-            border: Border.all(color: ink, width: 1.5),
-          ),
-          child: EmoteIcon(emote, size: 28),
-        ),
-        const SizedBox(height: 2),
-        dot(7),
-        const SizedBox(height: 1),
-        dot(4),
-        const SizedBox(height: 1),
-      ],
-    );
   }
 }
 

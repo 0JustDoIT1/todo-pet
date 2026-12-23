@@ -12,6 +12,7 @@ import '../../pet/domain/foods.dart';
 import '../../pet/domain/pet_rules.dart';
 import '../../pet/domain/species.dart';
 import '../../pet/ui/pet_actions.dart';
+import '../../pet/ui/pet_flair_widgets.dart';
 import '../../pet/ui/pet_picker_sheet.dart';
 import '../../pet/ui/pet_providers.dart';
 import '../../pet/ui/pet_sprite.dart';
@@ -21,6 +22,7 @@ import '../../store/ui/point_shop_sheet.dart';
 import '../../todo/ui/todo_providers.dart';
 import '../data/item_service.dart';
 import '../domain/limited_rules.dart';
+import '../domain/pet_flair.dart';
 import '../domain/pet_wear.dart';
 import '../domain/shop_items.dart';
 import 'card_frame.dart';
@@ -138,6 +140,9 @@ class _PetTab extends ConsumerWidget {
       for (final i in ref.watch(ownedItemsProvider).value ?? const []) i.itemId,
     };
     final adoptable = allSpecies.where((s) => !owned.contains(s.id));
+    // 무지개 발자국 미리 보기는 함께하는 펫 발 모양
+    final speciesId =
+        ref.watch(activePetProvider).value?.pet.speciesId ?? 'cat';
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
@@ -161,39 +166,30 @@ class _PetTab extends ConsumerWidget {
             ],
           ),
         ],
-        // 액세서리 (PRD 3.27): 포인트로 사는 것. 그림이 들어온 것만 보인다.
-        // 계절·기념일 한정 액세서리(PRD 3.28)는 그 기간에만 앞에 나온다.
-        if (_pointAccessories.isNotEmpty) ...[
+        // 펫 꾸밈 (PRD 3.27): 걸음 자국·주변 반짝임. 지금 계절 것은 맨 앞, 다른 계절은 뒤.
+        for (final (title, slot) in [
+          ('걸음 자국', FlairSlot.trail),
+          ('주변 반짝임', FlairSlot.aura),
+        ]) ...[
           const SizedBox(height: 16),
-          const MenuTitle('액세서리'),
+          MenuTitle(title),
           const SizedBox(height: 8),
           _Grid(
             children: [
-              for (final a in [
-                ...limitedAccessoriesOpen(ref.read(nowProvider)()),
-                ..._pointAccessories,
-              ])
+              for (final f in _flairsInOrder(slot, ref.read(nowProvider)()))
                 _ItemCard(
-                  rarity: a.limited != null
+                  rarity: f.season != null
                       ? ItemRarity.rare
                       : ItemRarity.common,
-                  detail: a.limited != null ? '${a.limited!.label} 한정' : null,
-                  image: Image.asset(
-                    a.asset,
-                    width: 64,
-                    height: 64,
-                    filterQuality: FilterQuality.none,
-                  ),
-                  name: a.name,
-                  price: a.price!,
-                  buttonLabel: ownedItems.contains(a.id) ? '보유 중' : '구매',
-                  onBuy: ownedItems.contains(a.id) || balance < a.price!
+                  image: FlairPreview(f, size: 64, speciesId: speciesId),
+                  name: f.name,
+                  price: f.price!,
+                  buttonLabel: ownedItems.contains(f.id) ? '보유 중' : '구매',
+                  onBuy: ownedItems.contains(f.id) || balance < f.price!
                       ? null
                       : () => runItemAction(context, ref, () async {
-                          await ref
-                              .read(itemServiceProvider)
-                              .buyAccessory(a.id);
-                          return '${a.name} -${a.price}P';
+                          await ref.read(itemServiceProvider).buyFlair(f.id);
+                          return '${f.name} -${f.price}P';
                         }),
                 ),
             ],
@@ -203,13 +199,24 @@ class _PetTab extends ConsumerWidget {
     );
   }
 
-  static final _pointAccessories = [
-    for (final a in petAccessories)
-      if (a.price != null &&
-          a.limited == null &&
-          accessoryArtReady.contains(a.id))
-        a,
-  ];
+  static List<PetFlair> _flairsInOrder(FlairSlot slot, DateTime now) {
+    final seasons = seasonThemesOrdered(now);
+    final open = LimitedRules.open(now).length;
+    final all = shopFlairs(slot, seasons);
+    final general = [
+      for (final f in all)
+        if (f.season == null) f,
+    ];
+    bool inSeasons(PetFlair f, Iterable<LimitedPeriod> ps) =>
+        ps.contains(f.season);
+    return [
+      for (final f in all)
+        if (inSeasons(f, seasons.take(open))) f,
+      ...general,
+      for (final f in all)
+        if (inSeasons(f, seasons.skip(open))) f,
+    ];
+  }
 
   /// 입양 자세히 보기: 1단계 → 2단계 → 3단계(2·3단계는 실루엣), 가격, 입양 버튼.
   Future<void> _showDetail(
@@ -328,23 +335,20 @@ class _ExchangeTab extends ConsumerWidget {
     final footprints = ref.watch(footprintBalanceProvider).value ?? 0;
     final all = [
       ...exchangeItems(),
+      for (final f in exchangeFlairs)
+        (id: f.id, name: f.name, footprints: f.footprints!),
       for (final p in exchangeProps)
         (id: p.id, name: p.name, footprints: p.footprints!),
     ];
+    final speciesId =
+        ref.watch(activePetProvider).value?.pet.speciesId ?? 'cat';
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
         // 발자국 잔액만 오른쪽 위에 (안내 문장 없음, 2026-12-18)
         const Align(alignment: Alignment.centerRight, child: FootprintCount()),
-        // 펫에 입히는 것 / 내 펫 카드 / 방에 놓는 것으로 구역을 나눈다.
+        // 내 펫 카드 / 생각 풍선 / 펫 꾸밈 / 방에 놓는 것으로 구역을 나눈다.
         for (final (title, list) in [
-          (
-            '액세서리',
-            [
-              for (final e in all)
-                if (accessoryById(e.id) != null) e,
-            ],
-          ),
           (
             '카드 테두리',
             [
@@ -353,11 +357,26 @@ class _ExchangeTab extends ConsumerWidget {
             ],
           ),
           (
+            '생각 풍선',
+            [
+              for (final e in all)
+                if (flairById(e.id)?.slot == FlairSlot.bubble) e,
+            ],
+          ),
+          (
+            '걸음 자국·반짝임',
+            [
+              for (final e in all)
+                if (flairById(e.id) case final f?
+                    when f.slot != FlairSlot.bubble)
+                  e,
+            ],
+          ),
+          (
             '소품',
             [
               for (final e in all)
-                if (accessoryById(e.id) == null && cardFrameById(e.id) == null)
-                  e,
+                if (flairById(e.id) == null && cardFrameById(e.id) == null) e,
             ],
           ),
         ])
@@ -369,13 +388,12 @@ class _ExchangeTab extends ConsumerWidget {
               children: [
                 for (final e in list)
                   _ItemCard(
-                    image: switch ((cardFrameById(e.id), accessoryById(e.id))) {
+                    image: switch ((cardFrameById(e.id), flairById(e.id))) {
                       (final f?, _) => CardFramePreview(f.style, size: 72),
-                      (_, final a?) => Image.asset(
-                        a.asset,
-                        width: 64,
-                        height: 64,
-                        filterQuality: FilterQuality.none,
+                      (_, final fl?) => FlairPreview(
+                        fl,
+                        size: 64,
+                        speciesId: speciesId,
                       ),
                       _ => PropImage(e.id),
                     },

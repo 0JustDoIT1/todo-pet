@@ -17,7 +17,11 @@ import '../domain/foods.dart';
 import '../domain/pet_rules.dart';
 import '../domain/pet_skins.dart';
 import '../../shop/data/item_service.dart';
+import '../../shop/domain/pet_flair.dart';
 import '../../shop/domain/pet_wear.dart';
+import '../domain/prop_play_rules.dart';
+import '../../shop/ui/item_images.dart';
+import 'pet_flair_widgets.dart';
 import '../../shop/ui/card_frame.dart';
 import '../../shop/ui/shop_providers.dart';
 import 'pet_providers.dart';
@@ -124,14 +128,27 @@ class _PetCardState extends ConsumerState<_PetCard> {
           in ref.watch(ownedItemsProvider).value ?? const <OwnedItem>[])
         i.itemId,
     };
-    // 카드 테두리·액세서리 (PRD 3.25·3.27): 산 것은 모든 펫이 함께 쓰고, 펫마다 따로 고른다.
+    // 카드 테두리·펫 꾸밈 (PRD 3.25·3.27): 산 것은 모든 펫이 함께 쓰고, 펫마다 따로 고른다.
     final ownedFrames = [
       for (final f in cardFrames)
         if (ownedIds.contains(f.id)) f,
     ];
-    final ownedAccessories = [
-      for (final a in petAccessories)
-        if (ownedIds.contains(a.id) && accessoryArtReady.contains(a.id)) a,
+    List<PetFlair> ownedFlairs(FlairSlot slot) => [
+      for (final f in petFlairs)
+        if (f.slot == slot && ownedIds.contains(f.id)) f,
+    ];
+    final flairRows = [
+      (FlairSlot.trail, Icons.pets_rounded, pet.trailId, '없음'),
+      (FlairSlot.aura, Icons.auto_awesome_rounded, pet.auraId, '없음'),
+      (FlairSlot.bubble, Icons.chat_bubble_outline_rounded, pet.bubbleId, '기본'),
+    ];
+    // 전용 자리: 가진 소품 중 쉬는 소품(방석·침대 같은 것)
+    final ownedBeds = [
+      for (final i in shopItems)
+        if (i.kind == ItemKind.prop &&
+            ownedIds.contains(i.id) &&
+            PetBedRules.canBeBed(i.id))
+          i,
     ];
     final frame = cardFrameById(pet.cardFrameId);
     final ownedSkins = [
@@ -193,7 +210,6 @@ class _PetCardState extends ConsumerState<_PetCard> {
                   speciesId: pet.speciesId,
                   stage: pet.stage,
                   skinId: pet.skinId,
-                  accessoryId: pet.accessoryId,
                   size: 64,
                 ),
               ),
@@ -401,24 +417,55 @@ class _PetCardState extends ConsumerState<_PetCard> {
                     ),
                 ],
               ),
-            // 액세서리: 안 입음 + 가진 것 (그림이 있는 것만)
-            if (ownedAccessories.isNotEmpty)
+            // 걸음 자국·주변 반짝임·생각 풍선: 없음(기본) + 가진 것
+            for (final (slot, icon, current, none) in flairRows)
+              if (ownedFlairs(slot).isNotEmpty)
+                _WearRow(
+                  icon: icon,
+                  children: [
+                    for (final f in <PetFlair?>[null, ...ownedFlairs(slot)])
+                      _WearTile(
+                        label: f?.name ?? none,
+                        selected: f?.id == flairById(current)?.id,
+                        onTap: () => _runWear(
+                          context,
+                          ref,
+                          () => ref
+                              .read(itemServiceProvider)
+                              .setFlair(pet.id, slot, f?.id),
+                        ),
+                        child: f == null
+                            ? Icon(Icons.block_rounded, color: palette.inkSoft)
+                            : FlairPreview(
+                                f,
+                                size: 36,
+                                speciesId: pet.speciesId,
+                              ),
+                      ),
+                  ],
+                ),
+            // 전용 자리: 졸릴 때 방에 놓인 그 소품 위에서 잔다
+            if (ownedBeds.isNotEmpty)
               _WearRow(
-                icon: Icons.checkroom_rounded,
+                icon: Icons.bed_rounded,
                 children: [
-                  for (final a in <PetAccessory?>[null, ...ownedAccessories])
+                  for (final b in <ShopItem?>[null, ...ownedBeds])
                     _WearTile(
-                      label: a?.name ?? '안 입음',
-                      selected: a?.id == accessoryById(pet.accessoryId)?.id,
-                      onTap: () => _setAccessory(context, ref, pet, a?.id),
-                      child: a == null
+                      label: b?.name ?? '없음',
+                      selected:
+                          b?.id ==
+                          (ownedBeds.any((x) => x.id == pet.bedPropId)
+                              ? pet.bedPropId
+                              : null),
+                      onTap: () => _runWear(
+                        context,
+                        ref,
+                        () =>
+                            ref.read(itemServiceProvider).setBed(pet.id, b?.id),
+                      ),
+                      child: b == null
                           ? Icon(Icons.block_rounded, color: palette.inkSoft)
-                          : Image.asset(
-                              a.asset,
-                              width: 32,
-                              height: 32,
-                              filterQuality: FilterQuality.none,
-                            ),
+                          : PropImage(b.id, size: 36),
                     ),
                 ],
               ),
@@ -584,17 +631,6 @@ class _PetCardState extends ConsumerState<_PetCard> {
     context,
     ref,
     () => ref.read(itemServiceProvider).setCardFrame(pet.id, frameId),
-  );
-
-  Future<void> _setAccessory(
-    BuildContext context,
-    WidgetRef ref,
-    Pet pet,
-    String? accessoryId,
-  ) => _runWear(
-    context,
-    ref,
-    () => ref.read(itemServiceProvider).wearAccessory(pet.id, accessoryId),
   );
 
   Future<void> _runWear(

@@ -11,7 +11,8 @@ import '../../points/data/point_service.dart';
 import '../../points/domain/point_reason.dart';
 import '../../rewards/domain/footprint_reason.dart';
 import '../../../core/date/date_key.dart';
-import '../domain/limited_rules.dart';
+import '../../pet/domain/prop_play_rules.dart';
+import '../domain/pet_flair.dart';
 import '../domain/pet_wear.dart';
 import '../domain/shop_items.dart';
 
@@ -81,20 +82,21 @@ class ItemService {
         );
   });
 
-  /// 액세서리를 포인트로 산다 (PRD 3.27). 교환소 한정은 포인트로 살 수 없다.
-  Future<void> buyAccessory(String accessoryId) => _db.transaction(() async {
-    final acc = accessoryById(accessoryId);
-    final price = acc?.price;
-    if (acc == null || price == null) throw const ItemNotFound();
-    if (await _find(acc.id) != null) throw const ItemAlreadyOwned();
-    if (acc.limited case final p? when !LimitedRules.isOpen(p, _now())) {
-      throw const ItemNotOnSale();
-    }
-    await _points.spend(price: price, reason: PointReason.item, itemId: acc.id);
-    await _addOwned(acc.id, ItemKind.accessory);
+  /// 펫 꾸밈(걸음 자국·주변 반짝임)을 포인트로 산다 (PRD 3.27). 교환소 것은 포인트로 살 수 없다.
+  Future<void> buyFlair(String flairId) => _db.transaction(() async {
+    final flair = flairById(flairId);
+    final price = flair?.price;
+    if (flair == null || price == null) throw const ItemNotFound();
+    if (await _find(flair.id) != null) throw const ItemAlreadyOwned();
+    await _points.spend(
+      price: price,
+      reason: PointReason.item,
+      itemId: flair.id,
+    );
+    await _addOwned(flair.id, kindOf(flair.slot));
   });
 
-  /// 교환소 (PRD 3.25): 발자국으로 한정 액세서리·카드 테두리·소품을 받는다. 같은 것은 한 번만
+  /// 교환소 (PRD 3.25): 발자국으로 카드 테두리·펫 꾸밈·소품을 받는다. 같은 것은 한 번만
   /// (발자국 이력 키 `exchange:<id>`).
   Future<void> exchange(String itemId) => _db.transaction(() async {
     final cost = exchangeCost(itemId);
@@ -118,28 +120,104 @@ class ItemService {
             createdAt: _now(),
           ),
         );
+    final flair = flairById(itemId);
     await _addOwned(
       itemId,
       cardFrameById(itemId) != null
           ? ItemKind.frame
-          : accessoryById(itemId) != null
-          ? ItemKind.accessory
+          : flair != null
+          ? kindOf(flair.slot)
           : ItemKind.prop,
     );
   });
 
-  /// 펫에게 액세서리를 입힌다. null이면 벗긴다. 산 것은 모든 펫이 같이 쓴다 (PRD 3.27).
-  Future<void> wearAccessory(int petId, String? accessoryId) async {
-    if (accessoryId != null) {
-      final owned = await _find(accessoryId);
-      if (owned == null || owned.kind != ItemKind.accessory) {
+  /// 펫 꾸밈을 [slot] 자리에 고른다. null이면 없앤다(풍선은 기본). 산 것은 모든 펫이 같이 쓰고
+  /// 펫마다 따로 고른다 (PRD 3.27).
+  Future<void> setFlair(int petId, FlairSlot slot, String? flairId) async {
+    if (flairId != null) {
+      final flair = flairById(flairId);
+      final owned = await _find(flairId);
+      if (flair == null || flair.slot != slot || owned == null) {
         throw const ItemNotOwned();
       }
     }
     await (_db.update(_db.pets)..where((p) => p.id.equals(petId))).write(
-      PetsCompanion(accessoryId: Value(accessoryId)),
+      switch (slot) {
+        FlairSlot.trail => PetsCompanion(trailId: Value(flairId)),
+        FlairSlot.aura => PetsCompanion(auraId: Value(flairId)),
+        FlairSlot.bubble => PetsCompanion(bubbleId: Value(flairId)),
+      },
     );
   }
+
+  /// 전용 자리 (PRD 3.27): 가진 쉬기 소품 하나를 펫 자리로 고른다. null이면 없앤다.
+  Future<void> setBed(int petId, String? propId) async {
+    if (propId != null) {
+      final owned = await _find(propId);
+      if (owned == null ||
+          owned.kind != ItemKind.prop ||
+          !PetBedRules.canBeBed(propId)) {
+        throw const ItemNotOwned();
+      }
+    }
+    await (_db.update(_db.pets)..where((p) => p.id.equals(petId))).write(
+      PetsCompanion(bedPropId: Value(propId)),
+    );
+  }
+
+  /// 뺀 액세서리 돌려주기 (2026-12-23): 산 액세서리를 포인트로 샀으면 포인트, 교환소에서
+  /// 바꿨으면 발자국으로 한 번 돌려주고 보유·입힘을 지운다. 지우고 나면 다시 하지 않는다.
+  /// 돌려준 수 (포인트, 발자국).
+  Future<({int points, int footprints})> refundAccessories() =>
+      _db.transaction(() async {
+        final owned = await (_db.select(
+          _db.ownedItems,
+        )..where((i) => i.kind.equalsValue(ItemKind.accessory))).get();
+        var points = 0;
+        var footprints = 0;
+        final today = dateKey(_now());
+        for (final item in owned) {
+          final cost = retiredAccessories[item.itemId];
+          final exchanged =
+              await (_db.select(_db.footprintHistory)
+                    ..where((f) => f.refKey.equals('exchange:${item.itemId}')))
+                  .getSingleOrNull();
+          if (exchanged != null) {
+            footprints += -exchanged.amount;
+            await _db
+                .into(_db.footprintHistory)
+                .insert(
+                  FootprintHistoryCompanion.insert(
+                    amount: -exchanged.amount,
+                    reason: FootprintReason.refund,
+                    refKey: 'refund:${item.itemId}',
+                    date: today,
+                    createdAt: _now(),
+                  ),
+                );
+          } else if (cost?.price case final price?) {
+            points += price;
+            await _db
+                .into(_db.pointHistory)
+                .insert(
+                  PointHistoryCompanion.insert(
+                    amount: price,
+                    reason: PointReason.refund,
+                    date: today,
+                    createdAt: _now(),
+                    itemId: Value('refund:${item.itemId}'),
+                  ),
+                );
+          }
+        }
+        await (_db.delete(
+          _db.ownedItems,
+        )..where((i) => i.kind.equalsValue(ItemKind.accessory))).go();
+        await _db
+            .update(_db.pets)
+            .write(const PetsCompanion(accessoryId: Value(null)));
+        return (points: points, footprints: footprints);
+      });
 
   /// 펫 카드 테두리를 고른다. null이면 기본 (PRD 3.25).
   Future<void> setCardFrame(int petId, String? frameId) async {

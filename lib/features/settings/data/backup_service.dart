@@ -240,6 +240,16 @@ class BackupService {
           ..putIfAbsent('cardFrameId', () => null);
       }
     }
+    if (from < 21) {
+      // v21: 펫 꾸밈은 없는 채로.
+      for (final row in tables['pets'] as List) {
+        (row as Map<String, dynamic>)
+          ..putIfAbsent('trailId', () => null)
+          ..putIfAbsent('auraId', () => null)
+          ..putIfAbsent('bubbleId', () => null)
+          ..putIfAbsent('bedPropId', () => null);
+      }
+    }
   }
 
   /// 지금 데이터를 모두 지우고 [backup]으로 바꾼다. 한 트랜잭션이라 중간에 실패하면

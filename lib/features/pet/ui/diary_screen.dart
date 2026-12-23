@@ -101,7 +101,6 @@ class _Cover extends StatelessWidget {
             speciesId: pet.speciesId,
             stage: pet.stage,
             skinId: pet.skinId,
-            accessoryId: pet.accessoryId,
             size: 48,
           ),
           Expanded(
@@ -330,7 +329,6 @@ class _Empty extends StatelessWidget {
               speciesId: pet.speciesId,
               stage: pet.stage,
               skinId: pet.skinId,
-              accessoryId: pet.accessoryId,
               size: 96,
             ),
             Text(

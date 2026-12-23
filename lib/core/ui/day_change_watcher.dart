@@ -1,3 +1,4 @@
+import '../../features/shop/data/item_service.dart';
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -11,9 +12,11 @@ import '../date/now_provider.dart';
 
 /// 날짜 넘김 처리 결과. 이 Provider를 다시 계산하면 처리가 한 번 더 돈다.
 /// 날짜에 따라 달라지는 목록 Provider는 이것을 watch한다.
-final dayRolloverProvider = FutureProvider<void>(
-  (ref) => ref.watch(dayRolloverServiceProvider).run(),
-);
+final dayRolloverProvider = FutureProvider<void>((ref) async {
+  await ref.watch(dayRolloverServiceProvider).run();
+  // 뺀 액세서리를 돌려준다 (2026-12-23). 돌려줄 게 없으면 아무것도 하지 않는다.
+  await ref.watch(itemServiceProvider).refundAccessories();
+});
 
 /// 날짜 넘김 처리 뒤 알림 7일치 예약을 다시 짠다 (PRD 3.9). 앱을 열 때·자정·DB를 새로 열 때
 /// (가져오기·초기화) 다시 계산된다.

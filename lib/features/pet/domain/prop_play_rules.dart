@@ -129,3 +129,10 @@ abstract final class PropPlayRules {
         : Emote.note;
   }
 }
+
+/// 전용 자리 (PRD 3.27): 위에 앉아 쉬는 소품(방석·라탄 침대·빈백 등)만 펫 자리로 고를 수 있다.
+/// 고른 펫은 졸릴 때 그 소품 위로 가서 잔다.
+abstract final class PetBedRules {
+  static bool canBeBed(String propId) =>
+      PropPlayRules.actions[propId] == PropAction.rest;
+}

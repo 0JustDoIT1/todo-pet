@@ -1,0 +1,339 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../../../core/ui/app_theme.dart';
+import '../../shop/domain/pet_flair.dart';
+import '../domain/pet_expression_rules.dart';
+import 'paw_print.dart';
+import 'pet_sprite.dart';
+
+/// 그림이 들어온 입자 (docs/ART_PROMPTS.md 19장, `assets/particles/<이름>.png`). 그림을 넣으면
+/// 여기에 더한다. 없는 것은 비슷한 아이콘으로 대신 그린다.
+const particleArtReady = <Particle>{};
+
+/// 입자 그림 경로.
+String particleAsset(Particle p) => 'assets/particles/${p.name}.png';
+
+/// 그림이 오기 전 대신 쓰는 아이콘과 색 (방 그림 위라 테마와 상관없음).
+const _fallback = <Particle, (IconData, Color)>{
+  Particle.heart: (Icons.favorite, Color(0xFFF08BA0)),
+  Particle.petal: (Icons.spa, Color(0xFFF5A3C0)),
+  Particle.leaf: (Icons.eco, Color(0xFF7CB36A)),
+  Particle.note: (Icons.music_note, Color(0xFF8A5A3C)),
+  Particle.droplet: (Icons.water_drop, Color(0xFF7CC4F0)),
+  Particle.star: (Icons.star_rounded, Color(0xFFF5C84B)),
+  Particle.sparkle: (Icons.auto_awesome, Color(0xFFF2C14E)),
+  Particle.bubble: (Icons.circle_outlined, Color(0xFFB9A6E8)),
+  Particle.butterfly: (Icons.flutter_dash, Color(0xFFF2D16B)),
+  Particle.cherryBlossom: (Icons.local_florist, Color(0xFFF6B3C8)),
+  Particle.shell: (Icons.filter_vintage, Color(0xFFF4C7A1)),
+  Particle.mapleLeaf: (Icons.eco, Color(0xFFE8743B)),
+  Particle.snowflake: (Icons.ac_unit, Color(0xFF9CCDF0)),
+  Particle.coin: (Icons.toll, Color(0xFFD9A93A)),
+  Particle.moon: (Icons.brightness_2, Color(0xFFF2D27A)),
+  Particle.bell: (Icons.notifications, Color(0xFFE6B33A)),
+};
+
+/// 무지개 발자국 색 (차례로 바뀐다).
+const _rainbow = [
+  Color(0xFFF2777A),
+  Color(0xFFF5A35C),
+  Color(0xFFF2CE5C),
+  Color(0xFF8CCB6E),
+  Color(0xFF6FB5E8),
+  Color(0xFFA48BE0),
+];
+
+/// 입자 하나. [index]는 무지개 발자국 색을 고를 때 쓴다.
+class ParticleIcon extends StatelessWidget {
+  const ParticleIcon(
+    this.particle, {
+    super.key,
+    this.size = 16,
+    this.speciesId = 'cat',
+    this.index = 0,
+  });
+
+  final Particle particle;
+  final double size;
+  final String speciesId;
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    switch (particle) {
+      case Particle.rainbowPaw:
+        return PawPrint(
+          speciesId: speciesId,
+          color: _rainbow[index % _rainbow.length],
+          size: size,
+        );
+      case Particle.firefly:
+        return SizedBox.square(
+          dimension: size,
+          child: Center(
+            child: Container(
+              width: size * 0.35,
+              height: size * 0.35,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF3A6),
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFFFFE066).withValues(alpha: 0.9),
+                    blurRadius: size * 0.4,
+                    spreadRadius: size * 0.08,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      default:
+        if (particleArtReady.contains(particle)) {
+          return Image.asset(
+            particleAsset(particle),
+            width: size,
+            height: size,
+            filterQuality: FilterQuality.none,
+          );
+        }
+        final (icon, color) = _fallback[particle]!;
+        return Icon(icon, size: size, color: color);
+    }
+  }
+}
+
+/// 펫이 생각하는 감정 아이콘: 풍선 + 머리 쪽으로 이어지는 작은 점 두 개 (PRD 3.5).
+/// [style]로 풍선 모양을 바꾼다 (생각 풍선 꾸밈, PRD 3.27).
+class ThoughtBubble extends StatelessWidget {
+  const ThoughtBubble(
+    this.emote, {
+    super.key,
+    this.style = BubbleStyle.round,
+    this.iconSize = 28,
+  });
+
+  final Emote emote;
+  final BubbleStyle style;
+  final double iconSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = AppPalette.light.ink;
+    final paper = Colors.white.withValues(alpha: 0.92);
+    Widget dot(double d) => Container(
+      width: d,
+      height: d,
+      decoration: BoxDecoration(
+        color: paper,
+        shape: BoxShape.circle,
+        border: Border.all(color: ink, width: 1.2),
+      ),
+    );
+    // 모양마다 아이콘이 들어갈 여백이 다르다.
+    final pad = switch (style) {
+      BubbleStyle.round || BubbleStyle.square => iconSize * 0.11,
+      BubbleStyle.cloud => iconSize * 0.3,
+      BubbleStyle.heart => iconSize * 0.36,
+      BubbleStyle.flower => iconSize * 0.3,
+      BubbleStyle.star => iconSize * 0.45,
+    };
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CustomPaint(
+          painter: _BubblePainter(style, paper, ink),
+          child: Padding(
+            padding: EdgeInsets.all(pad),
+            child: EmoteIcon(emote, size: iconSize),
+          ),
+        ),
+        const SizedBox(height: 2),
+        dot(iconSize * 0.25),
+        const SizedBox(height: 1),
+        dot(iconSize * 0.14),
+        const SizedBox(height: 1),
+      ],
+    );
+  }
+}
+
+class _BubblePainter extends CustomPainter {
+  _BubblePainter(this.style, this.fill, this.ink);
+
+  final BubbleStyle style;
+  final Color fill;
+  final Color ink;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = Offset.zero & size;
+    final path = bubblePath(style, r);
+    canvas.drawPath(path, Paint()..color = fill);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_BubblePainter old) =>
+      old.style != style || old.fill != fill || old.ink != ink;
+}
+
+/// 풍선 모양 경로 ([r] 안).
+Path bubblePath(BubbleStyle style, Rect r) {
+  switch (style) {
+    case BubbleStyle.round:
+      return Path()..addOval(r);
+    case BubbleStyle.square:
+      return Path()
+        ..addRRect(RRect.fromRectAndRadius(r, Radius.circular(r.width * 0.22)));
+    case BubbleStyle.star:
+      return const StarBorder(
+        points: 5,
+        innerRadiusRatio: 0.62,
+        pointRounding: 0.45,
+        valleyRounding: 0.2,
+      ).getOuterPath(r);
+    case BubbleStyle.flower:
+      return const StarBorder(
+        points: 6,
+        innerRadiusRatio: 0.72,
+        pointRounding: 0.6,
+        valleyRounding: 0.4,
+      ).getOuterPath(r);
+    case BubbleStyle.cloud:
+      // 가운데 원 + 둘레의 작은 원 6개를 합친다.
+      var path = Path()..addOval(r.deflate(r.width * 0.14));
+      final c = r.center;
+      final rad = r.width * 0.33;
+      for (var k = 0; k < 6; k++) {
+        final a = k * math.pi / 3;
+        final o = c + Offset(math.cos(a), math.sin(a)) * rad;
+        path = Path.combine(
+          PathOperation.union,
+          path,
+          Path()..addOval(Rect.fromCircle(center: o, radius: r.width * 0.19)),
+        );
+      }
+      return path;
+    case BubbleStyle.heart:
+      final w = r.width;
+      final h = r.height;
+      final x = r.left;
+      final y = r.top;
+      return Path()
+        ..moveTo(x + w / 2, y + h * 0.98)
+        ..cubicTo(
+          x - w * 0.12,
+          y + h * 0.55,
+          x + w * 0.02,
+          y,
+          x + w / 2,
+          y + h * 0.26,
+        )
+        ..cubicTo(
+          x + w * 0.98,
+          y,
+          x + w * 1.12,
+          y + h * 0.55,
+          x + w / 2,
+          y + h * 0.98,
+        )
+        ..close();
+  }
+}
+
+/// 상점·교환소·내 펫 카드에서 보여 주는 꾸밈 미리 보기.
+class FlairPreview extends StatelessWidget {
+  const FlairPreview(
+    this.flair, {
+    super.key,
+    this.size = 56,
+    this.speciesId = 'cat',
+  });
+
+  final PetFlair flair;
+  final double size;
+  final String speciesId;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = flair.particle;
+    switch (flair.slot) {
+      case FlairSlot.bubble:
+        return SizedBox.square(
+          dimension: size,
+          child: FittedBox(
+            child: ThoughtBubble(
+              Emote.heart,
+              style: flair.bubbleStyle ?? BubbleStyle.round,
+            ),
+          ),
+        );
+      case FlairSlot.trail:
+        // 비스듬히 이어지는 자국 세 개
+        final s = size * 0.3;
+        return SizedBox.square(
+          dimension: size,
+          child: Stack(
+            children: [
+              for (var k = 0; k < 3; k++)
+                Positioned(
+                  left: k * size * 0.33,
+                  top:
+                      size * 0.6 -
+                      k * size * 0.28 +
+                      (k.isOdd ? size * 0.06 : 0),
+                  child: Opacity(
+                    opacity: 0.45 + k * 0.27,
+                    child: ParticleIcon(
+                      p!,
+                      size: s,
+                      speciesId: speciesId,
+                      index: k,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      case FlairSlot.aura:
+        // 동그란 자리 둘레에 떠 있는 입자 네 개
+        final s = size * 0.28;
+        return SizedBox.square(
+          dimension: size,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Container(
+                width: size * 0.42,
+                height: size * 0.42,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppPalette.light.pinkSoft,
+                ),
+              ),
+              for (var k = 0; k < 4; k++)
+                Transform.translate(
+                  offset:
+                      Offset(
+                        math.cos(k * math.pi / 2 + 0.6),
+                        math.sin(k * math.pi / 2 + 0.6),
+                      ) *
+                      size *
+                      0.34,
+                  child: ParticleIcon(p!, size: s, speciesId: speciesId),
+                ),
+            ],
+          ),
+        );
+    }
+  }
+}

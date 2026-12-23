@@ -3,6 +3,7 @@ import 'package:todo_pet/features/pet/domain/accessory_anchors.dart';
 import 'package:todo_pet/features/pet/domain/prop_play_rules.dart';
 import 'package:todo_pet/features/pet/domain/species.dart';
 import 'package:todo_pet/features/shop/domain/limited_rules.dart';
+import 'package:todo_pet/features/shop/domain/pet_flair.dart';
 import 'package:todo_pet/features/shop/domain/pet_wear.dart';
 import 'package:todo_pet/features/shop/domain/shop_items.dart';
 
@@ -113,13 +114,16 @@ void main() {
   });
 
   group('한정 아이템', () {
-    test('기간마다 소품 2개 + 액세서리 1개', () {
+    test('기간마다 소품 2개 + 걸음 자국 1개', () {
       for (final p in LimitedPeriod.values) {
         expect(
           shopItems.where((i) => i.limited == p && i.kind == ItemKind.prop),
           hasLength(2),
         );
-        expect(limitedAccessories.where((a) => a.limited == p), hasLength(1));
+        expect(
+          petFlairs.where((f) => f.season == p && f.slot == FlairSlot.trail),
+          hasLength(1),
+        );
       }
     });
 
@@ -160,13 +164,10 @@ void main() {
         LimitedPeriod.christmas,
         LimitedPeriod.winter,
       });
-      expect(limitedAccessoriesOpen(DateTime(2027, 4, 1)).map((a) => a.id), [
-        'acc_sakura_pin',
-      ]);
     });
   });
 
-  test('액세서리 자리 표: 9종 × 3단계 × 12칸, 그림이 있는 액세서리는 모두 목록에 있다', () {
+  test('머리 자리 표(감정 아이콘 위치): 9종 × 3단계 × 12칸', () {
     for (final s in allSpecies) {
       for (final stage in [1, 2, 3]) {
         final cells = accessoryAnchors[s.id]?[stage];
@@ -177,9 +178,6 @@ void main() {
         // 자는 칸은 목 액세서리를 숨긴다
         expect(cells[8].nw, 0);
       }
-    }
-    for (final id in accessoryArtReady) {
-      expect(accessoryById(id), isNotNull, reason: id);
     }
   });
 }

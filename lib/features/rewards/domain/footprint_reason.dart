@@ -14,4 +14,7 @@ enum FootprintReason {
 
   /// 교환소에서 씀 (Phase 5-4)
   exchange,
+
+  /// 뺀 아이템을 돌려줌 (2026-12-23 액세서리)
+  refund,
 }

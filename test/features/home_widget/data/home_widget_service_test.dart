@@ -35,11 +35,8 @@ class FakeBridge implements WidgetBridge {
   }
 
   @override
-  Future<void> savePetImage(
-    String key,
-    String assetPath, {
-    ({String speciesId, int stage, String? accessoryId})? accessory,
-  }) async => images[key] = assetPath;
+  Future<void> savePetImage(String key, String assetPath) async =>
+      images[key] = assetPath;
 
   @override
   Future<void> update() async => updates++;

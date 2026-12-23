@@ -2265,6 +2265,48 @@ class $PetsTable extends Pets with TableInfo<$PetsTable, Pet> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _trailIdMeta = const VerificationMeta(
+    'trailId',
+  );
+  @override
+  late final GeneratedColumn<String> trailId = GeneratedColumn<String>(
+    'trail_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _auraIdMeta = const VerificationMeta('auraId');
+  @override
+  late final GeneratedColumn<String> auraId = GeneratedColumn<String>(
+    'aura_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bubbleIdMeta = const VerificationMeta(
+    'bubbleId',
+  );
+  @override
+  late final GeneratedColumn<String> bubbleId = GeneratedColumn<String>(
+    'bubble_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bedPropIdMeta = const VerificationMeta(
+    'bedPropId',
+  );
+  @override
+  late final GeneratedColumn<String> bedPropId = GeneratedColumn<String>(
+    'bed_prop_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2293,6 +2335,10 @@ class $PetsTable extends Pets with TableInfo<$PetsTable, Pet> {
     lifeTimeChangedOn,
     accessoryId,
     cardFrameId,
+    trailId,
+    auraId,
+    bubbleId,
+    bedPropId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2514,6 +2560,30 @@ class $PetsTable extends Pets with TableInfo<$PetsTable, Pet> {
         ),
       );
     }
+    if (data.containsKey('trail_id')) {
+      context.handle(
+        _trailIdMeta,
+        trailId.isAcceptableOrUnknown(data['trail_id']!, _trailIdMeta),
+      );
+    }
+    if (data.containsKey('aura_id')) {
+      context.handle(
+        _auraIdMeta,
+        auraId.isAcceptableOrUnknown(data['aura_id']!, _auraIdMeta),
+      );
+    }
+    if (data.containsKey('bubble_id')) {
+      context.handle(
+        _bubbleIdMeta,
+        bubbleId.isAcceptableOrUnknown(data['bubble_id']!, _bubbleIdMeta),
+      );
+    }
+    if (data.containsKey('bed_prop_id')) {
+      context.handle(
+        _bedPropIdMeta,
+        bedPropId.isAcceptableOrUnknown(data['bed_prop_id']!, _bedPropIdMeta),
+      );
+    }
     return context;
   }
 
@@ -2627,6 +2697,22 @@ class $PetsTable extends Pets with TableInfo<$PetsTable, Pet> {
         DriftSqlType.string,
         data['${effectivePrefix}card_frame_id'],
       ),
+      trailId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}trail_id'],
+      ),
+      auraId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}aura_id'],
+      ),
+      bubbleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bubble_id'],
+      ),
+      bedPropId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bed_prop_id'],
+      ),
     );
   }
 
@@ -2688,11 +2774,20 @@ class Pet extends DataClass implements Insertable<Pet> {
   /// 생활 시간대가 마지막으로 바뀐 날 (현지 'yyyy-MM-dd'). 바뀐 적 없으면 비어 있음.
   final String? lifeTimeChangedOn;
 
-  /// 입은 액세서리 id (v20, PRD 3.27). 비어 있으면 안 입음.
+  /// 입은 액세서리 id (v20). 2026-12-23 액세서리를 빼서 더 쓰지 않는다(데이터가 사라지지
+  /// 않게 칸은 남김, 산 것은 돌려줌).
   final String? accessoryId;
 
   /// 고른 내 펫 카드 테두리 id (v20, PRD 3.25). 비어 있으면 기본(우정 Lv2부터 금빛).
   final String? cardFrameId;
+
+  /// 펫 꾸밈 (v21, PRD 3.27): 걸음 자국·주변 반짝임·생각 풍선 id. 비어 있으면 없음(풍선은 기본).
+  final String? trailId;
+  final String? auraId;
+  final String? bubbleId;
+
+  /// 전용 자리로 고른 소품 id (v21). 졸릴 때 이 소품 위에서 잔다. 비어 있으면 없음.
+  final String? bedPropId;
   const Pet({
     required this.id,
     required this.speciesId,
@@ -2720,6 +2815,10 @@ class Pet extends DataClass implements Insertable<Pet> {
     this.lifeTimeChangedOn,
     this.accessoryId,
     this.cardFrameId,
+    this.trailId,
+    this.auraId,
+    this.bubbleId,
+    this.bedPropId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2773,6 +2872,18 @@ class Pet extends DataClass implements Insertable<Pet> {
     }
     if (!nullToAbsent || cardFrameId != null) {
       map['card_frame_id'] = Variable<String>(cardFrameId);
+    }
+    if (!nullToAbsent || trailId != null) {
+      map['trail_id'] = Variable<String>(trailId);
+    }
+    if (!nullToAbsent || auraId != null) {
+      map['aura_id'] = Variable<String>(auraId);
+    }
+    if (!nullToAbsent || bubbleId != null) {
+      map['bubble_id'] = Variable<String>(bubbleId);
+    }
+    if (!nullToAbsent || bedPropId != null) {
+      map['bed_prop_id'] = Variable<String>(bedPropId);
     }
     return map;
   }
@@ -2829,6 +2940,18 @@ class Pet extends DataClass implements Insertable<Pet> {
       cardFrameId: cardFrameId == null && nullToAbsent
           ? const Value.absent()
           : Value(cardFrameId),
+      trailId: trailId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(trailId),
+      auraId: auraId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(auraId),
+      bubbleId: bubbleId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bubbleId),
+      bedPropId: bedPropId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bedPropId),
     );
   }
 
@@ -2874,6 +2997,10 @@ class Pet extends DataClass implements Insertable<Pet> {
       ),
       accessoryId: serializer.fromJson<String?>(json['accessoryId']),
       cardFrameId: serializer.fromJson<String?>(json['cardFrameId']),
+      trailId: serializer.fromJson<String?>(json['trailId']),
+      auraId: serializer.fromJson<String?>(json['auraId']),
+      bubbleId: serializer.fromJson<String?>(json['bubbleId']),
+      bedPropId: serializer.fromJson<String?>(json['bedPropId']),
     );
   }
   @override
@@ -2908,6 +3035,10 @@ class Pet extends DataClass implements Insertable<Pet> {
       'lifeTimeChangedOn': serializer.toJson<String?>(lifeTimeChangedOn),
       'accessoryId': serializer.toJson<String?>(accessoryId),
       'cardFrameId': serializer.toJson<String?>(cardFrameId),
+      'trailId': serializer.toJson<String?>(trailId),
+      'auraId': serializer.toJson<String?>(auraId),
+      'bubbleId': serializer.toJson<String?>(bubbleId),
+      'bedPropId': serializer.toJson<String?>(bedPropId),
     };
   }
 
@@ -2938,6 +3069,10 @@ class Pet extends DataClass implements Insertable<Pet> {
     Value<String?> lifeTimeChangedOn = const Value.absent(),
     Value<String?> accessoryId = const Value.absent(),
     Value<String?> cardFrameId = const Value.absent(),
+    Value<String?> trailId = const Value.absent(),
+    Value<String?> auraId = const Value.absent(),
+    Value<String?> bubbleId = const Value.absent(),
+    Value<String?> bedPropId = const Value.absent(),
   }) => Pet(
     id: id ?? this.id,
     speciesId: speciesId ?? this.speciesId,
@@ -2978,6 +3113,10 @@ class Pet extends DataClass implements Insertable<Pet> {
         : this.lifeTimeChangedOn,
     accessoryId: accessoryId.present ? accessoryId.value : this.accessoryId,
     cardFrameId: cardFrameId.present ? cardFrameId.value : this.cardFrameId,
+    trailId: trailId.present ? trailId.value : this.trailId,
+    auraId: auraId.present ? auraId.value : this.auraId,
+    bubbleId: bubbleId.present ? bubbleId.value : this.bubbleId,
+    bedPropId: bedPropId.present ? bedPropId.value : this.bedPropId,
   );
   Pet copyWithCompanion(PetsCompanion data) {
     return Pet(
@@ -3037,6 +3176,10 @@ class Pet extends DataClass implements Insertable<Pet> {
       cardFrameId: data.cardFrameId.present
           ? data.cardFrameId.value
           : this.cardFrameId,
+      trailId: data.trailId.present ? data.trailId.value : this.trailId,
+      auraId: data.auraId.present ? data.auraId.value : this.auraId,
+      bubbleId: data.bubbleId.present ? data.bubbleId.value : this.bubbleId,
+      bedPropId: data.bedPropId.present ? data.bedPropId.value : this.bedPropId,
     );
   }
 
@@ -3068,7 +3211,11 @@ class Pet extends DataClass implements Insertable<Pet> {
           ..write('lifeTime: $lifeTime, ')
           ..write('lifeTimeChangedOn: $lifeTimeChangedOn, ')
           ..write('accessoryId: $accessoryId, ')
-          ..write('cardFrameId: $cardFrameId')
+          ..write('cardFrameId: $cardFrameId, ')
+          ..write('trailId: $trailId, ')
+          ..write('auraId: $auraId, ')
+          ..write('bubbleId: $bubbleId, ')
+          ..write('bedPropId: $bedPropId')
           ..write(')'))
         .toString();
   }
@@ -3101,6 +3248,10 @@ class Pet extends DataClass implements Insertable<Pet> {
     lifeTimeChangedOn,
     accessoryId,
     cardFrameId,
+    trailId,
+    auraId,
+    bubbleId,
+    bedPropId,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -3131,7 +3282,11 @@ class Pet extends DataClass implements Insertable<Pet> {
           other.lifeTime == this.lifeTime &&
           other.lifeTimeChangedOn == this.lifeTimeChangedOn &&
           other.accessoryId == this.accessoryId &&
-          other.cardFrameId == this.cardFrameId);
+          other.cardFrameId == this.cardFrameId &&
+          other.trailId == this.trailId &&
+          other.auraId == this.auraId &&
+          other.bubbleId == this.bubbleId &&
+          other.bedPropId == this.bedPropId);
 }
 
 class PetsCompanion extends UpdateCompanion<Pet> {
@@ -3161,6 +3316,10 @@ class PetsCompanion extends UpdateCompanion<Pet> {
   final Value<String?> lifeTimeChangedOn;
   final Value<String?> accessoryId;
   final Value<String?> cardFrameId;
+  final Value<String?> trailId;
+  final Value<String?> auraId;
+  final Value<String?> bubbleId;
+  final Value<String?> bedPropId;
   const PetsCompanion({
     this.id = const Value.absent(),
     this.speciesId = const Value.absent(),
@@ -3188,6 +3347,10 @@ class PetsCompanion extends UpdateCompanion<Pet> {
     this.lifeTimeChangedOn = const Value.absent(),
     this.accessoryId = const Value.absent(),
     this.cardFrameId = const Value.absent(),
+    this.trailId = const Value.absent(),
+    this.auraId = const Value.absent(),
+    this.bubbleId = const Value.absent(),
+    this.bedPropId = const Value.absent(),
   });
   PetsCompanion.insert({
     this.id = const Value.absent(),
@@ -3216,6 +3379,10 @@ class PetsCompanion extends UpdateCompanion<Pet> {
     this.lifeTimeChangedOn = const Value.absent(),
     this.accessoryId = const Value.absent(),
     this.cardFrameId = const Value.absent(),
+    this.trailId = const Value.absent(),
+    this.auraId = const Value.absent(),
+    this.bubbleId = const Value.absent(),
+    this.bedPropId = const Value.absent(),
   }) : speciesId = Value(speciesId),
        name = Value(name),
        mood = Value(mood),
@@ -3248,6 +3415,10 @@ class PetsCompanion extends UpdateCompanion<Pet> {
     Expression<String>? lifeTimeChangedOn,
     Expression<String>? accessoryId,
     Expression<String>? cardFrameId,
+    Expression<String>? trailId,
+    Expression<String>? auraId,
+    Expression<String>? bubbleId,
+    Expression<String>? bedPropId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3282,6 +3453,10 @@ class PetsCompanion extends UpdateCompanion<Pet> {
       if (lifeTimeChangedOn != null) 'life_time_changed_on': lifeTimeChangedOn,
       if (accessoryId != null) 'accessory_id': accessoryId,
       if (cardFrameId != null) 'card_frame_id': cardFrameId,
+      if (trailId != null) 'trail_id': trailId,
+      if (auraId != null) 'aura_id': auraId,
+      if (bubbleId != null) 'bubble_id': bubbleId,
+      if (bedPropId != null) 'bed_prop_id': bedPropId,
     });
   }
 
@@ -3312,6 +3487,10 @@ class PetsCompanion extends UpdateCompanion<Pet> {
     Value<String?>? lifeTimeChangedOn,
     Value<String?>? accessoryId,
     Value<String?>? cardFrameId,
+    Value<String?>? trailId,
+    Value<String?>? auraId,
+    Value<String?>? bubbleId,
+    Value<String?>? bedPropId,
   }) {
     return PetsCompanion(
       id: id ?? this.id,
@@ -3342,6 +3521,10 @@ class PetsCompanion extends UpdateCompanion<Pet> {
       lifeTimeChangedOn: lifeTimeChangedOn ?? this.lifeTimeChangedOn,
       accessoryId: accessoryId ?? this.accessoryId,
       cardFrameId: cardFrameId ?? this.cardFrameId,
+      trailId: trailId ?? this.trailId,
+      auraId: auraId ?? this.auraId,
+      bubbleId: bubbleId ?? this.bubbleId,
+      bedPropId: bedPropId ?? this.bedPropId,
     );
   }
 
@@ -3432,6 +3615,18 @@ class PetsCompanion extends UpdateCompanion<Pet> {
     if (cardFrameId.present) {
       map['card_frame_id'] = Variable<String>(cardFrameId.value);
     }
+    if (trailId.present) {
+      map['trail_id'] = Variable<String>(trailId.value);
+    }
+    if (auraId.present) {
+      map['aura_id'] = Variable<String>(auraId.value);
+    }
+    if (bubbleId.present) {
+      map['bubble_id'] = Variable<String>(bubbleId.value);
+    }
+    if (bedPropId.present) {
+      map['bed_prop_id'] = Variable<String>(bedPropId.value);
+    }
     return map;
   }
 
@@ -3463,7 +3658,11 @@ class PetsCompanion extends UpdateCompanion<Pet> {
           ..write('lifeTime: $lifeTime, ')
           ..write('lifeTimeChangedOn: $lifeTimeChangedOn, ')
           ..write('accessoryId: $accessoryId, ')
-          ..write('cardFrameId: $cardFrameId')
+          ..write('cardFrameId: $cardFrameId, ')
+          ..write('trailId: $trailId, ')
+          ..write('auraId: $auraId, ')
+          ..write('bubbleId: $bubbleId, ')
+          ..write('bedPropId: $bedPropId')
           ..write(')'))
         .toString();
   }
@@ -8923,6 +9122,10 @@ typedef $$PetsTableCreateCompanionBuilder =
       Value<String?> lifeTimeChangedOn,
       Value<String?> accessoryId,
       Value<String?> cardFrameId,
+      Value<String?> trailId,
+      Value<String?> auraId,
+      Value<String?> bubbleId,
+      Value<String?> bedPropId,
     });
 typedef $$PetsTableUpdateCompanionBuilder =
     PetsCompanion Function({
@@ -8952,6 +9155,10 @@ typedef $$PetsTableUpdateCompanionBuilder =
       Value<String?> lifeTimeChangedOn,
       Value<String?> accessoryId,
       Value<String?> cardFrameId,
+      Value<String?> trailId,
+      Value<String?> auraId,
+      Value<String?> bubbleId,
+      Value<String?> bedPropId,
     });
 
 final class $$PetsTableReferences
@@ -9130,6 +9337,26 @@ class $$PetsTableFilterComposer extends Composer<_$AppDatabase, $PetsTable> {
 
   ColumnFilters<String> get cardFrameId => $composableBuilder(
     column: $table.cardFrameId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get trailId => $composableBuilder(
+    column: $table.trailId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get auraId => $composableBuilder(
+    column: $table.auraId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bubbleId => $composableBuilder(
+    column: $table.bubbleId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bedPropId => $composableBuilder(
+    column: $table.bedPropId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9321,6 +9548,26 @@ class $$PetsTableOrderingComposer extends Composer<_$AppDatabase, $PetsTable> {
     column: $table.cardFrameId,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get trailId => $composableBuilder(
+    column: $table.trailId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get auraId => $composableBuilder(
+    column: $table.auraId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bubbleId => $composableBuilder(
+    column: $table.bubbleId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bedPropId => $composableBuilder(
+    column: $table.bedPropId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PetsTableAnnotationComposer
@@ -9440,6 +9687,18 @@ class $$PetsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get trailId =>
+      $composableBuilder(column: $table.trailId, builder: (column) => column);
+
+  GeneratedColumn<String> get auraId =>
+      $composableBuilder(column: $table.auraId, builder: (column) => column);
+
+  GeneratedColumn<String> get bubbleId =>
+      $composableBuilder(column: $table.bubbleId, builder: (column) => column);
+
+  GeneratedColumn<String> get bedPropId =>
+      $composableBuilder(column: $table.bedPropId, builder: (column) => column);
+
   Expression<T> userProfileRefs<T extends Object>(
     Expression<T> Function($$UserProfileTableAnnotationComposer a) f,
   ) {
@@ -9545,6 +9804,10 @@ class $$PetsTableTableManager
                 Value<String?> lifeTimeChangedOn = const Value.absent(),
                 Value<String?> accessoryId = const Value.absent(),
                 Value<String?> cardFrameId = const Value.absent(),
+                Value<String?> trailId = const Value.absent(),
+                Value<String?> auraId = const Value.absent(),
+                Value<String?> bubbleId = const Value.absent(),
+                Value<String?> bedPropId = const Value.absent(),
               }) => PetsCompanion(
                 id: id,
                 speciesId: speciesId,
@@ -9572,6 +9835,10 @@ class $$PetsTableTableManager
                 lifeTimeChangedOn: lifeTimeChangedOn,
                 accessoryId: accessoryId,
                 cardFrameId: cardFrameId,
+                trailId: trailId,
+                auraId: auraId,
+                bubbleId: bubbleId,
+                bedPropId: bedPropId,
               ),
           createCompanionCallback:
               ({
@@ -9601,6 +9868,10 @@ class $$PetsTableTableManager
                 Value<String?> lifeTimeChangedOn = const Value.absent(),
                 Value<String?> accessoryId = const Value.absent(),
                 Value<String?> cardFrameId = const Value.absent(),
+                Value<String?> trailId = const Value.absent(),
+                Value<String?> auraId = const Value.absent(),
+                Value<String?> bubbleId = const Value.absent(),
+                Value<String?> bedPropId = const Value.absent(),
               }) => PetsCompanion.insert(
                 id: id,
                 speciesId: speciesId,
@@ -9628,6 +9899,10 @@ class $$PetsTableTableManager
                 lifeTimeChangedOn: lifeTimeChangedOn,
                 accessoryId: accessoryId,
                 cardFrameId: cardFrameId,
+                trailId: trailId,
+                auraId: auraId,
+                bubbleId: bubbleId,
+                bedPropId: bedPropId,
               ),
           withReferenceMapper: (p0) => p0
               .map(

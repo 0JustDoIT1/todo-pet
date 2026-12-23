@@ -65,7 +65,6 @@ abstract final class LockWallpaperRules {
     required String speciesId,
     required int stage,
     required String? skinId,
-    String? accessoryId,
     required int width,
     required int height,
   }) => [
@@ -73,8 +72,6 @@ abstract final class LockWallpaperRules {
     speciesId,
     stage,
     skinId ?? '-',
-    // 액세서리를 입었을 때만 붙인다 (Phase 5-4 전 키와 같게)
-    ?accessoryId,
     '${width}x$height',
   ].join('|');
 

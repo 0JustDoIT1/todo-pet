@@ -24,6 +24,7 @@ import 'generated/schema_v17.dart' as v17;
 import 'generated/schema_v18.dart' as v18;
 import 'generated/schema_v19.dart' as v19;
 import 'generated/schema_v20.dart' as v20;
+import 'generated/schema_v21.dart' as v21;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -922,6 +923,65 @@ void main() {
             foodAffectionToday: 0,
             todoAffectionToday: 0,
             lifeTime: 'night',
+          ),
+        ]);
+      },
+    );
+  });
+
+  test('v20 → v21: 펫 꾸밈이 비어 있고 액세서리·테두리는 그대로', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 20,
+      newVersion: 21,
+      createOld: v20.DatabaseAtV20.new,
+      createNew: v21.DatabaseAtV21.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.pets,
+          const v20.PetsData(
+            id: 1,
+            speciesId: 'cat',
+            name: '냥이',
+            stage: 3,
+            exp: 520,
+            mood: 70,
+            hunger: 50,
+            lastUpdatedAt: 1765700000,
+            tapCount: 0,
+            favoriteFoodKnown: 0,
+            favoriteBackgroundKnown: 0,
+            skinId: 'cat_gray',
+            favoriteCategoryKnown: 0,
+            foodAffectionToday: 0,
+            todoAffectionToday: 0,
+            lifeTime: 'night',
+            accessoryId: 'acc_star_hat',
+            cardFrameId: 'frame_ribbon',
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        expect(await newDb.select(newDb.pets).get(), [
+          const v21.PetsData(
+            id: 1,
+            speciesId: 'cat',
+            name: '냥이',
+            stage: 3,
+            exp: 520,
+            mood: 70,
+            hunger: 50,
+            lastUpdatedAt: 1765700000,
+            tapCount: 0,
+            favoriteFoodKnown: 0,
+            favoriteBackgroundKnown: 0,
+            skinId: 'cat_gray',
+            favoriteCategoryKnown: 0,
+            foodAffectionToday: 0,
+            todoAffectionToday: 0,
+            lifeTime: 'night',
+            accessoryId: 'acc_star_hat',
+            cardFrameId: 'frame_ribbon',
           ),
         ]);
       },
