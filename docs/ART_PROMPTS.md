@@ -1853,7 +1853,7 @@ Item: a tiny wooden pet house with a rounded doorway, a soft pink roof and a lit
 - 하나씩 만든다(9장). 파일은 원본 폴더 `발자국\`에 넣는다.
 
 
-### [ ] 냥이 발자국 (고양이) — 계열 `cat` — 원본 파일 이름 `cat_paw.png`
+### [x] 냥이 발자국 (고양이) — 계열 `cat` — 원본 파일 이름 `cat_paw.png`
 ```
 Cute kawaii pixel art game icon: chunky visible pixels, crisp hard pixel edges, no anti-aliasing, rounded soft chunky shapes. Single icon centered, square image 1024x1024, readable when shrunk to 16x16 pixels.
 Genuinely transparent alpha background. Only the footprint itself: no animal, no ground, no glow, no shadow, no text, no letters, no watermark.
@@ -1862,7 +1862,7 @@ One single footprint seen from directly above, toes pointing up, pads clearly se
 Footprint: a cat paw print: one rounded heart-shaped main pad at the bottom and four round toe beans in a gentle arc above it, no claws.
 ```
 
-### [ ] 멍이 발자국 (강아지) — 계열 `dog` — 원본 파일 이름 `dog_paw.png`
+### [x] 멍이 발자국 (강아지) — 계열 `dog` — 원본 파일 이름 `dog_paw.png`
 ```
 Cute kawaii pixel art game icon: chunky visible pixels, crisp hard pixel edges, no anti-aliasing, rounded soft chunky shapes. Single icon centered, square image 1024x1024, readable when shrunk to 16x16 pixels.
 Genuinely transparent alpha background. Only the footprint itself: no animal, no ground, no glow, no shadow, no text, no letters, no watermark.
@@ -1871,7 +1871,7 @@ One single footprint seen from directly above, toes pointing up, pads clearly se
 Footprint: a puppy paw print: one rounded triangular main pad at the bottom and four slightly oval toe pads above it, the two middle toes a little higher, tiny claw dots above each toe.
 ```
 
-### [ ] 토리 발자국 (토끼) — 계열 `rabbit` — 원본 파일 이름 `rabbit_paw.png`
+### [x] 토리 발자국 (토끼) — 계열 `rabbit` — 원본 파일 이름 `rabbit_paw.png`
 ```
 Cute kawaii pixel art game icon: chunky visible pixels, crisp hard pixel edges, no anti-aliasing, rounded soft chunky shapes. Single icon centered, square image 1024x1024, readable when shrunk to 16x16 pixels.
 Genuinely transparent alpha background. Only the footprint itself: no animal, no ground, no glow, no shadow, no text, no letters, no watermark.
@@ -1880,7 +1880,7 @@ One single footprint seen from directly above, toes pointing up, pads clearly se
 Footprint: a bunny hind foot print: one long soft oval foot pad (taller than wide) with four small round toe pads close together at the top.
 ```
 
-### [ ] 햄찌 발자국 (햄스터) — 계열 `hamster` — 원본 파일 이름 `hamster_paw.png`
+### [x] 햄찌 발자국 (햄스터) — 계열 `hamster` — 원본 파일 이름 `hamster_paw.png`
 ```
 Cute kawaii pixel art game icon: chunky visible pixels, crisp hard pixel edges, no anti-aliasing, rounded soft chunky shapes. Single icon centered, square image 1024x1024, readable when shrunk to 16x16 pixels.
 Genuinely transparent alpha background. Only the footprint itself: no animal, no ground, no glow, no shadow, no text, no letters, no watermark.
@@ -1889,7 +1889,7 @@ One single footprint seen from directly above, toes pointing up, pads clearly se
 Footprint: a tiny hamster paw print: a small round palm pad with four thin short rounded fingers spread like a little star.
 ```
 
-### [ ] 펭이 발자국 (펭귄) — 계열 `penguin` — 원본 파일 이름 `penguin_foot.png`
+### [x] 펭이 발자국 (펭귄) — 계열 `penguin` — 원본 파일 이름 `penguin_foot.png`
 ```
 Cute kawaii pixel art game icon: chunky visible pixels, crisp hard pixel edges, no anti-aliasing, rounded soft chunky shapes. Single icon centered, square image 1024x1024, readable when shrunk to 16x16 pixels.
 Genuinely transparent alpha background. Only the footprint itself: no animal, no ground, no glow, no shadow, no text, no letters, no watermark.
@@ -1898,7 +1898,7 @@ One single footprint seen from directly above, toes pointing up, pads clearly se
 Footprint: a penguin footprint: a wide webbed triangular foot with three short rounded toes pointing up and forward, the web between them filled in.
 ```
 
-### [ ] 여울 발자국 (여우) — 계열 `fox` — 원본 파일 이름 `fox_paw.png`
+### [x] 여울 발자국 (여우) — 계열 `fox` — 원본 파일 이름 `fox_paw.png`
 ```
 Cute kawaii pixel art game icon: chunky visible pixels, crisp hard pixel edges, no anti-aliasing, rounded soft chunky shapes. Single icon centered, square image 1024x1024, readable when shrunk to 16x16 pixels.
 Genuinely transparent alpha background. Only the footprint itself: no animal, no ground, no glow, no shadow, no text, no letters, no watermark.
@@ -1907,7 +1907,7 @@ One single footprint seen from directly above, toes pointing up, pads clearly se
 Footprint: a fox paw print: a small rounded main pad at the bottom and four oval toe pads above it, the whole print narrow and slightly taller than wide.
 ```
 
-### [ ] 삐약 발자국 (병아리) — 계열 `chick` — 원본 파일 이름 `chick_foot.png`
+### [x] 삐약 발자국 (병아리) — 계열 `chick` — 원본 파일 이름 `chick_foot.png`
 ```
 Cute kawaii pixel art game icon: chunky visible pixels, crisp hard pixel edges, no anti-aliasing, rounded soft chunky shapes. Single icon centered, square image 1024x1024, readable when shrunk to 16x16 pixels.
 Genuinely transparent alpha background. Only the footprint itself: no animal, no ground, no glow, no shadow, no text, no letters, no watermark.
@@ -1916,7 +1916,7 @@ One single footprint seen from directly above, toes pointing up, pads clearly se
 Footprint: a baby chick footprint: three thin rounded toes spreading forward from one small point like an arrow, plus one short toe pointing back, toes chunky enough to read at 16x16.
 ```
 
-### [ ] 곰곰 발자국 (곰) — 계열 `bear` — 원본 파일 이름 `bear_paw.png`
+### [x] 곰곰 발자국 (곰) — 계열 `bear` — 원본 파일 이름 `bear_paw.png`
 ```
 Cute kawaii pixel art game icon: chunky visible pixels, crisp hard pixel edges, no anti-aliasing, rounded soft chunky shapes. Single icon centered, square image 1024x1024, readable when shrunk to 16x16 pixels.
 Genuinely transparent alpha background. Only the footprint itself: no animal, no ground, no glow, no shadow, no text, no letters, no watermark.
@@ -1925,7 +1925,7 @@ One single footprint seen from directly above, toes pointing up, pads clearly se
 Footprint: a bear paw print: one wide rounded bean-shaped main pad and five round toe pads in an arc above it, chunky and big.
 ```
 
-### [ ] 도치 발자국 (고슴도치) — 계열 `hedgehog` — 원본 파일 이름 `hedgehog_paw.png`
+### [x] 도치 발자국 (고슴도치) — 계열 `hedgehog` — 원본 파일 이름 `hedgehog_paw.png`
 ```
 Cute kawaii pixel art game icon: chunky visible pixels, crisp hard pixel edges, no anti-aliasing, rounded soft chunky shapes. Single icon centered, square image 1024x1024, readable when shrunk to 16x16 pixels.
 Genuinely transparent alpha background. Only the footprint itself: no animal, no ground, no glow, no shadow, no text, no letters, no watermark.
@@ -1935,10 +1935,10 @@ Footprint: a hedgehog footprint: a small rounded palm with five short thin finge
 ```
 
 
-## 19. 걸음 자국·주변 반짝임 입자 (2026-12-23, 액세서리 대신)
+## 19. 톡톡 효과·주변 반짝임 입자 (2026-12-23, 액세서리 대신)
 
 
-액세서리를 빼고 펫 꾸밈을 걸음 자국(걸을 때 바닥에 남았다 사라짐)·주변 반짝임(몸 바깥에 떠돎)·생각 풍선·전용 자리로 바꾼다(사용자 결정 2026-12-23). 이 장은 앞의 두 가지에 쓰는 작은 입자 그림 16개다. 생각 풍선은 코드로 그리고, 전용 자리는 가진 소품을 쓰고, 반딧불·무지개 발자국은 코드로 그린다(그림 없음).
+액세서리를 빼고 펫 꾸밈을 걸음 자국(걸을 때 바닥에 남았다 사라짐, 2026-12-23 누를 때 몸 둘레로 퍼지는 '톡톡 효과'로 바꿈)·주변 반짝임(몸 바깥에 떠돎)·생각 풍선·전용 자리로 바꾼다(사용자 결정 2026-12-23). 이 장은 앞의 두 가지에 쓰는 작은 입자 그림 16개다. 생각 풍선은 코드로 그리고, 전용 자리는 가진 소품을 쓰고, 반딧불·무지개 발자국은 코드로 그린다(그림 없음).
 
 
 - 규격: 정사각형 1024×1024, 투명 배경, 물건 하나만. 앱 규격 16×16(`tool/art/icons.py`). 아주 작게 보이므로 단순하게.
@@ -1946,112 +1946,112 @@ Footprint: a hedgehog footprint: a small rounded palm with five short thin finge
 - 하나씩 만든다(16장). 파일은 원본 폴더 `입자\`에 넣는다. 그림이 오기 전에는 앱이 같은 모양을 코드로 간단히 그려 둔다.
 
 
-### [ ] 하트 (걸음 자국·반짝임) — id `heart` — 원본 파일 이름 `pt_heart.png`
+### [x] 하트 (톡톡 효과·반짝임) — id `heart` — 원본 파일 이름 `pt_heart.png`
 ```
 Cute kawaii pixel art game particle icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with one small white highlight, warm cozy pastel colors, rounded chunky shapes. Single tiny object centered, square image 1024x1024, readable when shrunk to 16x16 pixels, so keep it very simple with few details.
 Genuinely transparent alpha background. Only the object itself: no character, no ground, no glow, no vignette, no shadow, no text, no letters, no logos, no watermark.
 Object: a small plump pastel pink heart.
 ```
 
-### [ ] 꽃잎 (걸음 자국·반짝임) — id `petal` — 원본 파일 이름 `pt_petal.png`
+### [x] 꽃잎 (톡톡 효과·반짝임) — id `petal` — 원본 파일 이름 `pt_petal.png`
 ```
 Cute kawaii pixel art game particle icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with one small white highlight, warm cozy pastel colors, rounded chunky shapes. Single tiny object centered, square image 1024x1024, readable when shrunk to 16x16 pixels, so keep it very simple with few details.
 Genuinely transparent alpha background. Only the object itself: no character, no ground, no glow, no vignette, no shadow, no text, no letters, no logos, no watermark.
 Object: a single soft pink flower petal, rounded teardrop shape, slightly tilted.
 ```
 
-### [ ] 나뭇잎 (걸음 자국) — id `leaf` — 원본 파일 이름 `pt_leaf.png`
+### [x] 나뭇잎 (톡톡 효과) — id `leaf` — 원본 파일 이름 `pt_leaf.png`
 ```
 Cute kawaii pixel art game particle icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with one small white highlight, warm cozy pastel colors, rounded chunky shapes. Single tiny object centered, square image 1024x1024, readable when shrunk to 16x16 pixels, so keep it very simple with few details.
 Genuinely transparent alpha background. Only the object itself: no character, no ground, no glow, no vignette, no shadow, no text, no letters, no logos, no watermark.
 Object: a single small fresh green leaf with a center vein and a tiny stem.
 ```
 
-### [ ] 음표 (걸음 자국) — id `note` — 원본 파일 이름 `pt_note.png`
+### [x] 음표 (톡톡 효과) — id `note` — 원본 파일 이름 `pt_note.png`
 ```
 Cute kawaii pixel art game particle icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with one small white highlight, warm cozy pastel colors, rounded chunky shapes. Single tiny object centered, square image 1024x1024, readable when shrunk to 16x16 pixels, so keep it very simple with few details.
 Genuinely transparent alpha background. Only the object itself: no character, no ground, no glow, no vignette, no shadow, no text, no letters, no logos, no watermark.
 Object: a single warm brown eighth music note with a round head and a little flag.
 ```
 
-### [ ] 물방울 (걸음 자국) — id `droplet` — 원본 파일 이름 `pt_droplet.png`
+### [x] 물방울 (톡톡 효과) — id `droplet` — 원본 파일 이름 `pt_droplet.png`
 ```
 Cute kawaii pixel art game particle icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with one small white highlight, warm cozy pastel colors, rounded chunky shapes. Single tiny object centered, square image 1024x1024, readable when shrunk to 16x16 pixels, so keep it very simple with few details.
 Genuinely transparent alpha background. Only the object itself: no character, no ground, no glow, no vignette, no shadow, no text, no letters, no logos, no watermark.
 Object: a single light sky blue water droplet, round bottom and pointed top.
 ```
 
-### [ ] 별 (걸음 자국·반짝임) — id `star` — 원본 파일 이름 `pt_star.png`
+### [x] 별 (톡톡 효과·반짝임) — id `star` — 원본 파일 이름 `pt_star.png`
 ```
 Cute kawaii pixel art game particle icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with one small white highlight, warm cozy pastel colors, rounded chunky shapes. Single tiny object centered, square image 1024x1024, readable when shrunk to 16x16 pixels, so keep it very simple with few details.
 Genuinely transparent alpha background. Only the object itself: no character, no ground, no glow, no vignette, no shadow, no text, no letters, no logos, no watermark.
 Object: a small chubby five-pointed star in warm butter yellow with rounded tips.
 ```
 
-### [ ] 반짝이 (반짝임) — id `sparkle` — 원본 파일 이름 `pt_sparkle.png`
+### [x] 반짝이 (반짝임) — id `sparkle` — 원본 파일 이름 `pt_sparkle.png`
 ```
 Cute kawaii pixel art game particle icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with one small white highlight, warm cozy pastel colors, rounded chunky shapes. Single tiny object centered, square image 1024x1024, readable when shrunk to 16x16 pixels, so keep it very simple with few details.
 Genuinely transparent alpha background. Only the object itself: no character, no ground, no glow, no vignette, no shadow, no text, no letters, no logos, no watermark.
 Object: a four-pointed twinkle sparkle in pale gold, like a tiny cross-shaped glint, with a tiny dot next to it.
 ```
 
-### [ ] 비눗방울 (반짝임) — id `bubble` — 원본 파일 이름 `pt_bubble.png`
+### [x] 비눗방울 (반짝임) — id `bubble` — 원본 파일 이름 `pt_bubble.png`
 ```
 Cute kawaii pixel art game particle icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with one small white highlight, warm cozy pastel colors, rounded chunky shapes. Single tiny object centered, square image 1024x1024, readable when shrunk to 16x16 pixels, so keep it very simple with few details.
 Genuinely transparent alpha background. Only the object itself: no character, no ground, no glow, no vignette, no shadow, no text, no letters, no logos, no watermark.
 Object: a single round soap bubble, very light lavender with a soft rainbow sheen edge and a white highlight, mostly see-through looking.
 ```
 
-### [ ] 나비 (반짝임) — id `butterfly` — 원본 파일 이름 `pt_butterfly.png`
+### [x] 나비 (반짝임) — id `butterfly` — 원본 파일 이름 `pt_butterfly.png`
 ```
 Cute kawaii pixel art game particle icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with one small white highlight, warm cozy pastel colors, rounded chunky shapes. Single tiny object centered, square image 1024x1024, readable when shrunk to 16x16 pixels, so keep it very simple with few details.
 Genuinely transparent alpha background. Only the object itself: no character, no ground, no glow, no vignette, no shadow, no text, no letters, no logos, no watermark.
 Object: a tiny pastel yellow butterfly seen from above with two rounded wings on each side, wings spread.
 ```
 
-### [ ] 벚꽃 (봄 걸음 자국) — id `cherry_blossom` — 원본 파일 이름 `pt_cherry_blossom.png`
+### [x] 벚꽃 (봄 톡톡 효과) — id `cherry_blossom` — 원본 파일 이름 `pt_cherry_blossom.png`
 ```
 Cute kawaii pixel art game particle icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with one small white highlight, warm cozy pastel colors, rounded chunky shapes. Single tiny object centered, square image 1024x1024, readable when shrunk to 16x16 pixels, so keep it very simple with few details.
 Genuinely transparent alpha background. Only the object itself: no character, no ground, no glow, no vignette, no shadow, no text, no letters, no logos, no watermark.
 Object: a single small cherry blossom flower with five rounded pale pink petals, each with a tiny notch, and a darker pink center.
 ```
 
-### [ ] 조개 (여름 걸음 자국) — id `shell` — 원본 파일 이름 `pt_shell.png`
+### [x] 조개 (여름 톡톡 효과) — id `shell` — 원본 파일 이름 `pt_shell.png`
 ```
 Cute kawaii pixel art game particle icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with one small white highlight, warm cozy pastel colors, rounded chunky shapes. Single tiny object centered, square image 1024x1024, readable when shrunk to 16x16 pixels, so keep it very simple with few details.
 Genuinely transparent alpha background. Only the object itself: no character, no ground, no glow, no vignette, no shadow, no text, no letters, no logos, no watermark.
 Object: a single small scallop seashell in peachy cream with ridges fanning out.
 ```
 
-### [ ] 단풍잎 (가을 걸음 자국) — id `maple_leaf` — 원본 파일 이름 `pt_maple_leaf.png`
+### [x] 단풍잎 (가을 톡톡 효과) — id `maple_leaf` — 원본 파일 이름 `pt_maple_leaf.png`
 ```
 Cute kawaii pixel art game particle icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with one small white highlight, warm cozy pastel colors, rounded chunky shapes. Single tiny object centered, square image 1024x1024, readable when shrunk to 16x16 pixels, so keep it very simple with few details.
 Genuinely transparent alpha background. Only the object itself: no character, no ground, no glow, no vignette, no shadow, no text, no letters, no logos, no watermark.
 Object: a single small orange-red maple leaf with five rounded points and a tiny stem.
 ```
 
-### [ ] 눈송이 (겨울 걸음 자국) — id `snowflake` — 원본 파일 이름 `pt_snowflake.png`
+### [x] 눈송이 (겨울 톡톡 효과) — id `snowflake` — 원본 파일 이름 `pt_snowflake.png`
 ```
 Cute kawaii pixel art game particle icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with one small white highlight, warm cozy pastel colors, rounded chunky shapes. Single tiny object centered, square image 1024x1024, readable when shrunk to 16x16 pixels, so keep it very simple with few details.
 Genuinely transparent alpha background. Only the object itself: no character, no ground, no glow, no vignette, no shadow, no text, no letters, no logos, no watermark.
 Object: a single small white snowflake with six short rounded arms, light blue outline accents.
 ```
 
-### [ ] 엽전 (설날 걸음 자국) — id `coin` — 원본 파일 이름 `pt_coin.png`
+### [x] 엽전 (설날 톡톡 효과) — id `coin` — 원본 파일 이름 `pt_coin.png`
 ```
 Cute kawaii pixel art game particle icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with one small white highlight, warm cozy pastel colors, rounded chunky shapes. Single tiny object centered, square image 1024x1024, readable when shrunk to 16x16 pixels, so keep it very simple with few details.
 Genuinely transparent alpha background. Only the object itself: no character, no ground, no glow, no vignette, no shadow, no text, no letters, no logos, no watermark.
 Object: a single small old Korean coin (yeopjeon): round gold coin with a square hole in the middle, no writing.
 ```
 
-### [ ] 보름달 (추석 걸음 자국) — id `moon` — 원본 파일 이름 `pt_moon.png`
+### [x] 보름달 (추석 톡톡 효과) — id `moon` — 원본 파일 이름 `pt_moon.png`
 ```
 Cute kawaii pixel art game particle icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with one small white highlight, warm cozy pastel colors, rounded chunky shapes. Single tiny object centered, square image 1024x1024, readable when shrunk to 16x16 pixels, so keep it very simple with few details.
 Genuinely transparent alpha background. Only the object itself: no character, no ground, no glow, no vignette, no shadow, no text, no letters, no logos, no watermark.
 Object: a single small round full moon in soft warm yellow with two faint pale craters.
 ```
 
-### [ ] 종 (크리스마스 걸음 자국) — id `bell` — 원본 파일 이름 `pt_bell.png`
+### [x] 종 (크리스마스 톡톡 효과) — id `bell` — 원본 파일 이름 `pt_bell.png`
 ```
 Cute kawaii pixel art game particle icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with one small white highlight, warm cozy pastel colors, rounded chunky shapes. Single tiny object centered, square image 1024x1024, readable when shrunk to 16x16 pixels, so keep it very simple with few details.
 Genuinely transparent alpha background. Only the object itself: no character, no ground, no glow, no vignette, no shadow, no text, no letters, no logos, no watermark.
