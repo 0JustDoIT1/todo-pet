@@ -17,4 +17,10 @@ enum FootprintReason {
 
   /// 뺀 아이템을 돌려줌 (2026-12-23 액세서리)
   refund,
+
+  /// 주간 도전 (Phase 6, 주·종류마다 한 번)
+  challenge,
+
+  /// 테마 모음 완성 (Phase 6, 테마마다 한 번)
+  themeSet,
 }

@@ -141,6 +141,7 @@ class DiaryService {
       completed: completed,
       bestFoodName: fed.isEmpty ? null : fed.first.nameFor(stage),
       fedCount: fed.length,
+      roomThemeId: of(PetEventKind.roomTheme).firstOrNull?.value,
     );
   }
 

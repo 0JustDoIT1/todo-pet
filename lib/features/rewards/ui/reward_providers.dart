@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/ui/day_change_watcher.dart';
 import '../../pet/ui/pet_providers.dart';
 import '../data/reward_service.dart';
-import '../domain/achievement_rules.dart';
 import '../domain/mission_rules.dart';
 
 /// 발자국 잔액 (PRD 3.25).
@@ -39,10 +38,28 @@ final achievementStatusesProvider = FutureProvider<List<AchievementStatus>>(
 );
 
 /// 고른 칭호. 없으면 null.
-final titleProvider = FutureProvider<AchievementDef?>((ref) async {
+final titleProvider = FutureProvider<EarnedTitle?>((ref) async {
   final key = await ref.watch(rewardServiceProvider).titleKey();
-  return key == null ? null : AchievementRules.byKey(key);
+  return key == null ? null : EarnedTitle.byKey(key);
 });
+
+/// 고를 수 있는 칭호 (업적·테마 모음).
+final earnedTitlesProvider = FutureProvider<List<EarnedTitle>>(
+  (ref) => ref.watch(rewardServiceProvider).earnedTitles(),
+);
+
+/// 이번 주 도전 진행 (PRD 3.29). 날짜가 바뀌면 새 주.
+final challengeStatusesProvider = FutureProvider<List<ChallengeStatus>>((
+  ref,
+) async {
+  await ref.watch(dayRolloverProvider.future);
+  return ref.watch(rewardServiceProvider).challengeStatuses();
+});
+
+/// 다 모은 테마 모음 키 (PRD 3.30).
+final doneThemeSetKeysProvider = FutureProvider<Set<String>>(
+  (ref) => ref.watch(rewardServiceProvider).doneThemeSetKeys(),
+);
 
 /// 새로 받은 보상을 확인하고, 홈에서 알려 줄 때까지 쌓아 둔다.
 /// 할 일을 바꾼 뒤·먹이를 준 뒤·꾸민 뒤·앱을 열 때 [check]를 부른다.
@@ -69,7 +86,10 @@ class RewardCheck extends Notifier<List<RewardResult>> {
           ..invalidate(weekProgressProvider)
           ..invalidate(pastWeeksProvider)
           ..invalidate(doneMissionKeysProvider)
-          ..invalidate(achievementStatusesProvider);
+          ..invalidate(achievementStatusesProvider)
+          ..invalidate(earnedTitlesProvider)
+          ..invalidate(challengeStatusesProvider)
+          ..invalidate(doneThemeSetKeysProvider);
         if (result.weeklyAchieved) ref.invalidate(foodStockProvider);
         if (!result.isEmpty) state = [...state, result];
       } while (_again);

@@ -4,10 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/ui/app_theme.dart';
 import '../../rewards/data/reward_service.dart';
 import '../../rewards/domain/achievement_rules.dart';
+import '../../rewards/domain/challenge_rules.dart';
 import '../../rewards/domain/mission_rules.dart';
 import '../../rewards/domain/weekly_goal_rules.dart';
 import '../../rewards/ui/reward_providers.dart';
 import '../../rewards/ui/reward_widgets.dart';
+import '../../shop/domain/theme_set_rules.dart';
+import '../../shop/ui/shop_providers.dart';
 import 'stats_screen.dart';
 
 /// 통계 '기록' 탭 (PRD 3.24): 이번 주 목표(한 번 바꾸기), 시작 미션(모두 끝내면 숨김), 칭호, 업적 진행, 지난 주간 목표.
@@ -29,9 +32,13 @@ class RecordTab extends ConsumerWidget {
           _MissionCard(done: missionsDone),
           const SizedBox(height: 14),
         ],
-        _TitleCard(statuses: statuses),
+        const _ChallengeCard(),
+        const SizedBox(height: 14),
+        const _TitleCard(),
         const SizedBox(height: 14),
         _AchievementCard(statuses: statuses),
+        const SizedBox(height: 14),
+        const _ThemeSetCard(),
         if (past.isNotEmpty) ...[
           const SizedBox(height: 14),
           _PastWeeksCard(weeks: past),
@@ -220,17 +227,12 @@ class _MissionCard extends StatelessWidget {
 }
 
 class _TitleCard extends ConsumerWidget {
-  const _TitleCard({required this.statuses});
-
-  final List<AchievementStatus> statuses;
+  const _TitleCard();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final title = ref.watch(titleProvider).value;
-    final earned = [
-      for (final s in statuses)
-        if (s.achieved) s.def,
-    ];
+    final earned = ref.watch(earnedTitlesProvider).value ?? const [];
     return StatsCard(
       child: Row(
         children: [
@@ -258,8 +260,8 @@ class _TitleCard extends ConsumerWidget {
   Future<void> _pick(
     BuildContext context,
     WidgetRef ref,
-    List<AchievementDef> earned,
-    AchievementDef? current,
+    List<EarnedTitle> earned,
+    EarnedTitle? current,
   ) async {
     final picked = await showModalBottomSheet<String>(
       context: context,
@@ -440,6 +442,172 @@ class _PastWeeksCard extends StatelessWidget {
                     color: w.achieved
                         ? context.palette.coin
                         : context.palette.line,
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 이번 주 도전 3개 (PRD 3.29). 월요일마다 바뀐다.
+class _ChallengeCard extends ConsumerWidget {
+  const _ChallengeCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final list = ref.watch(challengeStatusesProvider).value;
+    if (list == null) return const SizedBox.shrink();
+    final text = Theme.of(context).textTheme;
+    final count = list.where((c) => c.done).length;
+    return StatsCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const StatsChipTitle(
+                icon: Icons.local_fire_department_rounded,
+                title: '이번 주 도전',
+              ),
+              const Spacer(),
+              Text('$count / ${list.length}', style: text.titleMedium),
+            ],
+          ),
+          const SizedBox(height: 8),
+          for (final c in list)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                spacing: 10,
+                children: [
+                  Icon(
+                    c.done
+                        ? Icons.check_circle_rounded
+                        : Icons.radio_button_unchecked,
+                    size: 22,
+                    color: c.done ? context.palette.sage : context.palette.line,
+                  ),
+                  Expanded(
+                    child: Text(
+                      c.label,
+                      style: text.bodyMedium?.copyWith(
+                        color: c.done ? context.palette.inkSoft : null,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '${c.progress.clamp(0, c.challenge.goal)}/${c.challenge.goal}',
+                    style: text.labelLarge?.copyWith(
+                      color: context.palette.inkSoft,
+                    ),
+                  ),
+                  Opacity(
+                    opacity: c.done ? 0.45 : 1,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 2,
+                      children: [
+                        const FootprintIcon(size: 16),
+                        Text(
+                          '+${ChallengeRules.footprints}',
+                          style: text.labelLarge,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 4),
+          Text(
+            '셋 다 끝내면 발자국 ${ChallengeRules.allBonus}개를 더 받아요. 월요일마다 바뀌어요.',
+            style: text.bodySmall?.copyWith(color: context.palette.inkSoft),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 테마 모으기 (PRD 3.30): 테마마다 모은 수, 다 모으면 칭호.
+class _ThemeSetCard extends ConsumerWidget {
+  const _ThemeSetCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final owned = {
+      for (final i in ref.watch(ownedItemsProvider).value ?? const []) i.itemId,
+    };
+    final done = ref.watch(doneThemeSetKeysProvider).value ?? const {};
+    final text = Theme.of(context).textTheme;
+    final sets = [
+      for (final s in ThemeSetRules.all)
+        if (s.items.isNotEmpty) s,
+    ];
+    return StatsCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const StatsChipTitle(
+                icon: Icons.collections_bookmark_rounded,
+                title: '테마 모으기',
+              ),
+              const Spacer(),
+              Text(
+                '${sets.where((s) => done.contains(s.key)).length} / ${sets.length}',
+                style: text.titleMedium,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          for (final s in sets)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                spacing: 10,
+                children: [
+                  Icon(
+                    done.contains(s.key)
+                        ? Icons.check_circle_rounded
+                        : Icons.radio_button_unchecked,
+                    size: 22,
+                    color: done.contains(s.key)
+                        ? context.palette.sage
+                        : context.palette.line,
+                  ),
+                  Expanded(
+                    child: Text(
+                      done.contains(s.key)
+                          ? '${s.label} · ${s.title}'
+                          : s.label,
+                      style: text.bodyMedium,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  Text(
+                    '${s.items.where((i) => owned.contains(i.id)).length}/${s.items.length}',
+                    style: text.labelLarge?.copyWith(
+                      color: context.palette.inkSoft,
+                    ),
+                  ),
+                  Opacity(
+                    opacity: done.contains(s.key) ? 0.45 : 1,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 2,
+                      children: [
+                        const FootprintIcon(size: 16),
+                        Text(
+                          '+${ThemeSetRules.footprints}',
+                          style: text.labelLarge,
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

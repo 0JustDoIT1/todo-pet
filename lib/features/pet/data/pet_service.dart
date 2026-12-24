@@ -12,6 +12,7 @@ import '../../points/data/point_service.dart';
 import '../../points/domain/point_reason.dart';
 import '../../shop/domain/shop_items.dart';
 import '../../todo/domain/categories.dart';
+import '../../shop/domain/theme_set_rules.dart';
 import '../domain/behavior_rules.dart';
 import '../../todo/domain/todo_enums.dart';
 import '../domain/foods.dart';
@@ -358,6 +359,26 @@ class PetService {
     if (done != null) return false;
     await _event(id, PetEventKind.celebrated);
     return true;
+  });
+
+  /// 테마 방에서 지낸 날 (PRD 3.33): 함께하는 펫에게 오늘 한 번 테마를 남긴다.
+  /// [backgroundId]가 테마 배경이 아니거나 오늘 이미 남겼으면 아무것도 하지 않는다.
+  Future<void> noteRoomTheme(String? backgroundId) => _db.transaction(() async {
+    final theme = ThemeSetRules.ofBackground(backgroundId)?.theme;
+    final id = (await _profile()).activePetId;
+    if (theme == null || id == null) return;
+    final done =
+        await (_db.select(_db.petEvents)
+              ..where(
+                (e) =>
+                    e.petId.equals(id) &
+                    e.kind.equalsValue(PetEventKind.roomTheme) &
+                    e.date.equals(dateKey(_now())),
+              )
+              ..limit(1))
+            .getSingleOrNull();
+    if (done != null) return;
+    await _event(id, PetEventKind.roomTheme, theme.name);
   });
 
   /// 생활 리듬 맞추기 (PRD 3.26). 이번 주 월요일 전 14일 동안 할 일을 가장 많이 끝낸

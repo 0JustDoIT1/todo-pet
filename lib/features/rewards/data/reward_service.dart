@@ -6,11 +6,14 @@ import '../../../core/date/now_provider.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/db/database_provider.dart';
 import '../../pet/data/dex_service.dart';
+import '../../pet/domain/life_time_rules.dart';
 import '../../pet/domain/pet_event_kind.dart';
 import '../../pet/domain/pet_rules.dart';
+import '../../shop/domain/theme_set_rules.dart';
 import '../../todo/domain/streak_rules.dart';
 import '../../todo/domain/todo_enums.dart';
 import '../domain/achievement_rules.dart';
+import '../domain/challenge_rules.dart';
 import '../domain/footprint_reason.dart';
 import '../domain/mission_rules.dart';
 import '../domain/weekly_goal_rules.dart';
@@ -47,6 +50,44 @@ class AchievementStatus {
   bool get achieved => achievedAt != null;
 }
 
+/// 이번 주 도전 하나의 진행 (PRD 3.29).
+class ChallengeStatus {
+  const ChallengeStatus({
+    required this.challenge,
+    required this.progress,
+    required this.label,
+  });
+
+  final WeeklyChallenge challenge;
+  final int progress;
+  final String label;
+
+  bool get done => progress >= challenge.goal;
+}
+
+/// 고를 수 있는 칭호: 업적이나 테마 모음(PRD 3.30).
+class EarnedTitle {
+  const EarnedTitle({
+    required this.key,
+    required this.title,
+    required this.label,
+  });
+
+  final String key;
+  final String title;
+  final String label;
+
+  static EarnedTitle? byKey(String key) {
+    final a = AchievementRules.byKey(key);
+    if (a != null) return EarnedTitle(key: key, title: a.title, label: a.label);
+    final s = ThemeSetRules.byKey(key);
+    if (s != null) {
+      return EarnedTitle(key: key, title: s.title, label: '${s.label} 테마 모으기');
+    }
+    return null;
+  }
+}
+
 /// 한 번 확인([RewardService.sync])해서 새로 받은 보상.
 class RewardResult {
   const RewardResult({
@@ -54,7 +95,19 @@ class RewardResult {
     this.missions = const [],
     this.weeklyAchieved = false,
     this.friendLevels = 0,
+    this.challenges = const [],
+    this.challengeAll = false,
+    this.themeSets = const [],
   });
+
+  /// 이번에 끝낸 주간 도전.
+  final List<WeeklyChallenge> challenges;
+
+  /// 이번에 이번 주 도전 셋을 다 끝냈는지.
+  final bool challengeAll;
+
+  /// 이번에 다 모은 테마.
+  final List<ThemeSet> themeSets;
 
   final List<AchievementDef> achievements;
   final List<StartMission> missions;
@@ -69,13 +122,19 @@ class RewardResult {
       achievements.fold(0, (s, a) => s + a.footprints) +
       missions.length * MissionRules.footprints +
       (weeklyAchieved ? WeeklyGoalRules.footprints : 0) +
-      friendLevels;
+      friendLevels +
+      challenges.length * ChallengeRules.footprints +
+      (challengeAll ? ChallengeRules.allBonus : 0) +
+      themeSets.length * ThemeSetRules.footprints;
 
   bool get isEmpty =>
       achievements.isEmpty &&
       missions.isEmpty &&
       !weeklyAchieved &&
-      friendLevels == 0;
+      friendLevels == 0 &&
+      challenges.isEmpty &&
+      !challengeAll &&
+      themeSets.isEmpty;
 }
 
 /// 주간 목표·시작 미션·업적·발자국 (PRD 3.23~3.25).
@@ -191,6 +250,42 @@ class RewardService {
     ];
   }
 
+  /// 이번 주 도전 3개의 진행 (PRD 3.29).
+  Future<List<ChallengeStatus>> challengeStatuses() async {
+    final week = WeeklyGoalRules.weekStart(_today);
+    final done = await _challengeDone(week);
+    final lifeTime = await _activeLifeTime();
+    return [
+      for (final c in ChallengeRules.forWeek(week))
+        ChallengeStatus(
+          challenge: c,
+          progress: ChallengeRules.progress(c, done, lifeTime: lifeTime),
+          label: c.label(lifeTime: lifeTime),
+        ),
+    ];
+  }
+
+  /// 다 모은 테마 모음 키 (PRD 3.30).
+  Future<Set<String>> doneThemeSetKeys() async => {
+    for (final a in await (_db.select(
+      _db.achievements,
+    )..where((a) => a.id.like('set:%'))).get())
+      a.id,
+  };
+
+  /// 고를 수 있는 칭호(달성한 업적 → 다 모은 테마 순서).
+  Future<List<EarnedTitle>> earnedTitles() async {
+    final achieved = {
+      for (final a in await _db.select(_db.achievements).get()) a.id,
+    };
+    return [
+      for (final a in AchievementRules.all)
+        if (achieved.contains(a.key)) EarnedTitle.byKey(a.key)!,
+      for (final s in ThemeSetRules.all)
+        if (achieved.contains(s.key)) EarnedTitle.byKey(s.key)!,
+    ];
+  }
+
   /// 고른 칭호(업적 키). 없으면 null.
   Future<String?> titleKey() async =>
       (await _db.select(_db.userProfile).getSingle()).titleId;
@@ -201,7 +296,7 @@ class RewardService {
       final row = await (_db.select(
         _db.achievements,
       )..where((a) => a.id.equals(key))).getSingleOrNull();
-      if (row == null || AchievementRules.byKey(key) == null) return;
+      if (row == null || EarnedTitle.byKey(key) == null) return;
     }
     await _db
         .update(_db.userProfile)
@@ -282,15 +377,108 @@ class RewardService {
       }
     }
 
+    // 주간 도전 (PRD 3.29)
+    final week = WeeklyGoalRules.weekStart(today);
+    final done = await _challengeDone(week);
+    final lifeTime = await _activeLifeTime();
+    final challenges = <WeeklyChallenge>[];
+    var allDone = true;
+    for (final c in ChallengeRules.forWeek(week)) {
+      if (ChallengeRules.progress(c, done, lifeTime: lifeTime) < c.goal) {
+        allDone = false;
+        continue;
+      }
+      if (await _grant(
+        ChallengeRules.footprints,
+        FootprintReason.challenge,
+        ChallengeRules.key(week, c.kind),
+      )) {
+        challenges.add(c);
+      }
+    }
+    final challengeAll =
+        allDone &&
+        await _grant(
+          ChallengeRules.allBonus,
+          FootprintReason.challenge,
+          ChallengeRules.allKey(week),
+        );
+
+    // 테마 모음 (PRD 3.30)
+    final owned = {
+      for (final i in await _db.select(_db.ownedItems).get()) i.itemId,
+    };
+    final themeSets = <ThemeSet>[];
+    for (final s in ThemeSetRules.all) {
+      if (achievedKeys.contains(s.key) || !ThemeSetRules.complete(s, owned)) {
+        continue;
+      }
+      await _markAchieved(s.key, now);
+      if (await _grant(
+        ThemeSetRules.footprints,
+        FootprintReason.themeSet,
+        s.key,
+      )) {
+        themeSets.add(s);
+      }
+    }
+
     return RewardResult(
       achievements: achievements,
       missions: missions,
       weeklyAchieved: weeklyAchieved,
       friendLevels: friendLevels,
+      challenges: challenges,
+      challengeAll: challengeAll,
+      themeSets: themeSets,
     );
   });
 
   // ---------- 내부 ----------
+
+  /// [weekStart] 주에 끝낸 회차 (도전 진행용).
+  Future<List<ChallengeDone>> _challengeDone(String weekStart) async {
+    final rows =
+        await (_db.select(_db.todoOccurrences).join([
+              innerJoin(
+                _db.todos,
+                _db.todos.id.equalsExp(_db.todoOccurrences.todoId),
+              ),
+            ])..where(
+              _db.todoOccurrences.status.equalsValue(
+                    OccurrenceStatus.completed,
+                  ) &
+                  _db.todoOccurrences.date.isBetweenValues(
+                    weekStart,
+                    WeeklyGoalRules.weekEnd(weekStart),
+                  ),
+            ))
+            .get();
+    return [
+      for (final r in rows)
+        (
+          date: r.readTable(_db.todoOccurrences).date,
+          hour: (r.readTable(_db.todoOccurrences).completedAt ?? _now())
+              .toLocal()
+              .hour,
+          type: r.readTable(_db.todos).type,
+          difficulty: r.readTable(_db.todos).difficulty,
+          categoryId: r.readTable(_db.todos).categoryId,
+        ),
+    ];
+  }
+
+  /// 함께하는 펫의 생활 시간대. 펫이 없으면 낮.
+  Future<LifeTime> _activeLifeTime() async {
+    final profile = await _db.select(_db.userProfile).getSingle();
+    final id = profile.activePetId;
+    if (id == null) return LifeTime.day;
+    final pet = await (_db.select(
+      _db.pets,
+    )..where((p) => p.id.equals(id))).getSingleOrNull();
+    if (pet == null) return LifeTime.day;
+    return LifeTimeRules.of(speciesId: pet.speciesId, stored: pet.lifeTime);
+  }
 
   Future<WeeklyGoal?> _week(String weekStart) => (_db.select(
     _db.weeklyGoals,

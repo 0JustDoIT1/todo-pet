@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -38,6 +40,8 @@ Future<void> runItemAction(
   // 배경을 바꾸면 기분 감소·취향 발견이 바뀐다 (PRD 3.12).
   ref.invalidate(activePetProvider);
   ref.invalidate(ownedPetsProvider);
+  // 아이템을 사면 테마 모음이 완성될 수 있다 (PRD 3.30).
+  unawaited(ref.read(rewardCheckProvider.notifier).check());
   if (message != null) {
     messenger
       ..hideCurrentSnackBar()

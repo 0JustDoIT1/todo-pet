@@ -1,3 +1,4 @@
+import '../../shop/domain/theme_set_rules.dart';
 import '../../shop/domain/pet_wear.dart';
 import '../../shop/ui/card_frame.dart';
 import 'dart:async';
@@ -45,6 +46,7 @@ import '../../todo/ui/todo_providers.dart';
 import '../../todo/ui/todo_screen.dart' show addTodo;
 import '../../stats/ui/stats_screen.dart';
 import '../../store/ui/point_shop_sheet.dart';
+import 'theme_ambience.dart';
 import 'decor_layer.dart';
 import 'room_background.dart';
 
@@ -155,9 +157,22 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
       _reactToCompletions();
       _announceRewards();
     });
+    // 테마 방에서 지낸 날을 일기에 남긴다 (PRD 3.33). 펫·날짜마다 한 번만 남는다.
+    // 배경을 바꿀 때, 펫을 다시 읽을 때(1분마다·자정·펫 교체) 확인한다.
+    void noteRoom() {
+      final bg = ref.read(equippedBackgroundProvider).value;
+      if (bg != null) unawaited(ref.read(petServiceProvider).noteRoomTheme(bg));
+    }
+
+    ref.listenManual(
+      equippedBackgroundProvider,
+      (_, _) => noteRoom(),
+      fireImmediately: true,
+    );
     // 함께하는 펫이 지금 방을 좋아하는데 아직 몰랐으면 홈에서 알려준다 (PRD 3.12).
     // 온보딩 직후·업데이트로 취향이 생긴 펫·펫 교체 뒤 모두 여기서 한 번에 처리한다.
     ref.listenManual(activePetProvider, (_, next) {
+      noteRoom();
       final view = next.value;
       if (view != null && !view.pet.favoriteBackgroundKnown) {
         _announceFavoriteRoom();
@@ -312,6 +327,12 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
         food: FoodIcon(food, stage: stage, size: 40),
         hunger: result.hungerGain,
         affection: result.affectionGain,
+        // 등급마다 다른 반응 (PRD 3.31)
+        reaction: switch (food.id) {
+          'special' => FeedReaction.delight,
+          'snack' => FeedReaction.happy,
+          _ => FeedReaction.plain,
+        },
       );
       _jump++;
       _full++;
@@ -324,7 +345,11 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
           ? EmoteTrigger.grewUp
           : result.favorite
           ? EmoteTrigger.fedFavorite
-          : EmoteTrigger.fed,
+          : switch (food.id) {
+              'special' => EmoteTrigger.fedSpecial,
+              'snack' => EmoteTrigger.fedSnack,
+              _ => EmoteTrigger.fed,
+            },
       stage: result.view.pet.stage,
     );
     unawaited(ref.read(rewardCheckProvider.notifier).check());
@@ -529,6 +554,14 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
                   Positioned.fill(
                     child: RoomBackground(backgroundId: background),
                   ),
+                  // 테마 방 분위기 (PRD 3.33)
+                  if (AmbienceRules.of(background) case final ambience?)
+                    Positioned.fill(
+                      child: ThemeAmbience(
+                        key: ValueKey(background),
+                        ambience: ambience,
+                      ),
+                    ),
                   if (tint != null)
                     Positioned.fill(child: DayTintLayer(color: tint)),
                   Column(
@@ -732,6 +765,19 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
                       (id: i.itemId, pos: Offset(i.placedX!, i.placedY!)),
                 ],
                 propSize: PlacedPropsLayer.propSize,
+                // 펫이 노는 소품도 함께 움직인다 (PRD 3.32)
+                onPropPlay: (id) =>
+                    ref.read(propPlayProvider.notifier).play(id),
+                // 테마 방을 다 꾸몄으면 가끔 기쁨 춤 (PRD 3.30)
+                fullThemeRoom: ThemeSetRules.fullRoom(
+                  ref.watch(equippedBackgroundProvider).value,
+                  {
+                    for (final i
+                        in ref.watch(ownedItemsProvider).value ??
+                            const <OwnedItem>[])
+                      if (i.placedX != null) i.itemId,
+                  },
+                ),
               ),
             ),
           ),

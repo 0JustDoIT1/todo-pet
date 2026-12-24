@@ -30,4 +30,7 @@ enum PetEventKind {
 
   /// 생활 리듬에 맞춰 생활 시간대가 바뀜 (Phase 5, PRD 3.26). value = LifeTime 이름
   lifeTimeChanged,
+
+  /// 테마 방에서 지냄 (Phase 6, PRD 3.33). value = ItemTheme 이름. 펫·날짜마다 한 번
+  roomTheme,
 }

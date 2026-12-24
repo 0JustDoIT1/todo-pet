@@ -18,7 +18,11 @@ class DiaryDayInput {
     this.completed = 0,
     this.bestFoodName,
     this.fedCount = 0,
+    this.roomThemeId,
   });
+
+  /// 이날 지낸 테마 방 (ItemTheme 이름, Phase 6).
+  final String? roomThemeId;
 
   /// 'yyyy-MM-dd'
   final String date;
@@ -70,6 +74,7 @@ enum DiaryKind {
   foundCategory,
   rhythm,
   streak,
+  room,
   completed,
   lifeTime,
   ate,
@@ -96,7 +101,8 @@ class DiaryDay {
     (e) =>
         e.kind != DiaryKind.ate &&
         e.kind != DiaryKind.completed &&
-        e.kind != DiaryKind.lifeTime,
+        e.kind != DiaryKind.lifeTime &&
+        e.kind != DiaryKind.room,
   );
 }
 
@@ -107,6 +113,18 @@ abstract final class DiaryRules {
 
   /// 출석 스트릭 기념일.
   static const streakMilestones = {3, 7, 30};
+
+  /// 테마 방에서 지낸 날 문장 (PRD 3.33). 키는 ItemTheme 이름.
+  static const roomLines = {
+    'cafe': '오늘은 카페에서 커피 향을 맡았어!',
+    'camping': '오늘은 캠핑장에서 모닥불을 쬐었어!',
+    'winter': '오늘은 오두막에서 포근하게 지냈어!',
+    'hanok': '오늘은 한옥 마루에서 바람을 쐬었어!',
+    'summer': '오늘은 시원한 계곡에서 더위를 식혔어!',
+    'playroom': '오늘은 놀이방에서 신나게 놀았어!',
+    'study': '오늘은 서재에서 책 냄새를 맡았어!',
+    'greenhouse': '오늘은 온실에서 꽃구경을 했어!',
+  };
 
   /// 생활 시간대 문장을 쓰는 그 시간대 완료 수.
   static const lifeTimeLineCount = 3;
@@ -155,6 +173,8 @@ abstract final class DiaryRules {
         DiaryLine(DiaryKind.rhythm, '요즘 같이 지내다 보니 나도 $rhythm이 됐어!'),
       if (streak != null && streakMilestones.contains(streak))
         DiaryLine(DiaryKind.streak, '벌써 $streak일 연속으로 함께 해냈어!'),
+      if (roomLines[d.roomThemeId] case final room?)
+        DiaryLine(DiaryKind.room, room),
       if (d.completed >= 5)
         DiaryLine(
           DiaryKind.completed,

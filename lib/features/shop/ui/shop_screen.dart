@@ -570,12 +570,20 @@ class _DecorGroupCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  Text(
-                    '$ownedCount/${group.items.length}',
-                    style: text.labelMedium?.copyWith(
-                      color: context.palette.inkSoft,
+                  // 다 모으면 완성 표시 (PRD 3.30)
+                  if (ownedCount == group.items.length)
+                    Icon(
+                      Icons.check_circle_rounded,
+                      size: 18,
+                      color: context.palette.sage,
+                    )
+                  else
+                    Text(
+                      '$ownedCount/${group.items.length}',
+                      style: text.labelMedium?.copyWith(
+                        color: context.palette.inkSoft,
+                      ),
                     ),
-                  ),
                 ],
               ),
             ],

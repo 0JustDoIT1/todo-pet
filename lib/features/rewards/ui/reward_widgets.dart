@@ -127,6 +127,18 @@ String rewardMessage(List<RewardResult> results) {
       );
     }
     if (r.friendLevels > 0) parts.add('우정 레벨');
+    if (r.challengeAll) {
+      parts.add('이번 주 도전 모두 완료!');
+    } else if (r.challenges.isNotEmpty) {
+      parts.add(
+        r.challenges.length == 1
+            ? '주간 도전 완료'
+            : '주간 도전 ${r.challenges.length}개 완료',
+      );
+    }
+    for (final s in r.themeSets) {
+      parts.add("${s.label} 테마 모으기 완성! 칭호 '${s.title}'");
+    }
   }
   return '${parts.join(' · ')} · 발자국 +$footprints';
 }

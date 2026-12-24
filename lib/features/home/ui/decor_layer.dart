@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import '../../pet/domain/prop_play_rules.dart';
 import '../../shop/domain/prop_scale.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +12,18 @@ import '../../shop/data/item_service.dart';
 import '../../shop/domain/shop_items.dart';
 import '../../shop/ui/item_images.dart';
 import '../../shop/ui/shop_providers.dart';
+
+/// 펫이 지금 함께 노는 소품 (PRD 3.32). [seq]가 바뀔 때마다 소품이 한 번 움직인다.
+class PropPlay extends Notifier<({String id, int seq})?> {
+  @override
+  ({String id, int seq})? build() => null;
+
+  void play(String id) => state = (id: id, seq: (state?.seq ?? 0) + 1);
+}
+
+final propPlayProvider = NotifierProvider<PropPlay, ({String id, int seq})?>(
+  PropPlay.new,
+);
 
 /// 방 바닥에 놓은 소품 (PRD 3.8). 위치는 영역 크기에 대한 비율로 저장한다.
 /// [editing]이면 소품을 눌러 고르고([onSelect]), 고른 소품([selectedId])만
@@ -54,6 +69,7 @@ class _PlacedPropsLayerState extends ConsumerState<PlacedPropsLayer> {
   Widget build(BuildContext context) {
     final placed = (ref.watch(ownedItemsProvider).value ?? const <OwnedItem>[])
         .where((i) => i.placedX != null && i.placedY != null);
+    final play = ref.watch(propPlayProvider);
     const size = PlacedPropsLayer.propSize;
 
     return LayoutBuilder(
@@ -78,6 +94,7 @@ class _PlacedPropsLayerState extends ConsumerState<PlacedPropsLayer> {
                 item,
                 area,
                 _dragging[item.itemId] ?? Offset(item.placedX!, item.placedY!),
+                playSeq: play?.id == item.itemId ? play!.seq : null,
               ),
             if (preview != null && !sorted.any((i) => i.itemId == preview))
               Positioned(
@@ -93,9 +110,17 @@ class _PlacedPropsLayerState extends ConsumerState<PlacedPropsLayer> {
     );
   }
 
-  Widget _prop(OwnedItem item, Size area, Offset pos) {
+  Widget _prop(OwnedItem item, Size area, Offset pos, {int? playSeq}) {
     const size = PlacedPropsLayer.propSize;
-    final image = _scaled(item.itemId, PropImage(item.itemId, size: size));
+    var image = _scaled(item.itemId, PropImage(item.itemId, size: size));
+    final motion = PropPlayRules.motionFor(item.itemId);
+    if (motion != null && playSeq != null && !widget.editing) {
+      image = _PropMotion(
+        key: ValueKey('${item.itemId}#$playSeq'),
+        motion: motion,
+        child: image,
+      );
+    }
     final selectedId = widget.selectedId;
     final Widget child;
     if (!widget.editing) {
@@ -285,5 +310,55 @@ class _ItemTile extends StatelessWidget {
         child: SizedBox.square(dimension: 56, child: Center(child: child)),
       ),
     ),
+  );
+}
+
+/// 펫이 놀 때 소품이 한 번 움직인다 (PRD 3.32): 굴러갔다 돌아오기·좌우 흔들기.
+class _PropMotion extends StatefulWidget {
+  const _PropMotion({super.key, required this.motion, required this.child});
+
+  final PropMotion motion;
+  final Widget child;
+
+  @override
+  State<_PropMotion> createState() => _PropMotionState();
+}
+
+class _PropMotionState extends State<_PropMotion>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2200),
+  )..forward();
+
+  @override
+  void dispose() {
+    _ctl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _ctl,
+    child: widget.child,
+    builder: (context, child) {
+      final t = _ctl.value;
+      // 처음과 끝은 제자리(0), 가운데에서 크게.
+      final env = math.sin(t * math.pi);
+      switch (widget.motion) {
+        case PropMotion.roll:
+          final dx = math.sin(t * math.pi * 2) * 14 * env;
+          return Transform.translate(
+            offset: Offset(dx, 0),
+            child: Transform.rotate(angle: dx / 14 * math.pi / 2, child: child),
+          );
+        case PropMotion.wobble:
+          return Transform.rotate(
+            angle: math.sin(t * math.pi * 8) * 0.08 * env,
+            alignment: Alignment.bottomCenter,
+            child: child,
+          );
+      }
+    },
   );
 }

@@ -1,5 +1,6 @@
 import '../../shop/domain/pet_flair.dart';
 import '../../shop/domain/prop_scale.dart';
+import '../../shop/domain/theme_set_rules.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -53,8 +54,16 @@ class PetRoamer extends StatefulWidget {
     this.feed,
     this.celebrateSignal = 0,
     this.inLifeTime = false,
+    this.fullThemeRoom = false,
     this.onMove,
+    this.onPropPlay,
   });
+
+  /// 소품에서 놀기 시작할 때 그 소품 id를 알린다 (소품도 함께 움직임, PRD 3.32).
+  final ValueChanged<String>? onPropPlay;
+
+  /// 테마 방을 다 꾸몄는지 (PRD 3.30). 그러면 멈춰 있을 때 가끔 기쁨 춤 + 반짝임.
+  final bool fullThemeRoom;
 
   /// 지금이 펫의 생활 시간대인지 (PRD 3.26). 그때는 멈춰 있을 때 가끔 고유 모션 + 반짝임.
   final bool inLifeTime;
@@ -108,8 +117,26 @@ class PetRoamer extends StatefulWidget {
 /// (PlacedPropsLayer와 같은 방식).
 typedef PropSpot = ({String id, Offset pos});
 
-/// 먹는 모습 (PRD 3.5): 펫 앞에 놓일 먹이 그림과 먹은 뒤 떠오를 배고픔·애정도.
-typedef FeedShow = ({Widget food, int hunger, int affection});
+/// 먹는 모습 (PRD 3.5): 펫 앞에 놓일 먹이 그림과 먹은 뒤 떠오를 배고픔·애정도,
+/// 다 먹은 뒤 반응 (PRD 3.31).
+typedef FeedShow = ({
+  Widget food,
+  int hunger,
+  int affection,
+  FeedReaction reaction,
+});
+
+/// 먹이 등급별 다 먹은 뒤 반응 (PRD 3.31).
+enum FeedReaction {
+  /// 기본: 콩 뛰기
+  plain,
+
+  /// 간식: 콩 뛰기 두 번
+  happy,
+
+  /// 특별: 빙글 + 톡톡 효과(꾸밈이 없으면 하트)
+  delight,
+}
 
 class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
   final _random = math.Random();
@@ -186,6 +213,16 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
   /// 지금 하고 있는 행동. 끝나면 null.
   PropAction? _playing;
   Duration _playUntil = Duration.zero;
+
+  /// 지금 놀고 있는 소품 (김·물방울 자리).
+  PropSpot? _playSpot;
+
+  /// 전용 자리에 자러 가는 중이면 소품 행동 대신 쉬기를 한다 (PRD 3.27).
+  bool _toBed = false;
+
+  /// 따뜻하게 졸기의 김: 나온 시각, 가로 흔들림.
+  final _puffs = <({Duration born, double sway})>[];
+  static const _puffLife = Duration(milliseconds: 1500);
 
   /// 행동 중 다음 동작(공: 콩콩 뛰기, 방석: Zzz 다시 띄우기) 시각.
   Duration _nextBeat = Duration.zero;
@@ -303,9 +340,24 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     _cheerTimer = Timer(const Duration(milliseconds: _eatMs), () {
       if (!mounted) return;
       setState(() => _eating = false);
+      final reaction = _feedShow?.reaction ?? FeedReaction.plain;
       _jump.forward(from: 0);
-      _burst();
-      _cheer(const Duration(milliseconds: 700));
+      switch (reaction) {
+        case FeedReaction.plain:
+          _burst();
+          _cheer(const Duration(milliseconds: 700));
+        case FeedReaction.happy:
+          _burst();
+          _cheer(const Duration(milliseconds: 1100));
+          // 한 번 더 콩
+          Timer(const Duration(milliseconds: 460), () {
+            if (mounted) _jump.forward(from: 0);
+          });
+        case FeedReaction.delight:
+          _spin.forward(from: 0);
+          _burst(fallback: Particle.heart);
+          _cheer(const Duration(milliseconds: 1200));
+      }
       _gainCtl.forward(from: 0).whenComplete(() {
         if (mounted) setState(() => _feedShow = null);
       });
@@ -400,7 +452,8 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     // 톡톡 효과가 남아 있거나 반짝임이 있으면 서 있을 때도 매 프레임 다시 그린다
     // (걷지 않을 때는 위에서 다시 그리지 않아 멈춘 채로 보인다).
     if (_walking) return;
-    if (_sparks.isNotEmpty) {
+    _puffs.removeWhere((p) => elapsed - p.born > _puffLife);
+    if (_sparks.isNotEmpty || _puffs.isNotEmpty) {
       _sparks.removeWhere((s) => elapsed - s.born > _sparkLife);
       setState(() {});
     } else if (widget.auraId != null &&
@@ -481,7 +534,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
             .where((p) => p.id == widget.bedPropId)
             .firstOrNull;
         if (next.$2 == BehaviorMood.sleepy && bed != null) {
-          _goTo(bed, elapsed);
+          _goTo(bed, elapsed, toBed: true);
           return;
         }
         _startMove(next.$1, next.$2);
@@ -513,6 +566,18 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
         _jump.forward(from: 0);
         _spin.forward(from: 0);
         _popOwnEmote(Emote.sparkle);
+        _cheer(const Duration(milliseconds: 900));
+        _pauseUntil = elapsed + const Duration(milliseconds: 1600);
+        return;
+      }
+      // 테마 방을 다 꾸몄으면 가끔 기뻐서 춤춘다 (PRD 3.30, 수치 효과 없음).
+      if (widget.fullThemeRoom &&
+          PropPlayRules.canPlay(widget.expression) &&
+          _random.nextDouble() < ThemeSetRules.fullRoomChance) {
+        _jump.forward(from: 0);
+        _spin.forward(from: 0);
+        final have = PetExpressionRules.available(widget.stage);
+        _popOwnEmote(have.contains(Emote.sparkle) ? Emote.sparkle : Emote.note);
         _cheer(const Duration(milliseconds: 900));
         _pauseUntil = elapsed + const Duration(milliseconds: 1600);
         return;
@@ -555,10 +620,11 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
   }
 
   /// 소품으로 걸어가기 시작한다(이미 옆이면 바로 행동).
-  void _goTo(PropSpot spot, Duration elapsed) {
+  void _goTo(PropSpot spot, Duration elapsed, {bool toBed = false}) {
     final action = PropPlayRules.actionFor(spot.id);
     if (action == null) return;
     _goingTo = spot;
+    _toBed = toBed;
     _target = _standPoint(spot, action);
     if ((_target - _pos).distance > 0.01) {
       _facingLeft = _target.dx < _pos.dx;
@@ -587,8 +653,13 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
   int _sparkCount = 0;
   static const _sparkLife = Duration(milliseconds: 800);
 
-  void _burst() {
-    if (flairById(widget.trailId)?.particle == null || _area.isEmpty) return;
+  /// 톡톡 효과 입자. 꾸밈이 없을 때 [fallback]이 있으면 그 입자로 퍼진다(특별 먹이, PRD 3.31).
+  Particle? _burstParticle;
+
+  void _burst({Particle? fallback, Particle? only}) {
+    final particle = only ?? flairById(widget.trailId)?.particle ?? fallback;
+    if (particle == null || _area.isEmpty) return;
+    _burstParticle = particle;
     final size = _motion.size;
     final r = _random;
     // 몸 가운데쯤에서 7개가 고르게(조금씩 흔들어) 퍼지고, 위쪽으로 조금 더 간다.
@@ -625,9 +696,17 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     if (spot == null || !widget.props.any((p) => p.id == spot.id)) {
       return false;
     }
-    final action = PropPlayRules.actionFor(spot.id);
-    if (action == null) return false;
+    final own = PropPlayRules.actionFor(spot.id);
+    if (own == null) return false;
+    // 전용 자리에서는 그 소품 위·속에서 쉰다.
+    final action = _toBed && own != PropAction.hide ? PropAction.rest : own;
+    _toBed = false;
     _playing = action;
+    _playSpot = spot;
+    _puffs.clear();
+    if (PropPlayRules.motionFor(spot.id) != null) {
+      widget.onPropPlay?.call(spot.id);
+    }
     _playUntil =
         elapsed +
         Duration(
@@ -650,7 +729,10 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
   void _tickPlay(Duration elapsed) {
     final action = _playing!;
     if (elapsed >= _playUntil) {
-      setState(() => _playing = null);
+      setState(() {
+        _playing = null;
+        _playSpot = null;
+      });
       _pauseUntil = elapsed + const Duration(milliseconds: 800);
       return;
     }
@@ -666,7 +748,30 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
           _popOwnEmote(PropPlayRules.emoteFor(action, widget.stage));
         }
         _nextBeat = elapsed + const Duration(milliseconds: 2400);
-      case PropAction.sniff || PropAction.cozy:
+      // 따뜻하게 졸며 김이 피어오른다.
+      case PropAction.warm:
+        if (!_emotePop.isAnimating) {
+          _popOwnEmote(PropPlayRules.emoteFor(action, widget.stage));
+        }
+        _puffs.add((born: elapsed, sway: _random.nextDouble() - 0.5));
+        if (_puffs.length > 6) _puffs.removeAt(0);
+        _nextBeat = elapsed + const Duration(milliseconds: 700);
+      // 올라앉아 가끔 들썩인다.
+      case PropAction.climb:
+        _jump.forward(from: 0.55);
+        _nextBeat = elapsed + const Duration(milliseconds: 1500);
+      // 물장구: 콩 뛰며 물방울이 튄다.
+      case PropAction.splash:
+        _jump.forward(from: 0);
+        _burst(only: Particle.droplet);
+        _nextBeat = elapsed + const Duration(milliseconds: 800);
+      // 빼꼼: 가끔 다시 고개를 갸웃.
+      case PropAction.hide:
+        if (!_emotePop.isAnimating) {
+          _popOwnEmote(PropPlayRules.emoteFor(action, widget.stage));
+        }
+        _nextBeat = elapsed + const Duration(milliseconds: 2200);
+      case PropAction.sniff || PropAction.cozy || PropAction.lookUp:
         _nextBeat = _playUntil;
     }
   }
@@ -707,9 +812,18 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     double topForFeet(double feetY) => feetY - size - _emoteSpace + size * 0.04;
     double left;
     double top;
-    if (action == PropAction.rest) {
+    final onTop = action == PropAction.rest || _toBed;
+    if (onTop) {
       left = prop.center.dx - size / 2;
       top = topForFeet(prop.top + prop.height * 0.75);
+    } else if (action == PropAction.climb) {
+      // 소품 윗면에 올라앉는다.
+      left = prop.center.dx - size / 2;
+      top = topForFeet(prop.top + prop.height * 0.45);
+    } else if (action == PropAction.hide) {
+      // 소품 속, 아래가 소품에 가려진 자리.
+      left = prop.center.dx - size / 2;
+      top = topForFeet(prop.bottom - prop.height * 0.1);
     } else {
       final leftSide = prop.left - size * 0.8;
       final rightSide = prop.right - size * 0.2;
@@ -771,9 +885,14 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     if (_cheering) return SpriteCell.happy;
     if (_playing != null && !_walking) {
       return switch (_playing!) {
-        PropAction.rest => SpriteCell.blink,
-        PropAction.push || PropAction.cozy => SpriteCell.happy,
-        PropAction.sniff => SpriteCell.neutral,
+        PropAction.rest || PropAction.warm => SpriteCell.blink,
+        PropAction.push ||
+        PropAction.cozy ||
+        PropAction.climb ||
+        PropAction.splash => SpriteCell.happy,
+        PropAction.sniff ||
+        PropAction.hide ||
+        PropAction.lookUp => SpriteCell.neutral,
       };
     }
     if (_walking) {
@@ -826,11 +945,42 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
                 ),
               ),
             ),
+            ..._puffLayer(),
             ..._burstLayer(),
           ],
         );
       },
     );
+  }
+
+  /// 따뜻하게 졸기의 김 (PRD 3.32): 소품 위에서 동그란 김이 올라가며 옅어진다.
+  List<Widget> _puffLayer() {
+    final spot = _playSpot;
+    if (spot == null || _puffs.isEmpty) return const [];
+    final prop = _propRect(spot);
+    final life = _puffLife.inMilliseconds;
+    return [
+      for (final p in _puffs)
+        if ((_last - p.born).inMilliseconds case final age when age < life)
+          () {
+            final t = age / life;
+            final d = 8 + t * 10;
+            return Positioned(
+              left: prop.center.dx - d / 2 + p.sway * 14 * t,
+              top: prop.top + prop.height * 0.2 - t * 36,
+              child: IgnorePointer(
+                child: Container(
+                  width: d,
+                  height: d,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.55 * (1 - t)),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            );
+          }(),
+    ];
   }
 
   Widget _buildPet(double size) {
@@ -870,25 +1020,42 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     final headX = anchor == null
         ? 0.0
         : (anchor.hx - 32) * size / 64 * (flipped ? -1 : 1);
+    // 소품 행동 자세 (PRD 3.32): 빼꼼은 아래를 가리고, 올려다보기는 고개를 살짝 든다.
+    final hiding = _playing == PropAction.hide && !_walking;
+    final lookTilt = _playing == PropAction.lookUp && !_walking
+        ? (flipped ? 0.12 : -0.12)
+        : 0.0;
+    Widget body = PetSprite(
+      speciesId: widget.speciesId,
+      stage: widget.stage,
+      skinId: widget.skinId,
+      cell: _cell,
+      moveCell: _moveCell,
+      size: size,
+    );
+    if (hiding) {
+      body = ClipRect(clipper: const _TopPart(0.6), child: body);
+    }
 
     return Stack(
       clipBehavior: Clip.none,
       alignment: Alignment.bottomCenter,
       children: [
-        // 바닥 그림자
-        Positioned(
-          bottom: 0,
-          left: (size - size * 0.6 * (1 - lift * 0.4)) / 2 + pose.dx * size,
-          child: Container(
-            width: size * 0.6 * (1 - lift * 0.4),
-            height: size * 0.12 * (1 - lift * 0.4),
-            decoration: BoxDecoration(
-              // 방 그림 위 그림자라 테마와 상관없이 진한 갈색
-              color: AppPalette.light.ink.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(99),
+        // 바닥 그림자 (빼꼼 숨으면 소품 속이라 없음)
+        if (!hiding)
+          Positioned(
+            bottom: 0,
+            left: (size - size * 0.6 * (1 - lift * 0.4)) / 2 + pose.dx * size,
+            child: Container(
+              width: size * 0.6 * (1 - lift * 0.4),
+              height: size * 0.12 * (1 - lift * 0.4),
+              decoration: BoxDecoration(
+                // 방 그림 위 그림자라 테마와 상관없이 진한 갈색
+                color: AppPalette.light.ink.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(99),
+              ),
             ),
           ),
-        ),
         // 시트의 발은 칸 바닥에 맞춰져 있다. 발이 그림자 가운데쯤 오도록 놓는다.
         Positioned(
           bottom: size * 0.04,
@@ -899,18 +1066,11 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
               scaleY: breathe * pose.scaleY,
               alignment: Alignment.bottomCenter,
               child: Transform.rotate(
-                angle: _spin.value * 2 * math.pi + pose.angle,
+                angle: _spin.value * 2 * math.pi + pose.angle + lookTilt,
                 child: Transform.flip(
                   // 그림이 보는 방향과 가는 방향이 다를 때만 뒤집는다.
                   flipX: flipped,
-                  child: PetSprite(
-                    speciesId: widget.speciesId,
-                    stage: widget.stage,
-                    skinId: widget.skinId,
-                    cell: _cell,
-                    moveCell: _moveCell,
-                    size: size,
-                  ),
+                  child: body,
                 ),
               ),
             ),
@@ -945,7 +1105,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
 
   /// 톡톡 효과 입자: 톡 커지며 퍼지고, 절반쯤부터 옅어지며 작아진다. 펫보다 앞에 그린다.
   List<Widget> _burstLayer() {
-    final particle = flairById(widget.trailId)?.particle;
+    final particle = _burstParticle;
     if (particle == null || _sparks.isEmpty) return const [];
     const base = 18.0;
     final life = _sparkLife.inMilliseconds;
@@ -1115,4 +1275,22 @@ class _GainChip extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 위쪽 [fraction]만 보이게 자른다(빼꼼 숨기, PRD 3.32).
+class _TopPart extends CustomClipper<Rect> {
+  const _TopPart(this.fraction);
+
+  final double fraction;
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTWH(
+    -size.width,
+    -size.height,
+    size.width * 3,
+    size.height * (1 + fraction),
+  );
+
+  @override
+  bool shouldReclip(_TopPart old) => old.fraction != fraction;
 }

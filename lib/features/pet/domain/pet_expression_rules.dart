@@ -18,6 +18,12 @@ enum EmoteTrigger {
   /// 좋아하는 먹이를 먹었다 (PRD 3.12)
   fedFavorite,
 
+  /// 간식 등급을 먹었다 (PRD 3.31)
+  fedSnack,
+
+  /// 특별 등급을 먹었다 (PRD 3.31)
+  fedSpecial,
+
   /// 단계가 올랐다
   grewUp,
 
@@ -96,7 +102,9 @@ abstract final class PetExpressionRules {
     // 반짝임은 3단계부터 (PRD 3.5). 그 전에는 하트.
     EmoteTrigger.completedBig => stage >= 3 ? Emote.sparkle : Emote.heart,
     // 좋아하는 먹이는 단계와 상관없이 큰 하트 (PRD 3.12)
-    EmoteTrigger.fedFavorite => Emote.bigHeart,
+    EmoteTrigger.fedFavorite || EmoteTrigger.fedSpecial => Emote.bigHeart,
+    // 간식은 음표 (1단계부터 있음, PRD 3.31)
+    EmoteTrigger.fedSnack => Emote.note,
     EmoteTrigger.grewUp =>
       stage >= 3
           ? Emote.sparkle
