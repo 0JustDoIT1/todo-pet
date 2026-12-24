@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../domain/streak_rules.dart';
+
 import '../../../core/date/date_key.dart';
 import '../../../core/date/now_provider.dart';
 import '../../../core/ui/app_theme.dart';
@@ -371,9 +373,15 @@ class _HabitTab extends ConsumerWidget {
                   padding: const EdgeInsets.only(top: 4, bottom: 24),
                   children: [
                     for (final h in habits) _HabitCard(habit: h),
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(20, 8, 20, 0),
-                      child: HabitLegend(),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                      child: HabitLegend(
+                        showFrozen: habits.any(
+                          (h) => h.recentDays.any(
+                            (d) => d.status == HabitDayStatus.frozen,
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),

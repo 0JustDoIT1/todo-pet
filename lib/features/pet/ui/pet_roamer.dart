@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 import '../../../core/ui/app_theme.dart';
-import '../domain/accessory_anchors.dart';
+import '../domain/head_anchors.dart';
 import '../domain/behavior_rules.dart';
 import '../domain/pet_expression_rules.dart';
 import '../domain/pet_rules.dart';
@@ -858,7 +858,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     final cellIndex = moveCell != null
         ? petSheetCells + moveCell.index
         : _cell.index;
-    final anchor = accessoryAnchors[widget.speciesId]?[widget.stage]
+    final anchor = headAnchors[widget.speciesId]?[widget.stage]
         ?.elementAtOrNull(cellIndex);
     final flipped = (_facingLeft != petArtFacesLeft) != pose.flip;
     final headTop = (anchor?.hy ?? 0) * size / 64;

@@ -118,9 +118,11 @@ class StreakChip extends StatelessWidget {
   );
 }
 
-/// 칸 색 설명.
+/// 칸 색 설명. 프리즈는 판매를 멈춰서(2026-12-18) 보이는 칸에 프리즈 날이 있을 때만 설명한다.
 class HabitLegend extends StatelessWidget {
-  const HabitLegend({super.key});
+  const HabitLegend({super.key, this.showFrozen = false});
+
+  final bool showFrozen;
 
   @override
   Widget build(BuildContext context) {
@@ -138,7 +140,7 @@ class HabitLegend extends StatelessWidget {
       children: [
         item(HabitDayStatus.completed, '완료'),
         item(HabitDayStatus.absent, '결석'),
-        item(HabitDayStatus.frozen, '프리즈'),
+        if (showFrozen) item(HabitDayStatus.frozen, '프리즈'),
         item(HabitDayStatus.pending, '오늘'),
         item(HabitDayStatus.scheduled, '예정'),
       ],

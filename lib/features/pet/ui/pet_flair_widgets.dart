@@ -15,9 +15,15 @@ final particleArtReady = {
     if (p != Particle.firefly && p != Particle.rainbowPaw) p,
 };
 
-/// 입자 그림 경로 (파일 이름은 snake_case).
-String particleAsset(Particle p) =>
-    'assets/particles/${p.name.replaceAllMapped(RegExp('[A-Z]'), (m) => '_${m[0]!.toLowerCase()}')}.png';
+/// 입자 그림 경로 (파일 이름은 snake_case). 매 프레임 불리므로 한 번 만들어 둔다.
+final _particleAssets = {
+  for (final p in Particle.values)
+    p:
+        'assets/particles/'
+        '${p.name.replaceAllMapped(RegExp('[A-Z]'), (m) => '_${m[0]!.toLowerCase()}')}.png',
+};
+
+String particleAsset(Particle p) => _particleAssets[p]!;
 
 /// 그림이 오기 전 대신 쓰는 아이콘과 색 (방 그림 위라 테마와 상관없음).
 const _fallback = <Particle, (IconData, Color)>{

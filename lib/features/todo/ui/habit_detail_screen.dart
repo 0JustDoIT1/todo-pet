@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../domain/streak_rules.dart';
+
 import '../../../core/date/now_provider.dart';
 import '../../../core/ui/app_theme.dart';
 import '../../../core/ui/decor.dart';
@@ -144,9 +146,13 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                           ),
                       ],
                     ),
-                    const Align(
+                    Align(
                       alignment: Alignment.centerLeft,
-                      child: HabitLegend(),
+                      child: HabitLegend(
+                        showFrozen: m.days.any(
+                          (d) => d.status == HabitDayStatus.frozen,
+                        ),
+                      ),
                     ),
                   ],
                 ),

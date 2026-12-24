@@ -1,4 +1,5 @@
-"""펫 시트 칸마다 액세서리 자리(머리 위·목)를 찾아 Dart 표로 만든다 (PRD 3.27, Phase 5-4).
+"""펫 시트 칸마다 머리 위·목 자리를 찾아 Dart 표로 만든다 (Phase 5-4에 액세서리용으로 만들었고,
+2026-12-23 액세서리를 뺀 뒤로는 감정 아이콘 머리 위치에만 쓴다).
 
 assets/pets/<계열>/stage<N>.png(1×8)와 stage<N>_moves.png(1×4)의 칸(64×64)마다
 - 머리: 귀·볏 같은 가는 부분을 빼고 머리가 넓어지기 시작하는 줄(머리 윗면)과 그 가운데, 머리 폭
@@ -6,7 +7,7 @@ assets/pets/<계열>/stage<N>.png(1×8)와 stage<N>_moves.png(1×4)의 칸(64×6
 을 찾는다. 자는 칸(모션 시트 0번)은 목 액세서리를 숨긴다(폭 0).
 손으로 고칠 칸은 아래 OVERRIDES에 적는다.
 
-사용: python tool/art/accessory_anchors.py assets lib/features/pet/domain/accessory_anchors.dart <미리보기.png>
+사용: python tool/art/head_anchors.py assets lib/features/pet/domain/head_anchors.dart <미리보기.png>
 """
 import os
 import sys
@@ -88,25 +89,26 @@ for sp in SPECIES:
             table[(sp, st, kind)] = cells
 
 lines = [
-    '// tool/art/accessory_anchors.py가 만든 파일. 직접 고치지 말고 스크립트의 OVERRIDES를 고친다.',
+    '// tool/art/head_anchors.py가 만든 파일. 직접 고치지 말고 스크립트의 OVERRIDES를 고친다.',
     '',
-    '/// 펫 시트 칸(64×64) 안의 액세서리 자리 (PRD 3.27).',
+    '/// 펫 시트 칸(64×64) 안의 머리 자리. 감정 아이콘을 그 칸 그림의 머리 위에 띄울 때 쓴다',
+    '/// (2026-12-23 액세서리를 빼고 남은 쓰임, 목 자리는 쓰지 않음).',
     '/// 머리: 머리 윗면 가운데(hx, hy)와 머리 폭 hw. 목: 목 가운데(nx, ny)와 폭 nw(0이면 숨김).',
-    'class AccessoryAnchor {',
-    '  const AccessoryAnchor(this.hx, this.hy, this.hw, this.nx, this.ny, this.nw);',
+    'class HeadAnchor {',
+    '  const HeadAnchor(this.hx, this.hy, this.hw, this.nx, this.ny, this.nw);',
     '',
     '  final int hx, hy, hw, nx, ny, nw;',
     '}',
     '',
     '/// [계열]["<단계>"] → 기본 시트 8칸 + 모션 시트 4칸 순서.',
-    'const accessoryAnchors = <String, Map<int, List<AccessoryAnchor>>>{',
+    'const headAnchors = <String, Map<int, List<HeadAnchor>>>{',
 ]
 for sp in SPECIES:
     lines.append(f"  '{sp}': {{")
     for st in (1, 2, 3):
         lines.append(f'    {st}: [')
         for v in table[(sp, st, 'base')] + table[(sp, st, 'moves')]:
-            lines.append(f"      AccessoryAnchor({v['hx']}, {v['hy']}, {v['hw']}, {v['nx']}, {v['ny']}, {v['nw']}),")
+            lines.append(f"      HeadAnchor({v['hx']}, {v['hy']}, {v['hw']}, {v['nx']}, {v['ny']}, {v['nw']}),")
         lines.append('    ],')
     lines.append('  },')
 lines.append('};')

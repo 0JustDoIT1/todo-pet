@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:todo_pet/features/pet/domain/accessory_anchors.dart';
+import 'package:todo_pet/features/pet/domain/head_anchors.dart';
 import 'package:todo_pet/features/pet/domain/prop_play_rules.dart';
 import 'package:todo_pet/features/pet/domain/species.dart';
 import 'package:todo_pet/features/shop/domain/limited_rules.dart';
@@ -170,7 +170,7 @@ void main() {
   test('머리 자리 표(감정 아이콘 위치): 9종 × 3단계 × 12칸', () {
     for (final s in allSpecies) {
       for (final stage in [1, 2, 3]) {
-        final cells = accessoryAnchors[s.id]?[stage];
+        final cells = headAnchors[s.id]?[stage];
         expect(cells, hasLength(12), reason: '${s.id} $stage');
         for (final a in cells!) {
           expect(a.hw, greaterThan(0));
