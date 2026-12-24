@@ -165,6 +165,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
   bool _walking = false;
   bool _facingLeft = false;
   Duration _last = Duration.zero;
+  Duration _auraPainted = Duration.zero;
   Duration _pauseUntil = const Duration(seconds: 1);
   double _walkClockMs = 0;
   bool _blinking = false;
@@ -402,13 +403,17 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     if (_sparks.isNotEmpty) {
       _sparks.removeWhere((s) => elapsed - s.born > _sparkLife);
       setState(() {});
-    } else if (widget.auraId != null) {
+    } else if (widget.auraId != null &&
+        elapsed - _auraPainted >= const Duration(milliseconds: 33)) {
+      // 반짝임만 있을 때는 천천히 도는 입자라 초당 약 30번이면 충분하다.
+      _auraPainted = elapsed;
       setState(() {});
     }
   }
 
   void _tickMain(Duration elapsed) {
-    final dtMs = (elapsed - _last).inMicroseconds / 1000;
+    // 다른 탭에 있다 돌아오면 멈춘 시간만큼 건너뛰지 않게 한 번에 최대 0.1초만 움직인다.
+    final dtMs = math.min((elapsed - _last).inMicroseconds / 1000, 100.0);
     _last = elapsed;
     if (_area.isEmpty) return;
     final m = _motion;

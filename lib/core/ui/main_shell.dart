@@ -23,7 +23,15 @@ class MainShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tab = ref.watch(mainTabProvider);
     return Scaffold(
-      body: IndexedStack(index: tab.index, children: _screens),
+      // IndexedStack은 숨은 탭의 애니메이션도 계속 돌려서(홈 펫이 초당 60번 다시 그려짐)
+      // 보이는 탭만 움직이게 한다.
+      body: IndexedStack(
+        index: tab.index,
+        children: [
+          for (var i = 0; i < _screens.length; i++)
+            TickerMode(enabled: i == tab.index, child: _screens[i]),
+        ],
+      ),
       // 배너 광고는 할일·상점·설정 탭 아래에만 (PRD 3.21). 홈에서는 숨기되 다시 불러오지 않게 둔다.
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
