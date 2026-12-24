@@ -6,8 +6,12 @@ import 'package:todo_pet/features/pet/data/pet_service.dart';
 import 'package:todo_pet/features/pet/domain/pet_event_kind.dart';
 import 'package:todo_pet/features/points/data/point_service.dart';
 import 'package:todo_pet/features/rewards/data/reward_service.dart';
+import 'package:todo_pet/features/rewards/domain/challenge_rules.dart';
 import 'package:todo_pet/features/rewards/domain/footprint_reason.dart';
 import 'package:todo_pet/features/rewards/domain/mission_rules.dart';
+import 'package:todo_pet/features/shop/domain/shop_items.dart';
+import 'package:todo_pet/features/shop/domain/theme_set_rules.dart';
+import 'package:todo_pet/core/date/date_key.dart';
 import 'package:todo_pet/features/todo/data/todo_service.dart';
 import 'package:todo_pet/features/todo/domain/todo_enums.dart';
 import 'package:todo_pet/features/todo/domain/todo_rules.dart';
@@ -154,6 +158,66 @@ void main() {
     }
     expect((await rewards.sync()).friendLevels, 2);
     expect((await rewards.sync()).friendLevels, 0);
+  });
+
+  test('주간 도전을 채우면 발자국 1을 한 번만 받는다 (PRD 3.29)', () async {
+    // '상' 난이도 도전이 있는 주를 찾는다(주 시작일로 정해짐).
+    var week = '2026-12-14';
+    while (!ChallengeRules.forWeek(
+      week,
+    ).any((c) => c.kind == ChallengeKind.hard)) {
+      week = addDays(week, 7);
+    }
+    final p = week.split('-').map(int.parse).toList();
+    now = DateTime(p[0], p[1], p[2], 9); // 월요일 9시(아침, 펫이 없으면 낮이 기준)
+    for (var i = 0; i < 2; i++) {
+      await todos.complete(
+        await todos.add(
+          TodoDraft(
+            type: TodoType.oneTime,
+            title: '어려운 $i',
+            date: dateOf(now),
+            difficulty: Difficulty.high,
+          ),
+        ),
+      );
+    }
+    final first = await rewards.sync();
+    expect(first.challenges.map((c) => c.kind), [ChallengeKind.hard]);
+    expect(first.challengeAll, isFalse);
+    final status = await rewards.challengeStatuses();
+    expect(
+      status.firstWhere((c) => c.challenge.kind == ChallengeKind.hard).done,
+      isTrue,
+    );
+    expect((await rewards.sync()).challenges, isEmpty);
+    final rows = await (db.select(
+      db.footprintHistory,
+    )..where((f) => f.reason.equalsValue(FootprintReason.challenge))).get();
+    expect(rows.single.refKey, ChallengeRules.key(week, ChallengeKind.hard));
+  });
+
+  test('테마를 다 모으면 발자국 3 + 칭호, 한 번만 (PRD 3.30)', () async {
+    final cafe = ThemeSetRules.ofTheme(ItemTheme.cafe)!;
+    for (final i in cafe.items) {
+      await db
+          .into(db.ownedItems)
+          .insert(
+            OwnedItemsCompanion.insert(
+              itemId: i.id,
+              kind: i.kind,
+              acquiredAt: now,
+            ),
+          );
+    }
+    final first = await rewards.sync();
+    expect(first.themeSets.map((s) => s.id), ['cafe']);
+    expect(await rewards.doneThemeSetKeys(), {'set:cafe'});
+    expect((await rewards.sync()).themeSets, isEmpty);
+    final titles = await rewards.earnedTitles();
+    expect(titles.map((t) => t.title), contains('카페 단골'));
+    await rewards.setTitle('set:cafe');
+    expect(await rewards.titleKey(), 'set:cafe');
   });
 }
 

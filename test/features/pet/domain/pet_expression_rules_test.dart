@@ -28,6 +28,19 @@ void main() {
       }
     });
 
+    test('간식은 음표, 특별은 큰 하트 (PRD 3.31)', () {
+      for (final stage in [1, 2, 3]) {
+        expect(
+          PetExpressionRules.emoteFor(EmoteTrigger.fedSnack, stage: stage),
+          Emote.note,
+        );
+        expect(
+          PetExpressionRules.emoteFor(EmoteTrigger.fedSpecial, stage: stage),
+          Emote.bigHeart,
+        );
+      }
+    });
+
     test('탭·먹이는 하트, 3단계는 큰 하트. 수치가 안 오르는 탭도 하트', () {
       expect(
         PetExpressionRules.emoteFor(EmoteTrigger.tapGain, stage: 1),

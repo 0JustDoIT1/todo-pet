@@ -27,4 +27,39 @@ void main() {
     expect(PropPlayRules.emoteFor(PropAction.push, 1), Emote.note);
     expect(PropPlayRules.emoteFor(PropAction.cozy, 3), Emote.heart);
   });
+
+  test('Phase 6 행동 9가지: 모두 쓰이고 시간·아이콘이 있다 (PRD 3.32)', () {
+    final used = PropPlayRules.actions.values.toSet();
+    expect(used, containsAll(PropAction.values));
+    expect(PropPlayRules.actionFor('prop_slide'), PropAction.climb);
+    expect(PropPlayRules.actionFor('prop_tent'), PropAction.hide);
+    expect(PropPlayRules.actionFor('prop_books'), PropAction.lookUp);
+    expect(PropPlayRules.actionFor('prop_campfire'), PropAction.warm);
+    expect(PropPlayRules.actionFor('prop_swim_ring'), PropAction.splash);
+    for (final a in PropAction.values) {
+      expect(PropPlayRules.durationMs(a), greaterThan(0));
+    }
+    expect(PropPlayRules.emoteFor(PropAction.warm, 1), Emote.sleep);
+    expect(PropPlayRules.emoteFor(PropAction.climb, 1), Emote.note);
+    expect(PropPlayRules.emoteFor(PropAction.hide, 1), Emote.note);
+    expect(PropPlayRules.emoteFor(PropAction.lookUp, 2), Emote.question);
+  });
+
+  test('함께 움직이는 소품은 행동이 있는 소품이다', () {
+    for (final id in PropPlayRules.motions.keys) {
+      expect(PropPlayRules.actionFor(id), isNotNull, reason: id);
+      expect(shopItemById(id), isNotNull, reason: id);
+    }
+    expect(PropPlayRules.motionFor('prop_ball'), PropMotion.roll);
+    expect(PropPlayRules.motionFor('prop_musicbox'), PropMotion.wobble);
+    expect(PropPlayRules.motionFor('prop_cushion'), isNull);
+  });
+
+  test('전용 자리: 쉬기·올라앉기·숨기 소품만', () {
+    expect(PetBedRules.canBeBed('prop_cushion'), isTrue);
+    expect(PetBedRules.canBeBed('prop_beanbag'), isTrue);
+    expect(PetBedRules.canBeBed('prop_tent'), isTrue);
+    expect(PetBedRules.canBeBed('prop_plant'), isFalse);
+    expect(PetBedRules.canBeBed('prop_campfire'), isFalse);
+  });
 }
