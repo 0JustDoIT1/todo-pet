@@ -25,6 +25,10 @@ class CardFramePainter extends CustomPainter {
   static const _flower = Color(0xFFFF9EB8);
   static const _sky = Color(0xFF8CC8F2);
   static const _cloud = Color(0xFFE6F4FF);
+  static const _picnic = Color(0xFFF07C7C);
+  static const _picnicDeep = Color(0xFFD25555);
+  static const _gold = Color(0xFFE8B84A);
+  static const _moon = Color(0xFFFFE79A);
 
   /// 테두리 선 색 (무지개는 그라디언트).
   static Color lineColor(FrameStyle style) => switch (style) {
@@ -34,6 +38,8 @@ class CardFramePainter extends CustomPainter {
     FrameStyle.vines => _leaf,
     FrameStyle.clouds => _sky,
     FrameStyle.rainbow => _pink,
+    FrameStyle.picnic => _picnic,
+    FrameStyle.night => _gold,
   };
 
   static const _bow = ['X...X', 'XX.XX', 'XXOXX', 'XX.XX', 'X...X'];
@@ -41,6 +47,8 @@ class CardFramePainter extends CustomPainter {
   static const _leafDots = ['.L.', 'LFL', '.L.'];
   static const _cloudDots = ['..CC...', '.CCCCC.', 'CCCCCCC', '.CCCCC.'];
   static const _checkDots = ['XX..', 'XX..', '..XX', '..XX'];
+  static const _ginghamDots = ['XOXO', 'OXOX', 'XOXO', 'OXOX'];
+  static const _moonDots = ['.MMM.', 'MM...', 'MM...', 'MM...', '.MMM.'];
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -98,6 +106,18 @@ class CardFramePainter extends CustomPainter {
         }
       case FrameStyle.rainbow:
         for (final c in corners.take(2)) {
+          _dots(canvas, c, _starDots, {'X': _star});
+        }
+      case FrameStyle.picnic:
+        for (final c in corners) {
+          _dots(canvas, c, _ginghamDots, {
+            'X': _picnicDeep,
+            'O': const Color(0xFFFFFFFF),
+          });
+        }
+      case FrameStyle.night:
+        _dots(canvas, corners[0], _moonDots, {'M': _moon}, outline: _gold);
+        for (final c in [corners[1], Offset(size.width / 2, stroke / 2)]) {
           _dots(canvas, c, _starDots, {'X': _star});
         }
     }

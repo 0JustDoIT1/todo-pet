@@ -45,9 +45,13 @@ class FeedResult {
     this.discoveredFavorite = false,
     this.hungerGain = 0,
     this.affectionGain = 0,
+    this.themeRoom = false,
   });
 
   final PetView view;
+
+  /// 테마 방에서 그 테마 먹이를 먹었는지 (기분 +5·큰 하트, PRD 3.31).
+  final bool themeRoom;
 
   /// 이번 먹이로 오른 배고픔·애정도 (화면 숫자, 먹는 모습 뒤에 떠오름).
   final int hungerGain;
@@ -222,9 +226,23 @@ class PetService {
           .write(FoodStockCompanion(count: Value(have - 1)));
     }
 
-    final favorite = pet.favoriteFoodId == food.id;
+    // 좋아하는 먹이는 등급으로 본다: 테마 먹이도 그 등급이면 좋아함 (PRD 3.31).
+    final favorite = pet.favoriteFoodId == food.tier;
     final effect = TasteRules.foodEffect(food, favorite: favorite);
-    final after = PetRules.afterFood(stats, food, favorite: favorite);
+    final equipped =
+        (await _profile()).equippedBackgroundId ?? defaultBackgroundId;
+    final themeRoom =
+        food.isTheme && shopItemById(equipped)?.theme.name == food.themeId;
+    var after = PetRules.afterFood(stats, food, favorite: favorite);
+    if (themeRoom) {
+      after = PetStats(
+        hunger: after.hunger,
+        mood: (after.mood + themeRoomMoodBonus).clamp(
+          0.0,
+          PetRules.maxStat.toDouble(),
+        ),
+      );
+    }
     // 먹이로 오르는 애정도는 하루 상한까지만 (PRD 3.3). 넘으면 배고픔·기분만 오른다.
     final daily = _daily(pet);
     final gain = PetRules.cappedGain(
@@ -244,7 +262,7 @@ class PetService {
       await (_db.update(_db.pets)..where((p) => p.id.equals(pet.id))).write(
         const PetsCompanion(favoriteFoodKnown: Value(true)),
       );
-      await _event(pet.id, PetEventKind.foundFood, food.id);
+      await _event(pet.id, PetEventKind.foundFood, food.tier);
     }
     return FeedResult(
       view: await _view(await _getPet(pet.id)),
@@ -253,6 +271,7 @@ class PetService {
       discoveredFavorite: discovered,
       hungerGain: after.hungerValue - stats.hungerValue,
       affectionGain: gain,
+      themeRoom: themeRoom,
     );
   });
 

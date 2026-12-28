@@ -328,7 +328,7 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
         hunger: result.hungerGain,
         affection: result.affectionGain,
         // 등급마다 다른 반응 (PRD 3.31)
-        reaction: switch (food.id) {
+        reaction: switch (food.tier) {
           'special' => FeedReaction.delight,
           'snack' => FeedReaction.happy,
           _ => FeedReaction.plain,
@@ -343,9 +343,9 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
     _showEmote(
       result.grewUp
           ? EmoteTrigger.grewUp
-          : result.favorite
+          : result.favorite || result.themeRoom
           ? EmoteTrigger.fedFavorite
-          : switch (food.id) {
+          : switch (food.tier) {
               'special' => EmoteTrigger.fedSpecial,
               'snack' => EmoteTrigger.fedSnack,
               _ => EmoteTrigger.fed,
@@ -537,7 +537,10 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
     final background =
         ref.watch(equippedBackgroundProvider).value ?? defaultBackgroundId;
     // 낮밤 (PRD 3.14). 1분마다 펫을 다시 읽을 때 함께 다시 그려 시간대가 바뀐다.
-    final tint = dayTint(DayPhaseRules.at(ref.watch(nowProvider)()));
+    final phase = DayPhaseRules.at(ref.watch(nowProvider)());
+    // 밤 그림이 있는 배경은 밤에 그 그림으로 바꾸고 덮는 색을 옅게 한다 (PRD 3.33).
+    final nightArt = DayPhaseRules.usesNightArt(phase, background);
+    final tint = dayTint(phase, nightArt: nightArt);
     _watchCelebrate();
 
     return Scaffold(
@@ -552,7 +555,10 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
               child: Stack(
                 children: [
                   Positioned.fill(
-                    child: RoomBackground(backgroundId: background),
+                    child: RoomBackground(
+                      backgroundId: background,
+                      night: nightArt,
+                    ),
                   ),
                   // 테마 방 분위기 (PRD 3.33)
                   if (AmbienceRules.of(background) case final ambience?)

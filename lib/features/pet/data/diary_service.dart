@@ -115,7 +115,7 @@ class DiaryService {
       for (final e in of(PetEventKind.fed)) ?foodById(e.value ?? ''),
     ];
     // 가장 좋은 먹이 = 먹이 목록에서 뒤쪽(비싼) 등급
-    fed.sort((a, b) => foods.indexOf(b).compareTo(foods.indexOf(a)));
+    fed.sort((a, b) => tierRank(b).compareTo(tierRank(a)));
     final room = of(PetEventKind.foundBackground).firstOrNull?.value;
     final category = categoryById(
       of(PetEventKind.foundCategory).firstOrNull?.value,

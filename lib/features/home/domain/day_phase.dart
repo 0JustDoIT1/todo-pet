@@ -21,4 +21,12 @@ abstract final class DayPhaseRules {
     >= 17 && < 19 => DayPhase.evening,
     _ => DayPhase.night,
   };
+
+  /// 밤 그림(`<id>_night.png`, docs/ART_PROMPTS.md 22장)이 들어간 배경 (PRD 3.33).
+  /// 그림을 넣을 때 여기에 id를 더한다. 없는 배경은 밤에도 낮 그림 + 남색 덮기.
+  static const nightArt = <String>{};
+
+  /// [phase]에 [backgroundId]의 밤 그림을 쓰는지.
+  static bool usesNightArt(DayPhase phase, String backgroundId) =>
+      phase == DayPhase.night && nightArt.contains(backgroundId);
 }

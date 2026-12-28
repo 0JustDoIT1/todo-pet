@@ -37,6 +37,14 @@ const petMoveArtSpecies = {
   'hedgehog',
 };
 
+/// 소품 자세 시트의 칸 (PRD 3.32, docs/ART_PROMPTS.md 24장):
+/// 킁킁 냄새 맡기 | 앞발로 밀기 | 올라앉기 | 빼꼼 | 올려다보기 | 물장구.
+enum PoseCell { sniff, push, perch, peek, lookUp, splash }
+
+/// 소품 자세 시트(`stage<N>_poses.png`)가 있는 계열. 1~3단계와 색상까지 모두 있어야 넣는다.
+/// 없는 계열은 기본 시트 칸으로 대신한다.
+const petPoseArtSpecies = <String>{};
+
 /// 펫 시트 파일 경로. 단계는 그림이 있는 단계로 맞추고, [skinId]가 이 계열 색상이면 그 색 시트.
 String petSheetPath({
   required String speciesId,
@@ -50,6 +58,13 @@ String petMovesSheetPath({
   required int stage,
   String? skinId,
 }) => _sheetPath(speciesId, stage, skinId, '_moves');
+
+/// 소품 자세 시트 파일 경로 `stage<N>_poses[_색].png`. 단계·색상은 [petSheetPath]와 같은 규칙.
+String petPosesSheetPath({
+  required String speciesId,
+  required int stage,
+  String? skinId,
+}) => _sheetPath(speciesId, stage, skinId, '_poses');
 
 String _sheetPath(String speciesId, int stage, String? skinId, String kind) {
   final s = stage.clamp(1, petArtMaxStage);
@@ -72,12 +87,16 @@ class PetSprite extends StatelessWidget {
     this.silhouette = false,
     this.skinId,
     this.moveCell,
+    this.poseCell,
   });
 
   final String speciesId;
 
   /// 모션 시트 칸. 있으면 [cell] 대신 이 칸을 보여준다(모션 시트가 있는 계열만, 아니면 [cell]).
   final MoveCell? moveCell;
+
+  /// 소품 자세 시트 칸. [moveCell]이 없을 때 이 칸을 보여준다(자세 시트가 있는 계열만).
+  final PoseCell? poseCell;
 
   /// 입은 색상 (PRD 3.8). null이거나 이 계열 색상이 아니면 기본색.
   final String? skinId;
@@ -89,6 +108,7 @@ class PetSprite extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final move = moveCell;
+    final pose = poseCell;
     Widget image = move != null && petMoveArtSpecies.contains(speciesId)
         ? SheetCell(
             petMovesSheetPath(
@@ -98,6 +118,17 @@ class PetSprite extends StatelessWidget {
             ),
             cells: MoveCell.values.length,
             index: move.index,
+            size: size,
+          )
+        : pose != null && petPoseArtSpecies.contains(speciesId)
+        ? SheetCell(
+            petPosesSheetPath(
+              speciesId: speciesId,
+              stage: stage,
+              skinId: skinId,
+            ),
+            cells: PoseCell.values.length,
+            index: pose.index,
             size: size,
           )
         : SheetCell(
@@ -133,6 +164,7 @@ class FoodIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Image.asset(
     switch (stage.clamp(1, 3)) {
+      _ when food.isTheme => 'assets/food/${food.id}.png',
       final s when s != 2 && foodArtStages.contains(s) =>
         'assets/food/${food.id}_s$s.png',
       _ => 'assets/food/${food.id}.png',

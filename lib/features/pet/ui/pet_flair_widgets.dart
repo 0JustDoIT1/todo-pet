@@ -149,6 +149,9 @@ class ThoughtBubble extends StatelessWidget {
       BubbleStyle.heart => iconSize * 0.36,
       BubbleStyle.flower => iconSize * 0.3,
       BubbleStyle.star => iconSize * 0.45,
+      BubbleStyle.drop => iconSize * 0.32,
+      BubbleStyle.lace => iconSize * 0.24,
+      BubbleStyle.moon => iconSize * 0.24,
     };
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -199,6 +202,69 @@ class _BubblePainter extends CustomPainter {
 /// 풍선 모양 경로 ([r] 안).
 Path bubblePath(BubbleStyle style, Rect r) {
   switch (style) {
+    case BubbleStyle.drop:
+      // 위가 뾰족한 물방울: 아래 큰 원 + 위 꼭짓점.
+      final w = r.width;
+      final h = r.height;
+      return Path()
+        ..moveTo(r.left + w / 2, r.top)
+        ..cubicTo(
+          r.left + w * 0.62,
+          r.top + h * 0.22,
+          r.right,
+          r.top + h * 0.42,
+          r.right,
+          r.top + h * 0.64,
+        )
+        ..arcToPoint(
+          Offset(r.left, r.top + h * 0.64),
+          radius: Radius.circular(w / 2),
+        )
+        ..cubicTo(
+          r.left,
+          r.top + h * 0.42,
+          r.left + w * 0.38,
+          r.top + h * 0.22,
+          r.left + w / 2,
+          r.top,
+        )
+        ..close();
+    case BubbleStyle.lace:
+      // 둥근 네모 둘레에 작은 반원을 줄지어 붙인 레이스 모양.
+      final inner = r.deflate(r.width * 0.08);
+      var path = Path()
+        ..addRRect(
+          RRect.fromRectAndRadius(inner, Radius.circular(r.width * 0.22)),
+        );
+      const n = 4;
+      final rad = r.width * 0.09;
+      // 귀퉁이는 둥근 네모 그대로 (원이 삐져나오지 않게).
+      for (var k = 1; k < n; k++) {
+        final t = k / n;
+        for (final o in [
+          Offset(inner.left + inner.width * t, inner.top),
+          Offset(inner.left + inner.width * t, inner.bottom),
+          Offset(inner.left, inner.top + inner.height * t),
+          Offset(inner.right, inner.top + inner.height * t),
+        ]) {
+          path = Path.combine(
+            PathOperation.union,
+            path,
+            Path()..addOval(Rect.fromCircle(center: o, radius: rad)),
+          );
+        }
+      }
+      return path;
+    case BubbleStyle.moon:
+      // 둥근 달 오른쪽 위를 조금 베어 낸 모양.
+      final bite = Path()
+        ..addOval(
+          Rect.fromCircle(
+            center: Offset(r.right - r.width * 0.06, r.top + r.height * 0.06),
+            radius: r.width * 0.24,
+          ),
+        );
+      return Path.combine(PathOperation.difference, Path()..addOval(r), bite);
     case BubbleStyle.round:
       return Path()..addOval(r);
     case BubbleStyle.square:

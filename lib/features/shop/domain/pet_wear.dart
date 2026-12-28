@@ -7,7 +7,7 @@ import 'pet_flair.dart';
 import 'shop_items.dart';
 
 /// 카드 테두리 무늬. 그림 파일 없이 앱이 그린다.
-enum FrameStyle { ribbon, check, stars, vines, clouds, rainbow }
+enum FrameStyle { ribbon, check, stars, vines, clouds, rainbow, picnic, night }
 
 class CardFrame {
   const CardFrame({
@@ -60,6 +60,19 @@ const cardFrames = [
     id: 'frame_rainbow',
     name: '무지개',
     style: FrameStyle.rainbow,
+    footprints: 20,
+  ),
+  // Phase 6 (PRD 3.34)
+  CardFrame(
+    id: 'frame_picnic',
+    name: '피크닉 체크',
+    style: FrameStyle.picnic,
+    footprints: 10,
+  ),
+  CardFrame(
+    id: 'frame_night',
+    name: '별밤 금빛',
+    style: FrameStyle.night,
     footprints: 20,
   ),
 ];

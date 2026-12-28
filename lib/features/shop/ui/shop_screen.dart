@@ -122,6 +122,29 @@ class _FoodTab extends ConsumerWidget {
               ),
           ],
         ),
+        // 테마 먹이는 테마 소제목 아래 (PRD 3.31). 그림이 있는 것만 판다.
+        for (final theme in ItemTheme.values)
+          if (themeFoodsOnSale.where((f) => f.themeId == theme.name).toList()
+              case final list when list.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            MenuTitle(theme.label),
+            const SizedBox(height: 8),
+            _Grid(
+              children: [
+                for (final f in list)
+                  _ItemCard(
+                    image: FoodIcon(f, stage: stage, size: 64),
+                    name: f.nameFor(stage),
+                    detail: '배고픔 +${f.hunger}\n기분 +${f.mood}',
+                    owned: stock[f.id] ?? 0,
+                    price: f.price,
+                    onBuy: balance < f.price
+                        ? null
+                        : () => buyFood(context, ref, f, stage: stage),
+                  ),
+              ],
+            ),
+          ],
       ],
     );
   }

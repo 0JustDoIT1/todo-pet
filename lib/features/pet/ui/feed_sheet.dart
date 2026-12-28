@@ -71,6 +71,27 @@ Future<FeedChoice?> showFeedSheet(
                 ),
             ],
           ),
+          // 가진 테마 먹이는 등급 먹이 뒤에 (PRD 3.31). 3개씩 한 줄.
+          for (final row in _rows([
+            for (final f in themeFoods)
+              if ((stock[f.id] ?? 0) > 0) f,
+          ]))
+            Row(
+              spacing: 10,
+              children: [
+                for (final f in row)
+                  Expanded(
+                    child: _FoodTile(
+                      food: f,
+                      stage: stage,
+                      count: stock[f.id]!,
+                      full: full,
+                      onTap: () => Navigator.pop(context, FeedFood(f)),
+                    ),
+                  ),
+                for (var i = row.length; i < 3; i++) const Spacer(),
+              ],
+            ),
         ],
       ),
     ),
@@ -134,3 +155,9 @@ class _FoodTile extends StatelessWidget {
     );
   }
 }
+
+/// [items]를 3개씩 나눈다 (등급 먹이 줄과 같은 칸 폭).
+List<List<FoodItem>> _rows(List<FoodItem> items) => [
+  for (var i = 0; i < items.length; i += 3)
+    items.sublist(i, i + 3 > items.length ? items.length : i + 3),
+];

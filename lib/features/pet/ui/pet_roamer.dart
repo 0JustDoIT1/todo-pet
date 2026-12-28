@@ -859,6 +859,26 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     };
   }
 
+  /// 소품 행동 중 자세 시트 칸 (PRD 3.32). 자세 시트가 없는 계열이거나 쉬기류면 null.
+  PoseCell? get _poseCell {
+    final play = _playing;
+    if (play == null ||
+        _walking ||
+        _move != null ||
+        !petPoseArtSpecies.contains(widget.speciesId)) {
+      return null;
+    }
+    return switch (play) {
+      PropAction.sniff => PoseCell.sniff,
+      PropAction.push => PoseCell.push,
+      PropAction.climb => PoseCell.perch,
+      PropAction.hide => PoseCell.peek,
+      PropAction.lookUp => PoseCell.lookUp,
+      PropAction.splash => PoseCell.splash,
+      PropAction.rest || PropAction.cozy || PropAction.warm => null,
+    };
+  }
+
   SpriteCell get _cell {
     if (_move case final move?) {
       switch (BehaviorRules.withoutMoveArt(
@@ -1022,7 +1042,10 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
         : (anchor.hx - 32) * size / 64 * (flipped ? -1 : 1);
     // 소품 행동 자세 (PRD 3.32): 빼꼼은 아래를 가리고, 올려다보기는 고개를 살짝 든다.
     final hiding = _playing == PropAction.hide && !_walking;
-    final lookTilt = _playing == PropAction.lookUp && !_walking
+    final poseCell = _poseCell;
+    // 자세 그림이 있으면 고개를 기울이지 않는다 (그림이 올려다봄).
+    final lookTilt =
+        _playing == PropAction.lookUp && !_walking && poseCell == null
         ? (flipped ? 0.12 : -0.12)
         : 0.0;
     Widget body = PetSprite(
@@ -1031,6 +1054,7 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
       skinId: widget.skinId,
       cell: _cell,
       moveCell: _moveCell,
+      poseCell: poseCell,
       size: size,
     );
     if (hiding) {

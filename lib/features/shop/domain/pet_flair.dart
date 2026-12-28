@@ -10,7 +10,7 @@ import 'shop_items.dart';
 enum FlairSlot { trail, aura, bubble }
 
 /// 생각 풍선 모양. 그림 없이 앱이 그린다.
-enum BubbleStyle { round, cloud, heart, flower, star, square }
+enum BubbleStyle { round, cloud, heart, flower, star, square, drop, lace, moon }
 
 /// 작은 입자 그림 (docs/ART_PROMPTS.md 19장). 그림이 없으면 앱이 비슷한 아이콘으로 대신 그린다.
 /// [firefly]·[rainbowPaw]는 늘 코드로 그린다.
@@ -219,6 +219,28 @@ const petFlairs = [
     price: 300,
     particle: Particle.heart,
   ),
+  // 주변 반짝임 (Phase 6, PRD 3.34: 지금 있는 입자 그림을 다시 씀)
+  PetFlair(
+    id: 'aura_note',
+    name: '음표 바람',
+    slot: FlairSlot.aura,
+    price: 200,
+    particle: Particle.note,
+  ),
+  PetFlair(
+    id: 'aura_leaf',
+    name: '나뭇잎 바람',
+    slot: FlairSlot.aura,
+    price: 200,
+    particle: Particle.leaf,
+  ),
+  PetFlair(
+    id: 'aura_snow',
+    name: '눈송이 바람',
+    slot: FlairSlot.aura,
+    price: 250,
+    particle: Particle.snowflake,
+  ),
   // 주변 반짝임 (교환소)
   PetFlair(
     id: 'aura_firefly',
@@ -269,6 +291,28 @@ const petFlairs = [
     slot: FlairSlot.bubble,
     footprints: 20,
     bubbleStyle: BubbleStyle.star,
+  ),
+  // 생각 풍선 (Phase 6, PRD 3.34)
+  PetFlair(
+    id: 'bubble_drop',
+    name: '물방울 풍선',
+    slot: FlairSlot.bubble,
+    footprints: 10,
+    bubbleStyle: BubbleStyle.drop,
+  ),
+  PetFlair(
+    id: 'bubble_lace',
+    name: '레이스 풍선',
+    slot: FlairSlot.bubble,
+    footprints: 15,
+    bubbleStyle: BubbleStyle.lace,
+  ),
+  PetFlair(
+    id: 'bubble_moon',
+    name: '달 풍선',
+    slot: FlairSlot.bubble,
+    footprints: 20,
+    bubbleStyle: BubbleStyle.moon,
   ),
 ];
 

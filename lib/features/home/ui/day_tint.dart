@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 import '../domain/day_phase.dart';
 
 /// 시간대마다 방 위에 덮는 색 (PRD 3.14). 화면 테마(밝게·어둡게)와 상관없이 같다.
-/// 낮은 덮지 않는다. 색·진하기는 초기값.
-Color? dayTint(DayPhase phase) => switch (phase) {
+/// 낮은 덮지 않는다. 색·진하기는 초기값. 밤 그림을 쓰면([nightArt]) 밤은 남색 15%만 (PRD 3.33).
+Color? dayTint(DayPhase phase, {bool nightArt = false}) => switch (phase) {
+  DayPhase.night when nightArt => const Color(
+    0xFF1B2452,
+  ).withValues(alpha: 0.15),
   DayPhase.dawn => const Color(0xFFFFA6C1).withValues(alpha: 0.18),
   DayPhase.day => null,
   DayPhase.evening => const Color(0xFFFF7A2E).withValues(alpha: 0.28),
