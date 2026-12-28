@@ -115,3 +115,4 @@
 - 2026-12-23 | 흩날림을 톡톡 효과로(걸을 때는 없고 누를 때·기쁜 순간에 몸 둘레로 퍼짐), 서 있을 때 반짝임이 멈추던 것 고침. PRD v0.32 | 사용자 피드백(걸을 때 효과 + 주변 반짝임이 지저분함) | docs/PRD.md(3.27·3.28), docs/decisions.md, docs/ART_PROMPTS.md(19장)
 - 2026-12-24 | 지난 기능 흔적 정리(습관 범례 프리즈는 쓴 날 있을 때만, 머리 위치 표 이름 head_anchors), 코드·화면 흐름 점검 | 사용자 요청 | docs/decisions.md, CLAUDE.md, ASSETS.md, tool/art/README.md, docs/PRD.md
 - 2026-12-24 | Phase 6 범위(F40~F46: 주간 도전·테마 모으기·먹이 반응과 테마 먹이·소품 행동과 소품 자세·테마 방 분위기와 밤 배경·테마 일기·테마 3차와 소품 8개·펫 꾸밈 추가), 포즈 아이템을 MVP 제외에서 뺌. PRD v0.33 | 사용자 결정(그림 작업이 늘어도 소품 자세를 넣음) | docs/PRD.md, docs/decisions.md
+- 2026-12-24 | Phase 6-2 그림 프롬프트 20~25장: 테마 3차(빵집 bg_bakery·음악실 bg_music 희귀·공방 bg_workshop·욕실 bg_bathroom 희귀, 소품 8개씩), 일반 테마 소품 8개 채우기 39장, 밤 배경 19장(낮 그림을 참고 이미지로, `<id>_night.png`), 테마 먹이 24장(food_<id>, 간식급 40P·특별급 120P), 소품 자세 시트 27장(3×2 → 1×6), 꾸밈 입자 7장. 새 id·이름·가격은 초기값 | 사용자 요청(6-2 프롬프트) | docs/ART_PROMPTS.md, docs/decisions.md
