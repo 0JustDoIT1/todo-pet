@@ -280,8 +280,8 @@ void main() {
       }
     });
 
-    test('교환소: 카드 테두리 6개 + 꾸밈, 발자국 10~30', () {
-      expect(exchangeItems(), hasLength(6));
+    test('교환소: 카드 테두리 8개 + 꾸밈, 발자국 10~30', () {
+      expect(exchangeItems(), hasLength(8));
       final all = [
         ...exchangeItems(),
         for (final f in exchangeFlairs)
