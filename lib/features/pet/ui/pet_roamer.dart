@@ -834,9 +834,18 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
       left = (preferLeft && fitsLeft) || !fitsRight ? leftSide : rightSide;
       top = topForFeet(prop.bottom - prop.height * 0.05);
     }
+    // 소품 위·속 자리는 소품이 바닥 맨 위에 있어도 그 위로 올라가게, 펫 칸 높이만큼
+    // 영역 위로 나가도 된다 (안 그러면 소품 아래로 밀려 엉뚱한 자리에서 쉰다).
+    final onProp =
+        onTop || action == PropAction.climb || action == PropAction.hide;
     return Offset(
       _area.width <= 0 ? 0 : (left / _area.width).clamp(0, 1),
-      _area.height <= 0 ? 0 : (top / _area.height).clamp(0, 1),
+      standTopRatio(
+        top: top,
+        areaHeight: _area.height,
+        petBox: size + _emoteSpace,
+        onProp: onProp,
+      ),
     );
   }
 
@@ -1317,4 +1326,18 @@ class _TopPart extends CustomClipper<Rect> {
 
   @override
   bool shouldReclip(_TopPart old) => old.fraction != fraction;
+}
+
+/// 소품 행동 자리의 세로 위치 비율. 보통은 영역 안(0~1)이고, 소품 위·속 자리([onProp])는
+/// 소품이 바닥 맨 위에 있어도 그 위에 서도록 펫 칸 높이([petBox])만큼 위로 나갈 수 있다.
+@visibleForTesting
+double standTopRatio({
+  required double top,
+  required double areaHeight,
+  required double petBox,
+  required bool onProp,
+}) {
+  if (areaHeight <= 0) return 0;
+  final minTop = onProp ? -petBox / areaHeight : 0.0;
+  return (top / areaHeight).clamp(minTop, 1.0);
 }
