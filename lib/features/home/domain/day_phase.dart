@@ -24,7 +24,27 @@ abstract final class DayPhaseRules {
 
   /// 밤 그림(`<id>_night.png`, docs/ART_PROMPTS.md 22장)이 들어간 배경 (PRD 3.33).
   /// 그림을 넣을 때 여기에 id를 더한다. 없는 배경은 밤에도 낮 그림 + 남색 덮기.
-  static const nightArt = <String>{};
+  static const nightArt = {
+    'bg_default',
+    'bg_mint',
+    'bg_garden',
+    'bg_night',
+    'bg_sakura',
+    'bg_beach',
+    'bg_cloud',
+    'bg_cafe',
+    'bg_camp',
+    'bg_cabin',
+    'bg_hanok',
+    'bg_valley',
+    'bg_playroom',
+    'bg_study',
+    'bg_greenhouse',
+    'bg_bakery',
+    'bg_music',
+    'bg_workshop',
+    'bg_bathroom',
+  };
 
   /// [phase]에 [backgroundId]의 밤 그림을 쓰는지.
   static bool usesNightArt(DayPhase phase, String backgroundId) =>

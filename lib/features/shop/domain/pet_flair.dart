@@ -31,6 +31,14 @@ enum Particle {
   coin,
   moon,
   bell,
+  // Phase 6-2 (docs/ART_PROMPTS.md 25장)
+  clover,
+  feather,
+  candy,
+  cloud,
+  flour,
+  sawdust,
+  foam,
   firefly,
   rainbowPaw,
 }
@@ -117,6 +125,35 @@ const petFlairs = [
     slot: FlairSlot.trail,
     price: 300,
     particle: Particle.rainbowPaw,
+  ),
+  // 톡톡 효과 (Phase 6-2, PRD 3.34)
+  PetFlair(
+    id: 'trail_clover',
+    name: '클로버 톡톡',
+    slot: FlairSlot.trail,
+    price: 150,
+    particle: Particle.clover,
+  ),
+  PetFlair(
+    id: 'trail_feather',
+    name: '깃털 톡톡',
+    slot: FlairSlot.trail,
+    price: 200,
+    particle: Particle.feather,
+  ),
+  PetFlair(
+    id: 'trail_candy',
+    name: '사탕 톡톡',
+    slot: FlairSlot.trail,
+    price: 200,
+    particle: Particle.candy,
+  ),
+  PetFlair(
+    id: 'trail_cloud',
+    name: '구름 톡톡',
+    slot: FlairSlot.trail,
+    price: 250,
+    particle: Particle.cloud,
   ),
   // 톡톡 효과 (계절·기념일 테마, PRD 3.28)
   PetFlair(

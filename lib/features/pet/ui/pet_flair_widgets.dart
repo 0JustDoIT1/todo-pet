@@ -43,6 +43,13 @@ const _fallback = <Particle, (IconData, Color)>{
   Particle.coin: (Icons.toll, Color(0xFFD9A93A)),
   Particle.moon: (Icons.brightness_2, Color(0xFFF2D27A)),
   Particle.bell: (Icons.notifications, Color(0xFFE6B33A)),
+  Particle.clover: (Icons.eco, Color(0xFF6FBF5E)),
+  Particle.feather: (Icons.air, Color(0xFFDCE6F2)),
+  Particle.candy: (Icons.cookie_outlined, Color(0xFFF08BB4)),
+  Particle.cloud: (Icons.cloud, Color(0xFFDDEBF7)),
+  Particle.flour: (Icons.grain, Color(0xFFF4EEE2)),
+  Particle.sawdust: (Icons.grain, Color(0xFFD9B27C)),
+  Particle.foam: (Icons.bubble_chart, Color(0xFFCFE6F7)),
 };
 
 /// 무지개 발자국 색 (차례로 바뀐다).

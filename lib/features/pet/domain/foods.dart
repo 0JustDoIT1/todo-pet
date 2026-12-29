@@ -91,6 +91,15 @@ const themeFoods = [
   _ThemeFood('food_pancakes', '팬케이크 탑', 'study'),
   _ThemeFood('food_berries', '산딸기 한 줌', 'greenhouse', snack: true),
   _ThemeFood('food_fruit_tart', '과일 타르트', 'greenhouse'),
+  // 테마 3차 (Phase 6-2, PRD 3.34)
+  _ThemeFood('food_croissant', '크루아상', 'bakery', snack: true),
+  _ThemeFood('food_roll_cake', '딸기 롤케이크', 'bakery'),
+  _ThemeFood('food_honey_tea', '꿀레몬 차', 'music', snack: true),
+  _ThemeFood('food_honey_toast', '허니 토스트', 'music'),
+  _ThemeFood('food_rice_ball', '주먹밥', 'workshop', snack: true),
+  _ThemeFood('food_kimbap_box', '김밥 도시락', 'workshop'),
+  _ThemeFood('food_banana_milk', '바나나우유', 'bathroom', snack: true),
+  _ThemeFood('food_egg_sikhye', '달걀과 식혜', 'bathroom'),
 ];
 
 /// 테마 먹이 하나. 효과는 [snack]이면 간식, 아니면 특별 등급을 따른다.
@@ -115,9 +124,9 @@ const themeSpecialPrice = 120;
 /// 그 테마 방(테마 배경 장착)에서 그 테마 먹이를 먹이면 더 오르는 기분 (PRD 3.31).
 const themeRoomMoodBonus = 5;
 
-/// 그림(`assets/food/<id>.png`)이 들어간 테마 먹이. 그림을 넣을 때 id를 더한다.
-/// 여기 없는 테마 먹이는 상점에 보이지 않는다(이미 가진 것은 돌보기에 보임).
-const themeFoodArt = <String>{};
+/// 그림(`assets/food/<id>.png`)이 들어간 테마 먹이. 2026-12-29 24개 모두 들어왔다.
+/// 새 테마 먹이는 그림이 오기 전까지 여기서 뺀다(상점에 보이지 않고, 이미 가진 것은 돌보기에 보임).
+final themeFoodArt = {for (final f in themeFoods) f.id};
 
 /// 상점에서 파는 테마 먹이 (그림이 있는 것만).
 List<FoodItem> get themeFoodsOnSale => [

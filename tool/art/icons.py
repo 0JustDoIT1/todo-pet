@@ -67,6 +67,32 @@ props += [save(fit_icon(src(p), 64), f'props/{p}.png')
                     'prop_xmas_tree', 'prop_gift_box',
                     'prop_star_lamp', 'prop_paw_rug', 'prop_pet_house')]
 
+# 테마 3차 소품 (Phase 6-2, ART_PROMPTS 20장)과 일반 테마 8개 채우기 (21장)
+props += [save(fit_icon(src(p), 64), f'props/{p}.png')
+          for p in ('prop_bread_basket', 'prop_rolling_pin', 'prop_paper_bag', 'prop_cookie_jar',
+                    'prop_bread_cushion', 'prop_bakery_stool', 'prop_cake_stand', 'prop_oven',
+                    'prop_sheet_music', 'prop_tambourine', 'prop_metronome', 'prop_drum',
+                    'prop_guitar_case', 'prop_piano_bench', 'prop_speaker', 'prop_piano',
+                    'prop_clay_pots', 'prop_paint_cans', 'prop_wooden_top', 'prop_wood_crate',
+                    'prop_easel', 'prop_work_stool', 'prop_pottery_wheel', 'prop_kiln',
+                    'prop_rubber_duck', 'prop_soap_dish', 'prop_bath_salts', 'prop_bath_stool',
+                    'prop_bath_mat', 'prop_towel_basket', 'prop_washbasin', 'prop_bathtub',
+                    'prop_coffee_grinder', 'prop_latte_cup', 'prop_menu_board', 'prop_cafe_chair',
+                    'prop_pastry_case',
+                    'prop_camp_kettle', 'prop_cooler_box', 'prop_sleeping_bag', 'prop_camp_lantern',
+                    'prop_firewood', 'prop_snowman_plush', 'prop_knit_cushion', 'prop_grandfather_clock',
+                    'prop_rocking_chair',
+                    'prop_paengi', 'prop_hanok_cushion', 'prop_hanji_lamp', 'prop_brazier',
+                    'prop_folding_screen',
+                    'prop_sand_bucket', 'prop_bamboo_pillow', 'prop_parasol', 'prop_hammock',
+                    'prop_kiddie_pool',
+                    'prop_crayon_box', 'prop_toy_car', 'prop_play_tent', 'prop_trampoline',
+                    'prop_rocking_horse',
+                    'prop_paper_ball', 'prop_typewriter', 'prop_reading_cushion', 'prop_globe',
+                    'prop_library_ladder',
+                    'prop_seed_packets', 'prop_tall_cactus', 'prop_hose_reel', 'prop_bird_bath',
+                    'prop_wheelbarrow')]
+
 
 def fit_tight(im, size):
     """액세서리: 그림 영역만 잘라 긴 변을 [size]로 (정사각형으로 채우지 않음, 펫 위에 겹쳐 그릴 때 아래 끝을 맞추려고)."""
@@ -94,6 +120,12 @@ if os.path.isdir(PAWS):
         if f.endswith('.png'):
             species = f.split('_')[0]
             accs.append(save(fit_icon(Image.open(os.path.join(PAWS, f)), 16), f'paws/{species}.png'))
+# 테마 먹이 (ART_PROMPTS 23장): 원본 옆 '먹이' 폴더 food_<id>.png → assets/food/food_<id>.png (32x32)
+FOODS = os.path.join(ROOT, '먹이')
+if os.path.isdir(FOODS):
+    for f in sorted(os.listdir(FOODS)):
+        if f.startswith('food_') and f.endswith('.png'):
+            icons.append(save(fit_icon(Image.open(os.path.join(FOODS, f)), 32), f'food/{f}'))
 PTS = os.path.join(ROOT, '입자')
 if os.path.isdir(PTS):
     for f in sorted(os.listdir(PTS)):

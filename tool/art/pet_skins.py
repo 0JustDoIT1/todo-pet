@@ -8,7 +8,7 @@
 - hue: 털(깃털) hue 범위 픽셀의 색조를 새 색으로 바꾸고 원본 대비 채도·밝기 비율을 유지한다 (펭귄·여우·병아리·곰).
   새 색이 어두우면 그늘이 외곽선과 섞이지 않게 밝기 비율을 0.7제곱으로 덜 어둡게 한다.
 
-모션 시트 stage<N>_moves.png가 있으면 stage<N>_moves_<색>.png도 같이 만든다.
+모션 시트 stage<N>_moves.png·소품 자세 시트 stage<N>_poses.png가 있으면 stage<N>_moves_<색>.png·stage<N>_poses_<색>.png도 같이 만든다.
 새 색상을 더하면 lib/features/pet/domain/pet_skins.dart와 이 표의 id(variant)를 맞춘다.
 사용: python tool/art/pet_skins.py assets/pets [미리보기 png] [계열...]   (계열을 빼면 모두)
 """
@@ -112,11 +112,13 @@ def main():
                 row.append(out)
             rows.append(row)
             # 행동 패턴 모션 시트(pet_moves.py 결과)가 있으면 같은 색으로 stage<N>_moves_<색>.png
-            moves = f'{dst}/{sp}/stage{st}_moves.png'
-            if os.path.exists(moves):
-                mv = Image.open(moves).convert('RGBA')
-                for variant, m, l in SKINS[sp]:
-                    recolor(mv.copy(), sp, m, l).save(f'{dst}/{sp}/stage{st}_moves_{variant}.png', optimize=True)
+            # 모션 시트·소품 자세 시트(pet_poses.py 결과)가 있으면 같은 색으로 stage<N>_<종류>_<색>.png
+            for kind in ('moves', 'poses'):
+                extra = f'{dst}/{sp}/stage{st}_{kind}.png'
+                if os.path.exists(extra):
+                    mv = Image.open(extra).convert('RGBA')
+                    for variant, m, l in SKINS[sp]:
+                        recolor(mv.copy(), sp, m, l).save(f'{dst}/{sp}/stage{st}_{kind}_{variant}.png', optimize=True)
             print(sp, st, ', '.join(v for v, _, _ in SKINS[sp]))
     if preview:
         cells = [0, 2, 4, 6]  # 기본·기쁨·걷기·우울

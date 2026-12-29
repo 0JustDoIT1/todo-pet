@@ -66,6 +66,10 @@ abstract final class ThemeSetRules {
     ItemTheme.playroom: '놀이방 대장',
     ItemTheme.study: '서재 주인',
     ItemTheme.greenhouse: '온실 정원사',
+    ItemTheme.bakery: '빵집 단골',
+    ItemTheme.music: '음악실 연주가',
+    ItemTheme.workshop: '공방 장인',
+    ItemTheme.bathroom: '목욕 대장',
   };
 
   static const _periodTitles = {
@@ -165,6 +169,10 @@ abstract final class AmbienceRules {
       particle: Particle.butterfly,
       drift: AmbienceDrift.float,
     ),
+    ItemTheme.bakery: (particle: Particle.flour, drift: AmbienceDrift.fall),
+    ItemTheme.music: (particle: Particle.note, drift: AmbienceDrift.float),
+    ItemTheme.workshop: (particle: Particle.sawdust, drift: AmbienceDrift.fall),
+    ItemTheme.bathroom: (particle: Particle.foam, drift: AmbienceDrift.rise),
   };
 
   /// 장착한 배경의 분위기. 테마 배경이 아니면 null.

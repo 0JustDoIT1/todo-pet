@@ -7,6 +7,7 @@
 위아래로 뒤집어 이어 붙인다.
 마루 결이 안쪽(소실점)으로 모이는 배경(한옥 방)은 --perspective 이름:소실점x:소실점y(원본 px)로
 바닥 아래쪽 띠를 소실점 기준으로 넓혀 가며 이어 붙인다. 결선이 꺾이지 않고 원근대로 곧게 이어진다.
+밤 그림 <이름>_night는 같은 폴더의 낮 그림에서 찾은 간격으로 이어 붙인다(낮·밤 바닥이 같게).
 사용: python tool/art/backgrounds.py <원본 폴더> assets/backgrounds <미리보기 png> <이름...> [--mirror 이름,...] [--perspective 이름:x:y,...]
 예: python tool/art/backgrounds.py <원본> assets/backgrounds pv.png bg_sakura bg_beach bg_cloud --mirror bg_cloud
 예: python tool/art/backgrounds.py <원본> assets/backgrounds pv.png bg_hanok --perspective bg_hanok:462:135
@@ -81,7 +82,12 @@ for name in NAMES:
         p, score = need, 0.0
         ext = np.concatenate([arr, arr[h - need:h][::-1]], axis=0)
     else:
-        p, score = period(arr)
+        # 밤 그림(<이름>_night)은 낮 그림과 같은 간격으로 이어 붙인다(19시에 바뀔 때 바닥이 튀지 않게)
+        day = os.path.join(SRC, name[:-6] + '.png') if name.endswith('_night') else None
+        if day and os.path.exists(day):
+            p, score = period(np.array(Image.open(day).convert('RGB')))
+        else:
+            p, score = period(arr)
         block = arr[h - p:h]
         reps = -(-need // p)
         ext = np.concatenate([arr] + [block] * reps, axis=0)[: OUT_H * SCALE]

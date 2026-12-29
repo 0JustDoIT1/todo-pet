@@ -43,7 +43,17 @@ enum PoseCell { sniff, push, perch, peek, lookUp, splash }
 
 /// 소품 자세 시트(`stage<N>_poses.png`)가 있는 계열. 1~3단계와 색상까지 모두 있어야 넣는다.
 /// 없는 계열은 기본 시트 칸으로 대신한다.
-const petPoseArtSpecies = <String>{};
+const petPoseArtSpecies = {
+  'cat',
+  'dog',
+  'rabbit',
+  'hamster',
+  'penguin',
+  'fox',
+  'chick',
+  'bear',
+  'hedgehog',
+};
 
 /// 펫 시트 파일 경로. 단계는 그림이 있는 단계로 맞추고, [skinId]가 이 계열 색상이면 그 색 시트.
 String petSheetPath({

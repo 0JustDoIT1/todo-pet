@@ -713,6 +713,10 @@ IconData _themeIcon(ItemTheme theme) => switch (theme) {
   ItemTheme.playroom => Icons.toys_outlined,
   ItemTheme.study => Icons.menu_book_outlined,
   ItemTheme.greenhouse => Icons.local_florist_outlined,
+  ItemTheme.bakery => Icons.bakery_dining_outlined,
+  ItemTheme.music => Icons.piano_outlined,
+  ItemTheme.workshop => Icons.handyman_outlined,
+  ItemTheme.bathroom => Icons.bathtub_outlined,
 };
 
 /// 자세히 보기의 펫 그림 + 아래 이름표.

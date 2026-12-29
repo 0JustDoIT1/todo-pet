@@ -821,9 +821,10 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
       left = prop.center.dx - size / 2;
       top = topForFeet(prop.top + prop.height * 0.45);
     } else if (action == PropAction.hide) {
-      // 소품 속, 아래가 소품에 가려진 자리.
+      // 소품 속, 아래가 소품에 가려진 자리. 빼꼼 자세 그림은 낮게 엎드려 있어 조금 위에 둔다.
+      final peekArt = petPoseArtSpecies.contains(widget.speciesId);
       left = prop.center.dx - size / 2;
-      top = topForFeet(prop.bottom - prop.height * 0.1);
+      top = topForFeet(prop.bottom - prop.height * (peekArt ? 0.3 : 0.1));
     } else {
       final leftSide = prop.left - size * 0.8;
       final rightSide = prop.right - size * 0.2;
@@ -1067,7 +1068,11 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
       size: size,
     );
     if (hiding) {
-      body = ClipRect(clipper: const _TopPart(0.6), child: body);
+      // 빼꼼 자세 그림은 머리·앞발이 칸 아래쪽에 있어 덜 자른다.
+      body = ClipRect(
+        clipper: _TopPart(poseCell == PoseCell.peek ? 0.82 : 0.6),
+        child: body,
+      );
     }
 
     return Stack(
