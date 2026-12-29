@@ -2111,7 +2111,7 @@ Genuinely transparent alpha background. No glow, no vignette, no ground shadow, 
 Item: a big soft floor cushion shaped like a slice of white bread with a golden crust edge, lying flat.
 ```
 
-### [x] 동그란 빵집 의자 (일반, 올라앉기, 120P) — 상점 id `prop_bakery_stool` — 원본 파일 이름 `prop_bakery_stool.png`
+### [x] 빵집 의자 (일반, 올라앉기, 120P, 2026-12-29 '동그란 빵집 의자'에서 줄임) — 상점 id `prop_bakery_stool` — 원본 파일 이름 `prop_bakery_stool.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
@@ -2591,7 +2591,7 @@ Item: a short wooden library step ladder with three wide flat steps and a little
 
 ### 21-8. 온실 (+5, 지금: 물뿌리개·꽃바구니·정원 벤치)
 
-### [x] 씨앗 봉투 바구니 (일반, 냄새 맡기, 80P) — 상점 id `prop_seed_packets` — 원본 파일 이름 `prop_seed_packets.png`
+### [x] 씨앗 봉투 (일반, 냄새 맡기, 80P, 2026-12-29 '씨앗 봉투 바구니'에서 줄임) — 상점 id `prop_seed_packets` — 원본 파일 이름 `prop_seed_packets.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
