@@ -930,14 +930,14 @@ Genuinely transparent alpha background. No glow, no vignette, no ground shadow, 
 Item: a small plump burlap coffee bean sack tied at the top with twine, a few brown coffee beans spilling at its foot, plain fabric with no print.
 ```
 
-### [x] 원목 테이블과 머그 (일반, 옆에서 쉬기) — 상점 id `prop_cafe_table` — 원본 파일 이름 `prop_cafe_table.png`
+### [x] 카페 테이블 (일반, 옆에서 쉬기, 2026-12-29 '원목 테이블과 머그'에서 줄임) — 상점 id `prop_cafe_table` — 원본 파일 이름 `prop_cafe_table.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a tiny round light-wood cafe table on one leg with a cream mug of coffee and a small plate with a slice of pastry on top.
 ```
 
-### [x] 라탄 바구니 쿠션 (희귀, 쉬기) — 상점 id `prop_rattan_bed` — 원본 파일 이름 `prop_rattan_bed.png`
+### [x] 라탄 침대 (희귀, 쉬기, 2026-12-29 '라탄 바구니 쿠션'에서 줄임) — 상점 id `prop_rattan_bed` — 원본 파일 이름 `prop_rattan_bed.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
@@ -1490,7 +1490,7 @@ Genuinely transparent alpha background. No glow, no vignette, no ground shadow, 
 Item: a small stack of four hardcover books in muted red, green, blue and cream, slightly uneven, plain covers with no letters.
 ```
 
-### [x] 레코드 플레이어 (희귀, 옆에서 쉬기) — 상점 id `prop_record_player` — 원본 파일 이름 `prop_record_player.png`
+### [x] 축음기 (희귀, 옆에서 쉬기, 2026-12-29 '레코드 플레이어'에서 줄임) — 상점 id `prop_record_player` — 원본 파일 이름 `prop_record_player.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
