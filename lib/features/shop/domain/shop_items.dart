@@ -130,14 +130,14 @@ const shopItems = [
   ShopItem(
     id: 'prop_cafe_table',
     kind: ItemKind.prop,
-    name: '원목 테이블과 머그',
+    name: '카페 테이블',
     price: 120,
     theme: ItemTheme.cafe,
   ),
   ShopItem(
     id: 'prop_rattan_bed',
     kind: ItemKind.prop,
-    name: '라탄 바구니 쿠션',
+    name: '라탄 침대',
     price: 200,
     rarity: ItemRarity.rare,
     theme: ItemTheme.cafe,
@@ -315,7 +315,7 @@ const shopItems = [
   ShopItem(
     id: 'prop_record_player',
     kind: ItemKind.prop,
-    name: '레코드 플레이어',
+    name: '축음기',
     price: 250,
     rarity: ItemRarity.rare,
     theme: ItemTheme.study,

@@ -189,7 +189,7 @@ class _PetTab extends ConsumerWidget {
             ],
           ),
         ],
-        // 펫 꾸밈 (PRD 3.27): 톡톡 효과·주변 반짝임. 지금 계절 것은 맨 앞, 다른 계절은 뒤.
+        // 펫 꾸밈 (PRD 3.27): 톡톡 효과·주변 반짝임. 지금 계절 것은 맨 앞, 일반은 가격 순, 다른 계절은 뒤.
         for (final (title, slot) in [
           ('톡톡 효과', FlairSlot.trail),
           ('주변 반짝임', FlairSlot.aura),
@@ -226,10 +226,17 @@ class _PetTab extends ConsumerWidget {
     final seasons = seasonThemesOrdered(now);
     final open = LimitedRules.open(now).length;
     final all = shopFlairs(slot, seasons);
+    // 일반 꾸밈은 가격 순서로, 같은 가격은 원래(추가한) 순서 그대로.
     final general = [
       for (final f in all)
         if (f.season == null) f,
     ];
+    final added = {for (var i = 0; i < general.length; i++) general[i].id: i};
+    general.sort(
+      (a, b) => a.price != b.price
+          ? a.price!.compareTo(b.price!)
+          : added[a.id]!.compareTo(added[b.id]!),
+    );
     bool inSeasons(PetFlair f, Iterable<LimitedPeriod> ps) =>
         ps.contains(f.season);
     return [
