@@ -363,6 +363,13 @@ class _ExchangeTab extends ConsumerWidget {
       for (final p in exchangeProps)
         (id: p.id, name: p.name, footprints: p.footprints!),
     ];
+    // 구역마다 발자국 수 순서로, 같은 수는 원래(추가한) 순서 그대로.
+    final added = {for (var i = 0; i < all.length; i++) all[i].id: i};
+    all.sort(
+      (a, b) => a.footprints != b.footprints
+          ? a.footprints.compareTo(b.footprints)
+          : added[a.id]!.compareTo(added[b.id]!),
+    );
     final speciesId =
         ref.watch(activePetProvider).value?.pet.speciesId ?? 'cat';
     return ListView(

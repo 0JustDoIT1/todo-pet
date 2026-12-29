@@ -604,7 +604,7 @@ const shopItems = [
   ShopItem(
     id: 'prop_seed_packets',
     kind: ItemKind.prop,
-    name: '씨앗 봉투 바구니',
+    name: '씨앗 봉투',
     price: 80,
     theme: ItemTheme.greenhouse,
   ),
@@ -684,7 +684,7 @@ const shopItems = [
   ShopItem(
     id: 'prop_bakery_stool',
     kind: ItemKind.prop,
-    name: '동그란 빵집 의자',
+    name: '빵집 의자',
     price: 120,
     theme: ItemTheme.bakery,
   ),
