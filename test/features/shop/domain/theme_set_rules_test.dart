@@ -5,9 +5,9 @@ import 'package:todo_pet/features/shop/domain/theme_set_rules.dart';
 
 /// 테마 모으기 (PRD 3.30).
 void main() {
-  test('기본을 뺀 일반 테마 8개 + 계절·기념일 7개, 키·칭호가 겹치지 않는다', () {
+  test('기본을 뺀 일반 테마 12개 + 계절·기념일 7개, 키·칭호가 겹치지 않는다', () {
     final all = ThemeSetRules.all;
-    expect(all.where((s) => s.theme != null), hasLength(8));
+    expect(all.where((s) => s.theme != null), hasLength(12));
     expect(all.where((s) => s.period != null), hasLength(7));
     expect(all.any((s) => s.theme == ItemTheme.basic), isFalse);
     expect({for (final s in all) s.key}, hasLength(all.length));

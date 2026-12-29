@@ -33,10 +33,11 @@ void main() {
     }
   });
 
-  test('새 테마는 배경 1 + 소품 3(캠핑은 기존 텐트 포함 4), 가격·등급은 결정 기록대로', () {
+  test('Phase 4 테마 처음 아이템(배경 1 + 소품 3, 캠핑은 텐트 포함 4) 가격·등급은 결정 기록대로', () {
+    // 6-2에서 테마마다 소품 8개로 늘어 처음 아이템만 본다 (8개는 phase6_art_test).
     Map<String, (int, ItemRarity)> of(ItemTheme t) => {
       for (final i in shopItems)
-        if (i.theme == t) i.id: (i.price, i.rarity),
+        if (i.theme == t && _phase4.contains(i.id)) i.id: (i.price, i.rarity),
     };
     const c = ItemRarity.common, r = ItemRarity.rare;
     expect(of(ItemTheme.cafe), {
@@ -73,3 +74,23 @@ void main() {
     );
   });
 }
+
+const _phase4 = {
+  'bg_cafe',
+  'prop_coffee_sack',
+  'prop_cafe_table',
+  'prop_rattan_bed',
+  'prop_tent',
+  'bg_camp',
+  'prop_campfire',
+  'prop_log_stool',
+  'prop_pinecones',
+  'bg_cabin',
+  'prop_yarn_basket',
+  'prop_blanket',
+  'prop_stove',
+  'bg_hanok',
+  'prop_tea_table',
+  'prop_jar',
+  'prop_jegi',
+};

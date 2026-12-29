@@ -16,8 +16,8 @@ import '../../../helpers/feed.dart';
 
 void main() {
   group('테마 먹이 (PRD 3.31)', () {
-    test('일반 테마 8개마다 간식급 40P·특별급 120P 하나씩, 효과는 그 등급과 같다', () {
-      expect(themeFoods, hasLength(16));
+    test('일반 테마 12개마다 간식급 40P·특별급 120P 하나씩, 효과는 그 등급과 같다', () {
+      expect(themeFoods, hasLength(24));
       expect(allFoods.map((f) => f.id).toSet(), hasLength(allFoods.length));
       final themes = {
         for (final t in ItemTheme.values)
