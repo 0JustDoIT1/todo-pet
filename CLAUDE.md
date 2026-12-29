@@ -112,11 +112,11 @@ firebase/firestore.rules: Firestore 보안 규칙 (콘솔에 붙여 넣어 게�
 lib/features/<home|todo|points|pet|shop|stats|onboarding|settings|notifications|home_widget|account|lock_screen|store|ads|rewards>/{domain,data,ui}: 기능별 코드. domain은 순수 Dart (rewards는 주간 목표·업적·시작 미션·발자국, home_widget은 휴대폰 홈 화면 위젯, account는 로그인·클라우드 백업, lock_screen은 잠금화면 꾸미기, store는 유료 포인트·광고 제거 결제, ads는 광고)
 test/: lib 구조를 따라간다
 android/, ios/: 플랫폼 폴더 (패키지명 com.justdoit.todopet). Android 홈 위젯은 kotlin/.../TodoPetWidgetProvider.kt + res/layout/todopet_widget.xml + res/xml/todopet_widget_info.xml
-assets/pets/<species>/stage<N>.png: 펫 시트 1×8 512×64 (표정 4 + 걷기 2 + 우울 1 + 먹기 1, 원본은 12칸 한 장 → tool/art/pet_sheet12.py, 그림은 왼쪽을 봄. lib/features/pet/ui/pet_sprite.dart가 칸을 잘라 보여줌). 색상은 stage<N>_<색>.png (털색만 바꾼 시트, lib/features/pet/domain/pet_skins.dart). 행동 패턴 모션 시트는 stage<N>_moves.png 1×4 256×64 (잠·기지개·점프·고유 칸, 색상은 stage<N>_moves_<색>.png)
-assets/food/<id>.png, <id>_s1.png, <id>_s3.png: 먹이 아이콘 32×32 (2단계·1단계·3단계 메뉴)
+assets/pets/<species>/stage<N>.png: 펫 시트 1×8 512×64 (표정 4 + 걷기 2 + 우울 1 + 먹기 1, 원본은 12칸 한 장 → tool/art/pet_sheet12.py, 그림은 왼쪽을 봄. lib/features/pet/ui/pet_sprite.dart가 칸을 잘라 보여줌). 색상은 stage<N>_<색>.png (털색만 바꾼 시트, lib/features/pet/domain/pet_skins.dart). 행동 패턴 모션 시트는 stage<N>_moves.png 1×4 256×64 (잠·기지개·점프·고유 칸, 색상은 stage<N>_moves_<색>.png). 소품 자세 시트는 stage<N>_poses.png 1×6 384×64 (킁킁·앞발 밀기·올라앉기·빼꼼·올려다보기·물장구, 원본 3×2 → tool/art/pet_poses.py, 색상은 stage<N>_poses_<색>.png)
+assets/food/<id>.png, <id>_s1.png, <id>_s3.png: 먹이 아이콘 32×32 (2단계·1단계·3단계 메뉴). 테마 먹이는 assets/food/food_<id>.png 한 장
 assets/emotes/emotes.png: 감정 아이콘 시트 1×8 256×32
 assets/props/<id>.png: 소품 64×64, assets/particles/<id>.png: 톡톡 효과·반짝임 입자 16×16, assets/paws/<계열>.png: 계열 발자국 16×16(한 색, 앱이 색을 칠함, 일기·화폐 아이콘·무지개 발자국). 감정 아이콘 머리 위치 표 lib/features/pet/domain/head_anchors.dart는 tool/art/head_anchors.py 생성 파일
-assets/backgrounds/<id>.png: 방 배경 256×512 (위 384가 원래 그림·위쪽 약 30% 벽, 아래는 이어 붙인 바닥. 홈은 맨 위 줄 아래부터 화면 폭에 맞춰 그림)
+assets/backgrounds/<id>.png: 방 배경 256×512 (위 384가 원래 그림·위쪽 약 30% 벽, 아래는 이어 붙인 바닥. 홈은 맨 위 줄 아래부터 화면 폭에 맞춰 그림). 밤(19~05시) 그림은 <id>_night.png
 assets/onboarding/: 시작·펫 고르기·스플래시 배경 위·아래 장식 띠(가운데 종이색은 코드), 시작 장면·스플래시 잔디(펫은 코드로 위에 그림, 정수 배율)
 assets/fonts/: Jua 글꼴(제목·버튼·숫자용)과 라이선스 OFL.txt
 assets/icon/app_icon.png: 앱 아이콘 원본 1024×1024 (플랫폼 아이콘 파일은 android/·ios/에 크기별로 저장)

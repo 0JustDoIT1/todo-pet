@@ -2067,7 +2067,7 @@ PRD 3.34. 테마마다 배경 1장 + 소품 8장, 모두 36장이다. 13·15장�
 
 ### 20-1. 빵집
 
-### [ ] 빵집 (일반, 300P) — 상점 id `bg_bakery` — 원본 파일 이름 `bg_bakery.png`
+### [x] 빵집 (일반, 300P) — 상점 id `bg_bakery` — 원본 파일 이름 `bg_bakery.png`
 ```
 Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
 Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty room for a virtual pet home screen, seen from slightly above at a three-quarter angle.
@@ -2076,56 +2076,56 @@ Keep the floor completely empty and plain so small pets can walk around: no furn
 Room: a cozy little bakery: soft butter-cream wall with wooden shelves of round bread loaves and baguettes high on the wall, a small window with a red-and-white striped valance, a warm honey-colored wooden plank floor with long horizontal boards.
 ```
 
-### [ ] 빵 바구니 (일반, 냄새 맡기, 80P) — 상점 id `prop_bread_basket` — 원본 파일 이름 `prop_bread_basket.png`
+### [x] 빵 바구니 (일반, 냄새 맡기, 80P) — 상점 id `prop_bread_basket` — 원본 파일 이름 `prop_bread_basket.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a round woven wicker basket full of golden bread rolls and one croissant, a checkered cloth tucked inside.
 ```
 
-### [ ] 밀대 (일반, 콩콩, 80P) — 상점 id `prop_rolling_pin` — 원본 파일 이름 `prop_rolling_pin.png`
+### [x] 밀대 (일반, 콩콩, 80P) — 상점 id `prop_rolling_pin` — 원본 파일 이름 `prop_rolling_pin.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a light wooden rolling pin with two round handles lying on the ground, a little flour dust on it.
 ```
 
-### [ ] 큰 종이봉투 (일반, 빼꼼 숨기, 100P) — 상점 id `prop_paper_bag` — 원본 파일 이름 `prop_paper_bag.png`
+### [x] 큰 종이봉투 (일반, 빼꼼 숨기, 100P) — 상점 id `prop_paper_bag` — 원본 파일 이름 `prop_paper_bag.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a big open brown paper bakery bag standing upright with its top folded down once, wide open mouth, a baguette tip poking out of one corner.
 ```
 
-### [ ] 쿠키 단지 (일반, 냄새 맡기, 100P) — 상점 id `prop_cookie_jar` — 원본 파일 이름 `prop_cookie_jar.png`
+### [x] 쿠키 단지 (일반, 냄새 맡기, 100P) — 상점 id `prop_cookie_jar` — 원본 파일 이름 `prop_cookie_jar.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a round glass cookie jar with a pastel pink lid, filled with round cookies.
 ```
 
-### [ ] 식빵 쿠션 (일반, 쉬기, 120P) — 상점 id `prop_bread_cushion` — 원본 파일 이름 `prop_bread_cushion.png`
+### [x] 식빵 쿠션 (일반, 쉬기, 120P) — 상점 id `prop_bread_cushion` — 원본 파일 이름 `prop_bread_cushion.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a big soft floor cushion shaped like a slice of white bread with a golden crust edge, lying flat.
 ```
 
-### [ ] 동그란 빵집 의자 (일반, 올라앉기, 120P) — 상점 id `prop_bakery_stool` — 원본 파일 이름 `prop_bakery_stool.png`
+### [x] 동그란 빵집 의자 (일반, 올라앉기, 120P) — 상점 id `prop_bakery_stool` — 원본 파일 이름 `prop_bakery_stool.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a short round wooden stool with a soft cream padded flat seat and three sturdy legs.
 ```
 
-### [ ] 케이크 진열대 (희귀, 올려다보기, 200P) — 상점 id `prop_cake_stand` — 원본 파일 이름 `prop_cake_stand.png`
+### [x] 케이크 진열대 (희귀, 올려다보기, 200P) — 상점 id `prop_cake_stand` — 원본 파일 이름 `prop_cake_stand.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a tall three-tier cake stand with small pastel cakes and cupcakes on each tier, a little dome on top.
 ```
 
-### [ ] 화덕 오븐 (희귀, 따뜻하게 졸기, 250P) — 상점 id `prop_oven` — 원본 파일 이름 `prop_oven.png`
+### [x] 화덕 오븐 (희귀, 따뜻하게 졸기, 250P) — 상점 id `prop_oven` — 원본 파일 이름 `prop_oven.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
@@ -2134,7 +2134,7 @@ Item: a small round brick bread oven with a dome top, a warm orange glow inside 
 
 ### 20-2. 음악실
 
-### [ ] 음악실 (희귀, 500P) — 상점 id `bg_music` — 원본 파일 이름 `bg_music.png`
+### [x] 음악실 (희귀, 500P) — 상점 id `bg_music` — 원본 파일 이름 `bg_music.png`
 ```
 Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
 Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty room for a virtual pet home screen, seen from slightly above at a three-quarter angle.
@@ -2143,56 +2143,56 @@ Keep the floor completely empty and plain so small pets can walk around: no furn
 Room: a small cozy music room: soft dusty-blue wall with pale square sound panels and two framed pictures of simple instruments, a tall window with cream curtains, a warm chestnut wooden plank floor with long horizontal boards.
 ```
 
-### [ ] 악보 더미 (일반, 냄새 맡기, 80P) — 상점 id `prop_sheet_music` — 원본 파일 이름 `prop_sheet_music.png`
+### [x] 악보 더미 (일반, 냄새 맡기, 80P) — 상점 id `prop_sheet_music` — 원본 파일 이름 `prop_sheet_music.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small messy stack of cream music sheets with simple wavy lines and dots, no readable notes or letters.
 ```
 
-### [ ] 탬버린 (일반, 콩콩, 80P) — 상점 id `prop_tambourine` — 원본 파일 이름 `prop_tambourine.png`
+### [x] 탬버린 (일반, 콩콩, 80P) — 상점 id `prop_tambourine` — 원본 파일 이름 `prop_tambourine.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a round wooden tambourine with little golden jingles around the rim, lying on its side.
 ```
 
-### [ ] 메트로놈 (일반, 올려다보기, 80P) — 상점 id `prop_metronome` — 원본 파일 이름 `prop_metronome.png`
+### [x] 메트로놈 (일반, 올려다보기, 80P) — 상점 id `prop_metronome` — 원본 파일 이름 `prop_metronome.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a wooden pyramid-shaped metronome with a small silver pendulum tilted to one side.
 ```
 
-### [ ] 작은 북 (일반, 콩콩, 100P) — 상점 id `prop_drum` — 원본 파일 이름 `prop_drum.png`
+### [x] 작은 북 (일반, 콩콩, 100P) — 상점 id `prop_drum` — 원본 파일 이름 `prop_drum.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small round snare drum with a red side and white top, two drumsticks crossed on top.
 ```
 
-### [ ] 기타 케이스 (일반, 쉬기, 120P) — 상점 id `prop_guitar_case` — 원본 파일 이름 `prop_guitar_case.png`
+### [x] 기타 케이스 (일반, 쉬기, 120P) — 상점 id `prop_guitar_case` — 원본 파일 이름 `prop_guitar_case.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: an open soft guitar case lying flat on the ground, empty, with a plush mint-green lining like a cozy bed.
 ```
 
-### [ ] 피아노 의자 (일반, 올라앉기, 120P) — 상점 id `prop_piano_bench` — 원본 파일 이름 `prop_piano_bench.png`
+### [x] 피아노 의자 (일반, 올라앉기, 120P) — 상점 id `prop_piano_bench` — 원본 파일 이름 `prop_piano_bench.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small dark wooden piano bench with a soft padded flat top and four short legs.
 ```
 
-### [ ] 스피커 (희귀, 옆에서 쉬기, 200P) — 상점 id `prop_speaker` — 원본 파일 이름 `prop_speaker.png`
+### [x] 스피커 (희귀, 옆에서 쉬기, 200P) — 상점 id `prop_speaker` — 원본 파일 이름 `prop_speaker.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a cute retro wooden floor speaker with two round speaker cones and a soft fabric front.
 ```
 
-### [ ] 작은 피아노 (희귀, 올려다보기, 250P) — 상점 id `prop_piano` — 원본 파일 이름 `prop_piano.png`
+### [x] 작은 피아노 (희귀, 올려다보기, 250P) — 상점 id `prop_piano` — 원본 파일 이름 `prop_piano.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
@@ -2201,7 +2201,7 @@ Item: a small upright piano in warm cream with black and white keys and its lid 
 
 ### 20-3. 공방
 
-### [ ] 공방 (일반, 300P) — 상점 id `bg_workshop` — 원본 파일 이름 `bg_workshop.png`
+### [x] 공방 (일반, 300P) — 상점 id `bg_workshop` — 원본 파일 이름 `bg_workshop.png`
 ```
 Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
 Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty room for a virtual pet home screen, seen from slightly above at a three-quarter angle.
@@ -2210,56 +2210,56 @@ Keep the floor completely empty and plain so small pets can walk around: no furn
 Room: a cozy craft workshop: light sage-green wall with a pegboard of a few hanging simple tools (small hammer, brushes, scissors) and a shelf of small clay pots, a big bright window, a light pine wood plank floor with long horizontal boards and a few faint paint specks.
 ```
 
-### [ ] 토기 화분들 (일반, 냄새 맡기, 80P) — 상점 id `prop_clay_pots` — 원본 파일 이름 `prop_clay_pots.png`
+### [x] 토기 화분들 (일반, 냄새 맡기, 80P) — 상점 id `prop_clay_pots` — 원본 파일 이름 `prop_clay_pots.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: three small unpainted terracotta clay pots of different sizes grouped together.
 ```
 
-### [ ] 페인트 통 (일반, 냄새 맡기, 80P) — 상점 id `prop_paint_cans` — 원본 파일 이름 `prop_paint_cans.png`
+### [x] 페인트 통 (일반, 냄새 맡기, 80P) — 상점 id `prop_paint_cans` — 원본 파일 이름 `prop_paint_cans.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: two small open paint cans, one pastel pink and one sky blue, with a paintbrush resting across them.
 ```
 
-### [ ] 나무 팽이 (일반, 콩콩, 80P) — 상점 id `prop_wooden_top` — 원본 파일 이름 `prop_wooden_top.png`
+### [x] 나무 팽이 (일반, 콩콩, 80P) — 상점 id `prop_wooden_top` — 원본 파일 이름 `prop_wooden_top.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a round wooden spinning top with painted red and yellow rings, standing on its point, drawn still.
 ```
 
-### [ ] 나무 상자 (일반, 빼꼼 숨기, 100P) — 상점 id `prop_wood_crate` — 원본 파일 이름 `prop_wood_crate.png`
+### [x] 나무 상자 (일반, 빼꼼 숨기, 100P) — 상점 id `prop_wood_crate` — 원본 파일 이름 `prop_wood_crate.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: an open-top wooden slat crate, wide and low, empty inside, sturdy and simple.
 ```
 
-### [ ] 이젤 (일반, 옆에서 쉬기, 100P) — 상점 id `prop_easel` — 원본 파일 이름 `prop_easel.png`
+### [x] 이젤 (일반, 옆에서 쉬기, 100P) — 상점 id `prop_easel` — 원본 파일 이름 `prop_easel.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small wooden easel holding a blank canvas with a few soft pastel color dabs, no picture.
 ```
 
-### [ ] 작업 의자 (일반, 올라앉기, 120P) — 상점 id `prop_work_stool` — 원본 파일 이름 `prop_work_stool.png`
+### [x] 작업 의자 (일반, 올라앉기, 120P) — 상점 id `prop_work_stool` — 원본 파일 이름 `prop_work_stool.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a sturdy square wooden workshop stool with a flat top and a footrest bar.
 ```
 
-### [ ] 물레 (희귀, 올려다보기, 200P) — 상점 id `prop_pottery_wheel` — 원본 파일 이름 `prop_pottery_wheel.png`
+### [x] 물레 (희귀, 올려다보기, 200P) — 상점 id `prop_pottery_wheel` — 원본 파일 이름 `prop_pottery_wheel.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small potter's wheel with a round turning plate and a half-made clay vase on top, drawn still.
 ```
 
-### [ ] 도자기 가마 (희귀, 따뜻하게 졸기, 250P) — 상점 id `prop_kiln` — 원본 파일 이름 `prop_kiln.png`
+### [x] 도자기 가마 (희귀, 따뜻하게 졸기, 250P) — 상점 id `prop_kiln` — 원본 파일 이름 `prop_kiln.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
@@ -2268,7 +2268,7 @@ Item: a small round brick kiln with a little arched door showing a warm orange g
 
 ### 20-4. 욕실
 
-### [ ] 욕실 (희귀, 500P) — 상점 id `bg_bathroom` — 원본 파일 이름 `bg_bathroom.png`
+### [x] 욕실 (희귀, 500P) — 상점 id `bg_bathroom` — 원본 파일 이름 `bg_bathroom.png`
 ```
 Cute kawaii pixel art game background: chunky visible pixels, thin dark brown outlines (#2f1108), soft gentle shading, warm cozy pastel colors, rounded shapes, gentle and calm so small cute pets stand out on top of it. No text, no letters, no logos, no watermark.
 Portrait image 1024x1536, filled edge to edge (not transparent), no vignette, readable when shrunk to 256x384 pixels. A spacious empty room for a virtual pet home screen, seen from slightly above at a three-quarter angle.
@@ -2277,56 +2277,56 @@ Keep the floor completely empty and plain so small pets can walk around: no furn
 Room: a bright clean bathroom: pastel mint square tile wall with a round mirror and a towel rail holding a pink towel, a small frosted window, a soft cream-white hexagon tile floor in a simple even pattern.
 ```
 
-### [ ] 고무 오리 (일반, 콩콩, 80P) — 상점 id `prop_rubber_duck` — 원본 파일 이름 `prop_rubber_duck.png`
+### [x] 고무 오리 (일반, 콩콩, 80P) — 상점 id `prop_rubber_duck` — 원본 파일 이름 `prop_rubber_duck.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a classic yellow rubber bath duck toy with an orange beak, simple dot eyes, sitting on the ground.
 ```
 
-### [ ] 비누 받침 (일반, 냄새 맡기, 80P) — 상점 id `prop_soap_dish` — 원본 파일 이름 `prop_soap_dish.png`
+### [x] 비누 받침 (일반, 냄새 맡기, 80P) — 상점 id `prop_soap_dish` — 원본 파일 이름 `prop_soap_dish.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small round ceramic soap dish with a pastel pink bar of soap and a few soap bubbles on top.
 ```
 
-### [ ] 입욕제 병 (일반, 냄새 맡기, 80P) — 상점 id `prop_bath_salts` — 원본 파일 이름 `prop_bath_salts.png`
+### [x] 입욕제 병 (일반, 냄새 맡기, 80P) — 상점 id `prop_bath_salts` — 원본 파일 이름 `prop_bath_salts.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small glass jar of pastel lavender bath salts with a cork lid and a tiny ribbon.
 ```
 
-### [ ] 목욕 의자 (일반, 올라앉기, 100P) — 상점 id `prop_bath_stool` — 원본 파일 이름 `prop_bath_stool.png`
+### [x] 목욕 의자 (일반, 올라앉기, 100P) — 상점 id `prop_bath_stool` — 원본 파일 이름 `prop_bath_stool.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a short round plastic bath stool in pastel blue with a flat top, the kind used in a Korean bathroom.
 ```
 
-### [ ] 발매트 (일반, 쉬기, 100P) — 상점 id `prop_bath_mat` — 원본 파일 이름 `prop_bath_mat.png`
+### [x] 발매트 (일반, 쉬기, 100P) — 상점 id `prop_bath_mat` — 원본 파일 이름 `prop_bath_mat.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a soft fluffy round bath mat in pastel peach lying flat on the floor.
 ```
 
-### [ ] 수건 바구니 (일반, 빼꼼 숨기, 120P) — 상점 id `prop_towel_basket` — 원본 파일 이름 `prop_towel_basket.png`
+### [x] 수건 바구니 (일반, 빼꼼 숨기, 120P) — 상점 id `prop_towel_basket` — 원본 파일 이름 `prop_towel_basket.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a wide low woven basket filled loosely with soft folded towels in mint and cream, room to snuggle inside.
 ```
 
-### [ ] 물 대야 (희귀, 물장구, 200P) — 상점 id `prop_washbasin` — 원본 파일 이름 `prop_washbasin.png`
+### [x] 물 대야 (희귀, 물장구, 200P) — 상점 id `prop_washbasin` — 원본 파일 이름 `prop_washbasin.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a wide shallow round metal washbasin filled with clear water and a few bubbles floating on top.
 ```
 
-### [ ] 욕조 (희귀, 물장구, 250P) — 상점 id `prop_bathtub` — 원본 파일 이름 `prop_bathtub.png`
+### [x] 욕조 (희귀, 물장구, 250P) — 상점 id `prop_bathtub` — 원본 파일 이름 `prop_bathtub.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
@@ -2339,35 +2339,35 @@ PRD 3.34. 카페·캠핑·겨울 오두막·한옥·피서·놀이방·서재·�
 
 ### 21-1. 카페 (+5, 지금: 커피 원두 자루·카페 테이블·라탄 침대)
 
-### [ ] 핸드밀 (일반, 콩콩, 80P) — 상점 id `prop_coffee_grinder` — 원본 파일 이름 `prop_coffee_grinder.png`
+### [x] 핸드밀 (일반, 콩콩, 80P) — 상점 id `prop_coffee_grinder` — 원본 파일 이름 `prop_coffee_grinder.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small wooden hand coffee grinder with a brass crank handle on top.
 ```
 
-### [ ] 큰 라테 잔 (일반, 냄새 맡기, 80P) — 상점 id `prop_latte_cup` — 원본 파일 이름 `prop_latte_cup.png`
+### [x] 큰 라테 잔 (일반, 냄새 맡기, 80P) — 상점 id `prop_latte_cup` — 원본 파일 이름 `prop_latte_cup.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a big round cream ceramic latte cup on a saucer, light brown foam with a simple heart shape on top.
 ```
 
-### [ ] 입간판 (일반, 옆에서 쉬기, 100P) — 상점 id `prop_menu_board` — 원본 파일 이름 `prop_menu_board.png`
+### [x] 입간판 (일반, 옆에서 쉬기, 100P) — 상점 id `prop_menu_board` — 원본 파일 이름 `prop_menu_board.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small wooden A-frame chalkboard sign with only a simple drawn cup and steam swirl, no letters or words.
 ```
 
-### [ ] 카페 의자 (일반, 올라앉기, 120P) — 상점 id `prop_cafe_chair` — 원본 파일 이름 `prop_cafe_chair.png`
+### [x] 카페 의자 (일반, 올라앉기, 120P) — 상점 id `prop_cafe_chair` — 원본 파일 이름 `prop_cafe_chair.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small round bistro chair with a curved wooden back and a soft cream cushion on its flat seat.
 ```
 
-### [ ] 디저트 진열장 (희귀, 올려다보기, 250P) — 상점 id `prop_pastry_case` — 원본 파일 이름 `prop_pastry_case.png`
+### [x] 디저트 진열장 (희귀, 올려다보기, 250P) — 상점 id `prop_pastry_case` — 원본 파일 이름 `prop_pastry_case.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
@@ -2376,28 +2376,28 @@ Item: a small glass pastry display case on wooden legs with pastel cakes and tar
 
 ### 21-2. 캠핑 (+4, 지금: 작은 텐트·모닥불·통나무 의자·솔방울)
 
-### [ ] 캠핑 주전자 (일반, 냄새 맡기, 80P) — 상점 id `prop_camp_kettle` — 원본 파일 이름 `prop_camp_kettle.png`
+### [x] 캠핑 주전자 (일반, 냄새 맡기, 80P) — 상점 id `prop_camp_kettle` — 원본 파일 이름 `prop_camp_kettle.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small dented enamel camping kettle in forest green with a curved handle.
 ```
 
-### [ ] 아이스박스 (일반, 올라앉기, 100P) — 상점 id `prop_cooler_box` — 원본 파일 이름 `prop_cooler_box.png`
+### [x] 아이스박스 (일반, 올라앉기, 100P) — 상점 id `prop_cooler_box` — 원본 파일 이름 `prop_cooler_box.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a sturdy rectangular camping cooler box in sky blue and white with a flat lid and a handle.
 ```
 
-### [ ] 침낭 (일반, 빼꼼 숨기, 120P) — 상점 id `prop_sleeping_bag` — 원본 파일 이름 `prop_sleeping_bag.png`
+### [x] 침낭 (일반, 빼꼼 숨기, 120P) — 상점 id `prop_sleeping_bag` — 원본 파일 이름 `prop_sleeping_bag.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a puffy orange camping sleeping bag lying flat on the ground, its top flap open like a cozy pocket.
 ```
 
-### [ ] 캠핑 랜턴 (희귀, 올려다보기, 200P) — 상점 id `prop_camp_lantern` — 원본 파일 이름 `prop_camp_lantern.png`
+### [x] 캠핑 랜턴 (희귀, 올려다보기, 200P) — 상점 id `prop_camp_lantern` — 원본 파일 이름 `prop_camp_lantern.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
@@ -2406,35 +2406,35 @@ Item: a tall retro camping lantern with a warm yellow glowing glass and a metal 
 
 ### 21-3. 겨울 오두막 (+5, 지금: 털실 바구니·체크 담요·무쇠 난로)
 
-### [ ] 장작 더미 (일반, 냄새 맡기, 80P) — 상점 id `prop_firewood` — 원본 파일 이름 `prop_firewood.png`
+### [x] 장작 더미 (일반, 냄새 맡기, 80P) — 상점 id `prop_firewood` — 원본 파일 이름 `prop_firewood.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small neat stack of split firewood logs tied with a rope.
 ```
 
-### [ ] 눈사람 인형 (일반, 콩콩, 100P) — 상점 id `prop_snowman_plush` — 원본 파일 이름 `prop_snowman_plush.png`
+### [x] 눈사람 인형 (일반, 콩콩, 100P) — 상점 id `prop_snowman_plush` — 원본 파일 이름 `prop_snowman_plush.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small soft plush snowman toy with a red knitted scarf and a button nose, simple dot eyes.
 ```
 
-### [ ] 뜨개 방석 (일반, 쉬기, 100P) — 상점 id `prop_knit_cushion` — 원본 파일 이름 `prop_knit_cushion.png`
+### [x] 뜨개 방석 (일반, 쉬기, 100P) — 상점 id `prop_knit_cushion` — 원본 파일 이름 `prop_knit_cushion.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a round chunky knitted floor cushion in cream and berry red stripes lying flat.
 ```
 
-### [ ] 괘종시계 (희귀, 올려다보기, 200P) — 상점 id `prop_grandfather_clock` — 원본 파일 이름 `prop_grandfather_clock.png`
+### [x] 괘종시계 (희귀, 올려다보기, 200P) — 상점 id `prop_grandfather_clock` — 원본 파일 이름 `prop_grandfather_clock.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a tall wooden grandfather clock with a round face without numbers and a golden pendulum.
 ```
 
-### [ ] 흔들의자 (희귀, 올라앉기, 250P) — 상점 id `prop_rocking_chair` — 원본 파일 이름 `prop_rocking_chair.png`
+### [x] 흔들의자 (희귀, 올라앉기, 250P) — 상점 id `prop_rocking_chair` — 원본 파일 이름 `prop_rocking_chair.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
@@ -2443,35 +2443,35 @@ Item: a small wooden rocking chair with curved rockers and a soft plaid cushion 
 
 ### 21-4. 한옥 (+5, 지금: 다과상·장독·제기)
 
-### [ ] 전통 팽이 (일반, 콩콩, 80P) — 상점 id `prop_paengi` — 원본 파일 이름 `prop_paengi.png`
+### [x] 전통 팽이 (일반, 콩콩, 80P) — 상점 id `prop_paengi` — 원본 파일 이름 `prop_paengi.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small Korean wooden spinning top (paengi) with colorful painted rings and a little whip beside it.
 ```
 
-### [ ] 꽃무늬 방석 (일반, 쉬기, 100P) — 상점 id `prop_hanok_cushion` — 원본 파일 이름 `prop_hanok_cushion.png`
+### [x] 꽃무늬 방석 (일반, 쉬기, 100P) — 상점 id `prop_hanok_cushion` — 원본 파일 이름 `prop_hanok_cushion.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a square Korean floor cushion (bangseok) in soft red silk with a simple flower pattern, lying flat.
 ```
 
-### [ ] 한지 등 (일반, 옆에서 쉬기, 120P) — 상점 id `prop_hanji_lamp` — 원본 파일 이름 `prop_hanji_lamp.png`
+### [x] 한지 등 (일반, 옆에서 쉬기, 120P) — 상점 id `prop_hanji_lamp` — 원본 파일 이름 `prop_hanji_lamp.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a short standing Korean paper lamp with a wooden frame and warm cream hanji paper sides.
 ```
 
-### [ ] 화로 (희귀, 따뜻하게 졸기, 200P) — 상점 id `prop_brazier` — 원본 파일 이름 `prop_brazier.png`
+### [x] 화로 (희귀, 따뜻하게 졸기, 200P) — 상점 id `prop_brazier` — 원본 파일 이름 `prop_brazier.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small round Korean bronze brazier (hwaro) with glowing coals inside and a soft wisp of warmth, no flames.
 ```
 
-### [ ] 병풍 (희귀, 올려다보기, 250P) — 상점 id `prop_folding_screen` — 원본 파일 이름 `prop_folding_screen.png`
+### [x] 병풍 (희귀, 올려다보기, 250P) — 상점 id `prop_folding_screen` — 원본 파일 이름 `prop_folding_screen.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
@@ -2480,35 +2480,35 @@ Item: a small standing Korean folding screen with four panels showing soft paint
 
 ### 21-5. 피서 (+5, 지금: 수박 반통·물놀이 튜브·선풍기)
 
-### [ ] 모래 양동이 (일반, 콩콩, 80P) — 상점 id `prop_sand_bucket` — 원본 파일 이름 `prop_sand_bucket.png`
+### [x] 모래 양동이 (일반, 콩콩, 80P) — 상점 id `prop_sand_bucket` — 원본 파일 이름 `prop_sand_bucket.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small pastel yellow plastic bucket with a little red shovel leaning on it.
 ```
 
-### [ ] 죽부인 (일반, 쉬기, 100P) — 상점 id `prop_bamboo_pillow` — 원본 파일 이름 `prop_bamboo_pillow.png`
+### [x] 죽부인 (일반, 쉬기, 100P) — 상점 id `prop_bamboo_pillow` — 원본 파일 이름 `prop_bamboo_pillow.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a long woven bamboo body pillow (jukbuin) lying flat on the ground, light golden color.
 ```
 
-### [ ] 파라솔 (일반, 옆에서 쉬기, 120P) — 상점 id `prop_parasol` — 원본 파일 이름 `prop_parasol.png`
+### [x] 파라솔 (일반, 옆에서 쉬기, 120P) — 상점 id `prop_parasol` — 원본 파일 이름 `prop_parasol.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small beach parasol with pink and white stripes on a short pole with a round stand.
 ```
 
-### [ ] 해먹 (희귀, 올라앉기, 200P) — 상점 id `prop_hammock` — 원본 파일 이름 `prop_hammock.png`
+### [x] 해먹 (희귀, 올라앉기, 200P) — 상점 id `prop_hammock` — 원본 파일 이름 `prop_hammock.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small cozy cloth hammock hanging low on a simple wooden stand, pastel blue fabric.
 ```
 
-### [ ] 물놀이 풀 (희귀, 물장구, 250P) — 상점 id `prop_kiddie_pool` — 원본 파일 이름 `prop_kiddie_pool.png`
+### [x] 물놀이 풀 (희귀, 물장구, 250P) — 상점 id `prop_kiddie_pool` — 원본 파일 이름 `prop_kiddie_pool.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
@@ -2517,35 +2517,35 @@ Item: a small round inflatable kiddie pool in mint and white stripes filled with
 
 ### 21-6. 놀이방 (+5, 지금: 미끄럼틀·볼풀·블록)
 
-### [ ] 크레용 통 (일반, 냄새 맡기, 80P) — 상점 id `prop_crayon_box` — 원본 파일 이름 `prop_crayon_box.png`
+### [x] 크레용 통 (일반, 냄새 맡기, 80P) — 상점 id `prop_crayon_box` — 원본 파일 이름 `prop_crayon_box.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small open box of chunky pastel crayons standing upright.
 ```
 
-### [ ] 장난감 자동차 (일반, 콩콩, 80P) — 상점 id `prop_toy_car` — 원본 파일 이름 `prop_toy_car.png`
+### [x] 장난감 자동차 (일반, 콩콩, 80P) — 상점 id `prop_toy_car` — 원본 파일 이름 `prop_toy_car.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small round pastel red toy car with big wheels, no face.
 ```
 
-### [ ] 놀이 텐트 (일반, 빼꼼 숨기, 120P) — 상점 id `prop_play_tent` — 원본 파일 이름 `prop_play_tent.png`
+### [x] 놀이 텐트 (일반, 빼꼼 숨기, 120P) — 상점 id `prop_play_tent` — 원본 파일 이름 `prop_play_tent.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small triangle play tent in pastel yellow and mint with its front flaps tied open, empty inside.
 ```
 
-### [ ] 미니 트램펄린 (희귀, 콩콩, 200P) — 상점 id `prop_trampoline` — 원본 파일 이름 `prop_trampoline.png`
+### [x] 미니 트램펄린 (희귀, 콩콩, 200P) — 상점 id `prop_trampoline` — 원본 파일 이름 `prop_trampoline.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small round kids' trampoline with a soft blue mat and a padded rainbow edge.
 ```
 
-### [ ] 흔들 목마 (희귀, 올라앉기, 250P) — 상점 id `prop_rocking_horse` — 원본 파일 이름 `prop_rocking_horse.png`
+### [x] 흔들 목마 (희귀, 올라앉기, 250P) — 상점 id `prop_rocking_horse` — 원본 파일 이름 `prop_rocking_horse.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
@@ -2554,35 +2554,35 @@ Item: a classic wooden rocking horse with a cream body, a soft brown mane, a lit
 
 ### 21-7. 서재 (+5, 지금: 빈백 소파·책 더미·축음기)
 
-### [ ] 구긴 종이공 (일반, 콩콩, 80P) — 상점 id `prop_paper_ball` — 원본 파일 이름 `prop_paper_ball.png`
+### [x] 구긴 종이공 (일반, 콩콩, 80P) — 상점 id `prop_paper_ball` — 원본 파일 이름 `prop_paper_ball.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a single crumpled ball of cream paper lying on the ground.
 ```
 
-### [ ] 타자기 (일반, 냄새 맡기, 100P) — 상점 id `prop_typewriter` — 원본 파일 이름 `prop_typewriter.png`
+### [x] 타자기 (일반, 냄새 맡기, 100P) — 상점 id `prop_typewriter` — 원본 파일 이름 `prop_typewriter.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small vintage typewriter in mint green with round keys and a blank sheet of paper.
 ```
 
-### [ ] 독서 쿠션 (일반, 쉬기, 100P) — 상점 id `prop_reading_cushion` — 원본 파일 이름 `prop_reading_cushion.png`
+### [x] 독서 쿠션 (일반, 쉬기, 100P) — 상점 id `prop_reading_cushion` — 원본 파일 이름 `prop_reading_cushion.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a big soft square floor cushion in deep green velvet with a tasseled corner, lying flat.
 ```
 
-### [ ] 지구본 (희귀, 올려다보기, 200P) — 상점 id `prop_globe` — 원본 파일 이름 `prop_globe.png`
+### [x] 지구본 (희귀, 올려다보기, 200P) — 상점 id `prop_globe` — 원본 파일 이름 `prop_globe.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small desk globe on a wooden stand with simple pastel continents, no letters.
 ```
 
-### [ ] 서재 사다리 (희귀, 올라앉기, 250P) — 상점 id `prop_library_ladder` — 원본 파일 이름 `prop_library_ladder.png`
+### [x] 서재 사다리 (희귀, 올라앉기, 250P) — 상점 id `prop_library_ladder` — 원본 파일 이름 `prop_library_ladder.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
@@ -2591,35 +2591,35 @@ Item: a short wooden library step ladder with three wide flat steps and a little
 
 ### 21-8. 온실 (+5, 지금: 물뿌리개·꽃바구니·정원 벤치)
 
-### [ ] 씨앗 봉투 바구니 (일반, 냄새 맡기, 80P) — 상점 id `prop_seed_packets` — 원본 파일 이름 `prop_seed_packets.png`
+### [x] 씨앗 봉투 바구니 (일반, 냄새 맡기, 80P) — 상점 id `prop_seed_packets` — 원본 파일 이름 `prop_seed_packets.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small wooden tray with a few paper seed packets with simple flower pictures, no letters.
 ```
 
-### [ ] 큰 선인장 화분 (일반, 올려다보기, 100P) — 상점 id `prop_tall_cactus` — 원본 파일 이름 `prop_tall_cactus.png`
+### [x] 큰 선인장 화분 (일반, 올려다보기, 100P) — 상점 id `prop_tall_cactus` — 원본 파일 이름 `prop_tall_cactus.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a tall round-armed green cactus with a tiny pink flower on top in a terracotta pot.
 ```
 
-### [ ] 호스 릴 (일반, 콩콩, 120P) — 상점 id `prop_hose_reel` — 원본 파일 이름 `prop_hose_reel.png`
+### [x] 호스 릴 (일반, 콩콩, 120P) — 상점 id `prop_hose_reel` — 원본 파일 이름 `prop_hose_reel.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a small garden hose coiled on a mint-green reel with a little spray nozzle.
 ```
 
-### [ ] 새 물그릇 (희귀, 물장구, 200P) — 상점 id `prop_bird_bath` — 원본 파일 이름 `prop_bird_bath.png`
+### [x] 새 물그릇 (희귀, 물장구, 200P) — 상점 id `prop_bird_bath` — 원본 파일 이름 `prop_bird_bath.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
 Item: a low stone garden bird bath bowl on a short pedestal filled with clear water and one floating leaf.
 ```
 
-### [ ] 정원 수레 (희귀, 빼꼼 숨기, 250P) — 상점 id `prop_wheelbarrow` — 원본 파일 이름 `prop_wheelbarrow.png`
+### [x] 정원 수레 (희귀, 빼꼼 숨기, 250P) — 상점 id `prop_wheelbarrow` — 원본 파일 이름 `prop_wheelbarrow.png`
 ```
 Cute kawaii pixel art game item: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single object centered, square image 1024x1024, readable at 64x64 pixels, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. No glow, no vignette, no ground shadow, no text, no logos, no watermark.
@@ -2642,43 +2642,43 @@ Night details: <표의 문장>
 | 체크 | 배경 id | 원본 파일 이름 | Night details |
 | --- | --- | --- | --- |
 
-| [ ] | `bg_default` | `bg_default_night.png` | a small warm ceiling lamp glow, the curtains half drawn, a crescent moon in the window. |
+| [x] | `bg_default` | `bg_default_night.png` | a small warm ceiling lamp glow, the curtains half drawn, a crescent moon in the window. |
 
-| [ ] | `bg_mint` | `bg_mint_night.png` | a soft mint-tinted lamp glow on the wall, a crescent moon in the window. |
+| [x] | `bg_mint` | `bg_mint_night.png` | a soft mint-tinted lamp glow on the wall, a crescent moon in the window. |
 
-| [ ] | `bg_garden` | `bg_garden_night.png` | the garden outside under moonlight with a few fireflies as tiny yellow dots, a warm lamp glow inside. |
+| [x] | `bg_garden` | `bg_garden_night.png` | the garden outside under moonlight with a few fireflies as tiny yellow dots, a warm lamp glow inside. |
 
-| [ ] | `bg_night` | `bg_night_night.png` | the existing night sky becomes deeper with more stars, a warm small lamp glow near the window. |
+| [x] | `bg_night` | `bg_night_night.png` | the existing night sky becomes deeper with more stars, a warm small lamp glow near the window. |
 
-| [ ] | `bg_sakura` | `bg_sakura_night.png` | cherry blossom trees outside lit softly by moonlight, a few pale petals, warm lantern glow inside. |
+| [x] | `bg_sakura` | `bg_sakura_night.png` | cherry blossom trees outside lit softly by moonlight, a few pale petals, warm lantern glow inside. |
 
-| [ ] | `bg_beach` | `bg_beach_night.png` | the sea outside under a full moon with a shimmering moon path, warm string lights along the top of the wall. |
+| [x] | `bg_beach` | `bg_beach_night.png` | the sea outside under a full moon with a shimmering moon path, warm string lights along the top of the wall. |
 
-| [ ] | `bg_cloud` | `bg_cloud_night.png` | the clouds around the room tinted soft lavender under a big moon and many stars, a gentle warm glow on the floor. |
+| [x] | `bg_cloud` | `bg_cloud_night.png` | the clouds around the room tinted soft lavender under a big moon and many stars, a gentle warm glow on the floor. |
 
-| [ ] | `bg_cafe` | `bg_cafe_night.png` | warm pendant lamps lit above, the window shows a quiet night street with tiny warm lights. |
+| [x] | `bg_cafe` | `bg_cafe_night.png` | warm pendant lamps lit above, the window shows a quiet night street with tiny warm lights. |
 
-| [ ] | `bg_camp` | `bg_camp_night.png` | the forest outside dark blue with a starry sky, warm orange campfire-like glow on the ground area, no fire drawn. |
+| [x] | `bg_camp` | `bg_camp_night.png` | the forest outside dark blue with a starry sky, warm orange campfire-like glow on the ground area, no fire drawn. |
 
-| [ ] | `bg_cabin` | `bg_cabin_night.png` | snow outside under the moon, warm golden window light and a soft orange glow on the wall. |
+| [x] | `bg_cabin` | `bg_cabin_night.png` | snow outside under the moon, warm golden window light and a soft orange glow on the wall. |
 
-| [ ] | `bg_hanok` | `bg_hanok_night.png` | paper doors glowing warm cream from inside, a full moon over the roof tiles outside. |
+| [x] | `bg_hanok` | `bg_hanok_night.png` | paper doors glowing warm cream from inside, a full moon over the roof tiles outside. |
 
-| [ ] | `bg_valley` | `bg_valley_night.png` | the stream and trees under moonlight, fireflies as tiny yellow dots, the wooden platform lit by a warm hanging lantern glow. |
+| [x] | `bg_valley` | `bg_valley_night.png` | the stream and trees under moonlight, fireflies as tiny yellow dots, the wooden platform lit by a warm hanging lantern glow. |
 
-| [ ] | `bg_playroom` | `bg_playroom_night.png` | a star-shaped night light glow on the wall, the painted clouds and stars softly glowing. |
+| [x] | `bg_playroom` | `bg_playroom_night.png` | a star-shaped night light glow on the wall, the painted clouds and stars softly glowing. |
 
-| [ ] | `bg_study` | `bg_study_night.png` | a warm green-shaded desk lamp glow on the wall, the bookshelves in soft shadow, a moon in the window. |
+| [x] | `bg_study` | `bg_study_night.png` | a warm green-shaded desk lamp glow on the wall, the bookshelves in soft shadow, a moon in the window. |
 
-| [ ] | `bg_greenhouse` | `bg_greenhouse_night.png` | the glass roof shows a starry night sky, tiny warm fairy lights strung along the frames. |
+| [x] | `bg_greenhouse` | `bg_greenhouse_night.png` | the glass roof shows a starry night sky, tiny warm fairy lights strung along the frames. |
 
-| [ ] | `bg_bakery` | `bg_bakery_night.png` | warm golden light from the bread shelves, the window shows a quiet night street. |
+| [x] | `bg_bakery` | `bg_bakery_night.png` | warm golden light from the bread shelves, the window shows a quiet night street. |
 
-| [ ] | `bg_music` | `bg_music_night.png` | a soft warm spotlight glow on the wall panels, a moon in the tall window. |
+| [x] | `bg_music` | `bg_music_night.png` | a soft warm spotlight glow on the wall panels, a moon in the tall window. |
 
-| [ ] | `bg_workshop` | `bg_workshop_night.png` | a warm work lamp glow on the pegboard, a moon in the big window. |
+| [x] | `bg_workshop` | `bg_workshop_night.png` | a warm work lamp glow on the pegboard, a moon in the big window. |
 
-| [ ] | `bg_bathroom` | `bg_bathroom_night.png` | a soft warm light around the round mirror, the frosted window deep blue. |
+| [x] | `bg_bathroom` | `bg_bathroom_night.png` | a soft warm light around the round mirror, the frosted window deep blue. |
 
 
 
@@ -2686,168 +2686,168 @@ Night details: <표의 문장>
 
 PRD 3.31. 기본을 뺀 일반 테마 12개마다 간식급 1개(40P)·특별급 1개(120P), 모두 24장. 단계와 상관없이 한 장(32×32). 1장 먹이 규칙(동물을 떠올리게 하는 모양 없음, 먹이에 얼굴 없음)을 따른다. 파일은 원본 폴더 `먹이\`.
 
-### [ ] 와플 (카페 간식급, 40P) — 먹이 id `food_waffle` — 원본 파일 이름 `food_waffle.png`
+### [x] 와플 (카페 간식급, 40P) — 먹이 id `food_waffle` — 원본 파일 이름 `food_waffle.png`
 ```
 Cute kawaii pixel art game food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single food item centered, square image 1024x1024, readable when shrunk to 32x32 pixels, so keep it simple, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. The food has no eyes, no mouth, no face. Not shaped like an animal, a bone, a fish or a carrot. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Food: a square golden waffle with a pat of butter and a drizzle of honey.
 ```
 
-### [ ] 딸기 파르페 (카페 특별급, 120P) — 먹이 id `food_parfait` — 원본 파일 이름 `food_parfait.png`
+### [x] 딸기 파르페 (카페 특별급, 120P) — 먹이 id `food_parfait` — 원본 파일 이름 `food_parfait.png`
 ```
 Cute kawaii pixel art game food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single food item centered, square image 1024x1024, readable when shrunk to 32x32 pixels, so keep it simple, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. The food has no eyes, no mouth, no face. Not shaped like an animal, a bone, a fish or a carrot. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Food: a tall glass parfait with layers of cream, strawberries and cornflakes, a strawberry on top.
 ```
 
-### [ ] 구운 마시멜로 (캠핑 간식급, 40P) — 먹이 id `food_marshmallow` — 원본 파일 이름 `food_marshmallow.png`
+### [x] 구운 마시멜로 (캠핑 간식급, 40P) — 먹이 id `food_marshmallow` — 원본 파일 이름 `food_marshmallow.png`
 ```
 Cute kawaii pixel art game food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single food item centered, square image 1024x1024, readable when shrunk to 32x32 pixels, so keep it simple, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. The food has no eyes, no mouth, no face. Not shaped like an animal, a bone, a fish or a carrot. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Food: two toasted golden-brown marshmallows on a thin wooden stick.
 ```
 
-### [ ] 캠핑 스튜 (캠핑 특별급, 120P) — 먹이 id `food_camp_stew` — 원본 파일 이름 `food_camp_stew.png`
+### [x] 캠핑 스튜 (캠핑 특별급, 120P) — 먹이 id `food_camp_stew` — 원본 파일 이름 `food_camp_stew.png`
 ```
 Cute kawaii pixel art game food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single food item centered, square image 1024x1024, readable when shrunk to 32x32 pixels, so keep it simple, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. The food has no eyes, no mouth, no face. Not shaped like an animal, a bone, a fish or a carrot. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Food: a small black camping pot of warm vegetable stew with potato and peas, a wooden spoon.
 ```
 
-### [ ] 군고구마 (겨울 오두막 간식급, 40P) — 먹이 id `food_sweet_potato` — 원본 파일 이름 `food_sweet_potato.png`
+### [x] 군고구마 (겨울 오두막 간식급, 40P) — 먹이 id `food_sweet_potato` — 원본 파일 이름 `food_sweet_potato.png`
 ```
 Cute kawaii pixel art game food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single food item centered, square image 1024x1024, readable when shrunk to 32x32 pixels, so keep it simple, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. The food has no eyes, no mouth, no face. Not shaped like an animal, a bone, a fish or a carrot. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Food: a roasted sweet potato split open showing warm golden inside, wrapped half in paper.
 ```
 
-### [ ] 빵 그릇 수프 (겨울 오두막 특별급, 120P) — 먹이 id `food_cream_soup` — 원본 파일 이름 `food_cream_soup.png`
+### [x] 빵 그릇 수프 (겨울 오두막 특별급, 120P) — 먹이 id `food_cream_soup` — 원본 파일 이름 `food_cream_soup.png`
 ```
 Cute kawaii pixel art game food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single food item centered, square image 1024x1024, readable when shrunk to 32x32 pixels, so keep it simple, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. The food has no eyes, no mouth, no face. Not shaped like an animal, a bone, a fish or a carrot. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Food: a round bread bowl filled with creamy pumpkin soup and a sprig of parsley.
 ```
 
-### [ ] 약과 (한옥 간식급, 40P) — 먹이 id `food_yakgwa` — 원본 파일 이름 `food_yakgwa.png`
+### [x] 약과 (한옥 간식급, 40P) — 먹이 id `food_yakgwa` — 원본 파일 이름 `food_yakgwa.png`
 ```
 Cute kawaii pixel art game food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single food item centered, square image 1024x1024, readable when shrunk to 32x32 pixels, so keep it simple, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. The food has no eyes, no mouth, no face. Not shaped like an animal, a bone, a fish or a carrot. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Food: two flower-shaped Korean honey cookies (yakgwa) glossy brown with pine nuts on top.
 ```
 
-### [ ] 화전 (한옥 특별급, 120P) — 먹이 id `food_hwajeon` — 원본 파일 이름 `food_hwajeon.png`
+### [x] 화전 (한옥 특별급, 120P) — 먹이 id `food_hwajeon` — 원본 파일 이름 `food_hwajeon.png`
 ```
 Cute kawaii pixel art game food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single food item centered, square image 1024x1024, readable when shrunk to 32x32 pixels, so keep it simple, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. The food has no eyes, no mouth, no face. Not shaped like an animal, a bone, a fish or a carrot. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Food: a small plate of three round Korean sweet rice pancakes (hwajeon) each topped with a pink edible flower.
 ```
 
-### [ ] 아이스캔디 (피서 간식급, 40P) — 먹이 id `food_popsicle` — 원본 파일 이름 `food_popsicle.png`
+### [x] 아이스캔디 (피서 간식급, 40P) — 먹이 id `food_popsicle` — 원본 파일 이름 `food_popsicle.png`
 ```
 Cute kawaii pixel art game food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single food item centered, square image 1024x1024, readable when shrunk to 32x32 pixels, so keep it simple, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. The food has no eyes, no mouth, no face. Not shaped like an animal, a bone, a fish or a carrot. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Food: a pastel pink and white striped popsicle on a wooden stick.
 ```
 
-### [ ] 수박화채 (피서 특별급, 120P) — 먹이 id `food_hwachae` — 원본 파일 이름 `food_hwachae.png`
+### [x] 수박화채 (피서 특별급, 120P) — 먹이 id `food_hwachae` — 원본 파일 이름 `food_hwachae.png`
 ```
 Cute kawaii pixel art game food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single food item centered, square image 1024x1024, readable when shrunk to 32x32 pixels, so keep it simple, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. The food has no eyes, no mouth, no face. Not shaped like an animal, a bone, a fish or a carrot. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Food: a glass bowl of Korean watermelon punch (hwachae) with watermelon balls, ice and a little mint.
 ```
 
-### [ ] 알록달록 젤리 (놀이방 간식급, 40P) — 먹이 id `food_jelly` — 원본 파일 이름 `food_jelly.png`
+### [x] 알록달록 젤리 (놀이방 간식급, 40P) — 먹이 id `food_jelly` — 원본 파일 이름 `food_jelly.png`
 ```
 Cute kawaii pixel art game food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single food item centered, square image 1024x1024, readable when shrunk to 32x32 pixels, so keep it simple, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. The food has no eyes, no mouth, no face. Not shaped like an animal, a bone, a fish or a carrot. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Food: a small pile of colorful round gummy jellies in pink, yellow and mint.
 ```
 
-### [ ] 컵케이크 탑 (놀이방 특별급, 120P) — 먹이 id `food_cupcake_tower` — 원본 파일 이름 `food_cupcake_tower.png`
+### [x] 컵케이크 탑 (놀이방 특별급, 120P) — 먹이 id `food_cupcake_tower` — 원본 파일 이름 `food_cupcake_tower.png`
 ```
 Cute kawaii pixel art game food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single food item centered, square image 1024x1024, readable when shrunk to 32x32 pixels, so keep it simple, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. The food has no eyes, no mouth, no face. Not shaped like an animal, a bone, a fish or a carrot. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Food: a small tower of three pastel cupcakes with swirled frosting and sprinkles.
 ```
 
-### [ ] 견과 쿠키 (서재 간식급, 40P) — 먹이 id `food_nut_cookie` — 원본 파일 이름 `food_nut_cookie.png`
+### [x] 견과 쿠키 (서재 간식급, 40P) — 먹이 id `food_nut_cookie` — 원본 파일 이름 `food_nut_cookie.png`
 ```
 Cute kawaii pixel art game food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single food item centered, square image 1024x1024, readable when shrunk to 32x32 pixels, so keep it simple, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. The food has no eyes, no mouth, no face. Not shaped like an animal, a bone, a fish or a carrot. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Food: two round brown cookies with almond and walnut pieces.
 ```
 
-### [ ] 팬케이크 탑 (서재 특별급, 120P) — 먹이 id `food_pancakes` — 원본 파일 이름 `food_pancakes.png`
+### [x] 팬케이크 탑 (서재 특별급, 120P) — 먹이 id `food_pancakes` — 원본 파일 이름 `food_pancakes.png`
 ```
 Cute kawaii pixel art game food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single food item centered, square image 1024x1024, readable when shrunk to 32x32 pixels, so keep it simple, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. The food has no eyes, no mouth, no face. Not shaped like an animal, a bone, a fish or a carrot. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Food: a stack of three fluffy pancakes with butter and maple syrup dripping down.
 ```
 
-### [ ] 산딸기 한 줌 (온실 간식급, 40P) — 먹이 id `food_berries` — 원본 파일 이름 `food_berries.png`
+### [x] 산딸기 한 줌 (온실 간식급, 40P) — 먹이 id `food_berries` — 원본 파일 이름 `food_berries.png`
 ```
 Cute kawaii pixel art game food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single food item centered, square image 1024x1024, readable when shrunk to 32x32 pixels, so keep it simple, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. The food has no eyes, no mouth, no face. Not shaped like an animal, a bone, a fish or a carrot. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Food: a small handful of bright red raspberries and blueberries with two green leaves.
 ```
 
-### [ ] 과일 타르트 (온실 특별급, 120P) — 먹이 id `food_fruit_tart` — 원본 파일 이름 `food_fruit_tart.png`
+### [x] 과일 타르트 (온실 특별급, 120P) — 먹이 id `food_fruit_tart` — 원본 파일 이름 `food_fruit_tart.png`
 ```
 Cute kawaii pixel art game food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single food item centered, square image 1024x1024, readable when shrunk to 32x32 pixels, so keep it simple, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. The food has no eyes, no mouth, no face. Not shaped like an animal, a bone, a fish or a carrot. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Food: a round fruit tart with a golden crust topped with strawberries, kiwi and blueberries.
 ```
 
-### [ ] 크루아상 (빵집 간식급, 40P) — 먹이 id `food_croissant` — 원본 파일 이름 `food_croissant.png`
+### [x] 크루아상 (빵집 간식급, 40P) — 먹이 id `food_croissant` — 원본 파일 이름 `food_croissant.png`
 ```
 Cute kawaii pixel art game food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single food item centered, square image 1024x1024, readable when shrunk to 32x32 pixels, so keep it simple, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. The food has no eyes, no mouth, no face. Not shaped like an animal, a bone, a fish or a carrot. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Food: one golden flaky croissant.
 ```
 
-### [ ] 딸기 롤케이크 (빵집 특별급, 120P) — 먹이 id `food_roll_cake` — 원본 파일 이름 `food_roll_cake.png`
+### [x] 딸기 롤케이크 (빵집 특별급, 120P) — 먹이 id `food_roll_cake` — 원본 파일 이름 `food_roll_cake.png`
 ```
 Cute kawaii pixel art game food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single food item centered, square image 1024x1024, readable when shrunk to 32x32 pixels, so keep it simple, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. The food has no eyes, no mouth, no face. Not shaped like an animal, a bone, a fish or a carrot. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Food: a thick slice of soft roll cake with a cream spiral and strawberry pieces.
 ```
 
-### [ ] 꿀레몬 차 (음악실 간식급, 40P) — 먹이 id `food_honey_tea` — 원본 파일 이름 `food_honey_tea.png`
+### [x] 꿀레몬 차 (음악실 간식급, 40P) — 먹이 id `food_honey_tea` — 원본 파일 이름 `food_honey_tea.png`
 ```
 Cute kawaii pixel art game food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single food item centered, square image 1024x1024, readable when shrunk to 32x32 pixels, so keep it simple, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. The food has no eyes, no mouth, no face. Not shaped like an animal, a bone, a fish or a carrot. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Food: a small round glass cup of warm honey lemon tea with a lemon slice.
 ```
 
-### [ ] 허니 토스트 (음악실 특별급, 120P) — 먹이 id `food_honey_toast` — 원본 파일 이름 `food_honey_toast.png`
+### [x] 허니 토스트 (음악실 특별급, 120P) — 먹이 id `food_honey_toast` — 원본 파일 이름 `food_honey_toast.png`
 ```
 Cute kawaii pixel art game food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single food item centered, square image 1024x1024, readable when shrunk to 32x32 pixels, so keep it simple, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. The food has no eyes, no mouth, no face. Not shaped like an animal, a bone, a fish or a carrot. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Food: a thick square honey toast cube with whipped cream, a drizzle of honey and a small scoop of vanilla ice cream.
 ```
 
-### [ ] 주먹밥 (공방 간식급, 40P) — 먹이 id `food_rice_ball` — 원본 파일 이름 `food_rice_ball.png`
+### [x] 주먹밥 (공방 간식급, 40P) — 먹이 id `food_rice_ball` — 원본 파일 이름 `food_rice_ball.png`
 ```
 Cute kawaii pixel art game food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single food item centered, square image 1024x1024, readable when shrunk to 32x32 pixels, so keep it simple, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. The food has no eyes, no mouth, no face. Not shaped like an animal, a bone, a fish or a carrot. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Food: a triangle rice ball wrapped halfway with a strip of dark seaweed.
 ```
 
-### [ ] 김밥 도시락 (공방 특별급, 120P) — 먹이 id `food_kimbap_box` — 원본 파일 이름 `food_kimbap_box.png`
+### [x] 김밥 도시락 (공방 특별급, 120P) — 먹이 id `food_kimbap_box` — 원본 파일 이름 `food_kimbap_box.png`
 ```
 Cute kawaii pixel art game food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single food item centered, square image 1024x1024, readable when shrunk to 32x32 pixels, so keep it simple, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. The food has no eyes, no mouth, no face. Not shaped like an animal, a bone, a fish or a carrot. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Food: an open bento lunch box with rolls of kimbap slices and a few small sides.
 ```
 
-### [ ] 바나나우유 (욕실 간식급, 40P) — 먹이 id `food_banana_milk` — 원본 파일 이름 `food_banana_milk.png`
+### [x] 바나나우유 (욕실 간식급, 40P) — 먹이 id `food_banana_milk` — 원본 파일 이름 `food_banana_milk.png`
 ```
 Cute kawaii pixel art game food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single food item centered, square image 1024x1024, readable when shrunk to 32x32 pixels, so keep it simple, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. The food has no eyes, no mouth, no face. Not shaped like an animal, a bone, a fish or a carrot. No glow, no vignette, no shadow, no text, no logos, no watermark.
 Food: a small chubby bottle of pale yellow banana milk with a straw, no label text.
 ```
 
-### [ ] 구운 달걀과 식혜 (욕실 특별급, 120P) — 먹이 id `food_egg_sikhye` — 원본 파일 이름 `food_egg_sikhye.png`
+### [x] 달걀과 식혜 (욕실 특별급, 120P, 2026-12-29 '구운 달걀과 식혜'에서 줄임: 상점 칸에서 두 줄로 넘침) — 먹이 id `food_egg_sikhye` — 원본 파일 이름 `food_egg_sikhye.png`
 ```
 Cute kawaii pixel art game food icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with small white highlights, warm cozy colors, rounded chunky shapes. Single food item centered, square image 1024x1024, readable when shrunk to 32x32 pixels, so keep it simple, seen from slightly above at a three-quarter angle.
 Genuinely transparent alpha background. The food has no eyes, no mouth, no face. Not shaped like an animal, a bone, a fish or a carrot. No glow, no vignette, no shadow, no text, no logos, no watermark.
@@ -2872,7 +2872,7 @@ PRD 3.32. 펫 9종 × 단계 3 = 27장. 한 장에 6칸(3×2, 1536×1024)이고 
 - 2·3단계는 애착 물건(냥이 털실 공 등)을 그리지 않는다. 1단계는 탄생 표시(털실 공·알 껍질 등)가 몸의 일부라 모든 칸에 그대로 둔다.
 - 파일은 `캐릭터_A안\`에 `<id>_stage<N>_poses.png`로 넣는다. 한 종씩 1 → 2 → 3단계를 같은 대화창에서 이어 만든다.
 
-### [ ] 냥이 1단계 소품 자세 6칸 — 원본 파일 이름 `cat_stage1_poses.png`
+### [x] 냥이 1단계 소품 자세 6칸 — 원본 파일 이름 `cat_stage1_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -2884,7 +2884,7 @@ Genuinely transparent alpha background. No props, no furniture, no water, no gro
 The character: a newborn kitten shaped like a soft round bun, wider than tall, with tiny stub paws and the tip of a tiny tail. Warm apricot-orange fur (#fdab58), cream face and belly (#fde1c4), two small rounded triangle ears, one short darker orange stripe on the forehead. Birth mark: it is curled around its keepsake, a small soft lavender (#b9acef) yarn ball with one loose strand, about half its body size. Face: big glossy round eyes, a tiny pink nose dot and a small "ω" mouth, two short whisker marks on each cheek, soft pink blush. Personality: sleepy and snuggly. Apart from this birth mark, no symbols or markings drawn on the body (no moon, sun, star or flower marks). No collar, no bell, no scarf, no jewelry, no snacks.
 ```
 
-### [ ] 냥이 2단계 소품 자세 6칸 — 원본 파일 이름 `cat_stage2_poses.png`
+### [x] 냥이 2단계 소품 자세 6칸 — 원본 파일 이름 `cat_stage2_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -2896,7 +2896,7 @@ Genuinely transparent alpha background. No props, no furniture, no water, no gro
 The character: a playful little kitten, big round head, oversized triangle ears with cream insides. Warm apricot-orange fur (#fdab58), two or three soft darker orange stripes on the forehead, cream muzzle and chest (#fde1c4), a thin curly orange tail. Face: big glossy round eyes with a mischievous look, a tiny pink nose dot, a small "ω" mouth, short whisker marks, soft pink blush. Personality: a curious troublemaker, always ready to pounce. Keep it small (smaller than the head) and the same design as the baby stage. No symbols or markings drawn on the body (no moon, sun, star or flower marks), nothing added just to show a theme. No collar, no bell, no scarf, no jewelry, no clothing.
 ```
 
-### [ ] 냥이 3단계 소품 자세 6칸 — 원본 파일 이름 `cat_stage3_poses.png`
+### [x] 냥이 3단계 소품 자세 6칸 — 원본 파일 이름 `cat_stage3_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -2908,7 +2908,7 @@ Genuinely transparent alpha background. No props, no furniture, no water, no gro
 The character: a grown, fluffy chibi cat, still round-faced and cute. Large pointed ears with cream ear tufts, warm apricot-orange fur (#fdab58) with soft darker orange tabby stripes on the head, back and tail, a fluffy cream chest (#fde1c4), cream paws, a long fluffy striped tail. Face: half-lidded calm glossy eyes, a tiny pink nose dot, a small "ω" mouth, short whisker marks, soft pink blush. Personality: elegant and a little aloof, but secretly affectionate. Keep it small (smaller than the head) and the same design as the baby stage. No symbols or markings drawn on the body (no moon, sun, star or flower marks), nothing added just to show a theme. No collar, no bell, no scarf, no jewelry, no clothing.
 ```
 
-### [ ] 멍이 1단계 소품 자세 6칸 — 원본 파일 이름 `dog_stage1_poses.png`
+### [x] 멍이 1단계 소품 자세 6칸 — 원본 파일 이름 `dog_stage1_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -2920,7 +2920,7 @@ Genuinely transparent alpha background. No props, no furniture, no water, no gro
 The character: a newborn puppy shaped like a soft round bun. Warm caramel-tan fur (#efaa79), cream face and muzzle (#fcd3b5), a smooth rounded head with no tuft, no curls and no hair sticking up. The smooth round head and the two long floppy ears (left light tan, right chocolate brown) are its look in every stage. Birth mark: its two big floppy ears wrap down around its round body like a little blanket so only the face and tiny stub paws peek out: the ear on the viewer's left light tan, the ear on the viewer's right chocolate brown (#8d5744). Face: big glossy round eyes, a small dark round nose, a small open smiling mouth, small eyebrow dots, soft pink blush. Personality: cuddly and clingy. Apart from this birth mark, no symbols or markings drawn on the body (no moon, sun, star or flower marks). No collar, no bell, no scarf, no jewelry, no snacks.
 ```
 
-### [ ] 멍이 2단계 소품 자세 6칸 — 원본 파일 이름 `dog_stage2_poses.png`
+### [x] 멍이 2단계 소품 자세 6칸 — 원본 파일 이름 `dog_stage2_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -2932,7 +2932,7 @@ Genuinely transparent alpha background. No props, no furniture, no water, no gro
 The character: a rambunctious little puppy with a big head, a round body and a short curled tail. Warm caramel-tan fur (#efaa79), cream muzzle and chest (#fcd3b5), the same smooth rounded head as the baby with no tuft or curls. The same long floppy ears as the baby, both hanging down (never pointed or standing up): the ear on the viewer's left light tan, the ear on the viewer's right chocolate brown (#8d5744); they flap when it moves. Face: big sparkling glossy eyes, a small dark round nose, an open grin with a little pink tongue poking out, small eyebrow dots, soft pink blush. Personality: over-excited and bouncy, happy about everything. No symbols or markings drawn on the body (no moon, sun, star or flower marks), nothing added just to show a theme. No collar, no bell, no scarf, no jewelry, no clothing, no snacks.
 ```
 
-### [ ] 멍이 3단계 소품 자세 6칸 — 원본 파일 이름 `dog_stage3_poses.png`
+### [x] 멍이 3단계 소품 자세 6칸 — 원본 파일 이름 `dog_stage3_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -2944,7 +2944,7 @@ Genuinely transparent alpha background. No props, no furniture, no water, no gro
 The character: a grown, fluffy chibi dog, still round-faced and cute. Warm caramel-tan fur (#efaa79), a fluffy cream chest, muzzle and paws (#fcd3b5), the same smooth rounded head with no tuft or curls, the same long floppy ears hanging past the cheeks (never pointed): viewer's left light tan, viewer's right chocolate brown (#8d5744), a curled tail. Same breed look as the baby and child stages, only bigger and fluffier. Face: warm glossy round eyes, a small dark round nose, a gentle open smile, small eyebrow dots, soft pink blush. Personality: loyal, warm and eager to help. No symbols or markings drawn on the body (no moon, sun, star or flower marks), nothing added just to show a theme. No collar, no bell, no scarf, no jewelry, no clothing, no snacks.
 ```
 
-### [ ] 토리 1단계 소품 자세 6칸 — 원본 파일 이름 `rabbit_stage1_poses.png`
+### [x] 토리 1단계 소품 자세 6칸 — 원본 파일 이름 `rabbit_stage1_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -2956,7 +2956,7 @@ Genuinely transparent alpha background. No props, no furniture, no water, no gro
 The character: a newborn bunny shaped like a fluffy cotton ball, with tiny stub paws and a round puff tail. Soft white fur (#fdf4f3) with lavender-gray lower shading (#dbc9d2). Birth mark: its short ears are still folded back over its head like a soft little bow with pink insides, and it hugs a single small four-leaf clover leaf (#8fd08a) to its chest. Face: round glossy eyes, a tiny pink rounded nose like a small dot, and a separate small soft "ω" mouth drawn just below it with a clear gap between them; the nose and mouth never touch or cross and never form an x or cross shape, in every cell including the worried, sad and eating faces (there use a small soft curved mouth), soft pink blush. Personality: timid and sweet. Apart from this birth mark, no symbols or markings drawn on the body (no moon, sun, star or flower marks). No collar, no bell, no scarf, no jewelry, no snacks.
 ```
 
-### [ ] 토리 2단계 소품 자세 6칸 — 원본 파일 이름 `rabbit_stage2_poses.png`
+### [x] 토리 2단계 소품 자세 6칸 — 원본 파일 이름 `rabbit_stage2_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -2968,7 +2968,7 @@ Genuinely transparent alpha background. No props, no furniture, no water, no gro
 The character: a little bunny with a big head and a big round fluffy cotton tail. Soft white fur (#fdf4f3) with lavender-gray shading (#dbc9d2), little front paws. One ear standing up, the other ear still folded over, pink insides. Face: round glossy eyes with a shy look, a tiny pink rounded nose like a small dot, and a separate small soft "ω" mouth drawn just below it with a clear gap between them; the nose and mouth never touch or cross and never form an x or cross shape, in every cell including the worried, sad and eating faces (there use a small soft curved mouth), soft pink blush. Personality: shy but secretly bouncy. Keep it small (smaller than the head) and the same design as the baby stage. No symbols or markings drawn on the body (no moon, sun, star or flower marks), nothing added just to show a theme. No collar, no bell, no scarf, no jewelry, no clothing.
 ```
 
-### [ ] 토리 3단계 소품 자세 6칸 — 원본 파일 이름 `rabbit_stage3_poses.png`
+### [x] 토리 3단계 소품 자세 6칸 — 원본 파일 이름 `rabbit_stage3_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -2980,7 +2980,7 @@ Genuinely transparent alpha background. No props, no furniture, no water, no gro
 The character: a grown, fluffy chibi bunny, still round-faced and cute. Long soft upright ears with broad pink insides, soft white fur (#fdf4f3) with lavender-gray shading (#dbc9d2), fluffy chest and cheeks, visible front paws, a round cotton tail. Face: gentle round glossy eyes, a tiny pink rounded nose like a small dot, and a separate small soft "ω" mouth drawn just below it with a clear gap between them; the nose and mouth never touch or cross and never form an x or cross shape, in every cell including the worried, sad and eating faces (there use a small soft curved mouth), soft pink blush. Personality: gentle and dreamy. Keep it small (smaller than the head) and the same design as the baby stage. No symbols or markings drawn on the body (no moon, sun, star or flower marks), nothing added just to show a theme. No collar, no bell, no scarf, no jewelry, no clothing.
 ```
 
-### [ ] 햄찌 1단계 소품 자세 6칸 — 원본 파일 이름 `hamster_stage1_poses.png`
+### [x] 햄찌 1단계 소품 자세 6칸 — 원본 파일 이름 `hamster_stage1_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -2992,7 +2992,7 @@ Genuinely transparent alpha background. No props, no furniture, no water, no gro
 The character: a newborn hamster shaped like a tiny plump grain of rice, with tiny pink stub paws. Honey-gold fur (#f4b55f) on the head and back, cream face and belly (#fde8c8), tiny round ears with pink insides. Birth mark: it hugs its keepsake, a whole sunflower seed almost as big as itself, dark gray (#5b5560) with cream stripes (#efe6d6), held in both tiny paws against its belly (not worn on the head). Face: small shiny black bead eyes, a tiny pink nose, a tiny "ω" mouth, soft pink blush. Personality: tiny and fidgety. Apart from this birth mark, no symbols or markings drawn on the body (no moon, sun, star or flower marks). No collar, no bell, no scarf, no jewelry, no snacks.
 ```
 
-### [ ] 햄찌 2단계 소품 자세 6칸 — 원본 파일 이름 `hamster_stage2_poses.png`
+### [x] 햄찌 2단계 소품 자세 6칸 — 원본 파일 이름 `hamster_stage2_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -3004,7 +3004,7 @@ Genuinely transparent alpha background. No props, no furniture, no water, no gro
 The character: a chubby little hamster with hugely stuffed round cheek pouches. Honey-gold fur (#f4b55f) on the head and back, cream face, cheeks and belly (#fde8c8), round ears with pink insides, tiny pink paws. Face: small shiny black bead eyes, a tiny pink nose, two tiny front teeth showing in a grin, soft pink blush. Personality: a hungry little foodie. Keep it small (smaller than the head) and the same design as the baby stage. No symbols or markings drawn on the body (no moon, sun, star or flower marks), nothing added just to show a theme. No collar, no bell, no scarf, no jewelry, no clothing.
 ```
 
-### [ ] 햄찌 3단계 소품 자세 6칸 — 원본 파일 이름 `hamster_stage3_poses.png`
+### [x] 햄찌 3단계 소품 자세 6칸 — 원본 파일 이름 `hamster_stage3_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -3016,7 +3016,7 @@ Genuinely transparent alpha background. No props, no furniture, no water, no gro
 The character: a grown, fluffy, very chubby chibi hamster, round as a ball. Honey-gold fur (#f4b55f), cream face, cheeks and belly (#fde8c8), round ears with pink insides, extra-puffy cheek pouches, tiny pink paws, a tiny tail nub. Face: small shiny black bead eyes, a tiny pink nose, a tiny "ω" mouth, soft pink blush. Personality: a relaxed, happy glutton. Keep it small (smaller than the head) and the same design as the baby stage. No symbols or markings drawn on the body (no moon, sun, star or flower marks), nothing added just to show a theme. No collar, no bell, no scarf, no jewelry, no clothing.
 ```
 
-### [ ] 펭이 1단계 소품 자세 6칸 — 원본 파일 이름 `penguin_stage1_poses.png`
+### [x] 펭이 1단계 소품 자세 6칸 — 원본 파일 이름 `penguin_stage1_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -3028,7 +3028,7 @@ Genuinely transparent alpha background. No props, no furniture, no water, no gro
 The character: a newborn penguin chick, a round ball of thick fluffy baby down. Birth mark: the fluffy down is soft pale gray-periwinkle (#b4b8e6) all over like a winter puffball, with a white face, tiny stub flippers and tiny yellow feet (#f7c35a). Face: small shiny black bead eyes and a tiny yellow beak only (no mouth line, no nose), soft pink blush. Personality: wobbly and dozy. Apart from this birth mark, no symbols or markings drawn on the body (no moon, sun, star or flower marks). No collar, no bell, no scarf, no jewelry, no snacks.
 ```
 
-### [ ] 펭이 2단계 소품 자세 6칸 — 원본 파일 이름 `penguin_stage2_poses.png`
+### [x] 펭이 2단계 소품 자세 6칸 — 원본 파일 이름 `penguin_stage2_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -3040,7 +3040,7 @@ Genuinely transparent alpha background. No props, no furniture, no water, no gro
 The character: a young penguin standing, smooth periwinkle-blue feathers (#8a8fd0) with a few leftover tufts of pale fluffy down, a creamy white face and belly (#f8e8e2), stubby flippers, small yellow feet (#f7c35a). Face: small shiny black bead eyes with a serious look and a tiny yellow beak only (no mouth line, no nose), soft pink blush. Personality: very serious and earnest, but clumsy. No symbols or markings drawn on the body (no moon, sun, star or flower marks), nothing added just to show a theme. No collar, no bell, no scarf, no jewelry, no clothing, no snacks.
 ```
 
-### [ ] 펭이 3단계 소품 자세 6칸 — 원본 파일 이름 `penguin_stage3_poses.png`
+### [x] 펭이 3단계 소품 자세 6칸 — 원본 파일 이름 `penguin_stage3_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -3052,7 +3052,7 @@ Genuinely transparent alpha background. No props, no furniture, no water, no gro
 The character: a grown chibi penguin standing upright, still round and cute, smooth periwinkle-blue feathers (#8a8fd0) on the head, back and flippers, a creamy white face and soft round belly (#f8e8e2), small yellow feet (#f7c35a), a small tuft of three feathers on top of the head. Face: shiny black bead eyes with a white highlight and a small yellow beak only (no mouth line, no nose), soft pink blush. Personality: dignified and polite. No symbols or markings drawn on the body (no moon, sun, star or flower marks), nothing added just to show a theme. No collar, no bell, no scarf, no jewelry, no clothing, no snacks.
 ```
 
-### [ ] 여울 1단계 소품 자세 6칸 — 원본 파일 이름 `fox_stage1_poses.png`
+### [x] 여울 1단계 소품 자세 6칸 — 원본 파일 이름 `fox_stage1_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -3064,7 +3064,7 @@ Genuinely transparent alpha background. No props, no furniture, no water, no gro
 The character: a newborn fox kit. Birth mark: it is curled up so its own huge fluffy tail (bigger than its body, white tip) wraps all the way around it like a blanket, only the face, two small pointed ears with dark brown tips (#5a2e1c) and tiny stub paws peeking out. Warm rusty red-orange fur (#e8743b), creamy white muzzle and cheeks (#fdeee0). Face: glossy round eyes, a small black nose, a small sly smile, soft pink blush. Personality: curious and cozy. Apart from this birth mark, no symbols or markings drawn on the body (no moon, sun, star or flower marks). No collar, no bell, no scarf, no jewelry, no snacks.
 ```
 
-### [ ] 여울 2단계 소품 자세 6칸 — 원본 파일 이름 `fox_stage2_poses.png`
+### [x] 여울 2단계 소품 자세 6칸 — 원본 파일 이름 `fox_stage2_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -3076,7 +3076,7 @@ Genuinely transparent alpha background. No props, no furniture, no water, no gro
 The character: a little fox kit with a big head, extra-big pointed ears with dark brown tips (#5a2e1c). Warm rusty red-orange fur (#e8743b), creamy white muzzle, cheeks and chest (#fdeee0), short dark brown socks on the front paws, one big fluffy tail with a white tip. Face: sly almond-shaped glossy eyes, a small black nose, a mischievous grin, soft pink blush. Personality: a sly little trickster. No symbols or markings drawn on the body (no moon, sun, star or flower marks), nothing added just to show a theme. No collar, no bell, no scarf, no jewelry, no clothing, no snacks.
 ```
 
-### [ ] 여울 3단계 소품 자세 6칸 — 원본 파일 이름 `fox_stage3_poses.png`
+### [x] 여울 3단계 소품 자세 6칸 — 원본 파일 이름 `fox_stage3_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -3088,7 +3088,7 @@ Genuinely transparent alpha background. No props, no furniture, no water, no gro
 The character: a grown, fluffy chibi fox, still round-faced and cute. Large pointed ears with dark brown backs and tips (#5a2e1c), a soft white cheek ruff and fluffy white chest (#fdeee0), warm rusty red-orange fur (#e8743b), dark brown socks, a very big bushy tail with a white tip. Face: sly almond-shaped glossy eyes with long lashes, a small black nose, a knowing little smile, soft pink blush. Personality: clever, charming and playful. No symbols or markings drawn on the body (no moon, sun, star or flower marks), nothing added just to show a theme. No collar, no bell, no scarf, no jewelry, no clothing, no snacks.
 ```
 
-### [ ] 삐약 1단계 소품 자세 6칸 — 원본 파일 이름 `chick_stage1_poses.png`
+### [x] 삐약 1단계 소품 자세 6칸 — 원본 파일 이름 `chick_stage1_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -3100,7 +3100,7 @@ Genuinely transparent alpha background. No props, no furniture, no water, no gro
 The character: a newborn chick still half inside its egg. Birth mark: the bottom half of a white eggshell (#fbf6ec) with a zigzag cracked edge worn like round little pants, and a small zigzag piece of the top shell sitting on its head like a tiny cap. Fluffy lemon-yellow down (#ffd95a), tiny stub wings poking out of the shell, tiny orange feet (#f59a3c) peeking out at the bottom. Face: two small shiny black bead eyes and a small orange beak only (no mouth line, no nose, no teeth), soft pink blush. Personality: bright, curious and a little clumsy. Apart from this birth mark, no symbols or markings drawn on the body (no moon, sun, star or flower marks). No collar, no bell, no scarf, no jewelry, no snacks.
 ```
 
-### [ ] 삐약 2단계 소품 자세 6칸 — 원본 파일 이름 `chick_stage2_poses.png`
+### [x] 삐약 2단계 소품 자세 6칸 — 원본 파일 이름 `chick_stage2_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -3112,7 +3112,7 @@ Genuinely transparent alpha background. No props, no furniture, no water, no gro
 The character: a rambunctious round chick with messy fluffy lemon-yellow down (#ffd95a) sticking up in tufts, a creamy belly (#fff2b8), little wings, sturdy orange feet (#f59a3c). Only a small zigzag ring of white eggshell (#fbf6ec) is left around its bottom. Face: two shiny black bead eyes and a small orange beak only (no mouth line, no nose, no teeth), soft pink blush. Personality: noisy and energetic, always puffing its chest out. No symbols or markings drawn on the body (no moon, sun, star or flower marks), nothing added just to show a theme. No collar, no bell, no scarf, no jewelry, no clothing, no snacks.
 ```
 
-### [ ] 삐약 3단계 소품 자세 6칸 — 원본 파일 이름 `chick_stage3_poses.png`
+### [x] 삐약 3단계 소품 자세 6칸 — 원본 파일 이름 `chick_stage3_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -3124,7 +3124,7 @@ Genuinely transparent alpha background. No props, no furniture, no water, no gro
 The character: a plump young bird standing upright, smooth lemon-yellow feathers (#ffd95a) with a fluffy cream chest (#fff2b8), rounded wings, a perky little fan of tail feathers, orange feet (#f59a3c), a small soft orange-red comb (#f2706b) on top of the head. Face: two shiny black bead eyes with a white highlight and a small orange beak only (no mouth line, no nose, no teeth), soft pink blush. Personality: proud, sunny morning bird. No symbols or markings drawn on the body (no moon, sun, star or flower marks), nothing added just to show a theme. No collar, no bell, no scarf, no jewelry, no clothing, no snacks.
 ```
 
-### [ ] 곰곰 1단계 소품 자세 6칸 — 원본 파일 이름 `bear_stage1_poses.png`
+### [x] 곰곰 1단계 소품 자세 6칸 — 원본 파일 이름 `bear_stage1_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -3136,7 +3136,7 @@ Genuinely transparent alpha background. No props, no furniture, no water, no gro
 The character: a newborn bear cub shaped like a tiny soft bean-shaped bun, with tiny stub paws. Soft chestnut-brown fur (#a8683c), small round ears with cream insides. Birth mark: it hugs its keepsake, a small round honey pot (warm clay brown #c98a4b) about as big as its head, with a little golden honey drip (#f6c445) over the rim, and a dab of honey on its muzzle. No label, no letters on the pot. Face: small round black eyes, a cream muzzle with a dark brown nose, a tiny smile, soft pink blush. Personality: sleepy and calm. Apart from this birth mark, no symbols or markings drawn on the body (no moon, sun, star or flower marks). No collar, no bell, no scarf, no jewelry, no snacks.
 ```
 
-### [ ] 곰곰 2단계 소품 자세 6칸 — 원본 파일 이름 `bear_stage2_poses.png`
+### [x] 곰곰 2단계 소품 자세 6칸 — 원본 파일 이름 `bear_stage2_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -3148,7 +3148,7 @@ Genuinely transparent alpha background. No props, no furniture, no water, no gro
 The character: a chubby bear cub with an oversized round head, soft chestnut-brown fur (#a8683c), round ears with cream insides, soft paws, a round cream belly patch (#f3d9b1). Face: small round black eyes, a cream muzzle with a big dark brown nose, an easygoing grin, soft pink blush. Personality: easygoing and a little clumsy. Keep it small (smaller than the head) and the same design as the baby stage. No symbols or markings drawn on the body (no moon, sun, star or flower marks), nothing added just to show a theme. No collar, no bell, no scarf, no jewelry, no clothing.
 ```
 
-### [ ] 곰곰 3단계 소품 자세 6칸 — 원본 파일 이름 `bear_stage3_poses.png`
+### [x] 곰곰 3단계 소품 자세 6칸 — 원본 파일 이름 `bear_stage3_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -3160,7 +3160,7 @@ Genuinely transparent alpha background. No props, no furniture, no water, no gro
 The character: a grown, big chubby chibi bear, still round-faced and cute, fluffy cheek tufts, soft chestnut-brown fur (#a8683c), round ears with cream insides, a big round cream belly patch (#f3d9b1), big soft paws with cream pads, a tiny round tail. Face: small round sleepy-looking black eyes, a cream muzzle with a big dark brown nose, a relaxed smile, soft pink blush. Personality: laid-back and big-hearted. Keep it small (smaller than the head) and the same design as the baby stage. No symbols or markings drawn on the body (no moon, sun, star or flower marks), nothing added just to show a theme. No collar, no bell, no scarf, no jewelry, no clothing.
 ```
 
-### [ ] 도치 1단계 소품 자세 6칸 — 원본 파일 이름 `hedgehog_stage1_poses.png`
+### [x] 도치 1단계 소품 자세 6칸 — 원본 파일 이름 `hedgehog_stage1_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -3172,7 +3172,7 @@ Genuinely transparent alpha background. No props, no furniture, no water, no gro
 The character: a newborn hedgehog shaped like a small round bun, with a soft cream face (#fbe6cf), tiny round ears, and tiny stub feet. Its back is a smooth soft pale-brown hood (#c9a787) with only a gently wavy edge, no spikes yet. Birth mark: its keepsake, a tiny shiny red apple (#e8604c) with one green leaf, sits balanced on top of its back. Face: small shiny black eyes, a tiny black button nose, a tiny mouth, soft pink blush. Personality: tiny and timid. Apart from this birth mark, no symbols or markings drawn on the body (no moon, sun, star or flower marks). No collar, no bell, no scarf, no jewelry, no snacks.
 ```
 
-### [ ] 도치 2단계 소품 자세 6칸 — 원본 파일 이름 `hedgehog_stage2_poses.png`
+### [x] 도치 2단계 소품 자세 6칸 — 원본 파일 이름 `hedgehog_stage2_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -3184,7 +3184,7 @@ Genuinely transparent alpha background. No props, no furniture, no water, no gro
 The character: a little hedgehog, clearly bigger and longer than the baby: its body is now an oval, longer than tall, with short legs visible under it (the baby was a small round bun with legs hidden). A soft cream face and belly (#fbe6cf), round ears, tiny pink paws. Its back is one simple rounded warm brown spine coat (#9c7356), outlined by a zigzag edge of about 7 short rounded points standing up (the baby had a smooth hood with no points), with only 2 or 3 simple spine lines inside. Its silhouette must look clearly different from the baby: an oval with a zigzag back, not a round bun. No light dots, no speckles, not hairy, not sharp. Face: small shiny black eyes with a shy look, a tiny black button nose, a tiny mouth, deep pink blush. Personality: very shy, easily startled. Keep it small (smaller than the head) and the same design as the baby stage. No symbols or markings drawn on the body (no moon, sun, star or flower marks), nothing added just to show a theme. No collar, no bell, no scarf, no jewelry, no clothing.
 ```
 
-### [ ] 도치 3단계 소품 자세 6칸 — 원본 파일 이름 `hedgehog_stage3_poses.png`
+### [x] 도치 3단계 소품 자세 6칸 — 원본 파일 이름 `hedgehog_stage3_poses.png`
 ```
 Use the attached sprite sheet as the character reference: same character, same style, same size, same colors.
 Cute pixel art virtual pet sprite sheet of an original character based on an animal, not resembling any existing game, anime or franchise character (no Pokemon, Digimon or Tamagotchi look).
@@ -3219,49 +3219,49 @@ PRD 3.27·3.33·3.34. 19장과 같은 규격(16×16, 원본 폴더 `입자\`)이
 | 분위기 | 공방 | 톱밥 | | `pt_sawdust` (새) |
 | 분위기 | 욕실 | 거품 | | `pt_foam` (새) |
 
-### [ ] 클로버 (톡톡 효과) — id `clover` — 원본 파일 이름 `pt_clover.png`
+### [x] 클로버 (톡톡 효과) — id `clover` — 원본 파일 이름 `pt_clover.png`
 ```
 Cute kawaii pixel art game particle icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with one small white highlight, warm cozy pastel colors, rounded chunky shapes. Single tiny object centered, square image 1024x1024, readable when shrunk to 16x16 pixels, so keep it very simple with few details.
 Genuinely transparent alpha background. Only the object itself: no character, no ground, no glow, no vignette, no shadow, no text, no letters, no logos, no watermark.
 Object: a single small four-leaf clover in fresh green with a tiny stem.
 ```
 
-### [ ] 깃털 (톡톡 효과) — id `feather` — 원본 파일 이름 `pt_feather.png`
+### [x] 깃털 (톡톡 효과) — id `feather` — 원본 파일 이름 `pt_feather.png`
 ```
 Cute kawaii pixel art game particle icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with one small white highlight, warm cozy pastel colors, rounded chunky shapes. Single tiny object centered, square image 1024x1024, readable when shrunk to 16x16 pixels, so keep it very simple with few details.
 Genuinely transparent alpha background. Only the object itself: no character, no ground, no glow, no vignette, no shadow, no text, no letters, no logos, no watermark.
 Object: a single small soft white feather with a pale blue tip, gently curved.
 ```
 
-### [ ] 사탕 (톡톡 효과) — id `candy` — 원본 파일 이름 `pt_candy.png`
+### [x] 사탕 (톡톡 효과) — id `candy` — 원본 파일 이름 `pt_candy.png`
 ```
 Cute kawaii pixel art game particle icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with one small white highlight, warm cozy pastel colors, rounded chunky shapes. Single tiny object centered, square image 1024x1024, readable when shrunk to 16x16 pixels, so keep it very simple with few details.
 Genuinely transparent alpha background. Only the object itself: no character, no ground, no glow, no vignette, no shadow, no text, no letters, no logos, no watermark.
 Object: a single small round wrapped candy in pastel pink with twisted wrapper ends.
 ```
 
-### [ ] 구름 (톡톡 효과) — id `cloud` — 원본 파일 이름 `pt_cloud.png`
+### [x] 구름 (톡톡 효과) — id `cloud` — 원본 파일 이름 `pt_cloud.png`
 ```
 Cute kawaii pixel art game particle icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with one small white highlight, warm cozy pastel colors, rounded chunky shapes. Single tiny object centered, square image 1024x1024, readable when shrunk to 16x16 pixels, so keep it very simple with few details.
 Genuinely transparent alpha background. Only the object itself: no character, no ground, no glow, no vignette, no shadow, no text, no letters, no logos, no watermark.
 Object: a single small fluffy white cloud with a round bumpy top and flat bottom, light blue shading.
 ```
 
-### [ ] 밀가루 (빵집 분위기) — id `flour` — 원본 파일 이름 `pt_flour.png`
+### [x] 밀가루 (빵집 분위기) — id `flour` — 원본 파일 이름 `pt_flour.png`
 ```
 Cute kawaii pixel art game particle icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with one small white highlight, warm cozy pastel colors, rounded chunky shapes. Single tiny object centered, square image 1024x1024, readable when shrunk to 16x16 pixels, so keep it very simple with few details.
 Genuinely transparent alpha background. Only the object itself: no character, no ground, no glow, no vignette, no shadow, no text, no letters, no logos, no watermark.
 Object: a single tiny soft puff of white flour dust, a small round cluster of three dots.
 ```
 
-### [ ] 톱밥 (공방 분위기) — id `sawdust` — 원본 파일 이름 `pt_sawdust.png`
+### [x] 톱밥 (공방 분위기) — id `sawdust` — 원본 파일 이름 `pt_sawdust.png`
 ```
 Cute kawaii pixel art game particle icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with one small white highlight, warm cozy pastel colors, rounded chunky shapes. Single tiny object centered, square image 1024x1024, readable when shrunk to 16x16 pixels, so keep it very simple with few details.
 Genuinely transparent alpha background. Only the object itself: no character, no ground, no glow, no vignette, no shadow, no text, no letters, no logos, no watermark.
 Object: a single tiny curled wood shaving in light pine color.
 ```
 
-### [ ] 거품 (욕실 분위기) — id `foam` — 원본 파일 이름 `pt_foam.png`
+### [x] 거품 (욕실 분위기) — id `foam` — 원본 파일 이름 `pt_foam.png`
 ```
 Cute kawaii pixel art game particle icon: chunky visible pixels, thick dark brown pixel outline (#2f1108), soft gentle shading with one small white highlight, warm cozy pastel colors, rounded chunky shapes. Single tiny object centered, square image 1024x1024, readable when shrunk to 16x16 pixels, so keep it very simple with few details.
 Genuinely transparent alpha background. Only the object itself: no character, no ground, no glow, no vignette, no shadow, no text, no letters, no logos, no watermark.
