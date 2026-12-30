@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -50,7 +53,7 @@ class LocalNotificationScheduler implements NotificationScheduler {
   );
 
   /// 할 일 시각 알림: 정한 시각에 눈에 띄게(화면 위에 잠깐 뜸) 따로 채널을 쓴다.
-  static NotificationDetails _timedDetails(Uint8List? largeIcon) =>
+  static NotificationDetails _timedDetails(String? largeIcon) =>
       NotificationDetails(
         android: AndroidNotificationDetails(
           'todo_times',
@@ -60,13 +63,13 @@ class LocalNotificationScheduler implements NotificationScheduler {
           priority: Priority.high,
           largeIcon: largeIcon == null
               ? null
-              : ByteArrayAndroidBitmap(largeIcon),
+              : FilePathAndroidBitmap(largeIcon),
         ),
         iOS: const DarwinNotificationDetails(),
       );
 
   /// 펫 알림 (Phase 4): 할 일 알림과 같은 채널에 펫 그림을 큰 아이콘으로.
-  static NotificationDetails _petDetails(Uint8List? largeIcon) =>
+  static NotificationDetails _petDetails(String? largeIcon) =>
       NotificationDetails(
         android: AndroidNotificationDetails(
           'reminders',
@@ -74,22 +77,47 @@ class LocalNotificationScheduler implements NotificationScheduler {
           channelDescription: '남은 할 일, 습관 연속 기록 알림',
           largeIcon: largeIcon == null
               ? null
-              : ByteArrayAndroidBitmap(largeIcon),
+              : FilePathAndroidBitmap(largeIcon),
         ),
         iOS: const DarwinNotificationDetails(),
       );
 
-  /// 펫 시트 경로별 큰 아이콘 PNG (한 번 만들면 다시 쓴다).
-  final _icons = <String, Uint8List>{};
+  static const _files = MethodChannel('todopet/files');
 
-  Future<Uint8List?> _icon(String? asset) async {
-    if (asset == null) return null;
+  /// 펫 시트 경로별 큰 아이콘 파일 경로 (앱을 켤 때마다 한 번 새로 쓰고 다시 쓴다).
+  /// 그림 바이트를 알림에 넘기면 알림 플러그인이 예약 목록에 통째로 저장해서,
+  /// 알림이 많을 때 다시 짤 때마다 큰 목록을 새로 써 앱이 꺼졌다. 그래서 파일 경로만 넘긴다.
+  final _icons = <String, Future<String?>>{};
+
+  Future<String?> _icon(String? asset) {
+    if (asset == null || !Platform.isAndroid) return Future.value();
+    return _icons[asset] ??= _writeIcon(asset);
+  }
+
+  Future<String?> _writeIcon(String asset) async {
     try {
-      return _icons[asset] ??= await petFirstCellPng(asset, scale: 2);
+      final dir = await _files.invokeMethod<String>('filesDir');
+      if (dir == null) return null;
+      final png = await petFirstCellPng(asset, scale: 2);
+      final file = File('$dir/notification_icons/${iconFileName(asset)}');
+      await file.parent.create(recursive: true);
+      await file.writeAsBytes(png, flush: true);
+      return file.path;
     } catch (e) {
       debugPrint('알림 아이콘 만들기 실패: ${e.runtimeType}');
+      _icons.remove(asset);
       return null;
     }
+  }
+
+  /// 펫 시트 경로를 파일 이름 하나로 (assets/pets/dog/stage1_choco.png → dog_stage1_choco.png).
+  @visibleForTesting
+  static String iconFileName(String asset) {
+    final parts = asset.split('/');
+    final tail = parts.length >= 2
+        ? '${parts[parts.length - 2]}_${parts.last}'
+        : parts.last;
+    return tail.replaceAll(RegExp(r'[^A-Za-z0-9_.]'), '_');
   }
 
   /// 처음 쓸 때 한 번만 준비한다. 권한은 여기서 묻지 않는다(홈이 처음 보일 때 묻는다).

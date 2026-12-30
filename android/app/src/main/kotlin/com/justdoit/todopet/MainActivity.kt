@@ -35,6 +35,14 @@ class MainActivity : FlutterActivity() {
 
   override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
     super.configureFlutterEngine(flutterEngine)
+    // 알림 큰 아이콘 그림을 둘 앱 전용 폴더 (알림에는 그림 대신 파일 경로만 넘긴다).
+    MethodChannel(flutterEngine.dartExecutor.binaryMessenger, FILES_CHANNEL)
+        .setMethodCallHandler { call, result ->
+          when (call.method) {
+            "filesDir" -> result.success(filesDir.absolutePath)
+            else -> result.notImplemented()
+          }
+        }
     MethodChannel(flutterEngine.dartExecutor.binaryMessenger, LOCK_CHANNEL)
         .setMethodCallHandler { call, result ->
           val prefs = getSharedPreferences(LOCK_PREFS, Context.MODE_PRIVATE)
@@ -85,6 +93,7 @@ class MainActivity : FlutterActivity() {
   companion object {
     /** 앱 쪽 lib/features/lock_screen/data/wallpaper_bridge.dart와 같아야 한다. */
     private const val LOCK_CHANNEL = "todopet/lock_wallpaper"
+    private const val FILES_CHANNEL = "todopet/files"
     private const val LOCK_PREFS = "lock_wallpaper"
     private const val LOCK_KEY = "last_key"
     private const val ENGINE_ID = "main"
