@@ -33,6 +33,7 @@ import '../../todo/ui/category_style.dart';
 import '../domain/pet_expression_rules.dart';
 import 'pet_sprite.dart';
 import 'stat_bar.dart';
+import '../../../core/ui/app_toast.dart';
 
 /// 내 펫 (PRD 3.3·3.13): 보유 펫마다 그림·이름·단계·애정도, 펼치면 기분·배고픔·
 /// 좋아하는 먹이·방과 함께하기·이름 바꾸기·일기.
@@ -554,7 +555,7 @@ class _PetCardState extends ConsumerState<_PetCard> {
     ref.invalidate(ownedPetsProvider);
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(appToast(message));
   }
 
   Future<void> _wear(
@@ -569,7 +570,7 @@ class _PetCardState extends ConsumerState<_PetCard> {
     } on AppException catch (e) {
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(e.message)));
+        ..showSnackBar(appToast(e.message, kind: ToastKind.error));
     }
     ref.invalidate(activePetProvider);
     ref.invalidate(ownedPetsProvider);
@@ -618,7 +619,7 @@ class _PetCardState extends ConsumerState<_PetCard> {
     await runItemAction(context, ref, () async {
       await ref.read(itemServiceProvider).buySkin(skin.id);
       await ref.read(petServiceProvider).wearSkin(pet.id, skin.id);
-      return '${skin.name} -${price}P';
+      return null; // 칩 숫자·입은 색으로 보임
     });
   }
 
@@ -644,7 +645,7 @@ class _PetCardState extends ConsumerState<_PetCard> {
     } on AppException catch (e) {
       messenger
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(e.message)));
+        ..showSnackBar(appToast(e.message, kind: ToastKind.error));
     }
     ref.invalidate(activePetProvider);
     ref.invalidate(ownedPetsProvider);
@@ -668,7 +669,7 @@ class _PetCardState extends ConsumerState<_PetCard> {
     ref.invalidate(ownedPetsProvider);
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(appToast(message));
   }
 }
 
@@ -822,7 +823,7 @@ class _TasteTile extends StatelessWidget {
     return GestureDetector(
       onTap: () => ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(hint))),
+        ..showSnackBar(appToast(hint)),
       child: tile,
     );
   }

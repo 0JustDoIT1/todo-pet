@@ -286,8 +286,8 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     }
     if (old.emoteSignal != widget.emoteSignal && widget.emote != null) {
       _ownEmote = null;
-      // 걷는 중에 Zzz는 어색해서 띄우지 않는다.
-      if (!(widget.emote == Emote.sleep && _walking)) {
+      // 걷거나 뛰거나 노는 중에 Zzz는 어색해서 띄우지 않는다.
+      if (!(widget.emote == Emote.sleep && !_zzzFits)) {
         _emotePop.forward(from: 0);
       }
     }
@@ -446,9 +446,34 @@ class _PetRoamerState extends State<PetRoamer> with TickerProviderStateMixin {
     return null;
   }
 
+  /// Zzz가 어울리는 때: 가만히 있거나 조는 모션·쉬는 소품 행동 중일 때만.
+  bool get _zzzFits =>
+      !_walking &&
+      !_eating &&
+      !_jump.isAnimating &&
+      !_spin.isAnimating &&
+      (_move == null || _drowsyMoves.contains(_move)) &&
+      (_playing == null ||
+          _playing == PropAction.rest ||
+          _playing == PropAction.warm);
+
+  static const _drowsyMoves = {
+    PetMove.doze,
+    PetMove.standDoze,
+    PetMove.curl,
+    PetMove.shyCurl,
+  };
+
   void _tick(Duration elapsed) {
     _tickMain(elapsed);
     if (!mounted || _area.isEmpty) return;
+    // Zzz가 떠 있는데 움직이기 시작하면 바로 옅어지게 한다.
+    if (_emotePop.isAnimating &&
+        _emotePop.value < 0.8 &&
+        (_ownEmote ?? widget.emote) == Emote.sleep &&
+        !_zzzFits) {
+      _emotePop.forward(from: 0.8);
+    }
     // 톡톡 효과가 남아 있거나 반짝임이 있으면 서 있을 때도 매 프레임 다시 그린다
     // (걷지 않을 때는 위에서 다시 그리지 않아 멈춘 채로 보인다).
     if (_walking) return;

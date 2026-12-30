@@ -91,7 +91,7 @@ class ItemPreviewScreen extends ConsumerWidget {
                                 await ref
                                     .read(itemServiceProvider)
                                     .buy(item.id);
-                                return '${item.name} -${item.price}P';
+                                return null; // 칩 숫자·'보유 중'으로 보임
                               });
                               if (context.mounted) Navigator.of(context).pop();
                             },

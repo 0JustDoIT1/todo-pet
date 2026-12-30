@@ -6,6 +6,7 @@ import '../../../core/error/app_exception.dart';
 import '../../pet/ui/pet_picker_sheet.dart';
 import '../data/onboarding_service.dart';
 import 'onboarding_art.dart';
+import '../../../core/ui/app_toast.dart';
 
 /// 온보딩 (PRD F6, 기획서 5.9): 소개 → 펫 고르기·이름 → 저장.
 /// 첫 할일은 받지 않고, 홈에서 "아직 등록한 할 일이 없어요"로 안내한다.
@@ -35,7 +36,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(e.message)));
+          ..showSnackBar(appToast(e.message, kind: ToastKind.error));
       }
     } finally {
       if (mounted) setState(() => _saving = false);

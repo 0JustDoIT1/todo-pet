@@ -31,6 +31,14 @@ Future<void> showPointShop(BuildContext context) => showModalBottomSheet<void>(
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,
-  builder: (_) =>
-      const FractionallySizedBox(heightFactor: 0.62, child: PointShopTab()),
+  // 창 안에서 띄운 토스트가 창에 가려지지 않게 창만의 자리를 둔다.
+  builder: (_) => const FractionallySizedBox(
+    heightFactor: 0.62,
+    child: ScaffoldMessenger(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: PointShopTab(),
+      ),
+    ),
+  ),
 );

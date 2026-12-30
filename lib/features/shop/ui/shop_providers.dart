@@ -9,6 +9,7 @@ import '../../pet/ui/pet_providers.dart';
 import '../../rewards/ui/reward_providers.dart';
 import '../../todo/ui/todo_providers.dart';
 import '../data/item_service.dart';
+import '../../../core/ui/app_toast.dart';
 
 /// 보유한 배경·소품.
 final ownedItemsProvider = FutureProvider<List<OwnedItem>>(
@@ -45,6 +46,6 @@ Future<void> runItemAction(
   if (message != null) {
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(appToast(message));
   }
 }

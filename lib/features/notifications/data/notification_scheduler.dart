@@ -92,7 +92,7 @@ class LocalNotificationScheduler implements NotificationScheduler {
     }
   }
 
-  /// 처음 쓸 때 한 번만 준비한다. 권한은 여기서 묻지 않는다(첫 완료 보상 뒤에 묻는다).
+  /// 처음 쓸 때 한 번만 준비한다. 권한은 여기서 묻지 않는다(홈이 처음 보일 때 묻는다).
   Future<void> _init() => _ready ??= _plugin.initialize(
     settings: const InitializationSettings(
       android: AndroidInitializationSettings('ic_stat_paw'),

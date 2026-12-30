@@ -13,6 +13,7 @@ import '../../../core/ui/main_tab.dart';
 import '../../account/ui/account_section.dart';
 import '../data/backup_service.dart';
 import '../data/data_reset_service.dart';
+import '../../../core/ui/app_toast.dart';
 
 /// 설정 > 백업·데이터 (PRD 3.11, 3.17): 클라우드 백업(로그인·지금 백업·되살리기),
 /// 파일(내보내기·가져오기), 계정(로그아웃·계정 삭제), 맨 아래 데이터 초기화.
@@ -77,11 +78,11 @@ class BackupDataScreen extends ConsumerWidget {
         mimeType: 'application/json',
       );
       if (saved == null) return;
-      messenger.showSnackBar(const SnackBar(content: Text('데이터를 내보냈어요')));
+      messenger.showSnackBar(appToast('데이터를 내보냈어요'));
     } catch (e) {
       debugPrint('데이터 내보내기 실패: ${e.runtimeType}');
       messenger.showSnackBar(
-        const SnackBar(content: Text('내보내지 못했어요. 다시 시도해 주세요.')),
+        appToast('내보내지 못했어요. 다시 시도해 주세요.', kind: ToastKind.error),
       );
     }
   }
@@ -90,8 +91,7 @@ class BackupDataScreen extends ConsumerWidget {
   /// (PRD 3.11). 이 앱 파일이 아니거나 더 새 버전 앱 파일이면 확인 전에 거절한다.
   Future<void> _import(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
-    void say(String text) =>
-        messenger.showSnackBar(SnackBar(content: Text(text)));
+    void say(String text) => messenger.showSnackBar(appToast(text));
     final service = ref.read(backupServiceProvider);
 
     final PlatformFile? file;

@@ -92,7 +92,26 @@ class NotificationService {
   /// 설정을 바꿀 때 부른다. 모두 지우고 다시 넣으므로 오늘 조건이 사라진 알림도 빠진다.
   /// 권한이 없어도 예약은 해 둔다(나중에 허용하면 바로 울린다).
   /// '알람 및 리마인더'가 허용돼 있으면 정확한 시각에 예약한다.
-  Future<void> sync() async {
+  ///
+  /// 여러 번 겹쳐 불려도 차례로 돈다: 지우기·예약이 섞이면 같은 알림이 겹쳐 쌓이고, 휴대폰
+  /// 알림 패키지가 멈출 수 있다(빠르게 완료·취소할 때). 기다리는 다시 짜기가 이미 있으면
+  /// 그것 하나로 합친다.
+  Future<void> sync() {
+    final waiting = _waitingSync;
+    if (waiting != null) return waiting;
+    final run = _syncChain.then((_) {
+      _waitingSync = null;
+      return _syncNow();
+    });
+    _waitingSync = run;
+    _syncChain = run.catchError((Object _) {});
+    return run;
+  }
+
+  Future<void> _syncChain = Future.value();
+  Future<void>? _waitingSync;
+
+  Future<void> _syncNow() async {
     final current = await settings();
     final state = await todayState();
     final now = _now();

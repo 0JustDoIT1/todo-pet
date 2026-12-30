@@ -7,6 +7,7 @@ import '../../shop/domain/pet_flair.dart';
 import '../domain/pet_expression_rules.dart';
 import 'paw_print.dart';
 import 'pet_sprite.dart';
+import '../../../core/ui/pixel_shape.dart';
 
 /// 그림이 있는 입자 (docs/ART_PROMPTS.md 19장, `assets/particles/<이름>.png`, 16×16).
 /// 반딧불·무지개 발자국은 코드로 그린다. 그림이 없는 것은 비슷한 아이콘으로 대신 그린다.
@@ -122,88 +123,77 @@ class ParticleIcon extends StatelessWidget {
   }
 }
 
-/// 펫이 생각하는 감정 아이콘: 풍선 + 머리 쪽으로 이어지는 작은 점 두 개 (PRD 3.5).
-/// [style]로 풍선 모양을 바꾼다 (생각 풍선 꾸밈, PRD 3.27).
+/// 펫이 생각하는 감정 아이콘: 도트 풍선 + 머리 쪽으로 이어지는 작은 도트 두 개 (PRD 3.5).
+/// 풍선은 펫 그림처럼 굵은 진갈색 계단 외곽선으로 그린다. [style]로 풍선 모양을 바꾼다
+/// (생각 풍선 꾸밈, PRD 3.27).
 class ThoughtBubble extends StatelessWidget {
   const ThoughtBubble(
     this.emote, {
     super.key,
     this.style = BubbleStyle.round,
-    this.iconSize = 28,
+    this.iconSize = 32,
   });
 
   final Emote emote;
   final BubbleStyle style;
   final double iconSize;
 
+  /// 풍선 도트 한 칸 크기 (펫 그림 도트와 비슷하게).
+  static const cell = 2.0;
+
   @override
   Widget build(BuildContext context) {
     final ink = AppPalette.light.ink;
-    final paper = Colors.white.withValues(alpha: 0.92);
-    Widget dot(double d) => Container(
-      width: d,
-      height: d,
-      decoration: BoxDecoration(
-        color: paper,
-        shape: BoxShape.circle,
-        border: Border.all(color: ink, width: 1.2),
+    const fill = Color(0xFFFFFBF3);
+    final shade = AppPalette.light.line;
+    Widget dot(int cells) => CustomPaint(
+      size: Size.square(cells * cell),
+      painter: PixelShapePainter(
+        shape: (r) => Path()..addRect(r),
+        shapeKey: cells,
+        cell: cell,
+        fill: fill,
+        ink: ink,
       ),
     );
-    // 모양마다 아이콘이 들어갈 여백이 다르다.
+    // 모양마다 아이콘이 들어갈 여백이 다르다 (외곽선 한 칸 + 숨 쉴 자리).
     final pad = switch (style) {
-      BubbleStyle.round || BubbleStyle.square => iconSize * 0.11,
-      BubbleStyle.cloud => iconSize * 0.3,
-      BubbleStyle.heart => iconSize * 0.36,
-      BubbleStyle.flower => iconSize * 0.3,
-      BubbleStyle.star => iconSize * 0.45,
-      BubbleStyle.drop => iconSize * 0.32,
-      BubbleStyle.lace => iconSize * 0.24,
-      BubbleStyle.moon => iconSize * 0.24,
+      BubbleStyle.round => iconSize * 0.2,
+      BubbleStyle.square => iconSize * 0.12,
+      BubbleStyle.cloud => iconSize * 0.34,
+      BubbleStyle.heart => iconSize * 0.4,
+      BubbleStyle.flower => iconSize * 0.34,
+      BubbleStyle.star => iconSize * 0.5,
+      BubbleStyle.drop => iconSize * 0.36,
+      BubbleStyle.lace => iconSize * 0.28,
+      BubbleStyle.moon => iconSize * 0.28,
     };
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         CustomPaint(
-          painter: _BubblePainter(style, paper, ink),
+          painter: PixelShapePainter(
+            shape: (r) => bubblePath(style, r),
+            shapeKey: style,
+            cell: cell,
+            fill: fill,
+            ink: ink,
+            shade: shade,
+          ),
           child: Padding(
             padding: EdgeInsets.all(pad),
             child: EmoteIcon(emote, size: iconSize),
           ),
         ),
         const SizedBox(height: 2),
-        dot(iconSize * 0.25),
-        const SizedBox(height: 1),
-        dot(iconSize * 0.14),
+        // 큰 점(3칸: 가운데 흰 칸)과 작은 점(2칸: 진갈색)
+        dot(3),
+        const SizedBox(height: 2),
+        dot(2),
         const SizedBox(height: 1),
       ],
     );
   }
-}
-
-class _BubblePainter extends CustomPainter {
-  _BubblePainter(this.style, this.fill, this.ink);
-
-  final BubbleStyle style;
-  final Color fill;
-  final Color ink;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final r = Offset.zero & size;
-    final path = bubblePath(style, r);
-    canvas.drawPath(path, Paint()..color = fill);
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = ink
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_BubblePainter old) =>
-      old.style != style || old.fill != fill || old.ink != ink;
 }
 
 /// 풍선 모양 경로 ([r] 안).

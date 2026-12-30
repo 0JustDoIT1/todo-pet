@@ -7,6 +7,7 @@ import '../../todo/ui/todo_providers.dart';
 import '../data/store_client.dart';
 import '../data/store_service.dart';
 import '../domain/store_products.dart';
+import '../../../core/ui/app_toast.dart';
 
 /// 스토어 가격 표시 (상품 id → 가격). 못 불러오면 빈 맵이라 초기값 가격을 보여 준다.
 final storePricesProvider = FutureProvider<Map<String, String>>(
@@ -123,4 +124,4 @@ Future<void> restorePurchases(BuildContext context, WidgetRef ref) async {
 
 void _show(ScaffoldMessengerState messenger, String text) => messenger
   ..hideCurrentSnackBar()
-  ..showSnackBar(SnackBar(content: Text(text)));
+  ..showSnackBar(appToast(text));

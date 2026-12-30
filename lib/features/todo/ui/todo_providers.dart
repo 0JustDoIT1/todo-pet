@@ -9,11 +9,15 @@ import '../../../core/ui/day_change_watcher.dart';
 import '../../../core/ui/main_tab.dart';
 import '../../home_widget/data/home_widget_service.dart';
 import '../../notifications/data/notification_service.dart';
-import '../../notifications/ui/exact_alarm_prompt.dart';
 import '../../pet/ui/pet_providers.dart';
 import '../../points/data/point_service.dart';
 import '../data/habit_service.dart';
 import '../data/todo_service.dart';
+import '../../../core/ui/app_toast.dart';
+import '../../../core/ui/flying_points.dart';
+import '../../../core/text/josa.dart';
+import '../../pet/data/pet_service.dart';
+import '../domain/categories.dart';
 
 /// 오늘 목록. 날짜 넘김 처리가 끝난 뒤에 불러온다.
 final todayTodosProvider = FutureProvider<List<TodayTodo>>((ref) async {
@@ -114,27 +118,44 @@ Future<void> runTodoAction(
   if (message != null) {
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(appToast(message));
   }
 }
 
-/// 완료·취소·체크리스트 체크를 실행하고 포인트 문구를 보여준다.
+/// 완료·취소·체크리스트 체크를 실행하고, 받은 포인트를 포인트 칩으로 날린다.
 /// [action]은 지급(양수)·차감(음수)한 포인트를 돌려주고, 포인트 변화가 없으면 null.
 /// 앱에서 처음 포인트를 받은 순간이면 보상 안내를 한 번 띄운다 (PRD F6).
+/// [categoryId]는 이번에 끝날 수 있는 할일의 카테고리: 함께하는 펫이 좋아하는 할 일을
+/// 처음 끝내면 알려 준다 (PRD 3.12).
 Future<void> runCompletion(
   BuildContext context,
   WidgetRef ref,
-  Future<int?> Function() action,
-) async {
+  Future<int?> Function() action, {
+  String? categoryId,
+}) async {
+  // 받은 포인트는 이 줄에서 포인트 칩으로 날아가고(칩 숫자가 세어짐), 뺀 포인트는 칩 숫자로만
+  // 보인다. 하루 상한에 걸렸을 때만 글로 알린다.
+  final box = context.findRenderObject() as RenderBox?;
+  final from = box != null && box.hasSize
+      ? box.localToGlobal(Offset(40, box.size.height / 2))
+      : null;
   final isFirst = !await ref.read(pointServiceProvider).hasHistory();
   int? amount;
   if (!context.mounted) return;
   await runTodoAction(context, ref, () async {
     amount = await action();
-    return amount == null ? null : pointMessage(amount!);
+    return amount == 0 ? pointMessage(0) : null;
   });
+  final gained = amount ?? 0;
+  if (gained > 0 && from != null && context.mounted) {
+    flyPoints(context, amount: gained, from: from);
+  }
+  // 할일이 끝났으면(포인트가 0 이상) 좋아하는 할 일인지 본다.
+  final done = amount != null && amount! >= 0;
+  if (done && categoryId != null && context.mounted) {
+    await _noteFavoriteCategory(context, ref, categoryId);
+  }
   if (isFirst && (amount ?? 0) > 0 && context.mounted) {
-    final notifications = ref.read(notificationServiceProvider);
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
@@ -158,12 +179,31 @@ Future<void> runCompletion(
         ],
       ),
     );
-    // 보상 안내를 닫은 직후 알림 권한을 한 번 묻고, 허용하면 정한 시각에 오도록
-    // '알람 및 리마인더'도 안내한다 (PRD 3.9).
-    if (await notifications.askOnce() && context.mounted) {
-      await promptExactAlarm(context, notifications);
-    }
   }
+}
+
+/// 좋아하는 할 일을 처음 끝냈으면 알려 준다 (PRD 3.12, 일기에도 한 줄).
+Future<void> _noteFavoriteCategory(
+  BuildContext context,
+  WidgetRef ref,
+  String categoryId,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final favorite = await ref.read(petServiceProvider).favoriteCategoryDone([
+    categoryId,
+  ]);
+  if (favorite == null || !favorite.discovered) return;
+  ref.invalidate(activePetProvider);
+  ref.invalidate(ownedPetsProvider);
+  final category = categoryById(favorite.categoryId)?.name ?? '';
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      appToast(
+        '${Josa.topic(favorite.petName)} $category 할 일을 정말 좋아해요!',
+        kind: ToastKind.done,
+      ),
+    );
 }
 
 /// 지급·차감 포인트 문구.

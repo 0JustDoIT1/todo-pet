@@ -71,7 +71,7 @@ Future<void> addTodo(
   if (draft == null || !context.mounted) return;
   await runTodoAction(context, ref, () async {
     await ref.read(todoServiceProvider).add(draft);
-    return '할일을 추가했어요';
+    return null; // 목록에 바로 보임
   });
 }
 
@@ -562,6 +562,7 @@ class _TodoTile extends ConsumerWidget {
           checked == true
               ? () => service.complete(todo.id)
               : () => service.cancel(todo.id),
+          categoryId: checked == true ? todo.categoryId : null,
         ),
       ),
     );
@@ -633,6 +634,7 @@ class _TodoTile extends ConsumerWidget {
                           context,
                           ref,
                           () => service.setItemChecked(i.id, !i.checked),
+                          categoryId: i.checked ? null : todo.categoryId,
                         ),
                         child: Row(
                           spacing: 6,
@@ -688,7 +690,7 @@ class _TodoTile extends ConsumerWidget {
         return '할일을 삭제했어요';
       }
       await service.update(item.todo.id, result.draft!);
-      return '수정했어요';
+      return null; // 목록에 바로 보임
     });
   }
 }

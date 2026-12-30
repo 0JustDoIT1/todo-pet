@@ -303,11 +303,16 @@ ThemeData buildAppTheme([Brightness brightness = Brightness.light]) {
         borderSide: BorderSide(color: c.pink, width: 2),
       ),
     ),
+    // 토스트: 종이 카드 모양, 살짝 비쳐서 아래 내용을 덜 가린다 (`app_toast.dart`).
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: c.ink,
-      contentTextStyle: TextStyle(color: c.cream),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      backgroundColor: c.paper.withValues(alpha: 0.9),
+      elevation: 1,
+      contentTextStyle: textTheme.bodyMedium?.copyWith(color: c.ink),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: c.pink.withValues(alpha: 0.7), width: 1.5),
+      ),
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(
       color: c.pink,

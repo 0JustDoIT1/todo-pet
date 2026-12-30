@@ -29,6 +29,7 @@ import 'card_frame.dart';
 import 'item_preview_screen.dart';
 import 'item_images.dart';
 import 'shop_providers.dart';
+import '../../../core/ui/app_toast.dart';
 
 /// 상점 (PRD 3.8): 먹이(사서 보관, 홈 돌보기에서 줌) / 꾸미기(계절·테마 카드 → 묶음 화면에서 배경·소품)
 /// / 펫(입양·색상·액세서리. 교체·이름 변경은 내 펫 화면) / 교환소(발자국).
@@ -118,7 +119,7 @@ class _FoodTab extends ConsumerWidget {
                 price: f.price,
                 onBuy: balance < f.price
                     ? null
-                    : () => buyFood(context, ref, f, stage: stage),
+                    : () => buyFood(context, ref, f),
               ),
           ],
         ),
@@ -140,7 +141,7 @@ class _FoodTab extends ConsumerWidget {
                     price: f.price,
                     onBuy: balance < f.price
                         ? null
-                        : () => buyFood(context, ref, f, stage: stage),
+                        : () => buyFood(context, ref, f),
                   ),
               ],
             ),
@@ -212,7 +213,7 @@ class _PetTab extends ConsumerWidget {
                       ? null
                       : () => runItemAction(context, ref, () async {
                           await ref.read(itemServiceProvider).buyFlair(f.id);
-                          return '${f.name} -${f.price}P';
+                          return null; // 칩 숫자·'보유 중'으로 보임
                         }),
                 ),
             ],
@@ -341,7 +342,7 @@ class _PetTab extends ConsumerWidget {
       await ref
           .read(petServiceProvider)
           .adopt(speciesId: choice.speciesId, name: choice.name);
-      message = '입양 완료: ${choice.name} -${PetRules.adoptionPrice}P';
+      message = '${choice.name} 입양 완료!';
     } on AppException catch (e) {
       message = e.message;
     }
@@ -349,7 +350,7 @@ class _PetTab extends ConsumerWidget {
     ref.invalidate(balanceProvider);
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(appToast(message));
   }
 }
 
@@ -695,7 +696,7 @@ class _DecorGroupScreen extends ConsumerWidget {
                         ? null
                         : () => runItemAction(context, ref, () async {
                             await ref.read(itemServiceProvider).buy(item.id);
-                            return '${item.name} -${item.price}P';
+                            return null; // 칩 숫자·'보유 중'으로 보임
                           }),
                   ),
               ],

@@ -7,6 +7,7 @@ import '../../todo/ui/todo_providers.dart';
 import '../data/pet_service.dart';
 import '../domain/foods.dart';
 import 'pet_providers.dart';
+import '../../../core/ui/app_toast.dart';
 
 /// 가진 먹이 하나를 활성 펫에게 준다 (홈 돌보기, PRD 3.5). 먹은 모습은 홈의 펫이 보여 주고,
 /// SnackBar는 자랐을 때·좋아하는 먹이를 처음 알았을 때·못 줬을 때만 띄운다.
@@ -41,29 +42,25 @@ Future<FeedResult?> feedPet(
   if (message != null) {
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(appToast(message));
   }
   return result;
 }
 
-/// 먹이를 하나 사서 보관한다 (상점 먹이 탭, PRD 3.5). 메뉴 이름은 [stage] 단계 것.
-Future<void> buyFood(
-  BuildContext context,
-  WidgetRef ref,
-  FoodItem food, {
-  required int stage,
-}) async {
+/// 먹이를 하나 사서 보관한다 (상점 먹이 탭, PRD 3.5).
+Future<void> buyFood(BuildContext context, WidgetRef ref, FoodItem food) async {
   final messenger = ScaffoldMessenger.of(context);
-  String message;
+  // 산 것은 칩 숫자·카드의 가진 개수로 보이니 실패할 때만 알린다.
+  String? message;
   try {
-    final count = await ref.read(petServiceProvider).buyFood(food.id);
-    message = '${food.nameFor(stage)} -${food.price}P · 가진 개수 $count';
+    await ref.read(petServiceProvider).buyFood(food.id);
   } on AppException catch (e) {
     message = e.message;
   }
   ref.invalidate(foodStockProvider);
   ref.invalidate(balanceProvider);
+  if (message == null) return;
   messenger
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+    ..showSnackBar(appToast(message));
 }

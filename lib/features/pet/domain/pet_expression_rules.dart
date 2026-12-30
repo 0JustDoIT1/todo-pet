@@ -125,8 +125,8 @@ abstract final class PetExpressionRules {
     if (stage >= 3) Emote.sparkle,
   ];
 
-  /// 밤(22시~7시)에는 Zzz를 띄운다.
-  static bool isNight(int hour) => hour >= 22 || hour < 7;
+  /// 밤(19시~05시, 졸림 행동·밤 배경과 같은 시간)에는 Zzz를 띄운다.
+  static bool isNight(int hour) => hour >= 19 || hour < 5;
 
   /// 단계와 표정에 따른 움직임 (PRD 3.5).
   /// 배고프면 제자리에서 멈추고, 우울하면 느리게 조금만 걷는다. 크기는 단계대로.

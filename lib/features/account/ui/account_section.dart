@@ -9,6 +9,7 @@ import '../../../core/ui/decor.dart';
 import '../../settings/data/backup_service.dart';
 import '../data/cloud_backup_service.dart';
 import '../data/cloud_gateway.dart';
+import '../../../core/ui/app_toast.dart';
 
 /// 이 기기에서 마지막으로 백업·되살리기를 한 시각 (설정 '지금 백업' 줄).
 final lastCloudBackupProvider = FutureProvider<DateTime?>(
@@ -254,7 +255,7 @@ Future<void> _restoreFrom(
   ref.read(mainTabProvider.notifier).select(MainTab.home);
   // DB 연결을 새로 열어 화면마다 들고 있던 값을 모두 버린다.
   ref.invalidate(appDatabaseProvider);
-  messenger.showSnackBar(const SnackBar(content: Text('백업에서 되살렸어요')));
+  messenger.showSnackBar(appToast('백업에서 되살렸어요'));
 }
 
 Future<void> _signOut(BuildContext context, WidgetRef ref) async {
@@ -317,12 +318,12 @@ Future<({T value})?> _run<T>(
     return (value: value);
   } on AppException catch (e) {
     navigator.pop();
-    messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    messenger.showSnackBar(appToast(e.message, kind: ToastKind.error));
   } catch (e) {
     navigator.pop();
     debugPrint('계정·백업 실패: ${e.runtimeType}');
     messenger.showSnackBar(
-      SnackBar(content: Text(const CloudRequestFailed().message)),
+      appToast(const CloudRequestFailed().message, kind: ToastKind.error),
     );
   }
   return null;
@@ -366,7 +367,7 @@ Future<_Answer> _askBackupChoice(
     _Answer.cancel;
 
 void _say(BuildContext context, String text) =>
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    ScaffoldMessenger.of(context).showSnackBar(appToast(text));
 
 enum _Answer { cancel, extra, yes }
 

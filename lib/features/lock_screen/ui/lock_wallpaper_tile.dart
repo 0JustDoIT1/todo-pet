@@ -5,6 +5,7 @@ import '../../../core/ui/decor.dart';
 import '../data/lock_wallpaper_service.dart';
 import 'lock_wallpaper_painter.dart';
 import 'lock_wallpaper_watcher.dart';
+import '../../../core/ui/app_toast.dart';
 
 /// 설정 '화면'의 잠금화면 꾸미기 줄 (PRD 3.19, Android). 켤 때 미리 보기를 보여 주고 확인을 받는다.
 class LockWallpaperTile extends ConsumerStatefulWidget {
@@ -80,12 +81,11 @@ class _LockWallpaperTileState extends ConsumerState<LockWallpaperTile> {
       if (ok != true) return;
       final result = await service.enable(w, h);
       messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            result == LockWallpaperResult.applied
-                ? '잠금화면을 꾸몄어요'
-                : '잠금화면 배경을 바꾸지 못했어요',
-          ),
+        appToast(
+          result == LockWallpaperResult.applied
+              ? '잠금화면을 꾸몄어요'
+              : '잠금화면 배경을 바꾸지 못했어요',
+          kind: ToastKind.error,
         ),
       );
     } finally {
@@ -96,8 +96,6 @@ class _LockWallpaperTileState extends ConsumerState<LockWallpaperTile> {
   Future<void> _turnOff() async {
     final messenger = ScaffoldMessenger.of(context);
     await ref.read(lockWallpaperServiceProvider).disable();
-    messenger.showSnackBar(
-      const SnackBar(content: Text('잠금화면은 그대로 두고 더 바꾸지 않아요')),
-    );
+    messenger.showSnackBar(appToast('잠금화면은 그대로 두고 더 바꾸지 않아요'));
   }
 }

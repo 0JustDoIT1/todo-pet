@@ -35,13 +35,11 @@ import '../../pet/ui/pet_providers.dart';
 import '../../pet/ui/pet_roamer.dart';
 import '../../pet/ui/pet_sprite.dart';
 import '../../pet/ui/stat_bar.dart';
-import '../../points/data/point_service.dart';
 import '../../rewards/ui/reward_providers.dart';
 import '../../rewards/ui/reward_widgets.dart';
 import '../../shop/data/item_service.dart';
 import '../../shop/domain/shop_items.dart';
 import '../../shop/ui/shop_providers.dart';
-import '../../todo/domain/categories.dart';
 import '../../todo/ui/todo_providers.dart';
 import '../../todo/ui/todo_screen.dart' show addTodo;
 import '../../stats/ui/stats_screen.dart';
@@ -49,6 +47,9 @@ import '../../store/ui/point_shop_sheet.dart';
 import 'theme_ambience.dart';
 import 'decor_layer.dart';
 import 'room_background.dart';
+import '../../../core/ui/app_toast.dart';
+import '../../notifications/ui/exact_alarm_prompt.dart';
+import '../../notifications/data/notification_service.dart';
 
 /// 홈 (PRD 7장): 화면을 채우는 넓은 방 위에 돌아다니는 활성 펫(감정 아이콘), 상태 카드,
 /// 오늘 할일 요약과 그 오른쪽 돌보기·꾸미기 동그라미.
@@ -110,51 +111,14 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
 
   bool _checkingRoom = false;
 
-  /// 지금까지 본 오늘 끝낸 할일 id. 새로 끝낸 할일을 알아내려고 둔다 (PRD 3.12).
-  Set<int>? _doneIds;
-
-  /// 홈에 돌아오면 반응할, 새로 끝낸 할일들의 카테고리 (PRD 3.22).
-  final _newlyDone = <String?>[];
-  bool _cheering = false;
-
-  /// 마지막으로 반응할 때 본 오늘 적립 포인트. 홈으로 돌아올 때 '+NP'를 날리는 기준.
-  int? _earnedSeen;
-  String? _earnedDate;
-
-  /// '+NP'가 출발하는 '오늘 할 일' 줄과 도착하는 포인트 칩.
-  final _summaryKey = GlobalKey();
-  final _pointKey = GlobalKey();
-
   @override
   void initState() {
     super.initState();
-    // 할 일을 끝내면 홈에서 펫이 반응한다 (PRD 3.22, 좋아하는 할일은 3.12).
-    // 다른 탭에서 끝냈으면 홈으로 돌아왔을 때. 앱을 열 때 이미 끝나 있던 할일은 세지 않는다.
-    final openedOn = dateKey(ref.read(nowProvider)());
-    ref.read(pointServiceProvider).todayEarned().then((v) {
-      if (_earnedSeen != null) return;
-      _earnedSeen = v;
-      _earnedDate = openedOn;
-    });
-    ref.listenManual(todayTodosProvider, (_, next) {
-      final todos = next.value;
-      if (todos == null) return;
-      final done = {
-        for (final t in todos)
-          if (t.isCompleted) t.todo.id: t.todo.categoryId,
-      };
-      final seen = _doneIds;
-      _doneIds = done.keys.toSet();
-      if (seen == null) return;
-      _newlyDone.addAll([
-        for (final e in done.entries)
-          if (!seen.contains(e.key)) e.value,
-      ]);
-      _reactToCompletions();
-    }, fireImmediately: true);
+    // 온보딩을 마치고 홈이 처음 보일 때 알림 권한을 한 번 묻는다 (PRD 3.9).
+    Future.delayed(const Duration(milliseconds: 600), _askNotificationsOnce);
+    // 할 일은 할일 탭에서 끝내므로 홈에서는 따로 반응하지 않는다 (PRD 3.22).
     ref.listenManual(mainTabProvider, (_, tab) {
       if (tab != MainTab.home) return;
-      _reactToCompletions();
       _announceRewards();
     });
     // 테마 방에서 지낸 날을 일기에 남긴다 (PRD 3.33). 펫·날짜마다 한 번만 남는다.
@@ -280,7 +244,7 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
 
   void _toast(String text) => ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(text)));
+    ..showSnackBar(appToast(text));
 
   Future<void> _tap(PetView view) async {
     _lastInteraction = DateTime.now();
@@ -396,98 +360,14 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
     ref.invalidate(ownedPetsProvider);
   }
 
-  /// 새로 끝낸 할 일에 펫이 반응한다 (PRD 3.22). 1개는 하트, 2개 이상은 반짝임 + 콩콩 두 번,
-  /// 좋아하는 카테고리면 큰 하트(처음이면 알려 줌, 3.12), 펫의 생활 시간대면 반짝임을 더한다.
-  /// 오늘 적립 포인트가 늘었으면 '+NP'를 '오늘 할 일' 줄에서 포인트 칩으로 날린다.
-  /// 생활 시간대는 홈에서 반응하는 지금 시각으로 본다.
-  Future<void> _reactToCompletions() async {
-    if (_cheering || _newlyDone.isEmpty) return;
-    if (ref.read(mainTabProvider) != MainTab.home) return;
-    final view = ref.read(activePetProvider).value;
-    if (view == null) return;
-    _cheering = true;
-    try {
-      final categories = [..._newlyDone];
-      _newlyDone.clear();
-      final favorite = await ref
-          .read(petServiceProvider)
-          .favoriteCategoryDone(categories);
-      final earned = await ref.read(pointServiceProvider).todayEarned();
-      final today = dateKey(ref.read(nowProvider)());
-      // 날짜가 바뀌었으면 오늘 적립은 0부터 다시 센다.
-      final seen = _earnedDate == null
-          ? earned
-          : _earnedDate == today
-          ? (_earnedSeen ?? earned)
-          : 0;
-      final gained = earned - seen;
-      _earnedSeen = earned;
-      _earnedDate = today;
-      if (!mounted) return;
-
-      final stage = view.pet.stage;
-      final now = ref.read(nowProvider)();
-      final inLifeTime =
-          LifeTimeRules.at(now.hour) ==
-          LifeTimeRules.of(
-            speciesId: view.pet.speciesId,
-            stored: view.pet.lifeTime,
-          );
-      final many = categories.length >= 2;
-      _lastInteraction = DateTime.now();
-      setState(() => _jump++);
-      if (many) {
-        Timer(const Duration(milliseconds: 550), () {
-          if (mounted) setState(() => _jump++);
-        });
-      }
-      _showEmote(
-        favorite != null
-            ? EmoteTrigger.fedFavorite
-            : many || inLifeTime
-            ? EmoteTrigger.completedBig
-            : EmoteTrigger.completed,
-        stage: stage,
-      );
-      // 좋아하는 할일이면서 생활 시간대면 반짝임을 한 번 더
-      if (favorite != null && inLifeTime && stage >= 3) {
-        Timer(const Duration(milliseconds: 1400), () {
-          if (mounted) _showEmote(EmoteTrigger.completedBig, stage: stage);
-        });
-      }
-      if (gained > 0) _flyPoints(gained);
-      if (favorite == null || !favorite.discovered) return;
-      ref.invalidate(activePetProvider);
-      ref.invalidate(ownedPetsProvider);
-      final category = categoryById(favorite.categoryId)?.name ?? '';
-      _toast('${Josa.topic(favorite.petName)} $category 할 일을 정말 좋아해요!');
-    } finally {
-      _cheering = false;
+  /// 알림 권한을 한 번만 묻고, 허용하면 정한 시각에 오도록 '알람 및 리마인더'도 안내한다
+  /// (PRD 3.9). 이미 물었으면 아무것도 하지 않는다.
+  Future<void> _askNotificationsOnce() async {
+    if (!mounted) return;
+    final notifications = ref.read(notificationServiceProvider);
+    if (await notifications.askOnce() && mounted) {
+      await promptExactAlarm(context, notifications);
     }
-  }
-
-  /// '+NP'를 '오늘 할 일' 줄에서 포인트 칩으로 날린다 (PRD 3.22).
-  void _flyPoints(int amount) {
-    final overlay = Overlay.maybeOf(context);
-    final from = _centerOf(_summaryKey);
-    final to = _centerOf(_pointKey);
-    if (overlay == null || from == null || to == null) return;
-    late final OverlayEntry entry;
-    entry = OverlayEntry(
-      builder: (_) => FlyingPoints(
-        amount: amount,
-        from: from,
-        to: to,
-        onDone: () => entry.remove(),
-      ),
-    );
-    overlay.insert(entry);
-  }
-
-  Offset? _centerOf(GlobalKey key) {
-    final box = key.currentContext?.findRenderObject() as RenderBox?;
-    if (box == null || !box.hasSize) return null;
-    return box.localToGlobal(box.size.center(Offset.zero));
   }
 
   Future<void> _announceFavoriteRoom() async {
@@ -502,9 +382,7 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
       ref.invalidate(ownedPetsProvider);
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text('${Josa.topic(name)} 이 방을 정말 좋아해요!')),
-        );
+        ..showSnackBar(appToast('${Josa.topic(name)} 이 방을 정말 좋아해요!'));
       final view = ref.read(activePetProvider).value;
       _showEmote(EmoteTrigger.fedFavorite, stage: view?.pet.stage ?? 1);
     } finally {
@@ -548,7 +426,7 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
         bottom: false,
         child: Column(
           children: [
-            _TopBar(balance: balance, pointKey: _pointKey),
+            _TopBar(balance: balance),
             // 방은 맨 위 줄 아래부터 그린다. 화면 폭에 맞춰 그려서 좌우가 잘리지 않고,
             // 창문이 맨 위 줄에 가리지 않는다 (room_background.dart).
             Expanded(
@@ -603,9 +481,7 @@ class _HomeScreenState extends ConsumerState<_HomeBody> {
                               Row(
                                 spacing: 8,
                                 children: [
-                                  Expanded(
-                                    child: _TodaySummary(key: _summaryKey),
-                                  ),
+                                  Expanded(child: const _TodaySummary()),
                                   if (pet.value != null) ...[
                                     _RoundButton(
                                       label: '돌보기',
@@ -812,12 +688,11 @@ class _HiddenWhile extends StatelessWidget {
 
 /// 맨 위 줄: 앱 이름·포인트·내 펫·통계.
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.balance, required this.pointKey});
+  const _TopBar({required this.balance});
 
   final int? balance;
 
   /// '+NP'가 날아와 닿는 포인트 칩 (PRD 3.22).
-  final GlobalKey pointKey;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -832,7 +707,7 @@ class _TopBar extends StatelessWidget {
         Icon(Icons.pets, color: context.palette.pink, size: 28),
         Text('투두펫', style: Theme.of(context).textTheme.headlineSmall),
         const Spacer(),
-        if (balance != null) PointPillButton(balance!, pillKey: pointKey),
+        if (balance != null) PointPillButton(balance!),
         // 내 펫: 보유 펫 함께하기·이름·좋아하는 것·일기
         IconButton(
           tooltip: '내 펫',
@@ -1092,7 +967,7 @@ class _NoPet extends StatelessWidget {
 
 /// 오늘 할일 완료/전체. 누르면 할일 탭으로 간다.
 class _TodaySummary extends ConsumerWidget {
-  const _TodaySummary({super.key});
+  const _TodaySummary();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1189,77 +1064,4 @@ class _TodaySummary extends ConsumerWidget {
       ),
     );
   }
-}
-
-/// 할 일을 끝낸 뒤 '+NP'가 포인트 칩으로 날아가는 글자 (PRD 3.22).
-class FlyingPoints extends StatefulWidget {
-  const FlyingPoints({
-    super.key,
-    required this.amount,
-    required this.from,
-    required this.to,
-    required this.onDone,
-  });
-
-  final int amount;
-  final Offset from;
-  final Offset to;
-  final VoidCallback onDone;
-
-  @override
-  State<FlyingPoints> createState() => _FlyingPointsState();
-}
-
-class _FlyingPointsState extends State<FlyingPoints>
-    with SingleTickerProviderStateMixin {
-  late final _ctl = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1100),
-  )..forward().whenComplete(widget.onDone);
-
-  @override
-  void dispose() {
-    _ctl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => IgnorePointer(
-    child: AnimatedBuilder(
-      animation: _ctl,
-      builder: (context, child) {
-        final t = Curves.easeInOutCubic.transform(_ctl.value);
-        // 위로 살짝 떠올랐다가 포인트 칩으로
-        final lift = math.sin(t * math.pi) * 40;
-        final p = Offset.lerp(widget.from, widget.to, t)! - Offset(0, lift);
-        final opacity = _ctl.value < 0.85 ? 1.0 : (1 - _ctl.value) / 0.15;
-        return Stack(
-          children: [
-            Positioned(
-              left: p.dx - 40,
-              top: p.dy - 16,
-              width: 80,
-              height: 32,
-              child: Opacity(opacity: opacity.clamp(0, 1), child: child),
-            ),
-          ],
-        );
-      },
-      child: Center(
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color: context.palette.coin,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Text(
-            '+${widget.amount}P',
-            style: Theme.of(
-              context,
-            ).textTheme.titleSmall?.copyWith(color: context.palette.ink),
-          ),
-        ),
-      ),
-    ),
-  );
 }

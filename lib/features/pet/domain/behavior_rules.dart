@@ -336,7 +336,7 @@ abstract final class BehaviorRules {
     PetMove.bellySlide => 1600,
     PetMove.waddle => 1800,
     PetMove.spin => 900,
-    PetMove.shyShiver => 900,
+    PetMove.shyShiver => 1200,
     PetMove.pounce => 1200,
     PetMove.peck => 1400,
     PetMove.rock => 1800,
@@ -466,9 +466,11 @@ abstract final class BehaviorRules {
         angle: 2 * pi * t,
         face: t > 0.15 && t < 0.85 ? MoveFace.air : MoveFace.happy,
       ),
+      // 몸을 살짝 움츠리고 좌우로 두 번 천천히 살랑인다 (빠르게 떨면 덜덜거려 보여서).
       PetMove.shyShiver => MovePose(
-        dx: 0.03 * math.sin(2 * pi * 10 * t),
-        scaleY: 1 - 0.05 * env,
+        dx: 0.035 * math.sin(2 * pi * 2 * t) * env,
+        angle: 0.05 * math.sin(2 * pi * 2 * t) * env,
+        scaleY: 1 - 0.07 * env,
         face: MoveFace.blink,
       ),
       // 웅크렸다가 앞으로 폴짝 덮친다
