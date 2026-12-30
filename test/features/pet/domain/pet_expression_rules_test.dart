@@ -93,11 +93,11 @@ void main() {
       }
     });
 
-    test('밤은 22시~7시', () {
-      expect(PetExpressionRules.isNight(22), isTrue);
-      expect(PetExpressionRules.isNight(6), isTrue);
-      expect(PetExpressionRules.isNight(7), isFalse);
-      expect(PetExpressionRules.isNight(21), isFalse);
+    test('밤은 19시~05시 (졸림 행동·밤 배경과 같음)', () {
+      expect(PetExpressionRules.isNight(19), isTrue);
+      expect(PetExpressionRules.isNight(4), isTrue);
+      expect(PetExpressionRules.isNight(5), isFalse);
+      expect(PetExpressionRules.isNight(18), isFalse);
     });
   });
 

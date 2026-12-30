@@ -110,6 +110,18 @@ void main() {
     expect(scheduler.scheduled, isEmpty);
   });
 
+  test('다시 짜기가 겹쳐 불려도 차례로 돌아 예약이 섞이거나 겹치지 않는다', () async {
+    await OnboardingService(db, pets).finish(speciesId: 'cat', petName: '나비');
+    await todos.add(
+      const TodoDraft(type: TodoType.oneTime, title: '청소', date: '2026-12-03'),
+    );
+    // 할 일을 빠르게 두 번 바꾸면 sync()가 앞의 것이 끝나기 전에 또 불린다.
+    await Future.wait([service.sync(), service.sync(), service.sync()]);
+    final ids = [for (final n in scheduler.scheduled) n.id];
+    expect(ids.toSet(), hasLength(ids.length));
+    expect(daily(), hasLength(7));
+  });
+
   test('오늘 상태(펫 이름·남은 할일)로 7일치를 다시 짠다', () async {
     await OnboardingService(db, pets).finish(speciesId: 'cat', petName: '나비');
     await todos.add(
